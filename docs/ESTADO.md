@@ -5,6 +5,9 @@
 
 ## Ahora
 
+- **CLIP-91 (pendiente de crear en Jira: el conector perdió el acceso a `personal-clipeo` el 2026-12-01):** Colab —
+  volver a ejecutar la celda en la misma sesión fallaba con "Text file busy" (cloudflared). Corregido en
+  `legacy/colab/arrancar.py` (descarga a temporal + `os.replace`). Al reconectar Jira, crearlo con esa clave.
 - **S19 en revisión** (rama `sprint/S19`, `docs/sprints/S19.md`; trabajado de noche con el OK del operador del
   2026-11-25): **CLIP-84** rediseño del panel (identidad "sala de control", barra lateral con estado de Colab y de la
   cuenta de Claude), **CLIP-85** Publicaciones por cliente, épica **L1 · Directos (CLIP-86)** v1 con **CLIP-88/89/90**

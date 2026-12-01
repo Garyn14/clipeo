@@ -26,3 +26,22 @@ def test_progreso_avanza_y_no_se_adelanta():
 def test_texto_barra():
     t = arrancar.texto_barra(1, 30, 95)
     assert "Paso 2 de 5" in t and "Instalando" in t and "1:35 transcurridos" in t and "faltan ~" in t
+
+
+def test_descargar_reemplaza_sin_escribir_encima(tmp_path):
+    """CLIP-91: reejecutar la celda con cloudflared todavía cerrándose daba "Text file busy"."""
+    import os
+    destino = tmp_path / "cloudflared"
+    destino.write_bytes(b"viejo")
+    escritos = []
+
+    def bajar(url, ruta):
+        escritos.append(ruta)
+        with open(ruta, "wb") as f:
+            f.write(b"nuevo")
+
+    arrancar.descargar("https://ejemplo/cloudflared", str(destino), ejecutable=True, bajar=bajar)
+    assert escritos == [f"{destino}.nuevo"]               # nunca se abre el binario en uso para escribir
+    assert destino.read_bytes() == b"nuevo" and not (tmp_path / "cloudflared.nuevo").exists()
+    if os.name != "nt":
+        assert os.access(destino, os.X_OK)
