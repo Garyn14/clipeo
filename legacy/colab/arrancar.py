@@ -141,6 +141,19 @@ def _version(paquete: str) -> str:
     return r.stdout.strip() or "?"
 
 
+def descargar(url: str, destino: str, ejecutable: bool = False, bajar=urllib.request.urlretrieve) -> None:
+    """Descarga a un archivo temporal y lo pone en su lugar con os.replace (CLIP-91).
+
+    Al volver a ejecutar la celda en la misma sesión, el cloudflared anterior puede seguir cerrándose: escribir encima
+    del binario en uso falla con "Text file busy". Reemplazar el archivo (cambiar a qué apunta el nombre) sí se puede
+    aunque el viejo siga corriendo."""
+    temporal = f"{destino}.nuevo"
+    bajar(url, temporal)
+    if ejecutable:
+        os.chmod(temporal, 0o755)
+    os.replace(temporal, destino)
+
+
 def main(rama: str = "main"):
     barra = Barra()
     subprocess.run("pkill -f servidor.py; pkill -f cloudflared", shell=True)   # re-ejecución: reemplaza lo anterior
@@ -170,14 +183,11 @@ def main(rama: str = "main"):
 
     # 3. cloudflared y servidor.py
     barra.mostrar(texto_barra(2, 0, time.time() - barra.inicio))
-    urllib.request.urlretrieve(
-        "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64",
-        f"{BASE}/cloudflared")
-    os.chmod(f"{BASE}/cloudflared", 0o755)
-    urllib.request.urlretrieve(f"https://raw.githubusercontent.com/{REPO}/{rama}/legacy/colab/servidor.py",
-                               f"{BASE}/servidor.py")
-    urllib.request.urlretrieve(f"https://raw.githubusercontent.com/{REPO}/{rama}/legacy/colab/live_check.py",
-                               f"{BASE}/live_check.py")   # CLIP-88: /live/check
+    descargar("https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64",
+              f"{BASE}/cloudflared", ejecutable=True)
+    descargar(f"https://raw.githubusercontent.com/{REPO}/{rama}/legacy/colab/servidor.py", f"{BASE}/servidor.py")
+    descargar(f"https://raw.githubusercontent.com/{REPO}/{rama}/legacy/colab/live_check.py",
+              f"{BASE}/live_check.py")   # CLIP-88: /live/check
 
     # 4. Servidor en un proceso nuevo (sin reiniciar la sesión)
     log_srv = f"{BASE}/servidor.log"
