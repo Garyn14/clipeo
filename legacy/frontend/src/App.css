@@ -1503,3 +1503,37 @@ a.btn {
   gap: 0.7rem;
   align-items: baseline;
 }
+
+/* ── CLIP-95: editor de horarios de publicación ───── */
+
+.pub-horarios-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.pub-horas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr));
+  gap: 0.35rem;
+  max-width: 34rem;
+}
+
+.pub-hora {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 0.3rem 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.pub-hora.activa {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--text-inverse);
+  font-weight: 600;
+}
+
+.pub-hora.activa:hover:not(:disabled) {
+  background: var(--primary-hover);
+}

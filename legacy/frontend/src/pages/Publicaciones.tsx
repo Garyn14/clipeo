@@ -366,7 +366,9 @@ function NichoPublicacion({ resumen }: { resumen: ResumenNicho }) {
             </div>
             <dl className="pub-datos">
               <dt>Horarios</dt>
-              <dd>{cuenta.horarios.split(",").map((h) => `${h}:00`).join(" · ")}</dd>
+              <dd>
+                <EditorHorarios cuentaId={cuenta.id} horarios={cuenta.horarios} onGuardado={refrescar} />
+              </dd>
               <dt>Próximo envío</dt>
               <dd>
                 {resumen.proximo_envio ? (
@@ -463,6 +465,87 @@ function NichoPublicacion({ resumen }: { resumen: ResumenNicho }) {
           <HistorialTabla pubs={historial} onChanged={refrescar} />
         )}
       </div>
+    </div>
+  );
+}
+
+/** CLIP-95: horarios de publicación de esta cuenta (cliente + plataforma). Horas enteras antes de las 22:00. */
+const HORAS_DEL_DIA = Array.from({ length: 22 }, (_, h) => h);
+
+function EditorHorarios({
+  cuentaId,
+  horarios,
+  onGuardado,
+}: {
+  cuentaId: number;
+  horarios: string;
+  onGuardado: () => void;
+}) {
+  const actuales = horarios.split(",").map((h) => Number(h.trim())).filter((h) => !Number.isNaN(h));
+  const [editando, setEditando] = useState(false);
+  const [elegidas, setElegidas] = useState<number[]>(actuales);
+  const guardar = useMutation({
+    mutationFn: () => api.cambiarHorarios(cuentaId, [...elegidas].sort((a, b) => a - b).join(",")),
+    onSuccess: () => {
+      setEditando(false);
+      onGuardado();
+    },
+  });
+
+  if (!editando) {
+    return (
+      <span className="pub-horarios">
+        <span className="mono">{actuales.map((h) => `${h}:00`).join(" · ")}</span>
+        <span className="hint"> · {actuales.length} al día</span>{" "}
+        <button
+          className="btn-link"
+          onClick={() => {
+            setElegidas(actuales);
+            setEditando(true);
+          }}
+        >
+          Editar horarios
+        </button>
+      </span>
+    );
+  }
+
+  const alternar = (h: number) =>
+    setElegidas((prev) => (prev.includes(h) ? prev.filter((x) => x !== h) : [...prev, h]));
+  const sinCambios = [...elegidas].sort((a, b) => a - b).join(",") === [...actuales].sort((a, b) => a - b).join(",");
+
+  return (
+    <div className="pub-horarios-editor">
+      <p className="hint">
+        Elige a qué horas sale un clip (hora de Lima). Entre las 22:00 y el primer horario no se publica.
+      </p>
+      <div className="pub-horas" role="group" aria-label="Horas de publicación">
+        {HORAS_DEL_DIA.map((h) => (
+          <button
+            key={h}
+            type="button"
+            className={`pub-hora ${elegidas.includes(h) ? "activa" : ""}`}
+            aria-pressed={elegidas.includes(h)}
+            onClick={() => alternar(h)}
+          >
+            {h}:00
+          </button>
+        ))}
+      </div>
+      <div className="acciones">
+        <button
+          className="btn btn-primary"
+          disabled={elegidas.length === 0 || sinCambios || guardar.isPending}
+          onClick={() => guardar.mutate()}
+        >
+          {guardar.isPending ? "Guardando..." : `Guardar (${elegidas.length} al día)`}
+        </button>
+        <button className="btn btn-secondary" onClick={() => setEditando(false)}>
+          Cancelar
+        </button>
+        {elegidas.length === 0 && <span className="hint">Elige al menos un horario.</span>}
+      </div>
+      {guardar.isError && <p className="error">{(guardar.error as Error).message}</p>}
     </div>
   );
 }
