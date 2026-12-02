@@ -203,4 +203,10 @@ export const api = {
     }),
   reanudarCuenta: (cuentaId: number) =>
     request<CuentaPublicacion>(`/publicaciones/cuentas/${cuentaId}/reanudar`, { method: "POST" }),
+  // CLIP-95: horarios de publicación de una cuenta (cliente + plataforma), p. ej. "8,12,16,20"
+  cambiarHorarios: (cuentaId: number, horarios: string) =>
+    request<CuentaPublicacion>(`/publicaciones/cuentas/${cuentaId}/horarios`, {
+      method: "POST",
+      body: JSON.stringify({ horarios }),
+    }),
 };

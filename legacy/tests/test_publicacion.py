@@ -579,3 +579,19 @@ def test_resumen_trae_el_nombre_del_cliente(conn):
         router_pub.nombre_cliente = original
     fila = next(n for n in r["nichos"] if n["nicho"] == "zapatillas_peru")
     assert fila["cliente"] == "Tío Fritz"
+
+
+def test_editar_horarios_por_cliente_y_plataforma(conn):
+    """CLIP-95: cada cuenta (cliente + plataforma) tiene sus horarios; cambiar una no toca a las demás."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    fritz = cuentas.conectar(conn, "zapatillas_peru", "simulado")
+    franco = cuentas.conectar(conn, "franco_vidal", "simulado")
+    c = TestClient(app)
+    r = c.post(f"/publicaciones/cuentas/{franco['id']}/horarios", json={"horarios": "21,9,13,9"})
+    assert r.status_code == 200 and r.json()["horarios"] == "9,13,21"          # ordenadas y sin repetidas
+    assert cuentas.obtener(conn, fritz["id"])["horarios"] == fritz["horarios"]   # Fritz no cambia
+    for malo in ("", "22", "8,x", "-1"):
+        assert c.post(f"/publicaciones/cuentas/{franco['id']}/horarios", json={"horarios": malo}).status_code == 400
+    assert c.post("/publicaciones/cuentas/9999/horarios", json={"horarios": "8"}).status_code == 404
