@@ -18,6 +18,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+from captura import kick_vod
 from core.utils import setup_ffmpeg_path
 setup_ffmpeg_path()
 
@@ -172,6 +173,14 @@ def _leer_metadata(url: str, meta_path: Path) -> dict:
     return meta
 
 
+def _preparar_kick(url: str) -> tuple[str, dict]:
+    try:
+        return kick_vod.preparar_descarga(url)
+    except kick_vod.KickError as e:
+        # Un directo que Kick ya borró no vuelve reintentando; un corte de Kick sí puede.
+        raise DescargaError(f"[METADATA] {e}", reintentable="ya no está" not in str(e)) from e
+
+
 def _resumen_video(meta: dict) -> dict:
     """Lo mínimo para identificar la sesión en la web (metadata.json pesa cientos de KB)."""
     return {
@@ -211,9 +220,17 @@ def download_video(url: str, session_dir: Path, subpasos=None, on_metadata=None)
     meta_path  = session_dir / "metadata.json"
 
     # ── 1. Metadata (antes de descargar: falla rápido con URLs malas) ──
+    fuente = url
     with sub.paso("metadata"):
         print("[VIDEO] Leyendo información del video...")
-        resumen = _resumen_video(_leer_metadata(url, meta_path))
+        if kick_vod.es_vod(url):
+            # CLIP-93: Kick cambió su API y el extractor de yt-dlp ya no funciona; se pide el manifest.m3u8 como lo
+            # hace la página de Kick y yt-dlp descarga ese HLS directo.
+            fuente, meta = _preparar_kick(url)
+            meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+            resumen = _resumen_video(meta)
+        else:
+            resumen = _resumen_video(_leer_metadata(url, meta_path))
         if resumen["titulo"]:
             print(f"[VIDEO] Título: {resumen['titulo']}")
         sub.detalle("metadata", resumen["titulo"] or None)
@@ -256,7 +273,7 @@ def download_video(url: str, session_dir: Path, subpasos=None, on_metadata=None)
             "--newline",
             "--progress-template", _PROGRESS_TEMPLATE,
             "--output", str(video_path),
-            url,
+            fuente,
         ], label="VIDEO", on_linea=_linea_video)
 
         size_mb = video_path.stat().st_size / (1024 * 1024)
