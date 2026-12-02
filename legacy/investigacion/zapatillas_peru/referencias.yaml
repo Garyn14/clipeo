@@ -5,7 +5,7 @@
 # 2026-11-17 (CLIP-30, aprobado por el operador): ajustes con 73 videos de la cuenta propia
 # (cuenta_propia.jsonl; propuesta y evidencia en docs/calidad/MEMORIA_PROPUESTA_S3.md).
 
-actualizado: 2026-11-17
+actualizado: 2026-12-02
 metodo: >
   1.178 videos de 21 cuentas (creadores, cuentas de clips, medios y la cuenta propia @nandoclips93);
   se compara el 25% de mayor outlier contra el 25% menor y se leen los fotogramas de 58 clips.
@@ -34,6 +34,22 @@ hallazgos:
       presentación. Ej: "¿Cuánto tienes, ochenta?" (526K) · "el sueldo es entre 3.000 a 3.200"
       (561K) · "Ayer fue su aniversario, dice" (1.3M) · "¿Cuánto te debo? 60 soles" (1.1M).
       El corte debe empezar donde aparece lo que está en juego, no antes.
+
+  - id: titulo_con_picardia_y_fiel
+    regla: >
+      (2026-12, descartes del editor) El título tiene que tener la picardía de la cuenta, no sonar "sano" ni de
+      noticiero ("exige a su jefe de tienda limpiar el helado" se descartó por eso), y tiene que contar lo que
+      de verdad pasa en el clip: un título que promete algo que el clip no muestra se descarta ("el título miente").
+      Si para entender el momento hace falta algo que no está en el clip, no hay clip ("sin contexto").
+
+  - id: cuenta_propia_diciembre_2026
+    regla: >
+      (2026-12-02, @nandoclips93 medida desde la web) Lo publicado con Clipeo en nov–dic rinde muy por debajo de
+      la cuenta (mediana ~700 vistas contra 3.700 de la cuenta; jun–jul: 5.300–6.700). De lo aprobado, 36 de 103
+      son producto_y_precio y 23 "ninguno", y solo 8 medios_y_polemica, que es lo que más rinde (mediana 51x).
+      Regla: si no hay un tipo que funcione ("ninguno"), la fuerza no pasa de 3. producto_y_precio solo sube de 4
+      con una cifra concreta de X a Y dicha con seguridad Y algo en juego (un reto, un rival, un cliente); el precio
+      solo, en la charla de la tienda, es el día a día que no rinde.
 
 formula_titulo: >
   [Personaje] + [acción concreta] + [con quién / qué está en juego] + emoji o "XD".
@@ -124,6 +140,8 @@ lo_que_no_funciona:
     Personaje presente pero sin historia — nada en juego, sin emoción ni conflicto, o el momento es chato.
     En la cuenta propia además: anuncios de negocio (tienda nueva, contenedores, ventas; 1 de 6 sobre lo normal),
     salvo la oferta de trabajo con sueldo; "nada pasa" (fotos, saludos) y monólogos sobre su vida.
+    2026-12 (editor): temas personales delicados (enfermedad de un familiar) no se clipean; tampoco el mismo
+    momento que ya salió en otra sesión (repetido).
   ejemplos:
     - {titulo: "Fritz abre tienda propia en Pueblo Libre: permiso municipal ya aprobado", outlier: 0.16, cuenta: nandoclips93, propia: true}
     - {titulo: "Fritz aumenta sus ventas en más del 70% por el mundial", outlier: 0.16, cuenta: nandoclips93, propia: true}

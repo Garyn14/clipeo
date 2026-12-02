@@ -518,7 +518,9 @@ contenido_base:
 # Juez (CLIP-32, decisión del operador 2026-11-17): publica si fuerza >= umbral_fuerza. La fuerza casi no separa
 # buenos de malos (AUC 0,59), así que el umbral bajo deja pasar a revisión el 80% de lo bueno; fuerza >= 7 = prioridad.
 juez:
-  umbral_fuerza: 3
+  # CLIP-96 (2026-12-02, aprobado por el operador): de 3 a 4. Sobre 124 revisiones deja fuera 18 de 103 aprobados
+  # (15 "ninguno") y 7 de 21 descartes: filtra el doble de malos que de buenos (docs/calidad/REFINAMIENTO_2026-12.md).
+  umbral_fuerza: 4
   umbral_comercial: 6      # CLIP-68: también se recomienda si la nota comercial llega a 6 (prioridad desde 8)
 
 # Objetivo del cliente (CLIP-68, decisión del operador 2026-11-20): viralidad + venta de producto. En la primera
