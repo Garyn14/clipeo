@@ -246,8 +246,12 @@ class Kick(TipoFuente):
         slug = kick_slug(canal.get("url", ""))
         if not slug:
             raise FuenteError(f"URL de Kick inválida: {canal.get('url')}")
-        datos = _kick_get(f"{slug}/videos")
-        return parsear_vods(slug, datos if isinstance(datos, list) else (datos or {}).get("data", []))
+        # CLIP-93: lista con la API web actual (ids nuevos, los que Kick sabe reproducir)
+        from captura import kick_vod
+        try:
+            return kick_vod.videos(slug)
+        except kick_vod.KickError as e:
+            raise FuenteError(str(e)) from e
 
 
 class Proximamente(TipoFuente):
