@@ -1,0 +1,38 @@
+evento:
+  aprendizaje: Score 9 pero editor descartó — repetido de otra sesión
+  clip_descartado:
+    linea1: El tío Fritz baja las F50 de Messi
+    linea2: de 259 a 168 y hasta 99,90 😱
+    score: 9
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 58
+    fin: 00:25:24
+    gancho: De 359 a 179. Estas vienen con la tecnología LIZE TRY
+    inicio: 00:24:26
+    momento_enfasis_seg: 2
+    pico_original:
+      confianza: 0.92
+      en_juego: la 'tecnología' inventada por Fritz y la rebaja de 359 a 179
+      razon: 'Fritz baja las Clubs de 359 a 179 y dice ''las LEAK vienen con tecnología,
+        la tecnología LIZE TRY: amortiguación, comodidad''. Es el meme de la ''tecnología''
+        con comparación de precio, seguida de las F50 de Messi de 259 a 168.'
+      timestamp: 00:24:28
+      tipo: humor_picaro
+    plan_edicion:
+      estructura: lineal
+      por_que: Cadena de precios de 359 a 179 y 259 a 168/109; se salta la intro y
+        el hueco entre 24:46 y 25:12.
+      segmentos:
+      - fin: 00:24:46
+        inicio: 00:24:28
+      - fin: 00:25:24
+        inicio: 00:25:16
+    razon: Fusiona los picos 24:28 y 25:22, que son la misma tanda de precios. Arranca
+      2s antes de 'de 359 a 179' con la tecnología inventada, sigue con las F50 de
+      Messi (259 a 168) y cierra con las Predator F50 a 109 y 99.90. Está en el máximo
+      de 60s.
+  razon_descarte: repetido de otra sesión
+  tipo: descarte_manual

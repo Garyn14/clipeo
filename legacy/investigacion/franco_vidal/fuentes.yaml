@@ -20,3 +20,33 @@ canales:
   url: https://www.youtube.com/channel/UCpjTfkKPFTZbvyID6GoZ4PA
   rol: propio
   activo: true
+- nombre: ATV Noticias
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UCYG5uXS3xdsoaXIxum1pAEw
+  rol: medios
+  activo: true
+- nombre: Latina Noticias
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UCpSJ5fGhmAME9Kx2D3ZvN3Q
+  rol: medios
+  activo: true
+- nombre: América Noticias
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UCPhm2I2wk4vqjENwhn3px8A
+  rol: medios
+  activo: true
+- nombre: RPP Noticias
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UC5j8-2FT0ZMMBkmK72R4aeA
+  rol: medios
+  activo: true
+- nombre: Municipalidad De Ate
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UC5gRgapJVmkfiSwhMmpsF2A
+  rol: propio
+  activo: true
+- nombre: Chino Ugarte
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UCYg7u_UyOiTsJprjya5yIkQ
+  rol: medios
+  activo: true

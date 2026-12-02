@@ -1,0 +1,37 @@
+evento:
+  aprendizaje: Score 7 pero editor descartó — Repetido de otra sesión no culpa del
+    clip
+  clip_descartado:
+    linea1: El tío Fritz felicita a cliente
+    linea2: que lleva dos pares por 180 👟
+    score: 7
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 33
+    fin: 00:12:41
+    gancho: Por menos de 200 soles se está llevando dos pares de zapatillas
+    inicio: 00:12:04
+    momento_enfasis_seg: 7
+    pico_original:
+      confianza: 0.55
+      en_juego: el cliente de presupuesto ajustado que lleva dos pares por S/180 y
+        el albur de Fritz
+      razon: Frase con doble sentido ('que tu pija no va a ladrar') dicha por Fritz
+        mientras un cliente se lleva dos pares por menos de S/200, con el presupuesto
+        como argumento de venta.
+      timestamp: 00:12:20
+      tipo: humor_picaro
+    plan_edicion:
+      estructura: lineal
+      por_que: 'Comparación concreta de precio: dos pares por menos de 200 soles y
+        su argumento; se quita la repetición previa y los saludos finales.'
+      segmentos:
+      - fin: 00:12:41
+        inicio: 00:12:04
+    razon: Arranca en el cierre de la cuenta (180 soles por dos pares), antes de 'por
+      menos de 200 soles'. Incluye el doble sentido y el argumento del presupuesto
+      realista. Cierra con la despedida y las bendiciones al cliente.
+  razon_descarte: Repetido de otra sesión no culpa del clip
+  tipo: descarte_manual

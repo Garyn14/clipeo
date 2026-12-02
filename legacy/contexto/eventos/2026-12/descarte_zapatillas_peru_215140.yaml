@@ -1,0 +1,36 @@
+evento:
+  aprendizaje: Score 6 pero editor descartó — repetido de otra sesión
+  clip_descartado:
+    linea1: El tío Fritz elogia a cliente
+    linea2: que da todo por su pareja ❤️
+    score: 6
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 34
+    fin: 00:15:58
+    gancho: Este es un caballero, hermano, este es un caballero de verdad
+    inicio: 00:15:25
+    momento_enfasis_seg: 0
+    pico_original:
+      confianza: 0.5
+      en_juego: un cliente que gasta S/180 en regalarle zapatillas a su pareja
+      razon: 'Fritz elogia a un cliente que lleva dos pares de Reebok y unas Air Force
+        para su pareja: ''este es un caballero de verdad, da todo por su señora''.
+        Reacción espontánea de un cliente con gesto de cariño.'
+      timestamp: 00:15:25
+      tipo: relaciones_y_emocion
+    plan_edicion:
+      estructura: lineal
+      por_que: Historia del cliente caballero que lleva dos pares de Reebok por 180
+        soles y A-Force para su flaquita; cierra en 'da todo por su señora'.
+      segmentos:
+      - fin: 00:15:58
+        inicio: 00:15:25
+    razon: Arranca en 'este es un caballero de verdad' cuando Fritz señala al cliente
+      con los dos pares de Reebok y las Air Force para su pareja. Incluye el dato
+      de los S/180 y la reacción de los presentes. Cierra en 'da todo por su señora'
+      con la confirmación 'está bien'.
+  razon_descarte: repetido de otra sesión
+  tipo: descarte_manual

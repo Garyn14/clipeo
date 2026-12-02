@@ -1,0 +1,28 @@
+evento:
+  aprendizaje: Score 3 pero editor descartó — título no describe clip, es decir miente
+  clip_descartado:
+    linea1: El tío Fritz niega que el tío Charla
+    linea2: estaba castigado en la tienda 😅
+    score: 3
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 53
+    fin: 00:23:26
+    gancho: Por fin aparece.
+    inicio: 00:22:33
+    momento_enfasis_seg: 5
+    pico_original:
+      confianza: 0.6
+      en_juego: la broma de que el Tío Charla estaba castigado por el jefe
+      razon: 'Vacilan al Tío Charla cuando aparece: ''por fin aparece'', ''estaba
+        castigado''. Él lo niega. Dinámica jefe y trabajador con humor.'
+      timestamp: 00:22:38
+      tipo: jefe_y_trabajadores
+    razon: Empieza con la presentación de Optimus ('Ese te reparte para todos lados'),
+      5 segundos antes de 'Por fin aparece'. Incluye 'Estaba castigado' y la negación
+      '¿Cómo?... acá no hay ningún castigo'. Termina cuando cierra el monólogo con
+      '¿o no Fabricio?'.
+  razon_descarte: título no describe clip, es decir miente
+  tipo: descarte_manual

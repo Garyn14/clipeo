@@ -1,0 +1,37 @@
+evento:
+  aprendizaje: Score 5 pero editor descartó — El clip está OK pero el título es muy
+    "sano" falta la picardía
+  clip_descartado:
+    linea1: El tío Fritz exige a su jefe
+    linea2: de tienda limpiar el helado derramado 🍦
+    score: 5
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 49
+    fin: 00:11:38
+    gancho: Yo soy todoterreno
+    inicio: 00:11:13
+    momento_enfasis_seg: 3
+    pico_original:
+      confianza: 0.78
+      en_juego: la exigencia del jefe a sus empleados y quién limpia cuando el personal
+        no está
+      razon: Fritz defiende que 'acá todos somos todoterreno' y cuenta que a veces
+        llega gente que le dice 'brother, yo no puedo hacer eso'. Justifica que el
+        jefe de tienda también limpie un derrame
+      timestamp: 00:10:53
+      tipo: jefe_y_trabajadores
+    plan_edicion:
+      estructura: lineal
+      por_que: Pregunta incómoda del jefe sobre el helado derramado a las 9 am y quién
+        lo limpia; se corta la parte de precios de Reebok que es producto sin historia.
+      segmentos:
+      - fin: 00:11:38
+        inicio: 00:11:13
+    razon: Arranca en 'yo soy todoterreno', cuando empieza el choque con el que dice
+      'brother, yo no puedo hacer eso'. Cierra en la pregunta '¿tengo que darle solución,
+      por más que sea jefe de tienda?', que es el remate del argumento.
+  razon_descarte: El clip está OK pero el título es muy "sano" falta la picardía
+  tipo: descarte_manual

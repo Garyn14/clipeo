@@ -24,3 +24,28 @@ canales:
   url: https://kick.com/fritzsport
   rol: propio
   activo: true
+- nombre: Buenos Días Perú
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UCFnOwPrJ-Skrzk_GPNBV5tg
+  rol: medios
+  activo: true
+- nombre: Latina Noticias
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UCpSJ5fGhmAME9Kx2D3ZvN3Q
+  rol: medios
+  activo: true
+- nombre: Esto es Perú
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UC1yY9FW6ZA7A7zuULU_NwTQ
+  rol: medios
+  activo: true
+- nombre: Panorama
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UCBiq92lt_ufNO-ktZigVXgg
+  rol: medios
+  activo: true
+- nombre: Noticiero Kick
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UC8U5rTgCh6YfgZo0W3W-t6w
+  rol: medios
+  activo: true

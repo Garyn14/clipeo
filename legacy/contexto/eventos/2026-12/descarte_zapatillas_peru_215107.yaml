@@ -1,0 +1,39 @@
+evento:
+  aprendizaje: Score 5 pero editor descartó — Repetido de otra sesión no culpa del
+    clip
+  clip_descartado:
+    linea1: El tío Fritz ofrece trabajo en planilla
+    linea2: con pavo, panetón y gratificación 🎁
+    score: 5
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 44
+    fin: 00:13:52
+    gancho: Si tú no quieres estar michimeado esta campaña, vente a trabajar con Fritz
+      Sport
+    inicio: 00:13:08
+    momento_enfasis_seg: 2
+    pico_original:
+      confianza: 0.75
+      en_juego: empleo en planilla con beneficios frente a quienes pagan 'en sobre'
+      razon: Fritz hace una oferta de trabajo con pavo, panetón, gratificación y sueldo.
+        Remata que quienes pagan 'en sobre' es porque no tienen a su gente en planilla,
+        una indirecta a otros empleadores, y asegura que su personal está todo en
+        planilla.
+      timestamp: 00:13:08
+      tipo: jefe_y_trabajadores
+    plan_edicion:
+      estructura: lineal
+      por_que: Oferta de trabajo con beneficios (pavo, panetón, planilla) y la indirecta
+        a quienes pagan en sobre; empieza en la propuesta directa.
+      segmentos:
+      - fin: 00:13:52
+        inicio: 00:13:08
+    razon: Arranca 2s antes de 'si no quieres estar michimeado esta campaña'. Incluye
+      la oferta (pavo, panetón, gratificación, sueldo) y la indirecta sobre pagar
+      en sobre y no estar en planilla. Cierra con 'nosotros sí tenemos a todo el personal
+      en planilla'.
+  razon_descarte: Repetido de otra sesión no culpa del clip
+  tipo: descarte_manual
