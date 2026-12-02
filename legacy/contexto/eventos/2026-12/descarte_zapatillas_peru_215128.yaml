@@ -1,0 +1,39 @@
+evento:
+  aprendizaje: Score 5 pero editor descartó — Repetido de otra sesión no culpa del
+    clip
+  clip_descartado:
+    linea1: El tío Fritz defiende despedir a quien
+    linea2: se esconde en el baño con celular 😤
+    score: 5
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 41
+    fin: 00:15:24
+    gancho: Te vas al baño y te demoras hora y media con el celular
+    inicio: 00:14:44
+    momento_enfasis_seg: 2
+    pico_original:
+      confianza: 0.7
+      en_juego: el despido por flojera frente a la acusación de ser un jefe abusivo
+      razon: Fritz describe a los empleados que se encierran en el baño hora y media
+        con el celular (YouTube, TikTok) y por eso no les renuevan el contrato, y
+        aclara 'acá nada de malo, de abusivo'. Es una pillada de trabajadores con
+        defensa frente a críticas laborales.
+      timestamp: 00:14:44
+      tipo: jefe_y_trabajadores
+    plan_edicion:
+      estructura: lineal
+      por_que: 'Jefe exigente: advierte que quien se esconde en el baño con el celular
+        no será recontratado; se quita el contexto previo y se cierra en ''nada de
+        abusivo''.'
+      segmentos:
+      - fin: 00:15:24
+        inicio: 00:14:44
+    razon: Arranca en el 'si demuestras en la campaña que no quieres atender', 2s
+      antes de que describa al empleado encerrado en el baño. Incluye la escena del
+      baño con YouTube y TikTok, la no renovación del contrato y la defensa 'acá nada
+      de malo, de abusivo'. Cierra antes del cambio al cliente de los dos pares.
+  razon_descarte: Repetido de otra sesión no culpa del clip
+  tipo: descarte_manual

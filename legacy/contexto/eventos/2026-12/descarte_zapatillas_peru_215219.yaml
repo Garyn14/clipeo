@@ -1,0 +1,42 @@
+evento:
+  aprendizaje: Score 5 pero editor descartó — repetido de otra sesión
+  clip_descartado:
+    linea1: El tío Fritz presenta las zapatillas
+    linea2: «Tío Charla» de doble cara 😂
+    score: 5
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 30
+    fin: 00:42:35
+    gancho: Este es doble cara, mira por un lado tiene esta comita acá y por el otro
+      mira como cambia.
+    inicio: 00:42:09
+    momento_enfasis_seg: 4
+    pico_original:
+      confianza: 0.8
+      en_juego: Fritz le sigue el juego al meme de 'charlatán' que le tiene la comunidad,
+        con humor autoconsciente sobre su propio producto.
+      razon: Fritz muestra una zapatilla de doble cara y la presenta él mismo como
+        'las zapatillas Tío Charla'. Se burla del apodo de charlatán/floro que le
+        pone la comunidad, y la tecnología del producto queda como chiste.
+      timestamp: 00:42:09
+      tipo: humor_picaro
+    plan_edicion:
+      estructura: lineal
+      por_que: Arranca en el 'doble cara' y sigue hasta el remate de 'las zapatillas
+        Tío Charla', el meme del charlatán; la transcripción llega solo hasta 42:21,
+        así que el final en 42:35 sigue el rango del detector y hay que revisarlo
+        para que no corte a mitad de frase.
+      segmentos:
+      - fin: 00:42:35
+        inicio: 00:42:09
+    razon: El inicio queda 4s antes de que Fritz muestre la zapatilla de doble cara
+      (42:09), sin presentación previa. Ahí arranca el setup del chiste. El remate
+      es '¡Señoras y señores, con ustedes las zapatillas Tío Charla!' (42:19) y el
+      '¿Por qué?' de 42:21. El fin llega a 42:35 para cubrir la reacción posterior
+      y alcanzar los 30s mínimos del nicho. No hay transcripción después de 42:21,
+      así que ese margen final se debe verificar en el video.
+  razon_descarte: repetido de otra sesión
+  tipo: descarte_manual

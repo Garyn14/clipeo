@@ -1,13 +1,18 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-11-25 (S19 en revisión: PR del sprint esperando la demo del operador)
+> Última actualización: 2026-12-02 (S19 integrado; tickets sueltos CLIP-91…95; datos de uso al día)
 
 ## Ahora
 
-- **CLIP-91 (pendiente de crear en Jira: el conector perdió el acceso a `personal-clipeo` el 2026-12-01):** Colab —
-  volver a ejecutar la celda en la misma sesión fallaba con "Text file busy" (cloudflared). Corregido en
-  `legacy/colab/arrancar.py` (descarga a temporal + `os.replace`). Al reconectar Jira, crearlo con esa clave.
+- **Al 2026-12-02** — S19 integrado (PR #54). OK del operador a CLIP-84 (rediseño) y CLIP-85 (Publicaciones por
+  cliente). **Directos (CLIP-88/89/90) en stand by** hasta que haya cuentas en vivo para probar; la verificación de
+  "en vivo" por Colab ya funciona. Tickets sueltos: **CLIP-91** Colab reejecutable (Finalizada), **CLIP-93** Kick con la
+  API web nueva (PR #56; probado con el lote de 7 videos de Fritz), **CLIP-94** canales de medios agregados (Franco 7,
+  Fritz 5; Finalizada), **CLIP-95** editar horarios de publicación por cliente y plataforma (Finalizada). Sin el cambio
+  de búsqueda por palabra clave (rama `feat/medios-por-busqueda`, no integrada) los noticieros grandes traen poco:
+  Fuentes solo ve sus últimos 15 videos. **Siguiente:** CLIP-92 (no regrabar tras Detener) y CLIP-82 (aviso de momento
+  repetido). Stand by: spike de despliegue (CLIP-87). Descartado: publicar a las 22-23 h.
 - **S19 en revisión** (rama `sprint/S19`, `docs/sprints/S19.md`; trabajado de noche con el OK del operador del
   2026-11-25): **CLIP-84** rediseño del panel (identidad "sala de control", barra lateral con estado de Colab y de la
   cuenta de Claude), **CLIP-85** Publicaciones por cliente, épica **L1 · Directos (CLIP-86)** v1 con **CLIP-88/89/90**

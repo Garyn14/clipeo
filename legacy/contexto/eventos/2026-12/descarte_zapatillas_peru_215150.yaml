@@ -1,0 +1,37 @@
+evento:
+  aprendizaje: Score 9 pero editor descartó — Repetido de otra sesión
+  clip_descartado:
+    linea1: El tío Fritz baja las Supernova
+    linea2: de 329 a 169 y vende 50 pares 😱
+    score: 9
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 35
+    fin: 00:17:20
+    gancho: Mira, viene con tecnología. ¿A cuánto está que te sale?
+    inicio: 00:16:50
+    momento_enfasis_seg: 10
+    pico_original:
+      confianza: 0.92
+      en_juego: la 'tecnología' de Fritz y la rebaja de 329 a 169
+      razon: Fritz dice 'mira, viene con tecnología' sobre la Supernova y de inmediato
+        la baja de S/329 a S/169, preguntando '¿vale la pena venir a Fritz Sport o
+        no?'. Es el meme de la 'tecnología' unido a la comparación de precio de X
+        a Y.
+      timestamp: 00:16:58
+      tipo: producto_y_precio
+    plan_edicion:
+      estructura: lineal
+      por_que: Comparación de precio de 329 a 169 con el cierre de que se llevan 50
+        pares; se corta el saludo inicial y el ruido final.
+      segmentos:
+      - fin: 00:17:20
+        inicio: 00:16:50
+    razon: Arranca 10s antes de la frase 'viene con tecnología', con la presentación
+      de la Supernova y la pregunta del precio. Incluye la bajada de 329 a 169 y '¿vale
+      la pena venir a Fritz Sport o no?'. Cierra tras el chiste de los 50 pares ('no
+      me das la finta').
+  razon_descarte: Repetido de otra sesión
+  tipo: descarte_manual

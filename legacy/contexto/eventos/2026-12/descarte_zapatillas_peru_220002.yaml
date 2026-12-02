@@ -1,0 +1,36 @@
+evento:
+  aprendizaje: Score 3 pero editor descartó — sin contexto
+  clip_descartado:
+    linea1: El tío Fritz regala al jeque
+    linea2: la copa que le dio Acuña 🏆
+    score: 3
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 32
+    fin: 00:08:37
+    gancho: Le voy a dar la copa que me regaló Jota Cuña.
+    inicio: 00:08:10
+    momento_enfasis_seg: 4
+    pico_original:
+      confianza: 0.65
+      en_juego: regalo de la copa de Acuña y una cifra de 15 mil que no se explica
+      razon: Menciona 'la copa que me regaló Jota Cuña' (referencia a César Acuña).
+        Remata con '¿lo quito? ¿15 mil?', cifra que despierta curiosidad.
+      timestamp: 00:08:12
+      tipo: humor_picaro
+    plan_edicion:
+      estructura: lineal
+      por_que: Arranca con la copa regalada por Jota Cuña y cierra en la reacción
+        '¿15 mil?' / 'Ah, su madre', que es lo único con una cifra en juego; se corta
+        la dirección de la tienda.
+      segmentos:
+      - fin: 00:08:37
+        inicio: 00:08:10
+    razon: Entra con 'Este es para Jota', 4 segundos antes de 'Le voy a dar la copa
+      que me regaló Jota Cuña'. Sigue con 'Déjame bien jeque' y termina en '¿Lo quito?
+      ¿15 mil?' y la reacción 'Ah, su madre'. Corta antes de la promo de dirección
+      de 08:43.
+  razon_descarte: sin contexto
+  tipo: descarte_manual

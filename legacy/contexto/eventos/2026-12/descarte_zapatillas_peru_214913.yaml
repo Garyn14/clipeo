@@ -1,0 +1,39 @@
+evento:
+  aprendizaje: Score 4 pero editor descartó — Sin contexo, no considerar para entrenamiento
+  clip_descartado:
+    linea1: El tío Fritz exige a su jefe
+    linea2: de tienda limpiar y vende a 89
+    score: 4
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 41
+    fin: 00:11:38
+    gancho: Por eso cuando llega un jefe que dice 'brother, yo no puedo hacer eso'...
+    inicio: 00:10:57
+    momento_enfasis_seg: 2
+    pico_original:
+      confianza: 0.75
+      en_juego: si un jefe de tienda debe limpiar o esperar al personal de limpieza
+      razon: Fritz le explica a su jefe de tienda que 'acá todos somos todoterreno'.
+        Si cae un helado y la señora de limpieza llega al mediodía, el jefe también
+        limpia. Exigencia concreta jefe–trabajador, con el jefe de tienda como personaje
+        conocido.
+      timestamp: 00:10:59
+      tipo: jefe_y_trabajadores
+    plan_edicion:
+      estructura: lineal
+      por_que: Arranca con la pregunta incómoda del jefe de tienda sobre el helado
+        derramado y el personal de limpieza, y cierra con el precio de 89 soles.
+      segmentos:
+      - fin: 00:11:38
+        inicio: 00:11:13
+      - fin: 00:11:58
+        inicio: 00:11:42
+    razon: Arranca cuando Fritz se declara todoterreno y el jefe responde 'yo no puedo
+      hacer eso'. Sigue con el caso del helado derramado y la señora de limpieza que
+      entra al mediodía. Cierra en la pregunta '¿tengo que darle solución?' y 'por
+      más que sea jefe de tienda'.
+  razon_descarte: Sin contexo, no considerar para entrenamiento
+  tipo: descarte_manual

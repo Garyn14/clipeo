@@ -1,0 +1,36 @@
+evento:
+  aprendizaje: Score 8 pero editor descartó — repetido de otro video
+  clip_descartado:
+    linea1: El tío Fritz ofrece a emprendedores
+    linea2: Predator de 259 a 129 mayorista 💰
+    score: 8
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 41
+    fin: 00:01:30
+    gancho: ¿El mes pasado llegaste? ¿Entonces cómo te estás ayudando?
+    inicio: 00:01:13
+    momento_enfasis_seg: 2
+    pico_original:
+      confianza: 0.5
+      en_juego: una persona a la que Fritz parece interrogar sobre su situación económica
+        y cómo se mantiene
+      razon: Fritz le pregunta a alguien si llegó el mes pasado y cómo se está ayudando.
+        Puede ser una conversación de apoyo a una persona con necesidad, pero el contexto
+        es ambiguo.
+      timestamp: 00:00:33
+      tipo: generosidad_con_humilde
+    plan_edicion:
+      estructura: lineal
+      por_que: Arranca en la oferta concreta para emprendedores con precio retail
+        259 vs mayorista 129; se corta la presentación y el saludo.
+      segmentos:
+      - fin: 00:01:30
+        inicio: 00:01:13
+    razon: Arranca 2s antes de la primera pregunta de Fritz ('¿el mes pasado llegaste?').
+      Cierra cuando termina la presentación y la invitación a pasar ('Vení para cuí'),
+      antes de que cambie al tema de los emprendedores.
+  razon_descarte: repetido de otro video
+  tipo: descarte_manual

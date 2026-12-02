@@ -1,0 +1,38 @@
+evento:
+  aprendizaje: Score 4 pero editor descartó — repetido de otra sesión
+  clip_descartado:
+    linea1: El tío Fritz promete a el jeque
+    linea2: una Amiri si gana a J.Joy 🥊
+    score: 4
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 33
+    fin: 00:21:35
+    gancho: Sobrino, escúchame, si ganas esa pelea te traigo una Amiri o una Gucci
+      en tu talla
+    inicio: 00:20:56
+    momento_enfasis_seg: 0
+    pico_original:
+      confianza: 0.75
+      en_juego: una Amiri o Gucci como premio si el jeque gana la pelea contra J.Joy
+      razon: Fritz promete a 'el jeque' una Amiri o una Gucci en su talla si gana
+        su pelea contra J.Joy, y recalca que es 'buen tipo, de corazón grande, nada
+        dice perfecto'. Hay un premio de lujo, un rival con nombre y un evento el
+        sábado.
+      timestamp: 00:20:56
+      tipo: rivalidad_y_apuestas
+    plan_edicion:
+      estructura: lineal
+      por_que: 'Promesa al sobrino, el jeque: si gana la pelea contra J.Joy le trae
+        una prenda de Miami; hay algo en juego y un gesto con alguien.'
+      segmentos:
+      - fin: 00:21:35
+        inicio: 00:20:56
+    razon: Arranca 2s antes de la promesa del premio ('si ganas esa pelea, te traigo
+      una Amiri o una Gucci en tu talla'). Incluye las preguntas de cuándo es la pelea
+      y contra quién (J.Joy). Cierra con el 'te quiero mucho' y la frase del sábado.
+      Se deja fuera el saludo previo al jeque.
+  razon_descarte: repetido de otra sesión
+  tipo: descarte_manual

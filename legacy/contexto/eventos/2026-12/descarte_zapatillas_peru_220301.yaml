@@ -1,0 +1,30 @@
+evento:
+  aprendizaje: Score 3 pero editor descartó — no clipeable
+  clip_descartado:
+    linea1: El tío Fritz da una mala noticia
+    linea2: 'a su hermano: está enfermo 😮'
+    score: 3
+  fecha: '2026-12-01'
+  nicho: zapatillas_peru
+  rango:
+    conservar: true
+    duracion_segundos: 32
+    fin: 00:30:05
+    gancho: Te tengo una buena y una mala noticia.
+    inicio: 00:29:33
+    momento_enfasis_seg: 16
+    pico_original:
+      confianza: 0.55
+      en_juego: qué noticia mala y qué noticia buena tiene el interlocutor
+      razon: 'Giro de gancho con ''una buena y una mala noticia'': la mala es que
+        está enfermo. Queda abierto.'
+      timestamp: 00:29:49
+      tipo: relaciones_y_emocion
+    razon: Entra en 'El Pepo se escuchó que íbamos a comer ceviche', que presenta
+      al interlocutor y el saludo. Incluye 'Te tengo una buena y una mala noticia',
+      'Primero la mala' y la remate 'La mala, que estoy enfermo'. Se extendió hacia
+      atrás para llegar a los 30 segundos mínimos, lo que quita margen al gancho.
+      El fin es estimado porque la transcripción termina en 29:58, y la buena noticia
+      puede estar fuera del rango.
+  razon_descarte: no clipeable
+  tipo: descarte_manual
