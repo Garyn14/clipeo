@@ -58,4 +58,4 @@ def test_umbral_del_juez_del_nicho_real_llega_a_la_config():
     from pathlib import Path
     contexto = Path(__file__).resolve().parents[1] / "contexto"
     config = ContextLoader(contexto_dir=str(contexto)).load_nicho("zapatillas_peru")
-    assert config["juez"].get("umbral_fuerza") == 3
+    assert config["juez"].get("umbral_fuerza") == 4   # CLIP-96: subió de 3 a 4
