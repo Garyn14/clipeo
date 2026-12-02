@@ -18,13 +18,14 @@ import subprocess
 import sys
 import threading
 import traceback
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from app.paths import PROJECT_ROOT, STREAM_DATA
 from captura import directos, tipos_directo
 
 INTERVALO_S = int(os.environ.get("DIRECTOS_INTERVALO_S", "600"))
+PAUSA_MAX_H = float(os.environ.get("DIRECTOS_PAUSA_MAX_H", "12"))   # CLIP-92
 LOG_DIR = PROJECT_ROOT / "backend" / "runs_logs" / "directos"
 
 _hilo: threading.Thread | None = None
@@ -73,11 +74,30 @@ def revisar_cuenta(nicho: str, cuenta: dict) -> str:
         return f"@{usuario}: {e}"
     en_vivo = tipo.en_vivo(usuario)
     detalle = {True: "en vivo", False: "no está en vivo", None: "no concluyente (bloqueo o error)"}[en_vivo]
+    pausa = _pausa_vigente(nicho, plataforma, usuario, en_vivo)
+    if pausa:
+        detalle += " · detenida por ti: se retoma cuando termine este live"
     directos.anotar_chequeo(STREAM_DATA, nicho, plataforma, usuario, en_vivo, detalle)
-    if en_vivo is True:
+    if en_vivo is True and not pausa:
         pid = lanzar_grabador(nicho, cuenta)
         return f"@{usuario}: en vivo, grabando (pid {pid})"
     return f"@{usuario}: {detalle}"
+
+
+def _pausa_vigente(nicho: str, plataforma: str, usuario: str, en_vivo: bool | None) -> bool:
+    """CLIP-92: tras "Detener", la cuenta no se vuelve a grabar hasta que su live termine (un chequeo dice "no en
+    vivo") o pase el tope de PAUSA_MAX_H horas (por si nunca se puede confirmar que terminó)."""
+    desde = directos.pausas(STREAM_DATA).get(directos.clave_cuenta(nicho, plataforma, usuario))
+    if not desde:
+        return False
+    try:
+        vencida = datetime.now() - datetime.fromisoformat(desde) > timedelta(hours=PAUSA_MAX_H)
+    except ValueError:
+        vencida = True
+    if vencida or en_vivo is False:
+        directos.quitar_pausa(STREAM_DATA, nicho, plataforma, usuario)
+        return False
+    return True
 
 
 def detener_captura(carpeta: str) -> None:
@@ -85,6 +105,9 @@ def detener_captura(carpeta: str) -> None:
     if not carpeta.startswith(directos.PREFIJO) or not (ruta / directos.ARCHIVO_ESTADO).exists():
         raise tipos_directo.DirectoError("Captura desconocida")
     (ruta / "detener.flag").write_text(datetime.now().isoformat(timespec="seconds"), encoding="utf-8")
+    estado = directos.leer_json(ruta / directos.ARCHIVO_ESTADO) or {}
+    if estado.get("nicho") and estado.get("usuario"):   # CLIP-92: no volver a grabar este mismo live
+        directos.pausar(STREAM_DATA, estado["nicho"], estado.get("plataforma", "tiktok"), estado["usuario"])
 
 
 def tick() -> str:

@@ -22,9 +22,11 @@ CAPTURAS_POR_CLIENTE = 8
 
 def _cliente(nicho: str, chequeos: dict) -> dict:
     cuentas = []
+    pausas = directos.pausas(STREAM_DATA)
     for c in directos.leer(nicho)["cuentas"]:
         clave = directos.clave_cuenta(nicho, c["plataforma"], c["usuario"])
-        cuentas.append({**c, "chequeo": chequeos.get(clave), "grabando": vigilante.activa(nicho, c)})
+        cuentas.append({**c, "chequeo": chequeos.get(clave), "grabando": vigilante.activa(nicho, c),
+                        "detenida_desde": pausas.get(clave)})   # CLIP-92
     capturas = directos.capturas(STREAM_DATA, nicho)[:CAPTURAS_POR_CLIENTE]
     for cap in capturas:
         marcas = vigilante.procesados(cap["carpeta"])   # CLIP-89: sesión del pipeline de cada trozo
@@ -108,6 +110,7 @@ def grabar(nicho: str, plataforma: str, usuario: str):
         tipos_directo.obtener(plataforma)
     except tipos_directo.DirectoError as e:
         raise _error(e)
+    directos.quitar_pausa(STREAM_DATA, nicho, plataforma, usuario)   # CLIP-92: el operador decide grabar de nuevo
     return {"pid": vigilante.lanzar_grabador(nicho, cuenta, verificar=False)}
 
 

@@ -643,6 +643,8 @@ export interface CuentaDirecto {
   procesar: boolean;
   chequeo: ChequeoDirecto | null;
   grabando: CapturaDirecto | null;
+  /** CLIP-92: el operador detuvo la grabación; no se regraba hasta que termine ese live */
+  detenida_desde?: string | null;
 }
 
 export interface ClienteDirectos {
