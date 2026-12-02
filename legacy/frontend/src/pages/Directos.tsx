@@ -221,6 +221,13 @@ function Cliente({
 
 function EstadoCuenta({ cuenta }: { cuenta: CuentaDirecto }) {
   if (cuenta.grabando) return <span className="pill pill-vivo">grabando · {duracion(cuenta.grabando.inicio)}</span>;
+  if (cuenta.detenida_desde)
+    return (
+      <span className="dv-estado" title="Detuviste la grabación: no se vuelve a grabar hasta que termine este live (máx. 12 h). «Grabar ahora» la retoma.">
+        <span className="pill pill-muted">detenida por ti</span>{" "}
+        <span className="hint">se retoma cuando termine este live</span>
+      </span>
+    );
   const ch = cuenta.chequeo;
   if (!ch) return <span className="hint">sin revisar todavía</span>;
   const texto = ch.en_vivo === true ? "en vivo" : ch.en_vivo === false ? "no en vivo" : "no concluyente";

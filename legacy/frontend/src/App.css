@@ -1537,3 +1537,24 @@ a.btn {
 .pub-hora.activa:hover:not(:disabled) {
   background: var(--primary-hover);
 }
+
+/* ── CLIP-82: aviso de momento repetido en la revisión ── */
+
+.aviso-repetido {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0 0 0.7rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--warning-border);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.aviso-repetido strong {
+  color: var(--warning);
+  font-weight: 600;
+}

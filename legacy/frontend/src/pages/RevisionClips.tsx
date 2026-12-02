@@ -176,6 +176,21 @@ function ClipCard({
         </div>
       )}
 
+      {(clip.parecidos?.length ?? 0) > 0 && (
+        <div className="aviso-repetido" title="Parecido a un clip ya aprobado del mismo cliente: publicar dos veces el mismo momento hunde el alcance">
+          <strong>Momento repetido</strong>
+          {clip.parecidos!.map((p) => (
+            <div key={`${p.session_id}/${p.clip_id}`}>
+              Parecido a{" "}
+              <Link to={`/sesiones/${p.session_id}/revision`}>«{p.titulo}»</Link>{" "}
+              <span className="hint">
+                (aprobado el {new Date(p.fecha).toLocaleDateString("es-PE")} · {Math.round(p.similitud * 100)} %)
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {clip.tiene_video && (
         <video controls preload="metadata" src={api.clipVideoUrl(sessionId, clip.clip_id)} />
       )}

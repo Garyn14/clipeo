@@ -185,3 +185,25 @@ def anotar_chequeo(stream_data: Path, nicho: str, plataforma: str, usuario: str,
     datos[clave_cuenta(nicho, plataforma, usuario)] = {
         "ts": datetime.now().isoformat(timespec="seconds"), "en_vivo": resultado, "detalle": detalle}
     escribir_json(stream_data / ARCHIVO_CHEQUEOS, datos)
+
+
+# ── CLIP-92: pausa tras "Detener" (no volver a grabar el mismo live) ─────────
+
+ARCHIVO_PAUSAS = "_directos_pausas.json"
+
+
+def pausas(stream_data: Path) -> dict:
+    """{clave_cuenta: iso del momento en que el operador detuvo la grabación}."""
+    return leer_json(stream_data / ARCHIVO_PAUSAS) or {}
+
+
+def pausar(stream_data: Path, nicho: str, plataforma: str, usuario: str, momento: datetime | None = None) -> None:
+    datos = pausas(stream_data)
+    datos[clave_cuenta(nicho, plataforma, usuario)] = (momento or datetime.now()).isoformat(timespec="seconds")
+    escribir_json(stream_data / ARCHIVO_PAUSAS, datos)
+
+
+def quitar_pausa(stream_data: Path, nicho: str, plataforma: str, usuario: str) -> None:
+    datos = pausas(stream_data)
+    if datos.pop(clave_cuenta(nicho, plataforma, usuario), None) is not None:
+        escribir_json(stream_data / ARCHIVO_PAUSAS, datos)

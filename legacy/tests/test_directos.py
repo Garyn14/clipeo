@@ -343,3 +343,57 @@ def test_tiktok_relee_la_url_de_colab_en_cada_consulta(monkeypatch):
     monkeypatch.setattr(tiktok_capture, "verificar_live_activo", lambda url: vistos.append(os.environ["COLAB_TRANSCRIBE_URL"]) or True)
     assert tipos_directo.obtener("tiktok").en_vivo("fritz") is True
     assert vistos == ["https://tunel-nuevo.example"]
+
+
+# ── CLIP-92: tras "Detener", no volver a grabar el mismo live ──
+
+def _captura_activa_de(vigilante, usuario="fritzsport"):
+    carpeta = directos.nombre_captura("zapatillas_peru", usuario)
+    directos.escribir_json(vigilante.STREAM_DATA / carpeta / directos.ARCHIVO_ESTADO, {
+        "nicho": "zapatillas_peru", "plataforma": "tiktok", "usuario": usuario, "estado": "grabando",
+        "pid": 1, "inicio": "2026-12-02T10:00:00", "trozos": []})
+    return carpeta
+
+
+def test_detener_pausa_la_cuenta_hasta_que_termine_el_live(vig, monkeypatch):
+    vigilante, lanzados = vig
+    directos.agregar("zapatillas_peru", "tiktok", "fritzsport")
+    vigilante.detener_captura(_captura_activa_de(vigilante))
+    assert "zapatillas_peru/tiktok/fritzsport" in directos.pausas(vigilante.STREAM_DATA)
+    monkeypatch.setattr(vigilante, "_vivo", lambda pid, inicio: False)      # el grabador ya cerró
+
+    respuestas = iter([True, None, False, True])
+    monkeypatch.setattr(tipos_directo.obtener("tiktok"), "en_vivo", lambda u: next(respuestas))
+    assert "detenida por ti" in vigilante.revisar_cuenta("zapatillas_peru", directos.leer("zapatillas_peru")["cuentas"][0])
+    assert "detenida por ti" in vigilante.revisar_cuenta("zapatillas_peru", directos.leer("zapatillas_peru")["cuentas"][0])
+    assert lanzados == []                                                   # sigue en vivo / no concluyente: no graba
+    vigilante.revisar_cuenta("zapatillas_peru", directos.leer("zapatillas_peru")["cuentas"][0])   # terminó
+    assert directos.pausas(vigilante.STREAM_DATA) == {}
+    vigilante.revisar_cuenta("zapatillas_peru", directos.leer("zapatillas_peru")["cuentas"][0])   # live nuevo
+    assert lanzados == [("zapatillas_peru", "fritzsport", False)]
+
+
+def test_la_pausa_vence_sola(vig, monkeypatch):
+    vigilante, lanzados = vig
+    directos.agregar("zapatillas_peru", "tiktok", "fritzsport")
+    from datetime import datetime, timedelta
+    directos.pausar(vigilante.STREAM_DATA, "zapatillas_peru", "tiktok", "fritzsport",
+                    momento=datetime.now() - timedelta(hours=vigilante.PAUSA_MAX_H + 1))
+    monkeypatch.setattr(tipos_directo.obtener("tiktok"), "en_vivo", lambda u: True)
+    vigilante.revisar_cuenta("zapatillas_peru", directos.leer("zapatillas_peru")["cuentas"][0])
+    assert lanzados == [("zapatillas_peru", "fritzsport", False)]
+
+
+def test_grabar_ahora_quita_la_pausa_y_la_api_la_muestra(vig, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.routers import directos as router
+    vigilante, lanzados = vig
+    monkeypatch.setattr(router, "STREAM_DATA", vigilante.STREAM_DATA)
+    directos.agregar("zapatillas_peru", "tiktok", "fritzsport")
+    directos.pausar(vigilante.STREAM_DATA, "zapatillas_peru", "tiktok", "fritzsport")
+    c = TestClient(app)
+    cuenta = next(x for x in c.get("/directos").json()["clientes"] if x["nicho"] == "zapatillas_peru")["cuentas"][0]
+    assert cuenta["detenida_desde"]
+    assert c.post("/directos/zapatillas_peru/cuentas/tiktok/fritzsport/grabar").status_code == 200
+    assert directos.pausas(vigilante.STREAM_DATA) == {} and lanzados
