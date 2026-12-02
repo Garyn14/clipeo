@@ -30,7 +30,25 @@ def get_clips(session_id: str):
     session_dir = STREAM_DATA / session_id
     if not session_dir.exists():
         raise HTTPException(404, "Sesión no encontrada")
-    return clip_index.list_clips(session_dir)
+    clips = clip_index.list_clips(session_dir)
+    parecidos = _parecidos(session_dir)
+    for c in clips:
+        c["parecidos"] = parecidos.get(c["clip_id"], [])
+    return clips
+
+
+def _parecidos(session_dir) -> dict:
+    """CLIP-82: clips de esta sesión que repiten un momento ya aprobado del mismo cliente (solo un aviso)."""
+    import json
+    import traceback
+
+    from investigacion import repetidos
+    try:
+        nicho = json.loads((session_dir / "pipeline_estado.json").read_text(encoding="utf-8")).get("config")
+        return repetidos.parecidos(nicho, session_dir, STREAM_DATA) if nicho else {}
+    except Exception:  # noqa: BLE001 — el aviso nunca debe romper la revisión
+        traceback.print_exc()
+        return {}
 
 
 @router.get("/{clip_id}/video")

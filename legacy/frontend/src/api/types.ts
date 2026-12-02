@@ -241,8 +241,19 @@ export interface JuezClip {
   por_que: string | null;
 }
 
+// CLIP-82: clip ya aprobado del mismo cliente que repite este momento
+export interface ClipParecido {
+  session_id: string;
+  clip_id: string;
+  titulo: string;
+  fecha: string;
+  similitud: number;
+}
+
 export interface ClipView {
   clip_id: string;
+  /** CLIP-82: aprobados parecidos (solo aviso) */
+  parecidos?: ClipParecido[];
   score: number;
   texto_linea1: string;
   texto_linea2: string;
