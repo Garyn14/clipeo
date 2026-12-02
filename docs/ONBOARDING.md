@@ -48,6 +48,17 @@ Total del agente para el cliente 2: **unas 2–3 horas**, la mayor parte esperan
 - **Colab:** la cuenta principal puede quedar sin GPU; pasar a la de respaldo sin preguntar.
 - **El sistema ya era multi-cliente:** no hizo falta código; el alta es configuración + investigación.
 
+## Lecciones del cliente 3 (Tío Yolu, CLIP-98, 2026-12-02)
+
+- **Los handles de TikTok cambian** (@emprendeyolu → @emprende.con.yolu) y yt-dlp a veces no puede leer una cuenta
+  ("Unable to extract secondary user ID"): completar con una medición anterior si existe (aquí, la de octubre dentro
+  de `zapatillas_peru`) y no frenar el alta.
+- **La búsqueda web casi no sirve para personajes de TikTok**; buscar por el nombre real y el de la tienda.
+- **Canal propio por YouTube:** buscar "<personaje> en vivo" con yt-dlp y quedarse con el canal de videos largos.
+- **Un cliente que antes era rival dentro de otro** (Yolu en el universo de Fritz): "cada uno lo suyo"; la entidad
+  del otro queda solo para reconocerlo cuando aparece.
+- **Menores en el universo** (Matiwasi): regla explícita en el copy y en la memoria.
+
 ## Qué automatizar para el cliente 3 (prioridad)
 
 1. **Un comando de alta** que cree el esqueleto: nicho (copiado de una plantilla), entidad, `fuentes.yaml`,

@@ -6,6 +6,8 @@ entidad:
   plataformas: ["TikTok", "Facebook"]
   handles:
     tiktok: "@emprende.con.yolu"
+    tiktok_tienda: "@yolu.1"          # Yolu.Originals (2026-12-02)
+  actualizado: "2026-12-02"           # búsqueda web: sin noticias nuevas en prensa desde mayo 2026 (Farfán)
 
 lore:
   descripcion: |

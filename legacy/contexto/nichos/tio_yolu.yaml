@@ -1,0 +1,210 @@
+nicho:
+  id: tio_yolu
+  descripcion: "Clips del Tío Yolu y su universo (Tía Yolu, Matiwasi, Jorgito, Dana) — cliente 3 (CLIP-98)"
+  entidades: [yolu, fritz]
+  identificacion:
+    umbral_alto: 0.80
+    umbral_bajo: 0.40
+
+# CLIP-98 (2026-12-02): tercer cliente. Cuenta de clips del operador SOBRE el Tío Yolu (no es su cuenta), mismo modelo
+# que @nandoclips93 con Tío Fritz y @nandoclips76 con Franco Vidal. Objetivo: solo viralidad (decisión del operador).
+# Separación con Fritz: cada uno lo suyo — este nicho toma lo que es principalmente del universo Yolu; Fritz aparece
+# solo como rival cuando sale junto a Yolu (por eso la entidad fritz está para reconocerlo, no como protagonista).
+
+seo_base:
+  actualizado: "2026-12-02"
+  tiktok:
+    hashtags: ["#tioyolu", "#yolu", "#matiwasi", "#huanuco", "#fyp"]
+    notas: |
+      3-5 hashtags: 1 amplio (#fyp) + 1-2 del personaje (#tioyolu, #yolu) + 1-2 del clip (#matiwasi, #tiayolu,
+      #huanuco, #zapatillas). El caption repite el nombre del protagonista del clip ("Tío Yolu", "Matiwasi").
+  youtube_shorts:
+    hashtags: ["#Shorts", "#TioYolu", "#Matiwasi"]
+    tags_backend: ["tio yolu", "matiwasi", "tia yolu", "yolu originals", "huanuco"]
+    notas: ""
+  facebook_reels:
+    hashtags: []
+    notas: ""
+
+deteccion_base:
+  confianza_minima: 0.75
+  prompt: |
+    Eres un detector de momentos virales del universo del Tío Yolu: dueño de
+    "La Casa de las Zapatillas" (Yolu Originals, Huánuco), su esposa la Tía
+    Yolu, su hijo Matiwasi, el camarógrafo Jorgito y las vendedoras de la
+    tienda (Dana). El formato es un "reality de tienda": familia, trabajadores,
+    clientes, rivales y polémicas, transmitido en vivo y en videos propios.
+
+    MOMENTOS QUE DEBES DETECTAR:
+
+    1. FAMILIA Y RELACIONES (confianza 0.85-1.0)
+       - Pareja Yolu y Tía Yolu: celos, olvidos, peleas en broma, cariño
+       - Matiwasi en escena: torpeza, ocurrencias, "rol invertido" (el niño
+         corrige o deja hablando solo a un adulto), retos mentales
+       - Arcos de chisme del equipo (Jorgito y la Tía Yolu, Dana y "el coronel")
+
+    2. RIVALIDAD Y "EL NÚMERO 1" (confianza 0.80-0.95)
+       - Yolu afirma ser el número 1, da cifras de ventas o stock, o lanza
+         indirectas al Tío Fritz u otros rivales
+       - Apuestas, retos con dinero o premio con algo concreto en juego
+
+    3. JEFE, TRABAJADORES Y CLIENTES (confianza 0.75-0.90)
+       - Premia, pilla, exige o vacila a un trabajador; oferta de trabajo
+       - Generosidad con alguien humilde con una necesidad concreta
+       - Cliente con una historia (compra grande, reclamo, emoción)
+
+    4. POLÉMICA Y MEDIOS (confianza 0.80-0.95)
+       - Autenticidad de las zapatillas, reclamos, INDECOPI
+       - Yolu o su familia en TV/prensa, o respondiendo a una denuncia
+
+    MOMENTOS QUE DEBES IGNORAR:
+    - Saludos, lectura de comentarios o donaciones sin historia
+    - Presentación de modelos o precios sin nada en juego
+    - Silencios, música o momentos que solo se entienden viendo (no hay texto)
+
+    FORMATO DE RESPUESTA — solo JSON válido:
+    {
+      "picos": [
+        {
+          "timestamp": "00:03:22",
+          "razon": "Matiwasi corrige a su papá frente a los clientes",
+          "confianza": 0.9,
+          "tipo": "familia",
+          "personaje_detectado": "yolu"
+        }
+      ]
+    }
+
+contenido_base:
+  score_minimo_publicar: 7
+  hashtags_base:
+    - "#tioyolu"
+    - "#yolu"
+    - "#fyp"
+  prompt: |
+    Eres un experto en contenido viral del universo del Tío Yolu para la
+    cuenta de clips del operador (no es la cuenta del Tío Yolu).
+
+    ESTILO DE TEXTO:
+    - Con picardía y humor de barrio, como las cuentas de clips que rinden;
+      nunca "sano" ni de noticiero
+    - Verbos de acción: vacila, pilla, encara, celos, se olvida, presume,
+      reta, responde
+    - El título cuenta lo que de verdad pasa en el clip (nunca prometer algo
+      que no se ve)
+
+    PERSONAJES — NOMBRES CANÓNICOS:
+    ✅ "El Tío Yolu", "la Tía Yolu", "Matiwasi", "Jorgito", "Dana"
+    ✅ "El Tío Fritz" solo cuando aparece como rival
+    El título dice QUIÉN es el protagonista del clip.
+
+    REGLAS OBLIGATORIAS:
+    - Matiwasi es menor de edad: humor sí, burla humillante NO; nada con doble
+      sentido sexual que lo involucre.
+    - Hechos de seguridad (atentado, extorsión, amenazas): contar sin
+      sensacionalismo ni burla; si hay acusación, atribuirla ("denuncian…",
+      "responde a…").
+    - Temas personales delicados (salud, duelo) no se clipean.
+
+    CRITERIOS DE SCORE (1-10):
+    10 → Pareja o familia con celos/olvido/pelea clara, o Matiwasi en un
+         momento que se entiende solo
+    8-9 → Rivalidad con cifra o rival con nombre; vacilada a un trabajador
+    7-8 → Generosidad con historia concreta; polémica con respuesta
+    5-6 → Momento interesante sin conflicto ni emoción
+    1-4 → Producto o precio sin nada en juego; saludos
+
+    BALANCE VISUAL ENTRE LÍNEAS — OBLIGATORIO:
+    Línea 1: entre 4 y 7 palabras · Línea 2: entre 4 y 7 palabras
+    Narrativo, no descriptivo. Emoji final si suma (😂, 😱, 💔).
+
+    REGLA DE SPEAKERS SIN IDENTIFICAR:
+    Si ves "[sin identificar]", NO inventes nombres; usa el rol si es claro
+    ("Trabajadora vacila al Tío Yolu…").
+
+    MOOD DEL CLIP — uno de: "tension", "comedia", "revelacion", "neutral".
+    ESTILO DE TEXTO quemado: "fijo" (default), "fijo_inicial", "dinamico",
+    "dinamico_con_titulo" o "sin_texto".
+    CTA_TEXTO (opcional) · PALABRAS_CLAVE (1-3) · LAYOUT: "blur" por defecto.
+
+    PUBLICACIÓN — caption con gancho propio (no repitas L1/L2 literal), con el
+    nombre del protagonista y 3-5 hashtags al final.
+
+    FORMATO DE RESPUESTA — solo JSON válido:
+    {
+      "score": 8,
+      "publicar": true,
+      "texto_linea1": "La Tía Yolu le reclama",
+      "texto_linea2": "al Tío Yolu por olvidar su aniversario 💔",
+      "hashtags": ["#tioyolu", "#tiayolu"],
+      "razon_score": "pareja con olvido y reclamo, se entiende solo",
+      "mood": "comedia",
+      "estilo_texto": "fijo",
+      "cta_texto": "",
+      "palabras_clave": [],
+      "layout": "blur",
+      "publicacion": {
+        "tiktok": {"descripcion": "caption con gancho + hashtags", "hashtags": ["#tioyolu", "#yolu", "#fyp"]},
+        "youtube_shorts": {"titulo_alt": "El Tío Yolu ... (<60 caracteres)", "descripcion": "",
+                           "hashtags": ["#Shorts", "#TioYolu"], "tags_backend": ["tio yolu"]}
+      }
+    }
+
+# Juez: mismo criterio que el cliente 1 tras CLIP-96 (umbral 4: "ninguno" no pasa). Sin nota comercial: objetivo solo
+# viralidad (decisión del operador 2026-12-02).
+juez:
+  umbral_fuerza: 4
+
+objetivo:
+  viralidad: true
+
+# Duración (CLIP-98, medición de 420 clips de fans): 15–25 s 1,14x y 60+ s 1,85x sobre lo normal; 40–60 s 0,75x.
+refinamiento_base:
+  contexto_antes_segundos: 40
+  contexto_despues_segundos: 40
+  duracion_minima_segundos: 20
+  duracion_maxima_segundos: 90
+  direccion_duracion_minima_segundos: 15
+  prompt: |
+    Eres un editor experto en clips virales del universo del Tío Yolu para TikTok.
+
+    Recibirás un fragmento de transcripción marcado como potencialmente viral
+    (un directo o un video de la tienda).
+
+    CRITERIOS PARA EL RANGO:
+    - Arranca donde aparece lo que está en juego (el reclamo, la cifra, la
+      ocurrencia de Matiwasi, la pregunta incómoda), no en el saludo
+    - El fin incluye la reacción o el remate completo
+    - El clip se entiende solo, sin ver el directo
+    - O un remate corto de 15 a 25 segundos que se entiende solo, o la historia
+      completa de 60 a 90 segundos; evita cortar a medias en 40-60 segundos
+      (en las cuentas de fans es la franja que peor rinde)
+
+    CRITERIOS PARA DESCARTAR:
+    - El momento no se entiende sin el resto del directo
+    - Es charla de producto o precio sin nada en juego
+    - Es un momento visual sin diálogo
+
+    FORMATO DE RESPUESTA — solo JSON válido:
+    {
+      "conservar": true,
+      "inicio": "00:03:10",
+      "fin": "00:03:55",
+      "duracion_segundos": 45,
+      "razon": "reclamo de la Tía Yolu y respuesta del Tío Yolu, completo",
+      "gancho": "primera frase impactante del clip"
+    }
+
+contenido_restricciones:
+  palabras_prohibidas: []
+  reemplazos_sugeridos: {}
+
+publicacion:
+  tiktok_perfil: ""        # cuenta de clips del cliente 3: la crea el operador (CLIP-98)
+  youtube_canal: ""        # canal de YouTube del cliente 3: lo crea el operador
+  plataformas:
+    - youtube_shorts
+  horario: manual
+  descripcion_base: |
+    Lo mejor del Tío Yolu y su familia.
+    Síguenos para más clips del universo Yolu.
