@@ -4,8 +4,10 @@ fechas fijas.
 
 En cada revisión, por cuenta:
   1. slot = último horario que ya pasó (puede ser el de las 20:00 de ayer).
-  2. Ese slot está vigente hasta el siguiente horario o hasta el inicio del silencio
-     nocturno, lo que llegue antes. Fuera de esa ventana no se hace nada: los horarios
+  2. Ese slot está vigente hasta el siguiente horario o hasta la primera hora de noche
+     (22:00–07:59) que no esté marcada, lo que llegue antes: de día un horario atrasado
+     se cubre más tarde; de noche solo se publica en las horas marcadas (CLIP-100: las
+     24 horas son elegibles). Fuera de esa ventana no se hace nada: los horarios
      perdidos (PC apagada) no se recuperan, la cola solo se corre.
   3. Si el slot ya está ocupado por una publicación → nada.
   4. Si no pasaron SEPARACION_MINIMA desde la revisión del último envío → esperar (si la
@@ -20,7 +22,8 @@ from zoneinfo import ZoneInfo
 ZONA = ZoneInfo("America/Lima")
 
 HORARIOS_DEFAULT = "8,12,16,20"
-SILENCIO_DESDE_HORA = 22            # de 22:00 hasta el primer horario del día no se envía
+NOCHE_DESDE_HORA = 22               # de noche (22:00–07:59) solo se envía en horas marcadas:
+NOCHE_HASTA_HORA = 8                # un horario atrasado no se arrastra a la madrugada
 SEPARACION_MINIMA = timedelta(hours=2)
 REVISION_CADA_MIN = 10              # el motor revisa alineado al reloj: xx:00, xx:10, xx:20...
 
@@ -46,8 +49,8 @@ def clave_slot(slot: datetime) -> str:
 
 def parsear_horarios(texto: str) -> list[int]:
     horas = sorted({int(h) for h in texto.split(",") if h.strip()})
-    if not horas or any(h < 0 or h >= SILENCIO_DESDE_HORA for h in horas):
-        raise ValueError(f"Horarios inválidos: {texto!r} (horas enteras antes de las {SILENCIO_DESDE_HORA})")
+    if not horas or any(h < 0 or h > 23 for h in horas):
+        raise ValueError(f"Horarios inválidos: {texto!r} (horas enteras de 0 a 23)")
     return horas
 
 
@@ -69,10 +72,19 @@ def proximo_slot(momento: datetime, horas: list[int]) -> datetime:
     return [s for s in _slots_alrededor(momento, horas) if s > momento][0]
 
 
+def es_noche(hora: int) -> bool:
+    return hora >= NOCHE_DESDE_HORA or hora < NOCHE_HASTA_HORA
+
+
 def fin_ventana(slot: datetime, horas: list[int]) -> datetime:
+    """Hasta el siguiente horario o la primera hora de noche no marcada, lo que llegue antes."""
     siguiente = proximo_slot(slot, horas)
-    silencio = slot.replace(hour=SILENCIO_DESDE_HORA)
-    return min(siguiente, silencio)
+    hora = slot + timedelta(hours=1)
+    while hora < siguiente:
+        if es_noche(hora.hour):          # entre dos horarios ninguna hora está marcada
+            return hora
+        hora += timedelta(hours=1)
+    return siguiente
 
 
 def _hhmm(dt: datetime) -> str:
@@ -91,7 +103,7 @@ def decidir(
 
     if momento >= fin_ventana(slot, horas):
         prox = proximo_slot(momento, horas)
-        if momento.hour >= SILENCIO_DESDE_HORA or momento.hour < horas[0]:
+        if es_noche(momento.hour):
             return Decision(False, None, f"horario de silencio — próximo envío a las {_hhmm(prox)}")
         return Decision(False, None, f"el horario de las {_hhmm(slot)} ya pasó sin envío — próximo a las {_hhmm(prox)}")
 

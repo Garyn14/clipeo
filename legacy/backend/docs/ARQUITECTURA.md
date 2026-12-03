@@ -61,7 +61,7 @@ Todo clip **aprobado** en la Revisión entra a la cola de su nicho **en cada pla
 | Archivo | Qué hace |
 |---|---|
 | `db.py` | SQLite `backend/publicacion.db` (gitignored; `PUBLICACION_DB` la cambia). Tablas `cuentas`, `publicaciones`, `eventos`, `revisiones`, `oauth_estados`. |
-| `horarios.py` | Regla pura: slot = último horario pasado (8/12/16/20, Lima); vigente hasta el siguiente o las 22:00; los perdidos no se recuperan; 2 h mínimas entre envíos; un clip por slot. |
+| `horarios.py` | Regla pura: slot = último horario pasado (por defecto 8/12/16/20, Lima; editables las 24 horas, CLIP-100); vigente hasta el siguiente o la primera hora de noche (22:00–07:59) no marcada; los perdidos no se recuperan; 2 h mínimas entre envíos; un clip por slot. |
 | `cola.py` | Estados `en_cola → enviando → en_bandeja` (+ `error`, `sin_confirmar`, `cancelado`); cada cambio es un evento. |
 | `cuentas.py` | Una cuenta por (plataforma, nicho): `conectada` / `pausada` (demasiados borradores pendientes; se reanuda sola a las 24 h) / `requiere_reconexion`. Modo `real` o `simulado`. |
 | `tiktok.py` | Cliente real: init, subida por partes, sondeo de estado, OAuth (URL pegada: el redirect https no puede ser el backend local), renovación del token. |
