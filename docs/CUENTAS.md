@@ -37,6 +37,7 @@ están en `cuentas.local.yaml` → `clientes.<nicho>.google`). Todas las sesione
 |---|---|---|---|
 | Tío Fritz | `zapatillas_peru` | @nandoclips93 (NandoClips 👟) | NandoClips👟 |
 | Franco Vidal | `franco_vidal` | @nandoclips76 (nandoClips 📹) | NandoClips Vidal (@nandoclips76) |
+| Tío Yolu | `tio_yolu` | @nandoclips08 (nandoClips 🔴) | nandoClips 🔴 (@nandoClips-q5q) |
 
 **Al conectar o reconectar TikTok de un cliente, verificar la cuenta antes de aceptar** (nombre e identificador): el
 2026-11-21 la conexión de Franco quedó por error con la cuenta de Fritz porque la autorización se abrió con otra sesión.

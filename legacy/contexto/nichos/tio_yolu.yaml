@@ -200,8 +200,8 @@ contenido_restricciones:
   reemplazos_sugeridos: {}
 
 publicacion:
-  tiktok_perfil: ""        # cuenta de clips del cliente 3: la crea el operador (CLIP-98)
-  youtube_canal: ""        # canal de YouTube del cliente 3: lo crea el operador
+  tiktok_perfil: "@nandoclips08"   # cuenta de clips del cliente 3 (nandoClips), creada por el operador (CLIP-99)
+  youtube_canal: "UCqYVP05rj5ip4jxw5KLbLrA"   # nandoClips (@nandoClips-q5q en YouTube), conectado el 2026-12-02 (CLIP-99)
   plataformas:
     - youtube_shorts
   horario: manual
