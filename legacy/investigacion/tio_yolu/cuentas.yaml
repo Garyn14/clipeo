@@ -5,6 +5,9 @@
 # octubre) y la entidad contexto/entidades/yolu.yaml.
 
 cuentas:
+  # Propia (CLIP-99)
+  - {cuenta: nandoclips08, tipo: propia, universo: yolu}
+
   # Oficiales del universo
   - {cuenta: yolu.1, tipo: oficial, universo: yolu}     # Yolu.Originals (hallada el 2026-12-02)
   - {cuenta: emprende.con.yolu, tipo: oficial, universo: yolu}   # antes @emprendeyolu (handle cambiado)
