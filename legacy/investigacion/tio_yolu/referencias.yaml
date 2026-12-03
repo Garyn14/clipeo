@@ -1,0 +1,114 @@
+# Referencias del nicho tio_yolu — memoria del "cerebro" (CLIP-98, cliente 3).
+# Clips reales de TikTok medidos con yt-dlp el 2026-12-02. outlier = vistas / mediana de la cuenta (cuánto rindió
+# respecto de lo normal para esa cuenta). Fuente: investigacion/tio_yolu/videos.jsonl (616 videos de 11 cuentas:
+# 4 oficiales del universo y 7 de clips de fans; 3 de fans completadas con la medición de octubre de zapatillas_peru).
+# Muestra leída (top 20 / fondo 8, con transcripción en Colab): investigacion/tio_yolu/muestra.jsonl.
+# Pendiente de aprobación del operador.
+
+actualizado: 2026-12-02
+metodo: >
+  616 videos de 11 cuentas del universo Yolu (oficiales: Tía Yolu mediana 550.250 vistas, Matiwasi 141.100,
+  @yolu.1 656, @emprendeyolu 3.104; 7 cuentas de clips de fans, medianas 8.000–86.000). Se compara el top contra el
+  fondo por outlier y se leen las transcripciones de 28 clips. Las cuentas de clips mezclan nichos (hermanos Paleta,
+  Sideral): esos clips no cuentan para este universo.
+
+hallazgos:
+  - id: familia_y_emocion
+    regla: >
+      Lo que más rinde es la familia en un momento verdadero: cariño, ternura, una emoción que se nota ("Mi pequeña
+      es mi reina", 1,6 M, 170x; la Tía Yolu con su sobrino, 914 K, 17x). Los clips con 🥹 en el texto rinden 13x
+      la mediana de su cuenta (n=5). La emoción le gana a la anécdota.
+  - id: matiwasi_es_el_motor
+    regla: >
+      Matiwasi aparece en 124 de 420 clips de fans y su cuenta tiene mediana de 141 K: cantando, con una ocurrencia
+      o vacilando a un adulto rinde (1,4 M, 48x). Es menor de edad: humor sí, burla humillante o doble sentido que
+      lo involucre, NO.
+  - id: humor_y_doble_sentido_sobre_yolu
+    regla: >
+      Los chistes y la picardía sobre el Tío Yolu (el "cachudo", "jabón Popeye") y las canciones exageradas de la
+      Tía Yolu rinden (223 K, 24x; 884 K, 54x). La picardía es sobre los adultos, nunca sobre Matiwasi.
+  - id: duracion
+    regla: >
+      En las cuentas de fans: 15–25 s mediana 1,14x (54 % sobre lo normal) y más de 60 s 1,85x (62 %); 40–60 s es la
+      peor franja (0,75x, 38 %). O un remate corto que se entiende solo, o la historia completa; no el corte a medias.
+  - id: nombrar_al_protagonista
+    regla: >
+      En el universo Yolu el protagonista cambia (Yolu, Tía Yolu, Matiwasi, Jorgito, Dana): el título dice QUIÉN
+      protagoniza el clip, no siempre "el Tío Yolu".
+
+formula_titulo: >
+  [Protagonista] + [acción concreta con picardía] + [con quién / qué está en juego] + emoji (🥹 si es emoción, 😂 si es
+  humor). Ej: "La Tía Yolu le dice a Matiwasi que es su reina 🥹", "Le regalan 100 soles al que haga reír al Tío Yolu".
+
+tipos_que_funcionan:
+  - tipo: familia_y_emocion
+    descripcion: >
+      Tía Yolu, Tío Yolu y Matiwasi en un momento de cariño, orgullo, pelea en broma o emoción que se nota; la pareja
+      (celos, olvidos, reclamos). Rinde más cuando la emoción es real y se entiende sin contexto.
+    ejemplos:
+      - {titulo: "Mi pequeña es mi reina 🥹💔", vistas: 1600000, outlier: 170.3, cuenta: satorugojo.clips}
+      - {titulo: "La Tía Yolu le dice al sobrino que la zapatilla se queda 🥹❤️", vistas: 914500, outlier: 17.2, cuenta: clips_yoluu}
+      - {titulo: "El tío Yolu se olvidó del aniversario de 15 años 🥺", vistas: 1300000, outlier: 13.3, cuenta: yoluclips19}
+      - {titulo: "A YOLU SE LE OLVIDÓ SU ANIVERSARIO PERO ASÍ LO AMA ❤️", vistas: 755400, outlier: 17.6, cuenta: satorugojo.clips}
+  - tipo: matiwasi
+    descripcion: >
+      Matiwasi canta, hace una ocurrencia, corrige o deja hablando solo a un adulto, o aparece en algo de la familia
+      (el gimnasio, la escuela). Menor de edad: humor sí, burla humillante NO.
+    ejemplos:
+      - {titulo: "¿Le gustaría ver a Matiwasi cantar?", vistas: 1400000, outlier: 48.4, cuenta: full_showyolu}
+      - {titulo: "Llega matiwasi del colegio y le hace llorar al tío yolu 💔🤣", vistas: 479900, outlier: 38.2, cuenta: babynathsclips1}
+      - {titulo: "Sinónimo de disciplina 👏 (Matiwasi)", vistas: 187000, outlier: 19.9, cuenta: satorugojo.clips}
+      - {titulo: "El Tío Yolu llama a Matiwasi para ir al gimnasio", vistas: 255300, outlier: 15.7, cuenta: gatitoclips1.0}
+  - tipo: humor_picaro
+    descripcion: >
+      Chistes y doble sentido sobre el Tío Yolu ("cachudo", "jabón Popeye", "torocojo"), canciones exageradas de la
+      Tía Yolu, preguntas absurdas ("¿por qué Yolu se llama Yolu?"). La picardía es sobre los adultos.
+    ejemplos:
+      - {titulo: "La Tía Yolu canta «loco loco de amor» 😂", vistas: 884000, outlier: 54.4, cuenta: gatitoclips1.0}
+      - {titulo: "Al tío Yolu le dicen jabón Popeye xd", vistas: 223200, outlier: 23.8, cuenta: satorugojo.clips}
+      - {titulo: "¿Por qué Yolu se llama Yolu?", vistas: 223400, outlier: 13.8, cuenta: gatitoclips1.0}
+      - {titulo: "Al tío Yolu le dicen torocojo xd", vistas: 139600, outlier: 14.9, cuenta: satorugojo.clips}
+  - tipo: retos_y_premios
+    descripcion: >
+      Reto con dinero o premio concreto y una reacción ("te regalo 100 soles si me haces reír"). Vale si hay alguien
+      intentándolo y una reacción; el anuncio del reto solo no.
+    ejemplos:
+      - {titulo: "Se pasó de frío King Kong: 100 soles si hace reír 😂", vistas: 291000, outlier: 31.0, cuenta: satorugojo.clips}
+  - tipo: clientes_y_tienda
+    descripcion: >
+      Un cliente o una vendedora con gracia o con historia (de qué provincia viene, una compra grande, un reclamo);
+      el arco de Dana ("la mejor vendedora", "el coronel"). No la venta del día a día sin nada en juego.
+    ejemplos:
+      - {titulo: "Señorita de la provincia de Yata en la tienda del Tío Yolu", vistas: 265700, outlier: 16.4, cuenta: gatitoclips1.0}
+      - {titulo: "Deja bien Danita 👀", vistas: 135900, outlier: 14.5, cuenta: satorugojo.clips}
+      - {titulo: "El Tío Yolu y las billeteras: «el DNI blanco es más bonito» xd", vistas: 144300, outlier: 15.4, cuenta: satorugojo.clips}
+  - tipo: evento_fuerte
+    descripcion: >
+      Algo que pasó de verdad (emergencia, accidente, extorsión en vivo). Muy viral pero sensible: se cuenta sin
+      sensacionalismo ni burla, y lo de salud de la familia no se clipea si no hay una historia pública.
+    ejemplos:
+      - {titulo: "🚨 Emergencia: piden ir a la clínica (Familia Yolu)", vistas: 1900000, outlier: 65.6, cuenta: full_showyolu}
+  - tipo: rivalidad_y_numero_1
+    descripcion: >
+      Yolu dice ser el número 1, da cifras de ventas o stock, o lanza indirectas al Tío Fritz. Hipótesis (pocos casos
+      en la muestra); en la cuenta de Fritz la indirecta a Yolu rindió 41,8x.
+    ejemplos:
+      - {titulo: "El tío Fritz manda indirecta a Yolu — La número uno es Dios", vistas: 83200, outlier: 41.8, cuenta: nandoclips93}
+
+lo_que_no_funciona:
+  descripcion: >
+    Monólogos sin historia (Jorgito: "hay que hacer billete", 0,1x), saludos y presentaciones ("no es Kuto, es el
+    tío Yolu", 0,1x), preguntas al público sin respuesta ("¿a dónde me recomiendan ir?", 0,1x), avisos de estafa o de
+    cuentas falsas (0,1x), momentos sueltos que no se entienden ("toma mis cilindros", 0,1x) y repetir un chiste ya
+    gastado (la canción del "cachudo" de Jorgito, 0,1x).
+  ejemplos:
+    - {titulo: "Jorgito: hay que hacer billete", outlier: 0.1, cuenta: gatitoclips1.0}
+    - {titulo: "¿Cómo te llamas? (tarea de inglés)", outlier: 0.1, cuenta: full_showyolu}
+    - {titulo: "Se pasó Jorgito 😂 (canción del cachudo)", outlier: 0.1, cuenta: clips_yoluu}
+    - {titulo: "Ya saben gente: esta cuenta viene engañando", outlier: 0.1, cuenta: clips_yoluu}
+    - {titulo: "¿A dónde me recomiendan ir? (Cusco o Arequipa)", outlier: 0.1, cuenta: yoluclips19}
+
+notas:
+  - Las cuentas de clips mezclan nichos (hermanos Paleta, el Ratón, Sideral); el universo se asigna por el contenido.
+  - "La cuenta oficial de la Tía Yolu (mediana 550 K) es la más vista del universo: lo de la familia es el centro."
+  - "Pendiente: validar con los primeros clips publicados de la cuenta del cliente (todavía no existe)."

@@ -1,0 +1,18 @@
+# Fuentes del cliente Tío Yolu (CLIP-98). Los canales los agrega el operador en el panel
+# (Fuentes → Administrar fuentes). Roles: propio (canal del personaje) · medios (TV/prensa: solo si el título o la
+# descripción mencionan las palabras clave).
+activo: true
+cliente: Tío Yolu
+sobre: yolu
+ventana_inicial_dias: 7
+palabras_clave:
+- tio yolu
+- matiwasi
+- tia yolu
+- yolu originals
+canales:
+- nombre: TIO YOLU
+  plataforma: youtube
+  url: https://www.youtube.com/channel/UC7abcaBMO5VhZzwqcjZilFA
+  rol: propio
+  activo: true
