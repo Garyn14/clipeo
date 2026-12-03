@@ -469,8 +469,8 @@ function NichoPublicacion({ resumen }: { resumen: ResumenNicho }) {
   );
 }
 
-/** CLIP-95: horarios de publicación de esta cuenta (cliente + plataforma). Horas enteras antes de las 22:00. */
-const HORAS_DEL_DIA = Array.from({ length: 22 }, (_, h) => h);
+/** CLIP-95/100: horarios de publicación de esta cuenta (cliente + plataforma). Las 24 horas son elegibles. */
+const HORAS_DEL_DIA = Array.from({ length: 24 }, (_, h) => h);
 
 function EditorHorarios({
   cuentaId,
@@ -517,7 +517,7 @@ function EditorHorarios({
   return (
     <div className="pub-horarios-editor">
       <p className="hint">
-        Elige a qué horas sale un clip (hora de Lima). Entre las 22:00 y el primer horario no se publica.
+        Elige a qué horas sale un clip (hora de Lima). De día, un horario atrasado se cubre hasta el siguiente; de noche (22:00–08:00) solo se publica en las horas marcadas.
       </p>
       <div className="pub-horas" role="group" aria-label="Horas de publicación">
         {HORAS_DEL_DIA.map((h) => (

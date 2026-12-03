@@ -154,8 +154,52 @@ def test_proxima_revision_alineada_al_reloj():
 
 
 def test_horarios_invalidos():
-    with pytest.raises(ValueError):
-        horarios.parsear_horarios("8,23")
+    for malo in ("8,24", "-1,8", "", "8,x"):
+        with pytest.raises(ValueError):
+            horarios.parsear_horarios(malo)
+
+
+# ── CLIP-100: las 24 horas son elegibles ─────────────────────
+
+def test_se_aceptan_las_24_horas():
+    assert horarios.parsear_horarios(",".join(str(h) for h in range(24))) == list(range(24))
+
+
+def test_envia_a_las_22_y_a_las_23_si_estan_marcadas():
+    noche = "8,12,16,20,22,23"
+    d = horarios.decidir(t(9, 22, 0), noche, {horarios.clave_slot(t(9, 20))}, t(9, 20), True)
+    assert d.enviar and d.slot == t(9, 22)
+    d = horarios.decidir(t(9, 23, 0), noche, {horarios.clave_slot(t(9, 22))}, t(9, 21), True)
+    assert d.enviar and d.slot == t(9, 23)
+
+
+def test_de_noche_un_horario_atrasado_no_se_arrastra_a_la_madrugada():
+    assert horarios.decidir(t(9, 23, 50), "8,23", set(), None, True).enviar
+    d = horarios.decidir(t(10, 0, 10), "8,23", set(), None, True)
+    assert not d.enviar and "silencio" in d.motivo and "08:00" in d.motivo
+
+
+def test_hora_de_madrugada_marcada():
+    d = horarios.decidir(t(10, 2, 0), "2,8", set(), None, True)
+    assert d.enviar and d.slot == t(10, 2)
+    assert not horarios.decidir(t(10, 3, 0), "2,8", set(), None, True).enviar
+
+
+def test_estimacion_con_cambio_de_dia():
+    sal = horarios.estimar(t(10, 21, 30), "8,23", {horarios.clave_slot(t(10, 8))}, None, 3)
+    assert sal == [(t(10, 23), t(10, 23)), (t(11, 8), t(11, 8)), (t(11, 23), t(11, 23))]
+
+
+def test_estimacion_coincide_con_el_motor_de_noche():
+    (sale, slot), = horarios.estimar(t(10, 21, 30), "8,22,23", {horarios.clave_slot(t(10, 8))}, t(10, 21, 0), 1)
+    assert (sale, slot) == (t(10, 23), t(10, 23))   # el de las 22 no da: 2 h desde las 21:00
+    momento = t(10, 21, 30)
+    while momento <= t(11, 1):
+        d = horarios.decidir(momento, "8,22,23", {horarios.clave_slot(t(10, 8))}, t(10, 21, 0), True)
+        if d.enviar:
+            break
+        momento = horarios.proxima_revision(momento)
+    assert d.enviar and momento == sale and d.slot == slot
 
 
 # ── Cola ─────────────────────────────────────────────────────
@@ -592,6 +636,6 @@ def test_editar_horarios_por_cliente_y_plataforma(conn):
     r = c.post(f"/publicaciones/cuentas/{franco['id']}/horarios", json={"horarios": "21,9,13,9"})
     assert r.status_code == 200 and r.json()["horarios"] == "9,13,21"          # ordenadas y sin repetidas
     assert cuentas.obtener(conn, fritz["id"])["horarios"] == fritz["horarios"]   # Fritz no cambia
-    for malo in ("", "22", "8,x", "-1"):
+    for malo in ("", "24", "8,x", "-1"):
         assert c.post(f"/publicaciones/cuentas/{franco['id']}/horarios", json={"horarios": malo}).status_code == 400
     assert c.post("/publicaciones/cuentas/9999/horarios", json={"horarios": "8"}).status_code == 404
