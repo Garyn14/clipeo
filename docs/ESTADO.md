@@ -1,9 +1,30 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-02 (S19 integrado; tickets sueltos CLIP-91…95; datos de uso al día)
+> Última actualización: 2026-12-04 (cliente 3 Tío Yolu en producción; CLIP-96…101)
 
 ## Ahora
+
+- **Al 2026-12-04** — Tickets sueltos posteriores al S19, todos integrados:
+  - **CLIP-92** no regrabar tras Detener y **CLIP-82** aviso de momento repetido (PR #59): Finalizadas.
+  - **CLIP-96/97** memoria refinada con evidencia (PR #61): Fritz con umbral de fuerza 4 y dos hallazgos nuevos;
+    Franco sin cambios (pocos publicados). La palanca principal no es la memoria sino el volumen y la constancia de
+    publicación y el material de medios/polémica (`docs/calidad/REFINAMIENTO_2026-12.md`). Re-medir Fritz en 3–4
+    semanas contra mediana ~700 vistas; refinar Franco con ~30 publicados.
+  - **CLIP-98/99 · Cliente 3 Tío Yolu** (PR #62 y #64): perfil `tio_yolu` (solo viralidad, umbral 4), entidad, memoria
+    (`investigacion/tio_yolu/referencias.yaml`), fuentes (canal TIO YOLU) y cuentas propias **TikTok @nandoclips08** y
+    **YouTube nandoClips 🔴 (@nandoClips-q5q)**, conectadas en Publicaciones. Demo OK (borrador en la bandeja de TikTok
+    y primer Short público el 2026-12-03). Primer lote: 2 videos; video 2 revisado, **video 1 (25 clips) por revisar**.
+    Hallazgo: el juez aprueba clips de tipo "ninguno" con fuerza 4 → propuesta "ninguno = fuerza máx. 3" en la memoria
+    de Yolu, a decidir por el operador. Matiwasi tiene casi 18: sin cambios en las reglas por ahora.
+  - **CLIP-100** horarios de publicación editables en las 24 horas (PR #63): de noche (22:00–07:59) solo se publica
+    en horas marcadas; un horario atrasado de día se cubre hasta el siguiente. Siguen las 2 h mínimas entre envíos.
+  - **CLIP-101 · Facebook Reels** como tercera plataforma (como YouTube): **Por hacer**, espera OK del operador
+    (requiere app de Meta y una Página de Facebook por cliente; Instagram Reels como posible siguiente).
+  - **Stand by:** Directos (CLIP-88/89/90 en revisión), spike CLIP-87, CLIP-75. Datos de uso locales sin subir
+    (PR de datos solo cuando el operador lo pide).
+  - Colab: el túnel gratuito de Cloudflare a veces responde 429 al abrirse; volver a ejecutar la celda tras 1–2 min o
+    cambiar de entorno de ejecución.
 
 - **Al 2026-12-02** — S19 integrado (PR #54). OK del operador a CLIP-84 (rediseño) y CLIP-85 (Publicaciones por
   cliente). **Directos (CLIP-88/89/90) en stand by** hasta que haya cuentas en vivo para probar; la verificación de
