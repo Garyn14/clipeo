@@ -145,6 +145,16 @@ ENV_FIELDS = [
         "help": "De la misma app (Configuración de la app → Básica → Clave secreta).",
     },
     {
+        "key": "FACEBOOK_CONFIG_ID",
+        "seccion": "facebook",
+        "avanzado": False,
+        "label": "Facebook — ID de configuración (Login para empresas)",
+        "secret": False,
+        "help": "Inicio de sesión con Facebook para empresas → Configuraciones: la configuración con token de "
+                "usuario y los permisos pages_show_list, pages_manage_posts y pages_read_engagement. Vacío = "
+                "Facebook Login clásico.",
+    },
+    {
         "key": "FACEBOOK_REDIRECT_URI",
         "seccion": "facebook",
         "avanzado": True,
