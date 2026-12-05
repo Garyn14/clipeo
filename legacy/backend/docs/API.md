@@ -184,5 +184,5 @@ CLIP-101. El primero devuelve `{"url"}` del diálogo de Facebook Login (permisos
 ### `GET /cuentas/youtube/autorizar?nicho=` · `GET /cuentas/youtube/callback`
 El primero devuelve `{"url"}` para autorizar en Google (`access_type=offline`, `prompt=consent`; guarda el `state`, válido 30 min). Google devuelve al navegador al segundo, que valida el `state`, canjea el `code`, exige el permiso `youtube.upload`, lee el canal (`open_id` = id del canal, `nombre` = título) y redirige a `{FRONTEND_URL}/publicaciones/youtube?conexion=ok` o `?conexion=error&motivo=...`. 409 en el primero si faltan credenciales (`YOUTUBE_CLIENT_ID/SECRET`) en Configuración.
 
-### `POST /cuentas/{id}/reanudar` · `POST /cuentas/{id}/horarios`
-Reanuda una cuenta pausada. Horarios: `{"horarios": "8,12,16,20"}` (horas enteras antes de las 22).
+### `POST /cuentas/{id}/reanudar` · `POST /cuentas/{id}/horarios` · `POST /cuentas/{id}/tope`
+Reanuda una cuenta pausada. Horarios: `{"horarios": "8,12,16,20"}` (horas enteras de 0 a 23). Tope diario (CLIP-102): `{"max_por_dia": 3}` o `{"max_por_dia": null}` para quitarlo; 400 si es menor que 1, 404 si la cuenta no existe. La cuenta devuelta trae `max_por_dia`.

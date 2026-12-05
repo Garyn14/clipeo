@@ -20,7 +20,7 @@ from app.publicacion.horarios import HORARIOS_DEFAULT, ahora, iso, parsear_horar
 PAUSA_PENDIENTES = timedelta(hours=24)
 
 _CAMPOS_PUBLICOS = ("id", "plataforma", "nicho", "modo", "nombre", "estado", "motivo", "pausada_hasta",
-                    "access_vence", "refresh_vence", "horarios", "creada", "actualizada")
+                    "access_vence", "refresh_vence", "horarios", "max_por_dia", "creada", "actualizada")
 
 
 class CuentaNoEncontrada(Exception):
@@ -118,4 +118,14 @@ def reanudar_vencidas(conn: sqlite3.Connection, momento: datetime) -> None:
 def cambiar_horarios(conn: sqlite3.Connection, cuenta_id: int, horarios: str) -> dict:
     horas = parsear_horarios(horarios)
     _actualizar(conn, cuenta_id, horarios=",".join(str(h) for h in horas))
+    return obtener(conn, cuenta_id)
+
+
+def cambiar_tope(conn: sqlite3.Connection, cuenta_id: int, max_por_dia: int | None) -> dict:
+    """CLIP-102: tope opcional de envíos por día calendario (None = sin tope, como antes)."""
+    if max_por_dia is not None and (isinstance(max_por_dia, bool) or not isinstance(max_por_dia, int)
+                                    or max_por_dia < 1):
+        raise ValueError(f"Tope diario inválido: {max_por_dia!r} (entero desde 1, o vacío para no tener tope)")
+    obtener(conn, cuenta_id)
+    _actualizar(conn, cuenta_id, max_por_dia=max_por_dia)
     return obtener(conn, cuenta_id)

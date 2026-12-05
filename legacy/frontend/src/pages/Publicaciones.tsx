@@ -392,6 +392,10 @@ function NichoPublicacion({ resumen }: { resumen: ResumenNicho }) {
               <dd>
                 <EditorHorarios cuentaId={cuenta.id} horarios={cuenta.horarios} onGuardado={refrescar} />
               </dd>
+              <dt>Tope diario</dt>
+              <dd>
+                <EditorTope cuentaId={cuenta.id} maxPorDia={cuenta.max_por_dia} onGuardado={refrescar} />
+              </dd>
               <dt>Próximo envío</dt>
               <dd>
                 {resumen.proximo_envio ? (
@@ -567,6 +571,83 @@ function EditorHorarios({
           Cancelar
         </button>
         {elegidas.length === 0 && <span className="hint">Elige al menos un horario.</span>}
+      </div>
+      {guardar.isError && <p className="error">{(guardar.error as Error).message}</p>}
+    </div>
+  );
+}
+
+/** CLIP-102: tope opcional de envíos por día (hora de Lima). Vacío = sin tope: un clip por horario marcado. */
+function EditorTope({
+  cuentaId,
+  maxPorDia,
+  onGuardado,
+}: {
+  cuentaId: number;
+  maxPorDia: number | null;
+  onGuardado: () => void;
+}) {
+  const [editando, setEditando] = useState(false);
+  const [valor, setValor] = useState("");
+  const guardar = useMutation({
+    mutationFn: (nuevo: number | null) => api.cambiarTope(cuentaId, nuevo),
+    onSuccess: () => {
+      setEditando(false);
+      onGuardado();
+    },
+  });
+
+  if (!editando) {
+    return (
+      <span className="pub-horarios">
+        {maxPorDia ? <strong>{maxPorDia} al día</strong> : <span className="hint">sin tope (uno por horario)</span>}{" "}
+        <button
+          className="btn-link"
+          onClick={() => {
+            setValor(maxPorDia ? String(maxPorDia) : "");
+            setEditando(true);
+          }}
+        >
+          Editar tope
+        </button>
+      </span>
+    );
+  }
+
+  const texto = valor.trim();
+  const numero = Number(texto);
+  const valido = texto === "" || (/^\d+$/.test(texto) && numero >= 1);
+  const nuevo = texto === "" ? null : numero;
+
+  return (
+    <div className="pub-horarios-editor">
+      <p className="hint">
+        Máximo de clips que salen por día (hora de Lima), contando los enviados a mano. Al llegar al tope, los
+        horarios que quedan ese día no se usan y la cola sigue al día siguiente. Vacío = sin tope.
+      </p>
+      <div className="acciones">
+        <input
+          type="number"
+          min={1}
+          step={1}
+          inputMode="numeric"
+          aria-label="Clips por día"
+          placeholder="sin tope"
+          value={valor}
+          onChange={(e) => setValor(e.target.value)}
+          style={{ width: "7rem" }}
+        />
+        <button
+          className="btn btn-primary"
+          disabled={!valido || nuevo === maxPorDia || guardar.isPending}
+          onClick={() => guardar.mutate(nuevo)}
+        >
+          {guardar.isPending ? "Guardando..." : nuevo === null ? "Guardar sin tope" : `Guardar (${nuevo} al día)`}
+        </button>
+        <button className="btn btn-secondary" onClick={() => setEditando(false)}>
+          Cancelar
+        </button>
+        {!valido && <span className="hint">Usa un número entero desde 1, o déjalo vacío.</span>}
       </div>
       {guardar.isError && <p className="error">{(guardar.error as Error).message}</p>}
     </div>

@@ -20,7 +20,7 @@ from datetime import datetime
 from pathlib import Path
 
 from app.publicacion import db
-from app.publicacion.horarios import ahora, iso
+from app.publicacion.horarios import ahora, dia, iso
 
 PLATAFORMA = "tiktok"   # default de las funciones (la primera plataforma); el motor pasa la de cada cuenta
 MAX_INTENTOS = 3
@@ -123,6 +123,20 @@ def ultimo_envio(conn: sqlite3.Connection, nicho: str, plataforma: str = PLATAFO
         (plataforma, nicho),
     ).fetchone()
     return datetime.fromisoformat(fila["t"]) if fila and fila["t"] else None
+
+
+def envios_por_dia(conn: sqlite3.Connection, nicho: str, plataforma: str = PLATAFORMA) -> dict[str, int]:
+    """CLIP-102: envíos por día calendario de Lima (por horario y a mano) que cuentan para el tope."""
+    filas = conn.execute(
+        f"SELECT enviada_en FROM publicaciones WHERE plataforma = ? AND nicho = ? AND enviada_en IS NOT NULL "
+        f"AND estado IN {db.ESTADOS_OCUPAN_SLOT!r}",
+        (plataforma, nicho),
+    ).fetchall()
+    conteo: dict[str, int] = {}
+    for f in filas:
+        d = dia(datetime.fromisoformat(f["enviada_en"]))
+        conteo[d] = conteo.get(d, 0) + 1
+    return conteo
 
 
 # ── Cambios de estado ────────────────────────────────────────

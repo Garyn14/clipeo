@@ -205,7 +205,8 @@ def _revisar_cuenta(conn, cuenta: dict, momento: datetime) -> None:
 
     primero = cola.primero_enviable(conn, nicho, plataforma)   # CLIP-36: salta y cancela excluidos
     d = horarios.decidir(momento, cuenta["horarios"], cola.slots_ocupados(conn, nicho, plataforma),
-                         cola.ultimo_envio(conn, nicho, plataforma), primero is not None)
+                         cola.ultimo_envio(conn, nicho, plataforma), primero is not None,
+                         cuenta.get("max_por_dia"), cola.envios_por_dia(conn, nicho, plataforma))
     if not d.enviar:
         anotar(d.motivo)
         return

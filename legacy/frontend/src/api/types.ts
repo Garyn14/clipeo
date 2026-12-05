@@ -320,6 +320,7 @@ export interface CuentaPublicacion {
   access_vence: string | null;
   refresh_vence: string | null;
   horarios: string;
+  max_por_dia: number | null; // CLIP-102: tope de envíos por día (null = sin tope)
   creada: string;
   actualizada: string;
 }
