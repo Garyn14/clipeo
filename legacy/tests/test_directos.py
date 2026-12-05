@@ -33,7 +33,7 @@ def raiz(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def sin_api_live(monkeypatch):
     """La api-live de TikTok (sala en curso) nunca se consulta de verdad en los tests."""
-    monkeypatch.setattr(tipos_directo.TikTok, "sala", lambda self, usuario: None)
+    monkeypatch.setattr(tipos_directo.TikTok, "api_live", lambda self, usuario: (None, None))
 
 
 # ── tipos de directo ──
@@ -43,13 +43,17 @@ def test_tiktok_sala_en_vivo_manda_sobre_el_chequeo_y_la_url(monkeypatch):
     from captura import tiktok_capture
     t = tipos_directo.obtener("tiktok")
     assert t.comando_grabacion("tiayolu", "x.mp4")[-1] == "https://www.tiktok.com/@tiayolu/live"
-    monkeypatch.setattr(tipos_directo.TikTok, "sala", lambda self, usuario: "7715608530652908340")
+    monkeypatch.setattr(tipos_directo.TikTok, "api_live", lambda self, usuario: (2, "7715608530652908340"))
 
     def no_llamar(url):
         raise AssertionError("con sala en vivo no hace falta el chequeo por Colab")
     monkeypatch.setattr(tiktok_capture, "verificar_live_activo", no_llamar)
     assert t.en_vivo("tiayolu") is True
     assert t.comando_grabacion("tiayolu", "x.mp4")[-1] == "https://m.tiktok.com/share/live/7715608530652908340/"
+    # status 4 = el directo terminó: concluyente (el grabador cierra como "terminado", no como error)
+    monkeypatch.setattr(tipos_directo.TikTok, "api_live", lambda self, usuario: (4, "7715608530652908340"))
+    assert t.en_vivo("tiayolu") is False
+    assert t.comando_grabacion("tiayolu", "x.mp4")[-1] == "https://www.tiktok.com/@tiayolu/live"
 
 
 def test_tiktok_sala_lee_la_api_live(monkeypatch):
@@ -71,9 +75,9 @@ def test_tiktok_sala_lee_la_api_live(monkeypatch):
     falso.requests = types.SimpleNamespace(get=lambda *a, **k: Resp(next(respuestas)))
     monkeypatch.setitem(sys.modules, "curl_cffi", falso)
     t = tipos_directo.obtener("tiktok")
-    assert t.sala("x") == "123"
-    assert t.sala("x") is None
-    assert t.sala("x") is None
+    assert t.api_live("x") == (2, "123")
+    assert t.api_live("x") == (4, "123")
+    assert t.api_live("x") == (None, None)
 
 def test_tiktok_normaliza_usuario_y_url():
     t = tipos_directo.obtener("tiktok")
