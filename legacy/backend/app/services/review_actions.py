@@ -74,11 +74,16 @@ def _nicho(session_dir: Path) -> str | None:
 
 def _encolar_en(plataforma: str, session_dir: Path, clip_id: str, clip: dict, nicho: str) -> None:
     from app.publicacion import cola, db
-    from app.publicacion.texto import metadatos_youtube, texto_tiktok, texto_youtube
+    from app.publicacion.texto import (
+        metadatos_facebook, metadatos_youtube, texto_facebook, texto_tiktok, texto_youtube,
+    )
     titulo = " / ".join(x for x in (clip.get("texto_linea1"), clip.get("texto_linea2")) if x) or None
     if plataforma == "youtube":
         metadatos = metadatos_youtube(clip)
         texto = texto_youtube(metadatos)
+    elif plataforma == "facebook":
+        metadatos = metadatos_facebook(clip)
+        texto = texto_facebook(metadatos)
     else:
         metadatos, texto = None, texto_tiktok(clip)
     conn = db.conectar()
@@ -90,7 +95,7 @@ def _encolar_en(plataforma: str, session_dir: Path, clip_id: str, clip: dict, ni
 
 
 def _encolar_publicacion(session_dir: Path, clip_id: str, clip: dict) -> None:
-    """Todo clip aprobado entra a la cola de su nicho en cada plataforma (TikTok, YouTube).
+    """Todo clip aprobado entra a la cola de su nicho en cada plataforma (TikTok, YouTube, Facebook).
     Cada cola por separado: si una falla, la otra entra igual. Nunca rompe la aprobación."""
     try:
         nicho = _nicho(session_dir)

@@ -10,6 +10,7 @@ const SECCIONES: { id: string; titulo: string; descripcion: string }[] = [
   { id: "ia", titulo: "IA (Claude)", descripcion: "Quién responde en los pasos de IA del pipeline." },
   { id: "tiktok", titulo: "Publicación · TikTok", descripcion: "App de TikTok for Developers para enviar borradores." },
   { id: "youtube", titulo: "Publicación · YouTube Shorts", descripcion: "Cliente OAuth de Google Cloud para subir Shorts." },
+  { id: "facebook", titulo: "Publicación · Facebook Reels", descripcion: "App de Meta para publicar Reels en la Página del cliente." },
   { id: "pruebas", titulo: "Pruebas", descripcion: "Solo para probar el panel con cuentas simuladas." },
 ];
 

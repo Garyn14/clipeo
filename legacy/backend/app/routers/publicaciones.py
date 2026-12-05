@@ -1,3 +1,4 @@
+import json
 import os
 import secrets
 import threading
@@ -8,7 +9,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
-from app.publicacion import cola, cuentas, db, horarios, motor, tiktok, youtube
+from app.publicacion import cola, cuentas, db, facebook, horarios, motor, tiktok, youtube
 from app.publicacion.base import ErrorEnvio
 from app.publicacion.db import PLATAFORMAS
 from investigacion.negocio import nombre_cliente
@@ -30,6 +31,11 @@ class NichoBody(BaseModel):
 class ConectarTikTokBody(BaseModel):
     nicho: str
     url_pegada: str
+
+
+class ElegirPaginaBody(BaseModel):
+    clave: str
+    pagina_id: str
 
 
 class HorariosBody(BaseModel):
@@ -76,7 +82,8 @@ def _estimaciones(conn, plataforma: str, nicho: str, cuenta: dict | None, moment
     }}
 
 
-_DONDE_VERIFICAR = {"tiktok": "verificá la bandeja en la app", "youtube": "verificá en YouTube Studio"}
+_DONDE_VERIFICAR = {"tiktok": "verificá la bandeja en la app", "youtube": "verificá en YouTube Studio",
+                    "facebook": "verificá en Meta Business Suite"}
 
 
 def _alertas(plataforma: str, cuenta: dict | None, conteos: dict[str, int], dias_cola: float | None) -> list[dict]:
@@ -350,6 +357,115 @@ def callback_youtube(code: str | None = None, state: str | None = None, error: s
     except ValueError as e:
         destino, query = "/publicaciones", {"conexion": "error", "motivo": str(e)}
     return RedirectResponse(f"{FRONTEND_URL}{destino}?{urlencode(query)}", status_code=303)
+
+
+# ── Facebook Reels (CLIP-101) ────────────────────────────────
+
+def _estado_oauth(conn, state: str, prefijo: str) -> dict:
+    """Valida y consume el state de una vuelta OAuth. ValueError con el motivo."""
+    if not state or not state.startswith(prefijo):
+        raise ValueError("La vuelta no trae un state válido")
+    fila = conn.execute("SELECT * FROM oauth_estados WHERE state = ?", (state,)).fetchone()
+    if not fila:
+        raise ValueError("La autorización no corresponde a una pedida desde este panel")
+    conn.execute("DELETE FROM oauth_estados WHERE state = ?", (state,))
+    if horarios.ahora() - datetime.fromisoformat(fila["creado"]) > ESTADO_OAUTH_VIGENCIA:
+        raise ValueError("La autorización venció (más de 30 min) — vuelve a empezar")
+    return dict(fila)
+
+
+def _conectar_pagina(conn, nicho: str, pagina: dict) -> dict:
+    return cuentas.conectar(conn, nicho, "real", nombre=pagina["nombre"], tokens=facebook.tokens_de_pagina(pagina),
+                            plataforma="facebook")
+
+
+@router.get("/cuentas/facebook/autorizar")
+def autorizar_facebook(nicho: str):
+    """URL para autorizar la app de Meta. Facebook devuelve directo a /cuentas/facebook/callback."""
+    state = "fb_" + secrets.token_urlsafe(24)
+    try:
+        url = facebook.url_autorizacion(state)
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    conn = db.conectar()
+    try:
+        conn.execute("INSERT INTO oauth_estados (state, nicho, creado) VALUES (?,?,?)",
+                     (state, nicho, horarios.iso(horarios.ahora())))
+        return {"url": url}
+    finally:
+        conn.close()
+
+
+def _vuelta_facebook(code: str | None, state: str | None, error: str | None) -> tuple[str, dict]:
+    """Valida la vuelta de Facebook. Una sola Página → conecta; varias → quedan para elegir en el panel.
+    Devuelve (nicho, query para el panel). ValueError con el motivo si algo falla."""
+    if error:
+        raise ValueError(f"Facebook no autorizó: {error}")
+    if not code:
+        raise ValueError("La vuelta de Facebook no trae el code")
+    conn = db.conectar()
+    try:
+        nicho = _estado_oauth(conn, state or "", "fb_")["nicho"]
+        try:
+            token_usuario = facebook.canjear_codigo(code)
+        except ErrorEnvio as e:
+            raise ValueError(e.mensaje) from e
+        lista = facebook.paginas(token_usuario)
+        if len(lista) == 1:
+            _conectar_pagina(conn, nicho, lista[0])
+            return nicho, {"conexion": "ok"}
+        clave = secrets.token_urlsafe(24)
+        conn.execute("DELETE FROM oauth_pendientes WHERE creado < ?",
+                     (horarios.iso(horarios.ahora() - ESTADO_OAUTH_VIGENCIA),))
+        conn.execute("INSERT INTO oauth_pendientes (clave, nicho, datos, creado) VALUES (?,?,?,?)",
+                     (clave, nicho, json.dumps(lista), horarios.iso(horarios.ahora())))
+        return nicho, {"conexion": "elegir_pagina", "clave": clave}
+    finally:
+        conn.close()
+
+
+@router.get("/cuentas/facebook/callback")
+def callback_facebook(code: str | None = None, state: str | None = None, error: str | None = None,
+                      error_reason: str | None = None):
+    """Vuelta de Facebook: conecta la Página (o deja elegir entre varias) y regresa al panel."""
+    try:
+        nicho, query = _vuelta_facebook(code, state, error_reason or error)
+        destino = f"/publicaciones/{nicho}/facebook"
+    except ValueError as e:
+        destino, query = "/publicaciones", {"conexion": "error", "motivo": str(e)}
+    return RedirectResponse(f"{FRONTEND_URL}{destino}?{urlencode(query)}", status_code=303)
+
+
+def _pendiente(conn, clave: str) -> dict:
+    fila = conn.execute("SELECT * FROM oauth_pendientes WHERE clave = ?", (clave,)).fetchone()
+    if not fila or horarios.ahora() - datetime.fromisoformat(fila["creado"]) > ESTADO_OAUTH_VIGENCIA:
+        raise HTTPException(404, "La elección de Página venció — vuelve a conectar con Facebook")
+    return {"nicho": fila["nicho"], "paginas": json.loads(fila["datos"])}
+
+
+@router.get("/cuentas/facebook/paginas")
+def paginas_facebook(clave: str):
+    """Las Páginas entre las que elegir (sin tokens)."""
+    conn = db.conectar()
+    try:
+        p = _pendiente(conn, clave)
+        return {"nicho": p["nicho"], "paginas": [{"id": x["id"], "nombre": x["nombre"]} for x in p["paginas"]]}
+    finally:
+        conn.close()
+
+
+@router.post("/cuentas/facebook/elegir")
+def elegir_pagina_facebook(body: ElegirPaginaBody):
+    conn = db.conectar()
+    try:
+        p = _pendiente(conn, body.clave)
+        pagina = next((x for x in p["paginas"] if x["id"] == body.pagina_id), None)
+        if not pagina:
+            raise HTTPException(400, "Esa Página no está entre las autorizadas")
+        conn.execute("DELETE FROM oauth_pendientes WHERE clave = ?", (body.clave,))
+        return cuentas.publica(_conectar_pagina(conn, p["nicho"], pagina))
+    finally:
+        conn.close()
 
 
 @router.post("/cuentas/{cuenta_id}/reanudar")

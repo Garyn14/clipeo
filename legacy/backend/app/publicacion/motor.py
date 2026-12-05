@@ -25,15 +25,16 @@ import traceback
 from datetime import datetime
 from pathlib import Path
 
-from app.publicacion import cola, cuentas, db, horarios, tiktok, youtube
+from app.publicacion import cola, cuentas, db, facebook, horarios, tiktok, youtube
 from app.publicacion.base import (
     ENTREGADO, FALLO, NO_SUBIDO, PAUSAR, RECONECTAR, REINTENTABLE, SIN_CONFIRMAR, ErrorEnvio,
 )
 from app.publicacion.simulado import PublicadorSimulado
 
 # Cada módulo expone: Publicador*, necesita_renovar, renovar, NOMBRE, MENSAJE_ENTREGA
-MODULOS = {"tiktok": tiktok, "youtube": youtube}
-_PUBLICADORES = {"tiktok": tiktok.PublicadorTikTok, "youtube": youtube.PublicadorYouTube}
+MODULOS = {"tiktok": tiktok, "youtube": youtube, "facebook": facebook}
+_PUBLICADORES = {"tiktok": tiktok.PublicadorTikTok, "youtube": youtube.PublicadorYouTube,
+                 "facebook": facebook.PublicadorFacebook}
 
 INTERVALO_S = horarios.REVISION_CADA_MIN * 60
 MAX_REVISIONES = 500

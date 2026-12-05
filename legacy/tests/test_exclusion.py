@@ -128,10 +128,10 @@ def test_clip_excluido_no_se_encola(tmp_path, conn, monkeypatch):
     monkeypatch.setattr(review_actions, "_encolar_en", lambda *a, **k: llamadas.append(a))
 
     review_actions._encolar_publicacion(tmp_path, "clip_c001_01", {"fuente": FUENTE})
-    assert len(llamadas) == 2                       # TikTok y YouTube
+    assert len(llamadas) == 3                       # TikTok, YouTube y Facebook
     exclusion.agregar(persona="Tío Fritz")
     review_actions._encolar_publicacion(tmp_path, "clip_c001_02", {"fuente": FUENTE})
-    assert len(llamadas) == 2                       # no se encoló
+    assert len(llamadas) == 3                       # no se encoló
 
 
 def test_el_motor_cancela_los_excluidos_antes_de_enviar(conn, stream_data):

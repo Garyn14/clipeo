@@ -194,6 +194,17 @@ export const api = {
     }),
   autorizarYouTube: (nicho: string) =>
     request<{ url: string }>(`/publicaciones/cuentas/youtube/autorizar${query({ nicho })}`),
+  autorizarFacebook: (nicho: string) =>
+    request<{ url: string }>(`/publicaciones/cuentas/facebook/autorizar${query({ nicho })}`),
+  paginasFacebook: (clave: string) =>
+    request<{ nicho: string; paginas: { id: string; nombre: string }[] }>(
+      `/publicaciones/cuentas/facebook/paginas${query({ clave })}`,
+    ),
+  elegirPaginaFacebook: (clave: string, pagina_id: string) =>
+    request<CuentaPublicacion>("/publicaciones/cuentas/facebook/elegir", {
+      method: "POST",
+      body: JSON.stringify({ clave, pagina_id }),
+    }),
   autorizarTikTok: (nicho: string) =>
     request<{ url: string }>(`/publicaciones/cuentas/tiktok/autorizar${query({ nicho })}`),
   conectarTikTok: (nicho: string, url_pegada: string) =>
