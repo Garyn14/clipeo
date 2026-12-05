@@ -53,7 +53,7 @@ def test_tiktok_sala_en_vivo_manda_sobre_el_chequeo_y_la_url(monkeypatch):
 
 
 def test_tiktok_sala_lee_la_api_live(monkeypatch):
-    import curl_cffi.requests as cffi
+    import types
 
     class Resp:
         def __init__(self, datos):
@@ -66,7 +66,10 @@ def test_tiktok_sala_lee_la_api_live(monkeypatch):
     respuestas = iter([{"data": {"user": {"roomId": "123", "status": 2}, "liveRoom": {"status": 2}}},
                        {"data": {"user": {"roomId": "123", "status": 4}, "liveRoom": {"status": 4}}},
                        {"data": {}}])
-    monkeypatch.setattr(cffi, "get", lambda *a, **k: Resp(next(respuestas)))
+    # curl_cffi falso (el CI no lo instala): `from curl_cffi import requests` toma este
+    falso = types.ModuleType("curl_cffi")
+    falso.requests = types.SimpleNamespace(get=lambda *a, **k: Resp(next(respuestas)))
+    monkeypatch.setitem(sys.modules, "curl_cffi", falso)
     t = tipos_directo.obtener("tiktok")
     assert t.sala("x") == "123"
     assert t.sala("x") is None
