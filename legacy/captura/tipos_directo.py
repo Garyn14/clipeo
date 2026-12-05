@@ -78,6 +78,13 @@ class TikTok(TipoDirecto):
 
         # La URL del túnel de Colab cambia con cada reinicio del notebook: se relee del .env en cada consulta (como la
         # transcripción) para que la verificación vaya por la IP de Colab y no caiga a la local, que bloquea el WAF.
+        # 2026-12-04: la api-live de TikTok responde desde la PC aunque Colab esté bloqueado por el WAF y su estado es
+        # concluyente (2 = en vivo, 4 = terminó). Si no responde, se sigue con el chequeo de siempre (Colab → local).
+        estado, _ = self.api_live(usuario)
+        if estado == 2:
+            return True
+        if estado == 4:
+            return False
         url, token = _colab_config()
         if url:
             os.environ["COLAB_TRANSCRIBE_URL"] = url
@@ -92,8 +99,31 @@ class TikTok(TipoDirecto):
         from captura import tiktok_capture
 
         # Mismas opciones probadas de tiktok_capture._grabar_chunk: sin DVR (--no-live-from-start), H.264.
+        # 2026-12-04: la página del perfil ya no trae el roomId y yt-dlp concluía "not currently live" con el directo
+        # en curso. Si la API de live da la sala, se graba por la URL de la sala (yt-dlp no necesita la página).
+        sala = self.sala(usuario)
+        url = f"https://m.tiktok.com/share/live/{sala}/" if sala else self.url(usuario)
         return ["yt-dlp", "--no-live-from-start", "--no-part", "--format-sort", "vcodec:h264",
-                *tiktok_capture._cookies_args(), "-o", destino, "--max-downloads", "1", self.url(usuario)]
+                *tiktok_capture._cookies_args(), "-o", destino, "--max-downloads", "1", url]
+
+    def api_live(self, usuario: str) -> tuple[int | None, str | None]:
+        """(estado, roomId) según la api-live de TikTok: 2 = en vivo, 4 = sin directo; (None, None) si no respondió."""
+        try:
+            from curl_cffi import requests as cffi
+            resp = cffi.get("https://www.tiktok.com/api-live/user/room/", impersonate="chrome", timeout=30,
+                            params={"aid": "1988", "uniqueId": usuario, "sourceType": "54"})
+            datos = resp.json().get("data") or {}
+        except Exception:  # noqa: BLE001 — sin respuesta: no concluyente
+            return None, None
+        user = datos.get("user") or {}
+        estado = (datos.get("liveRoom") or {}).get("status", user.get("status"))
+        sala = str(user.get("roomId") or "")
+        return (estado if estado in (2, 4) else None), (sala if sala.isdigit() else None)
+
+    def sala(self, usuario: str) -> str | None:
+        """roomId del directo en curso; None si no hay directo o no se pudo saber (se graba por la URL del perfil)."""
+        estado, sala = self.api_live(usuario)
+        return sala if estado == 2 else None
 
 
 class Proximamente(TipoDirecto):
