@@ -30,7 +30,47 @@ def raiz(tmp_path, monkeypatch):
     return tmp_path, stream
 
 
+@pytest.fixture(autouse=True)
+def sin_api_live(monkeypatch):
+    """La api-live de TikTok (sala en curso) nunca se consulta de verdad en los tests."""
+    monkeypatch.setattr(tipos_directo.TikTok, "sala", lambda self, usuario: None)
+
+
 # ── tipos de directo ──
+
+def test_tiktok_sala_en_vivo_manda_sobre_el_chequeo_y_la_url(monkeypatch):
+    """2026-12-04: el perfil ya no trae roomId (yt-dlp decía 'not currently live' en pleno directo)."""
+    from captura import tiktok_capture
+    t = tipos_directo.obtener("tiktok")
+    assert t.comando_grabacion("tiayolu", "x.mp4")[-1] == "https://www.tiktok.com/@tiayolu/live"
+    monkeypatch.setattr(tipos_directo.TikTok, "sala", lambda self, usuario: "7715608530652908340")
+
+    def no_llamar(url):
+        raise AssertionError("con sala en vivo no hace falta el chequeo por Colab")
+    monkeypatch.setattr(tiktok_capture, "verificar_live_activo", no_llamar)
+    assert t.en_vivo("tiayolu") is True
+    assert t.comando_grabacion("tiayolu", "x.mp4")[-1] == "https://m.tiktok.com/share/live/7715608530652908340/"
+
+
+def test_tiktok_sala_lee_la_api_live(monkeypatch):
+    import curl_cffi.requests as cffi
+
+    class Resp:
+        def __init__(self, datos):
+            self.datos = datos
+
+        def json(self):
+            return self.datos
+
+    monkeypatch.undo()   # sin el autouse: se prueba la función real con la red simulada
+    respuestas = iter([{"data": {"user": {"roomId": "123", "status": 2}, "liveRoom": {"status": 2}}},
+                       {"data": {"user": {"roomId": "123", "status": 4}, "liveRoom": {"status": 4}}},
+                       {"data": {}}])
+    monkeypatch.setattr(cffi, "get", lambda *a, **k: Resp(next(respuestas)))
+    t = tipos_directo.obtener("tiktok")
+    assert t.sala("x") == "123"
+    assert t.sala("x") is None
+    assert t.sala("x") is None
 
 def test_tiktok_normaliza_usuario_y_url():
     t = tipos_directo.obtener("tiktok")
