@@ -128,6 +128,32 @@ ENV_FIELDS = [
                 "estar registrada tal cual en el cliente OAuth de Google.",
     },
     {
+        "key": "FACEBOOK_APP_ID",
+        "seccion": "facebook",
+        "avanzado": False,
+        "label": "Facebook — App ID",
+        "secret": False,
+        "help": "De tu app en developers.facebook.com (caso de uso: administrar Páginas / publicar). Se usa al "
+                "conectar la Página del cliente en Publicaciones → Facebook Reels.",
+    },
+    {
+        "key": "FACEBOOK_APP_SECRET",
+        "seccion": "facebook",
+        "avanzado": False,
+        "label": "Facebook — App secret",
+        "secret": True,
+        "help": "De la misma app (Configuración de la app → Básica → Clave secreta).",
+    },
+    {
+        "key": "FACEBOOK_REDIRECT_URI",
+        "seccion": "facebook",
+        "avanzado": True,
+        "label": "Facebook — Redirect URI",
+        "secret": False,
+        "help": "Opcional. Por defecto http://localhost:8000/publicaciones/cuentas/facebook/callback (en modo "
+                "desarrollo Meta acepta localhost); si cambia, regístrala en Facebook Login → Configuración.",
+    },
+    {
         "key": "PUBLICACION_SIMULAR_FALLA",
         "seccion": "pruebas",
         "avanzado": True,

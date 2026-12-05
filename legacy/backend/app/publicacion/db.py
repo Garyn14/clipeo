@@ -22,7 +22,7 @@ from core.config_local import ruta  # noqa: E402
 # CLIP-54: PUBLICACION_DB del .env (p. ej. data/publicacion.db, relativo a la raíz del repo)
 DB_PATH: Path = ruta("PUBLICACION_DB", PROJECT_ROOT / "backend" / "publicacion.db")
 
-PLATAFORMAS = ("tiktok", "youtube")
+PLATAFORMAS = ("tiktok", "youtube", "facebook")   # CLIP-101: Facebook Reels
 
 # Estados en los que una publicación ocupa su horario (no se puede volver a usar)
 ESTADOS_OCUPAN_SLOT = ("enviando", "en_bandeja", "sin_confirmar")
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS publicaciones (
     ruta_video      TEXT NOT NULL,
     titulo          TEXT,
     texto           TEXT,                      -- descripción + # para pegar al activar el borrador (se congela al encolar)
-    metadatos       TEXT,                      -- JSON (titulo, descripcion, tags) que va por la API (YouTube)
+    metadatos       TEXT,                      -- JSON que va por la API (YouTube: titulo/descripcion/tags; Facebook: descripcion)
     sesion_subida   TEXT,                      -- URL de la subida reanudable de YouTube (nunca a eventos ni al panel)
     orden           REAL NOT NULL,
     estado          TEXT NOT NULL,             -- en_cola | enviando | en_bandeja | sin_confirmar | error | cancelado
@@ -109,6 +109,14 @@ CREATE TABLE IF NOT EXISTS revisiones (
 CREATE TABLE IF NOT EXISTS oauth_estados (
     state   TEXT PRIMARY KEY,
     nicho   TEXT NOT NULL,
+    creado  TEXT NOT NULL
+);
+
+-- CLIP-101: Páginas de Facebook a elegir tras la autorización (con sus tokens; nunca salen al panel)
+CREATE TABLE IF NOT EXISTS oauth_pendientes (
+    clave   TEXT PRIMARY KEY,
+    nicho   TEXT NOT NULL,
+    datos   TEXT NOT NULL,
     creado  TEXT NOT NULL
 );
 """

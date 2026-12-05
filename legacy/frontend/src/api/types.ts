@@ -296,7 +296,7 @@ export interface DiscardClipBody {
 
 // ── Publicaciones (colas de TikTok y YouTube) ────────────────
 
-export type Plataforma = "tiktok" | "youtube";
+export type Plataforma = "tiktok" | "youtube" | "facebook";
 
 export type EstadoPublicacion =
   | "en_cola"

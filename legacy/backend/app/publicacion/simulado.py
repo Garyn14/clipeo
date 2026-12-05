@@ -1,5 +1,5 @@
 """
-simulado.py — Publicador que imita el flujo de una plataforma (TikTok o YouTube) sin red,
+simulado.py — Publicador que imita el flujo de una plataforma (TikTok, YouTube o Facebook) sin red,
 para probar cola, horarios, pantalla y recuperación antes de tener la app registrada.
 
 Fallas inyectables con PUBLICACION_SIMULAR_FALLA en .env (se relee en cada envío, no hace
@@ -22,9 +22,10 @@ from app.services.env_manager import ENV_PATH
 
 _dormir = time.sleep
 
-_NOMBRES = {"tiktok": "TikTok", "youtube": "YouTube"}
+_NOMBRES = {"tiktok": "TikTok", "youtube": "YouTube", "facebook": "Facebook"}
 _ENTREGA = {"tiktok": "SEND_TO_USER_INBOX — el borrador está en la bandeja",
-            "youtube": "processed — el video está subido y procesado"}
+            "youtube": "processed — el video está subido y procesado",
+            "facebook": "publishing complete — el Reel está publicado en la Página"}
 
 
 def _opcion(clave: str, default: str = "") -> str:

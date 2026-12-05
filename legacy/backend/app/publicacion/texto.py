@@ -5,6 +5,8 @@ texto.py — El texto de cada publicación, armado del copy que escribió el Age
 TikTok: el endpoint de bandeja no acepta texto (solo el video), así que la descripción y
 los # se muestran en el panel para pegar al activar el borrador.
 YouTube: título, descripción y tags van por la API con el video (metadatos_youtube).
+Facebook Reels (CLIP-101): la descripción va por la API (metadatos_facebook); el Agente 3 todavía no escribe un
+copy propio para Facebook, así que se usa el de TikTok (mismo formato corto) con los # de `facebook_reels` si los hay.
 """
 
 import re
@@ -80,3 +82,20 @@ def texto_youtube(meta: dict | None) -> str | None:
     if meta.get("tags"):
         partes.append(f"Tags: {', '.join(meta['tags'])}")
     return "\n\n".join(partes)
+
+
+def metadatos_facebook(clip: dict) -> dict | None:
+    """{descripcion} para el Reel. Copy de `publicacion.facebook_reels` si el Agente 3 lo escribió; si no, el de TikTok."""
+    pub = (clip or {}).get("publicacion") or {}
+    fb = pub.get("facebook_reels") or {}
+    base = fb if (fb.get("descripcion") or fb.get("hashtags")) else (pub.get("tiktok") or {})
+    descripcion = _con_hashtags(base.get("descripcion"), base.get("hashtags"))
+    if not descripcion:
+        descripcion = " / ".join(x.strip() for x in ((clip or {}).get("texto_linea1"), (clip or {}).get("texto_linea2"))
+                                 if x and x.strip())
+    return {"descripcion": descripcion} if descripcion else None
+
+
+def texto_facebook(meta: dict | None) -> str | None:
+    """Lo que el panel muestra de un envío a Facebook (la descripción que va por la API)."""
+    return (meta or {}).get("descripcion") or None

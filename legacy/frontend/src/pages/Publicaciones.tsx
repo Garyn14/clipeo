@@ -37,6 +37,15 @@ const PLATAFORMA_UI: Record<
     botonTexto: "texto enviado",
     sinTexto: "sin texto para YouTube",
   },
+  facebook: {
+    nombre: "Facebook Reels",
+    entregado: "Publicado",
+    columnaEntregado: "Publicado",
+    marcarRecibido: "Está en la Página",
+    marcarRecibidoAyuda: "Verificaste en Meta Business Suite que el Reel sí se publicó",
+    botonTexto: "texto enviado",
+    sinTexto: "sin texto para Facebook",
+  },
 };
 
 const PLATAFORMAS = Object.keys(PLATAFORMA_UI) as Plataforma[];
@@ -103,6 +112,15 @@ function Explicacion({ plataforma, minutos }: { plataforma: Plataforma; minutos:
   const comun =
     "Cada clip aprobado entra a la cola de su cliente en cada plataforma; las colas son independientes. " +
     `El backend revisa al arrancar y cada ${minutos} min: en cada horario envía un clip`;
+  if (plataforma === "facebook") {
+    return (
+      <p className="hint">
+        {comun} como <strong>Reel publicado</strong> en la Página de Facebook del cliente, con la descripción del
+        Agente 3 (la de TikTok mientras no haya una propia de Facebook). Solo clips de 3 a 90 s. El seguimiento termina
+        cuando Facebook confirma que el Reel quedó publicado.
+      </p>
+    );
+  }
   if (plataforma === "youtube") {
     return (
       <p className="hint">
@@ -186,7 +204,8 @@ export function Publicaciones() {
 
   const clientes = agruparClientes(resumenQuery.data?.nichos ?? [], fuentesQuery.data ?? []);
   const actual = nichoParam ? clientes.find((c) => c.nicho === nichoParam) : undefined;
-  const plataforma: Plataforma = plataformaParam === "youtube" ? "youtube" : "tiktok";
+  const plataforma: Plataforma =
+    plataformaParam === "youtube" || plataformaParam === "facebook" ? plataformaParam : "tiktok";
   const minutos = Math.round((resumenQuery.data?.intervalo_s ?? 600) / 60);
 
   if (nichoParam && nichoParam !== ultimo) guardarUltimo(nichoParam);
@@ -215,16 +234,20 @@ export function Publicaciones() {
           >
             {c.cliente}
             <span className="tab-meta">
-              {(c.plataformas.tiktok?.conteos.en_cola ?? 0) + (c.plataformas.youtube?.conteos.en_cola ?? 0)}
+              {PLATAFORMAS.reduce((n, p) => n + (c.plataformas[p]?.conteos.en_cola ?? 0), 0)}
             </span>
           </Link>
         ))}
       </nav>
 
-      {conexion && (
+      {conexion === "elegir_pagina" && searchParams.get("clave") && (
+        <ElegirPagina clave={searchParams.get("clave")!} onListo={() => setSearchParams({})} />
+      )}
+
+      {conexion && conexion !== "elegir_pagina" && (
         <p className={`pub-alerta ${conexion === "ok" ? "pub-alerta-ok" : "pub-alerta-error"}`}>
           {conexion === "ok"
-            ? "Cuenta de YouTube conectada."
+            ? `Cuenta de ${PLATAFORMA_UI[plataforma].nombre} conectada.`
             : `No se pudo conectar la cuenta: ${searchParams.get("motivo") ?? "error desconocido"}`}{" "}
           <button className="btn-link" onClick={() => setSearchParams({})}>
             cerrar
@@ -566,10 +589,15 @@ function Conexion({
   const refrescar = () => queryClient.invalidateQueries({ queryKey: ["publicaciones-resumen"] });
 
   const autorizarMutation = useMutation({
-    mutationFn: () => (plataforma === "youtube" ? api.autorizarYouTube(nicho) : api.autorizarTikTok(nicho)),
+    mutationFn: () =>
+      plataforma === "youtube"
+        ? api.autorizarYouTube(nicho)
+        : plataforma === "facebook"
+          ? api.autorizarFacebook(nicho)
+          : api.autorizarTikTok(nicho),
     onSuccess: (r) => {
-      if (plataforma === "youtube") {
-        // Google vuelve directo al backend, que conecta la cuenta y regresa a esta pantalla
+      if (plataforma !== "tiktok") {
+        // Google / Facebook vuelven directo al backend, que conecta la cuenta y regresa a esta pantalla
         window.location.href = r.url;
         return;
       }
@@ -591,7 +619,9 @@ function Conexion({
   });
 
   const error = autorizarMutation.error ?? conectarMutation.error ?? simuladaMutation.error;
-  const conectarCon = plataforma === "youtube" ? "Conectar con Google" : "Conectar con TikTok";
+  const conectarCon = { tiktok: "Conectar con TikTok", youtube: "Conectar con Google", facebook: "Conectar con Facebook" }[
+    plataforma
+  ];
 
   return (
     <details className="pub-conexion" open={!reconectar || undefined}>
@@ -631,6 +661,37 @@ function Conexion({
       )}
       {error && <p className="error">{(error as Error).message}</p>}
     </details>
+  );
+}
+
+/** CLIP-101: la cuenta administra varias Páginas de Facebook; el operador elige la del cliente. */
+function ElegirPagina({ clave, onListo }: { clave: string; onListo: () => void }) {
+  const queryClient = useQueryClient();
+  const paginasQuery = useQuery({ queryKey: ["fb-paginas", clave], queryFn: () => api.paginasFacebook(clave), retry: false });
+  const elegir = useMutation({
+    mutationFn: (paginaId: string) => api.elegirPaginaFacebook(clave, paginaId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["publicaciones-resumen"] });
+      onListo();
+    },
+  });
+  return (
+    <div className="pub-bloque">
+      <p className="pub-alerta pub-alerta-ok">Elige la Página de Facebook donde se publicarán los Reels de este cliente:</p>
+      {paginasQuery.isLoading && <p className="hint">Cargando Páginas...</p>}
+      {paginasQuery.isError && <p className="error">{(paginasQuery.error as Error).message}</p>}
+      <div className="acciones">
+        {paginasQuery.data?.paginas.map((p) => (
+          <button key={p.id} className="btn btn-secondary" disabled={elegir.isPending} onClick={() => elegir.mutate(p.id)}>
+            {p.nombre}
+          </button>
+        ))}
+        <button className="btn-link" onClick={onListo}>
+          cancelar
+        </button>
+      </div>
+      {elegir.isError && <p className="error">{(elegir.error as Error).message}</p>}
+    </div>
   );
 }
 
@@ -855,7 +916,7 @@ function FilaHistorial({
             {abierta && detalleQuery.data && (
               <>
                 <p className="hint">
-                  {pub.plataforma === "youtube" ? "id del video" : "publish_id"}: {detalleQuery.data.publish_id ?? "—"} · intentos: {detalleQuery.data.intentos}
+                  {pub.plataforma === "tiktok" ? "publish_id" : "id del video"}: {detalleQuery.data.publish_id ?? "—"} · intentos: {detalleQuery.data.intentos}
                   {detalleQuery.data.error_codigo && <> · código: {detalleQuery.data.error_codigo}</>}
                 </p>
                 <ol className="pub-eventos">
