@@ -42,6 +42,10 @@ class HorariosBody(BaseModel):
     horarios: str             # "8,12,16,20"
 
 
+class TopeBody(BaseModel):
+    max_por_dia: int | None = None   # CLIP-102: None = sin tope
+
+
 def _publica(pub: dict) -> dict:
     """La publicación tal como la ve el panel: sin la URL de la sesión de subida (sirve para subir)."""
     return {k: v for k, v in pub.items() if k != "sesion_subida"}
@@ -73,7 +77,8 @@ def _estimaciones(conn, plataforma: str, nicho: str, cuenta: dict | None, moment
     pausa = (datetime.fromisoformat(cuenta["pausada_hasta"])
              if cuenta["estado"] == "pausada" and cuenta["pausada_hasta"] else None)
     salidas = horarios.estimar(momento, cuenta["horarios"], cola.slots_ocupados(conn, nicho, plataforma),
-                               cola.ultimo_envio(conn, nicho, plataforma), max(len(en_cola), 1), pausa)
+                               cola.ultimo_envio(conn, nicho, plataforma), max(len(en_cola), 1), pausa,
+                               cuenta.get("max_por_dia"), cola.envios_por_dia(conn, nicho, plataforma))
     if not en_cola:
         return {**vacio, "siguiente_libre": horarios.iso(salidas[0][0]) if salidas else None}
     return {**vacio, "por_pub": {
@@ -475,6 +480,19 @@ def reanudar(cuenta_id: int):
         return cuentas.publica(cuentas.reanudar(conn, cuenta_id))
     except cuentas.CuentaNoEncontrada:
         raise HTTPException(404, "Cuenta no encontrada")
+    finally:
+        conn.close()
+
+
+@router.post("/cuentas/{cuenta_id}/tope")
+def cambiar_tope(cuenta_id: int, body: TopeBody):
+    conn = db.conectar()
+    try:
+        return cuentas.publica(cuentas.cambiar_tope(conn, cuenta_id, body.max_por_dia))
+    except cuentas.CuentaNoEncontrada:
+        raise HTTPException(404, "Cuenta no encontrada")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
     finally:
         conn.close()
 

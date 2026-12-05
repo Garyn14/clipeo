@@ -220,4 +220,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ horarios }),
     }),
+  // CLIP-102: tope opcional de envíos por día de una cuenta (null = sin tope)
+  cambiarTope: (cuentaId: number, maxPorDia: number | null) =>
+    request<CuentaPublicacion>(`/publicaciones/cuentas/${cuentaId}/tope`, {
+      method: "POST",
+      body: JSON.stringify({ max_por_dia: maxPorDia }),
+    }),
 };

@@ -12,7 +12,9 @@ En cada revisión, por cuenta:
   3. Si el slot ya está ocupado por una publicación → nada.
   4. Si no pasaron SEPARACION_MINIMA desde la revisión del último envío → esperar (si la
      ventana todavía da, una revisión siguiente lo envía).
-  5. Si no, se envía el primero de la cola cubriendo ese slot.
+  5. Si la cuenta tiene tope diario (CLIP-102, `max_por_dia`) y ese día calendario (hora de
+     Lima) ya salieron N envíos —por horario o a mano— → nada hasta el día siguiente.
+  6. Si no, se envía el primero de la cola cubriendo ese slot.
 """
 
 from dataclasses import dataclass
@@ -72,6 +74,15 @@ def proximo_slot(momento: datetime, horas: list[int]) -> datetime:
     return [s for s in _slots_alrededor(momento, horas) if s > momento][0]
 
 
+def dia(dt: datetime) -> str:
+    """Día calendario en hora de Lima (clave del conteo del tope diario)."""
+    return dt.astimezone(ZONA).date().isoformat()
+
+
+def tope_alcanzado(momento: datetime, max_por_dia: int | None, envios_por_dia: dict[str, int] | None) -> bool:
+    return bool(max_por_dia) and (envios_por_dia or {}).get(dia(momento), 0) >= max_por_dia
+
+
 def es_noche(hora: int) -> bool:
     return hora >= NOCHE_DESDE_HORA or hora < NOCHE_HASTA_HORA
 
@@ -97,6 +108,8 @@ def decidir(
     slots_ocupados: set[str],
     ultimo_envio: datetime | None,
     hay_cola: bool,
+    max_por_dia: int | None = None,
+    envios_por_dia: dict[str, int] | None = None,
 ) -> Decision:
     horas = parsear_horarios(horarios)
     slot = ultimo_slot(momento, horas)
@@ -112,6 +125,10 @@ def decidir(
 
     if not hay_cola:
         return Decision(False, None, f"toca el horario de las {_hhmm(slot)} pero la cola está vacía")
+
+    if tope_alcanzado(momento, max_por_dia, envios_por_dia):
+        return Decision(False, None, f"tope diario alcanzado ({max_por_dia} al día) — "
+                                     f"el horario de las {_hhmm(slot)} no se usa; sigue mañana")
 
     if ultimo_envio is not None and momento < habilitado_desde(ultimo_envio):
         return Decision(
@@ -159,14 +176,18 @@ def estimar(
     ultimo_envio: datetime | None,
     n: int,
     disponible_desde: datetime | None = None,
+    max_por_dia: int | None = None,
+    envios_por_dia: dict[str, int] | None = None,
 ) -> list[tuple[datetime, datetime]]:
     """
     Para los `n` primeros de la cola, en orden: (hora en que sale, horario que cubre).
     Simula las mismas reglas que decidir(), con el motor revisando en la grilla del reloj
-    (REVISION_CADA_MIN). Supone backend prendido y envíos sin error.
+    (REVISION_CADA_MIN). Supone backend prendido y envíos sin error. Con tope diario, los
+    horarios de un día que ya llegó a `max_por_dia` envíos se saltan.
     """
     horas = parsear_horarios(horarios)
     ocupados = set(slots_ocupados)
+    conteo = dict(envios_por_dia or {})
     resultado: list[tuple[datetime, datetime]] = []
     slot = ultimo_slot(momento, horas)
     for _ in range(len(horas) * 400):          # tope de seguridad (~400 días)
@@ -177,9 +198,10 @@ def estimar(
             candidato = max(t for t in (slot, momento, disponible_desde,
                                         habilitado_desde(ultimo_envio) if ultimo_envio else None) if t)
             sale = revision_desde(candidato)
-            if sale < fin:
+            if sale < fin and not tope_alcanzado(sale, max_por_dia, conteo):
                 resultado.append((sale, slot))
                 ocupados.add(clave_slot(slot))
+                conteo[dia(sale)] = conteo.get(dia(sale), 0) + 1
                 ultimo_envio = sale
         slot = proximo_slot(slot, horas)
     return resultado

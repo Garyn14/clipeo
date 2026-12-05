@@ -639,3 +639,93 @@ def test_editar_horarios_por_cliente_y_plataforma(conn):
     for malo in ("", "24", "8,x", "-1"):
         assert c.post(f"/publicaciones/cuentas/{franco['id']}/horarios", json={"horarios": malo}).status_code == 400
     assert c.post("/publicaciones/cuentas/9999/horarios", json={"horarios": "8"}).status_code == 404
+
+
+# ── CLIP-102: tope opcional de envíos por día ────────────────
+
+def test_sin_tope_el_comportamiento_no_cambia():
+    hoy = {horarios.dia(t(9, 8)): 5}
+    assert horarios.decidir(t(9, 12), "8,12,16,20", set(), t(9, 8), True, None, hoy).enviar
+    assert horarios.estimar(t(9, 7), "8,12,16,20", set(), None, 4, None, None, hoy) == \
+        horarios.estimar(t(9, 7), "8,12,16,20", set(), None, 4)
+
+
+def test_tope_1_alcanzado_no_envia_hasta_manana():
+    hoy = {horarios.dia(t(9, 8)): 1}
+    d = horarios.decidir(t(9, 12), "8,12,16,20", {horarios.clave_slot(t(9, 8))}, t(9, 8), True, 1, hoy)
+    assert not d.enviar and "tope diario" in d.motivo
+    d = horarios.decidir(t(10, 8), "8,12,16,20", {horarios.clave_slot(t(9, 8))}, t(9, 8), True, 1, hoy)
+    assert d.enviar and d.slot == t(10, 8)
+
+
+def test_tope_menor_que_horarios_pasa_al_dia_siguiente():
+    sal = horarios.estimar(t(9, 7), "8,12,16,20", set(), None, 4, None, 2)
+    assert [s for _, s in sal] == [t(9, 8), t(9, 12), t(10, 8), t(10, 12)]
+
+
+def test_tope_cuenta_los_ya_enviados_del_dia():
+    hoy = {horarios.dia(t(9, 8)): 2}
+    sal = horarios.estimar(t(9, 13), "8,12,16,20", set(), t(9, 8), 2, None, 2, hoy)
+    assert [s for _, s in sal] == [t(10, 8), t(10, 12)]
+
+
+def test_tope_con_las_24_horas_respeta_la_separacion():
+    todas = ",".join(str(h) for h in range(24))
+    sal = horarios.estimar(t(9, 0), todas, set(), None, 4, None, 3)
+    assert [s for s, _ in sal] == [t(9, 0), t(9, 2), t(9, 4), t(10, 0)]
+
+
+def test_envios_por_dia_cuenta_los_manuales_y_no_los_fallidos(conn, reloj, video):
+    a = encolar(conn, video, "clip_c001_01")
+    b = encolar(conn, video, "clip_c001_02")
+    c = encolar(conn, video, "clip_c001_03")
+    reloj.ahora = t(9, 8)
+    assert cola.reclamar(conn, a["id"], horarios.clave_slot(t(9, 8)), "x")
+    reloj.ahora = t(9, 23, 30)
+    assert cola.reclamar(conn, b["id"], None, "x")            # envío a mano (sin horario)
+    reloj.ahora = t(10, 8)
+    assert cola.reclamar(conn, c["id"], horarios.clave_slot(t(10, 8)), "x")
+    conn.execute("UPDATE publicaciones SET estado = 'error' WHERE id = ?", (c["id"],))
+    assert cola.envios_por_dia(conn, "zapatillas_peru") == {horarios.dia(t(9, 8)): 2}
+
+
+def test_tick_respeta_el_tope(conn, reloj, video):
+    cuenta = cuenta_simulada(conn)
+    cuentas.cambiar_tope(conn, cuenta["id"], 1)
+    encolar(conn, video, "clip_c001_01")
+    encolar(conn, video, "clip_c001_02")
+    reloj.ahora = t(9, 8, 5)
+    motor.tick()
+    reloj.ahora = t(9, 12, 5)
+    motor.tick()
+    assert cola.primero_en_cola(conn, "zapatillas_peru")["clip_id"] == "clip_c001_02"
+    reloj.ahora = t(10, 8, 5)
+    motor.tick()
+    assert cola.primero_en_cola(conn, "zapatillas_peru") is None
+
+
+def test_editar_tope_desde_el_panel(conn):
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    fritz = cuentas.conectar(conn, "zapatillas_peru", "simulado")
+    assert fritz["max_por_dia"] is None
+    c = TestClient(app)
+    r = c.post(f"/publicaciones/cuentas/{fritz['id']}/tope", json={"max_por_dia": 3})
+    assert r.status_code == 200 and r.json()["max_por_dia"] == 3
+    assert c.post(f"/publicaciones/cuentas/{fritz['id']}/tope", json={"max_por_dia": None}).json()["max_por_dia"] is None
+    assert c.post(f"/publicaciones/cuentas/{fritz['id']}/tope", json={"max_por_dia": 0}).status_code == 400
+    assert c.post(f"/publicaciones/cuentas/{fritz['id']}/tope", json={"max_por_dia": "x"}).status_code == 422
+    assert c.post("/publicaciones/cuentas/9999/tope", json={"max_por_dia": 2}).status_code == 404
+
+
+def test_base_vieja_gana_la_columna_max_por_dia(tmp_path, monkeypatch):
+    ruta = tmp_path / "vieja.db"
+    vieja = sqlite3.connect(ruta)
+    vieja.executescript(db._ESQUEMA.replace(
+        "    max_por_dia    INTEGER,                    -- CLIP-102: tope de envíos por día (NULL = sin tope)\n", ""))
+    vieja.close()
+    monkeypatch.setattr(db, "DB_PATH", ruta)
+    c = db.conectar()
+    assert "max_por_dia" in {f[1] for f in c.execute("PRAGMA table_info(cuentas)")}
+    c.close()

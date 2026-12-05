@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS cuentas (
     refresh_token  TEXT,
     refresh_vence  TEXT,
     horarios       TEXT NOT NULL,              -- "8,12,16,20"
+    max_por_dia    INTEGER,                    -- CLIP-102: tope de envíos por día (NULL = sin tope)
     creada         TEXT NOT NULL,
     actualizada    TEXT NOT NULL,
     UNIQUE (plataforma, nicho)
@@ -143,6 +144,7 @@ def _migrar(conn: sqlite3.Connection) -> None:
     """Columnas agregadas después de crear la base (CREATE TABLE IF NOT EXISTS no las suma)."""
     nuevas = {
         "publicaciones": {"texto": "TEXT", "metadatos": "TEXT", "sesion_subida": "TEXT"},
+        "cuentas": {"max_por_dia": "INTEGER"},
         "revisiones": {"plataforma": "TEXT NOT NULL DEFAULT 'tiktok'"},
     }
     for tabla, columnas in nuevas.items():
