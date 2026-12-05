@@ -20,6 +20,10 @@ acepta http://localhost). El token de usuario se cambia por uno de larga duraci�
 obtiene el token de la Página, que no vence: no hay renovación (si Meta lo invalida, la cuenta
 pide reconexión). Credenciales FACEBOOK_APP_ID / FACEBOOK_APP_SECRET / FACEBOOK_REDIRECT_URI
 en .env (Configuración). Ningún token va a los eventos.
+
+Facebook Login para empresas: las apps nuevas con el caso de uso de Páginas lo usan, y ahí los permisos
+no van en `scope` sino en una "configuración" creada en el portal (FACEBOOK_CONFIG_ID → `config_id`).
+Sin FACEBOOK_CONFIG_ID se usa el Facebook Login clásico con `scope`.
 """
 
 import json
@@ -81,6 +85,7 @@ def credenciales() -> dict:
         "app_id": (valores.get("FACEBOOK_APP_ID") or "").strip(),
         "app_secret": (valores.get("FACEBOOK_APP_SECRET") or "").strip(),
         "redirect_uri": (valores.get("FACEBOOK_REDIRECT_URI") or "").strip() or REDIRECT_DEFAULT,
+        "config_id": (valores.get("FACEBOOK_CONFIG_ID") or "").strip(),
     }
     faltan = [k for k in ("app_id", "app_secret") if not cred[k]]
     if faltan:
@@ -313,13 +318,13 @@ class PublicadorFacebook:
 
 def url_autorizacion(state: str) -> str:
     cred = credenciales()
-    return URL_AUTORIZACION + "?" + urlencode({
-        "client_id": cred["app_id"],
-        "redirect_uri": cred["redirect_uri"],
-        "response_type": "code",
-        "scope": SCOPES,
-        "state": state,
-    })
+    params = {"client_id": cred["app_id"], "redirect_uri": cred["redirect_uri"], "response_type": "code",
+              "state": state}
+    if cred.get("config_id"):
+        params["config_id"] = cred["config_id"]   # Facebook Login para empresas: los permisos van en la configuración
+    else:
+        params["scope"] = SCOPES
+    return URL_AUTORIZACION + "?" + urlencode(params)
 
 
 def _get_token(params: dict) -> str:
