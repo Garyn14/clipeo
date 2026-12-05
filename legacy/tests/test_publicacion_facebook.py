@@ -248,6 +248,13 @@ def test_url_de_autorizacion(cred):
     assert q["client_id"] == ["APP"] and q["state"] == ["fb_abc"] and "pages_manage_posts" in q["scope"][0]
 
 
+def test_url_de_autorizacion_login_para_empresas(monkeypatch):
+    monkeypatch.setattr(facebook, "credenciales", lambda: {"app_id": "APP", "app_secret": "S", "config_id": "CFG",
+                                                           "redirect_uri": facebook.REDIRECT_DEFAULT})
+    q = parse_qs(urlparse(facebook.url_autorizacion("fb_abc")).query)
+    assert q["config_id"] == ["CFG"] and "scope" not in q and q["response_type"] == ["code"]
+
+
 def mock_oauth(rm, paginas):
     rm.get(f"{facebook.API}/oauth/access_token", [{"json": {"access_token": "CORTO"}}, {"json": {"access_token": "LARGO"}}])
     rm.get(f"{facebook.API}/me/accounts", json={"data": paginas})
