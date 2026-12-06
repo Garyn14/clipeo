@@ -1,9 +1,33 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-04 (cliente 3 Tío Yolu en producción; CLIP-96…101)
+> Última actualización: 2026-12-05 (Facebook Reels en los 3 clientes, Directos cerrados, tope diario; CLIP-101…107)
 
 ## Ahora
+
+- **Al 2026-12-05** — Publicación en 3 plataformas para los 3 clientes; Directos cerrado.
+  - **CLIP-101 · Facebook Reels** (PR #67 y #68): Finalizada. App de Meta "Clipeo Publicador" en modo desarrollo,
+    Facebook Login para empresas (`FACEBOOK_CONFIG_ID` en `.env`; App ID y secreto los carga el operador). Una
+    **Página por cliente**, todas en el mismo Facebook del operador; al conectar se elige la Página (si hay varias, el
+    panel pregunta). Al volver a autorizar en Meta, dejar marcadas **todas** las Páginas de clientes (si se desmarca
+    una, pierde el acceso). Token de Página sin vencimiento. Solo clips de 3 a 90 s.
+  - **CLIP-104 / CLIP-105** (Finalizadas): Páginas **NandoClips-zpt** (Tío Fritz), **Nandofranclips** (Franco Vidal) y
+    **NandoClips-yol** (Tío Yolu), conectadas y con Reels publicados. Las colas de Facebook se llenaron una vez a mano
+    con lo pendiente de TikTok (Fritz y Yolu completas; Franco, 5 ya publicados en TikTok).
+  - **CLIP-102 · Tope diario por cuenta** (PR #69): Finalizada. `max_por_dia` por cliente y plataforma (vacío = sin
+    tope); cuenta envíos por horario y a mano del día de Lima; el panel lo edita ("Tope diario") y la estimación lo
+    respeta. Hoy las 9 cuentas están en **5 al día** con horarios en las 24 horas (2 h mínimas entre envíos).
+  - **CLIP-103 · Directos de TikTok por la sala de la api-live** (PR #66, hotfix): Finalizada. yt-dlp dejó de encontrar
+    el roomId; se graba por `m.tiktok.com/share/live/<sala>/` y la api-live (status 4) dice cuándo terminó.
+  - **Directos (CLIP-88/89/90)**: Finalizadas con la demo del operador (live real de Tío Yolu grabado y procesado).
+    Para dejar de escuchar una cuenta sin borrarla: desmarcar **Vigilar** en Directos.
+  - **Por hacer:** **CLIP-107** (duración de los candidatos en Fuentes, siguiente con OK del operador), **CLIP-106**
+    (spike: entrada por cliente y configuración global vs. por cliente). **Stand by:** spike CLIP-87, CLIP-75, CLIP-22,
+    CLIP-16/17.
+  - **Negocio:** un posible cliente 4 (tienda mayorista de zapatillas, contacto entrante por TikTok) en conversación;
+    propuesta enviada (primer mes de prueba con tope de clips mensual). Si acepta: alta como cliente, sus lives en
+    Directos y sus 3 plataformas.
+  - Franco Vidal sin clips en cola de TikTok/YouTube: decisión de negocio del operador, no es un fallo.
 
 - **Al 2026-12-04** — Tickets sueltos posteriores al S19, todos integrados:
   - **CLIP-92** no regrabar tras Detener y **CLIP-82** aviso de momento repetido (PR #59): Finalizadas.
@@ -19,10 +43,8 @@
     de Yolu, a decidir por el operador. Matiwasi tiene casi 18: sin cambios en las reglas por ahora.
   - **CLIP-100** horarios de publicación editables en las 24 horas (PR #63): de noche (22:00–07:59) solo se publica
     en horas marcadas; un horario atrasado de día se cubre hasta el siguiente. Siguen las 2 h mínimas entre envíos.
-  - **CLIP-101 · Facebook Reels** como tercera plataforma (como YouTube): **Por hacer**, espera OK del operador
-    (requiere app de Meta y una Página de Facebook por cliente; Instagram Reels como posible siguiente).
-  - **Stand by:** Directos (CLIP-88/89/90 en revisión), spike CLIP-87, CLIP-75. Datos de uso locales sin subir
-    (PR de datos solo cuando el operador lo pide).
+  - **CLIP-101 · Facebook Reels**: ver 2026-12-05 (Instagram Reels como posible siguiente).
+  - Datos de uso locales sin subir (PR de datos solo cuando el operador lo pide).
   - Colab: el túnel gratuito de Cloudflare a veces responde 429 al abrirse; volver a ejecutar la celda tras 1–2 min o
     cambiar de entorno de ejecución.
 
