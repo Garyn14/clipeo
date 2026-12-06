@@ -38,12 +38,18 @@ class TipoFuente:
         raise FuenteError(f"{self.nombre}: todavía no disponible")
 
     def listar(self, canal: dict) -> list[dict]:
-        """Videos recientes del canal → [{id, titulo, descripcion, publicado (datetime UTC), url}]."""
+        """Videos recientes del canal → [{id, titulo, descripcion, publicado (datetime UTC), url}], más
+        `duracion_s` cuando la plataforma la da en el listado (CLIP-107: Kick sí; el RSS de YouTube no)."""
         raise FuenteError(f"{self.nombre}: todavía no disponible")
 
     def info_video(self, link: str) -> dict:
-        """Un video suelto (tipos manuales) → {id, titulo, canal, publicado, url}."""
+        """Un video suelto (tipos manuales) → {id, titulo, canal, publicado, url, duracion_s}."""
         raise FuenteError(f"{self.nombre}: no admite videos sueltos")
+
+    def duracion(self, video: dict) -> int | None:
+        """CLIP-107: duración de un candidato cuyo listado no la trajo, leyendo solo sus metadatos (nunca bajando el
+        video). None si el tipo no sabe o la consulta falla: la duración es informativa y no frena la búsqueda."""
+        return None
 
     def describir(self) -> dict:
         return {"clave": self.clave, "nombre": self.nombre, "implementado": self.implementado,
@@ -88,6 +94,34 @@ def plataforma_de(url: str | None) -> str:
         if host == dominio or host.endswith("." + dominio):
             return nombre
     return host
+
+
+def duracion_texto(segundos) -> str | None:
+    """CLIP-107: 4210 → '1h 10m', 1504 → '25m 4s', 30 → '30s'. Sin dato (o 0) → None. Puro.
+    Se omiten las unidades en cero; con horas no se muestran los segundos."""
+    try:
+        total = int(round(float(segundos)))
+    except (TypeError, ValueError):
+        return None
+    if total <= 0:
+        return None
+    h, resto = divmod(total, 3600)
+    m, s = divmod(resto, 60)
+    partes = [f"{h}h"] if h else []
+    if m:
+        partes.append(f"{m}m")
+    if s and not h:
+        partes.append(f"{s}s")
+    return " ".join(partes) or f"{h}h"
+
+
+def duracion_s(valor) -> int | None:
+    """Duración en segundos tal como la da una plataforma (int/float/None) → entero > 0 o None. Puro."""
+    try:
+        total = int(round(float(valor)))
+    except (TypeError, ValueError):
+        return None
+    return total if total > 0 else None
 
 
 def channel_id(url: str) -> str | None:
@@ -156,6 +190,14 @@ class YouTube(TipoFuente):
             raise FuenteError(f"URL sin /channel/UC…: {canal.get('url')}")
         return self._feed(cid)[1]
 
+    def duracion(self, video: dict) -> int | None:
+        # El feed RSS no trae la duración: se pide la ficha del video (metadatos, sin descargar)
+        try:
+            return duracion_s(_yt_dlp_info(video.get("url") or f"https://www.youtube.com/watch?v={video['id']}")
+                              .get("duration"))
+        except Exception:  # noqa: BLE001
+            return None
+
 
 # ── Lista manual (CLIP-67) ──────────────────────────────────
 
@@ -176,7 +218,8 @@ class ListaManual(TipoFuente):
         publicado = datetime.strptime(fecha, "%Y%m%d").replace(tzinfo=timezone.utc) if fecha else None
         return {"id": str(info["id"]), "titulo": info.get("title") or link,
                 "canal": info.get("channel") or info.get("uploader") or info.get("extractor_key") or "",
-                "publicado": publicado, "url": info.get("webpage_url") or link}
+                "publicado": publicado, "url": info.get("webpage_url") or link,
+                "duracion_s": duracion_s(info.get("duration"))}
 
 
 # ── Kick (CLIP-70): directos grabados (VODs) de canales propios ──

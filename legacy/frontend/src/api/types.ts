@@ -498,6 +498,7 @@ export interface VideoFuente {
   motivo?: string;
   sesion?: string;
   plataforma?: string;                // CLIP-72: YouTube, Kick… o el dominio del sitio (deducida del link)
+  duracion?: string | null;           // CLIP-107: "1h 10m", "25m 4s", "30s"; null si la fuente no la da
 }
 
 export interface ClienteFuentes {

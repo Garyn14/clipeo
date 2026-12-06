@@ -169,3 +169,78 @@ def test_ejecutar_ultimos_n_y_canal_caido(nicho):
 def test_nicho_inactivo(nicho):
     (nicho / "fuentes.yaml").write_text("activo: false\ncanales: []\n", encoding="utf-8")
     assert fe.ejecutar("n", lector=_lector, ahora=AHORA) == {"activo": False, "canales": []}
+
+
+# ── CLIP-107: duración de los candidatos ─────────────────────
+
+from investigacion import tipos_fuente as tf  # noqa: E402
+
+
+@pytest.mark.parametrize("segundos, texto", [
+    (4210, "1h 10m"), (3600, "1h"), (3630, "1h"), (1504, "25m 4s"), (1500, "25m"), (30, "30s"),
+    (29.6, "30s"), ("75", "1m 15s"), (0, None), (None, None), ("x", None), (-5, None),
+])
+def test_duracion_texto(segundos, texto):
+    assert tf.duracion_texto(segundos) == texto
+
+
+def _config_youtube(tmp_path, monkeypatch, plataforma=None):
+    monkeypatch.setattr(comun, "RAIZ", tmp_path)
+    carpeta = tmp_path / "investigacion" / "zapatillas_peru"
+    carpeta.mkdir(parents=True)
+    canal = {"nombre": "FRITZ SPORT", "url": "https://www.youtube.com/channel/UCx", "rol": "propio"}
+    if plataforma:
+        canal["plataforma"] = plataforma
+    (carpeta / "fuentes.yaml").write_text(json.dumps({"canales": [canal]}), encoding="utf-8")
+    monkeypatch.setattr(fe, "_stream_data", lambda: tmp_path / "stream_data")
+    return carpeta
+
+
+def test_ejecutar_guarda_la_duracion_del_listado_y_pide_la_que_falta(tmp_path, monkeypatch):
+    _config_youtube(tmp_path, monkeypatch)
+    videos = [
+        {"id": "K1", "titulo": "con duración", "descripcion": "", "publicado": AHORA, "url": "u1", "duracion_s": 4210},
+        {"id": "Y1", "titulo": "sin duración", "descripcion": "", "publicado": AHORA, "url": "u2"},
+        {"id": "Y2", "titulo": "nadie la sabe", "descripcion": "", "publicado": AHORA, "url": "u3"},
+    ]
+    pedidas = []
+
+    def duracion(canal, video):
+        pedidas.append(video["id"])
+        return {"Y1": 30}.get(video["id"])
+
+    fe.ejecutar("zapatillas_peru", lector=lambda c: videos, ahora=AHORA, duracion=duracion)
+    por_id = {c["id"]: c for c in fe.candidatos("zapatillas_peru")}
+    assert por_id["K1"]["duracion_s"] == 4210 and por_id["Y1"]["duracion_s"] == 30
+    assert "duracion_s" not in por_id["Y2"]
+    assert pedidas == ["Y1", "Y2"]                       # la del listado no se vuelve a pedir
+
+    pedidas.clear()
+    fe.ejecutar("zapatillas_peru", lector=lambda c: videos, ahora=AHORA, duracion=duracion)
+    assert pedidas == ["Y2"]                             # la ya guardada no se pide otra vez
+    assert len([f for f in fe.leer_historial("zapatillas_peru") if f["id"] == "Y1"]) == 1
+
+
+def test_youtube_duracion_lee_solo_la_ficha(monkeypatch):
+    llamadas = []
+
+    def info(link, plano=False):
+        llamadas.append(link)
+        return {"duration": 1504.4}
+    monkeypatch.setattr(tf, "_yt_dlp_info", info)
+    assert tf.obtener("youtube").duracion({"id": "abc"}) == 1504
+    assert llamadas == ["https://www.youtube.com/watch?v=abc"]
+
+    def falla(link, plano=False):
+        raise tf.FuenteError("privado")
+    monkeypatch.setattr(tf, "_yt_dlp_info", falla)
+    assert tf.obtener("youtube").duracion({"id": "abc", "url": "x"}) is None
+    assert tf.obtener("manual").duracion({"id": "abc"}) is None
+
+
+def test_lista_manual_guarda_la_duracion(monkeypatch):
+    monkeypatch.setattr(tf, "_yt_dlp_info", lambda link, plano=False: {
+        "id": "v1", "title": "t", "uploader": "c", "upload_date": "20261201", "duration": 75.0})
+    assert tf.obtener("manual").info_video("https://x.com/v1")["duracion_s"] == 75
+    monkeypatch.setattr(tf, "_yt_dlp_info", lambda link, plano=False: {"id": "v2", "title": "t"})
+    assert tf.obtener("manual").info_video("https://x.com/v2")["duracion_s"] is None
