@@ -99,3 +99,14 @@ def test_clip72_plataforma_en_candidatos_anteriores_e_historial(cliente, monkeyp
     assert {c["plataforma"] for c in d["candidatos"]} == {"YouTube"}
     assert [c["plataforma"] for c in d["anteriores"]] == ["Kick"]
     assert {h["id"]: h["plataforma"] for h in d["historial"]}["K1"] == "Kick"
+
+
+def test_clip107_duracion_legible_en_candidatos(cliente, monkeypatch):
+    real = fe.ejecutar
+    monkeypatch.setattr(fe, "ejecutar", lambda nicho, **kw: real(
+        nicho, lector=_lector, ahora=AHORA, duracion=lambda canal, v: {"AAA": 4210}.get(v["id"]), **kw))
+    cliente.post("/fuentes/n/ejecutar", json={})
+    d = cliente.get("/fuentes/n").json()
+    por_id = {c["id"]: c for c in d["candidatos"]}
+    assert por_id["AAA"]["duracion"] == "1h 10m"
+    assert all(c["duracion"] is None for i, c in por_id.items() if i != "AAA")

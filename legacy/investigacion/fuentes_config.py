@@ -150,7 +150,8 @@ def agregar_links(nicho: str, links: list[str], rol: str, tipo_clave: str = "man
         historial.append({"id": v["id"], "url": v["url"], "titulo": v["titulo"],
                           "canal": v.get("canal") or tipo.nombre, "rol": rol, "fuente": tipo.clave,
                           "publicado": v["publicado"].isoformat() if v.get("publicado") else None,
-                          "detectado": ahora, "estado": "nuevo", "motivo": "agregado a mano"})
+                          "detectado": ahora, "estado": "nuevo", "motivo": "agregado a mano",
+                          **({"duracion_s": v["duracion_s"]} if v.get("duracion_s") else {})})
         resultados.append({"link": link, "ok": True, "id": v["id"], "titulo": v["titulo"]})
     fe._guardar_historial(nicho, historial)
     return resultados

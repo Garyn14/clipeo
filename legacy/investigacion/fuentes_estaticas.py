@@ -156,8 +156,16 @@ def ultima_busqueda(nicho: str) -> dict:
     return _leer_json(_ruta_busqueda(nicho), {})
 
 
+def duracion_de(canal: dict, video: dict) -> int | None:
+    """CLIP-107: duración de un candidato cuyo listado no la trajo, preguntándole a su tipo de fuente."""
+    try:
+        return tf.obtener(canal.get("plataforma")).duracion(video)
+    except Exception:  # noqa: BLE001 — informativa: nunca frena la búsqueda
+        return None
+
+
 def ejecutar(nicho: str, dias: int | None = None, ultimos: int | None = None,
-             lector=leer_canal, ahora: datetime | None = None) -> dict:
+             lector=leer_canal, ahora: datetime | None = None, duracion=None) -> dict:
     """Revisa los canales activos del nicho en el rango elegido (por defecto, el último día) y deja como candidatos
     lo publicado en ese rango que no esté procesado. Devuelve un resumen por canal."""
     config = cargar_config(nicho)
@@ -166,6 +174,7 @@ def ejecutar(nicho: str, dias: int | None = None, ultimos: int | None = None,
     if not ultimos:
         dias = dias or DIAS_POR_DEFECTO
     ahora = ahora or datetime.now(timezone.utc)
+    duracion_de_ = duracion or duracion_de
     carpeta = comun.carpeta_nicho(nicho)
     estado = _leer_json(carpeta / "fuentes_estado.json", {})
     historial = leer_historial(nicho)
@@ -194,11 +203,19 @@ def ejecutar(nicho: str, dias: int | None = None, ultimos: int | None = None,
                 continue
             est, motivo = decidir(v, canal, palabras)
             previo = actual.get(v["id"])
-            if not previo or (previo.get("estado"), previo.get("motivo")) != (est, motivo):
+            # CLIP-107: la del listado si la plataforma la da; si no, la ficha del video (solo candidatos nuevos y una
+            # vez: queda en el historial)
+            dur = tf.duracion_s(v.get("duracion_s")) or (previo or {}).get("duracion_s")
+            if not dur and est == "nuevo":
+                dur = duracion_de_(canal, v)
+            if (not previo or (previo.get("estado"), previo.get("motivo")) != (est, motivo)
+                    or (dur and not previo.get("duracion_s"))):
                 fila = {"id": v["id"], "url": v.get("url") or f"https://www.youtube.com/watch?v={v['id']}",
                         "titulo": v["titulo"], "canal": canal.get("nombre"), "rol": canal.get("rol"),
                         "publicado": v["publicado"].isoformat() if v["publicado"] else None,
                         "detectado": ahora.isoformat(timespec="seconds"), "estado": est, "motivo": motivo}
+                if dur:
+                    fila["duracion_s"] = dur
                 historial.append(fila)
                 actual[v["id"]] = {**(previo or {}), **fila}
             if est == "nuevo":

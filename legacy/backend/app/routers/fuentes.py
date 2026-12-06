@@ -86,7 +86,9 @@ def _cliente(nicho: str, config: dict) -> str:
 
 def _con_plataforma(filas: list[dict]) -> list[dict]:
     """CLIP-72: cada video con su plataforma (YouTube, Kick, o el dominio del sitio), deducida del link."""
-    return [{**f, "plataforma": tf.plataforma_de(f.get("url"))} for f in filas]
+    # CLIP-107: duración legible ("1h 10m") cuando la fuente la dio; si no, None y el panel no muestra nada
+    return [{**f, "plataforma": tf.plataforma_de(f.get("url")), "duracion": tf.duracion_texto(f.get("duracion_s"))}
+            for f in filas]
 
 
 @router.get("")

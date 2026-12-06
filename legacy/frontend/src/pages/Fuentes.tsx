@@ -147,6 +147,7 @@ export function Fuentes() {
         <span className="fu-video-titulo">{c.titulo}</span>
         <span className="fu-video-meta">
           {c.plataforma && <span className="fu-plataforma">{c.plataforma}</span>}
+          {c.duracion && <span className="fu-duracion" title="Duración del video">{c.duracion}</span>}
           {c.canal} · {c.rol === "propio" ? "canal propio" : "TV / prensa"} · {fechaCorta(c.publicado)}
           {c.motivo === "agregado a mano" ? " · agregado a mano" : ""}
         </span>
