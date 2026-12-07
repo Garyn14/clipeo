@@ -24,7 +24,10 @@
     remoto el token es de AWS (lo renueva allá; la PC no; sello `conectada_en`; al volver a local vuelve a la PC).
     Envíos largos: `verificando` + verificación cada 5 min. Jira: En revisión hasta la demo progresiva:
     1) TikTok · Tío Yolu una noche, 2) YouTube · Tío Yolu (antes: ver si la app de Google está en "Testing", que
-    invalida el permiso cada 7 días), 3) el resto. Las 6 cuentas de TikTok/YouTube siguen en local hasta su OK.
+    invalida el permiso cada 7 días), 3) el resto. **El operador eligió pasar todo de una (2026-12-07 11:13): las
+    9 cuentas publican desde AWS.** TikTok · Tío Yolu ya publicó un borrador desde AWS (10:30). Pendiente de
+    comprobar: la primera renovación real de tokens en AWS (YouTube en su primer envío; TikTok · Tío Yolu antes
+    de las ~22:52) y si la app de Google está en "Testing".
 
 - **Al 2026-12-07 — TRASPASO A OTRO AGENTE. Empezar aquí.** Publicación delegada, etapa 2 (CLIP-109).
   - **Dónde está:** CLIP-109 **implementado, desplegado en AWS y probado en real** (sin tocar Facebook). Código en la
