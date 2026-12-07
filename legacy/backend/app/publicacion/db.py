@@ -45,6 +45,8 @@ CREATE TABLE IF NOT EXISTS cuentas (
     horarios       TEXT NOT NULL,              -- "8,12,16,20"
     max_por_dia    INTEGER,                    -- CLIP-102: tope de envíos por día (NULL = sin tope)
     ejecucion      TEXT NOT NULL DEFAULT 'local', -- CLIP-108: 'local' (publica esta PC) | 'remoto' (se encarga)
+    conectada_en   TEXT,                       -- CLIP-110: sello del último OAuth (el remoto solo acepta uno más nuevo)
+    token_remoto   INTEGER NOT NULL DEFAULT 0, -- CLIP-110: 1 = el token vive en el remoto (dueño único)
     creada         TEXT NOT NULL,
     actualizada    TEXT NOT NULL,
     UNIQUE (plataforma, nicho)
@@ -151,7 +153,8 @@ def _migrar(conn: sqlite3.Connection) -> None:
         "publicaciones": {"texto": "TEXT", "metadatos": "TEXT", "sesion_subida": "TEXT",
                           "remoto_id": "TEXT", "remoto_version": "INTEGER", "remoto_hora": "TEXT",
                           "remoto_pendiente": "INTEGER NOT NULL DEFAULT 0"},
-        "cuentas": {"max_por_dia": "INTEGER", "ejecucion": "TEXT NOT NULL DEFAULT 'local'"},
+        "cuentas": {"max_por_dia": "INTEGER", "ejecucion": "TEXT NOT NULL DEFAULT 'local'",
+                    "conectada_en": "TEXT", "token_remoto": "INTEGER NOT NULL DEFAULT 0"},
         "revisiones": {"plataforma": "TEXT NOT NULL DEFAULT 'tiktok'"},
     }
     for tabla, columnas in nuevas.items():

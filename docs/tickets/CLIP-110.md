@@ -1,7 +1,7 @@
 # CLIP-110 · TikTok y YouTube publicando desde AWS (diseño técnico)
 
 > Publicación delegada, etapa 3 (spike CLIP-87, opción E). Viene después de CLIP-109 (Facebook en AWS, Finalizada)
-> y de CLIP-112 (alertas, Finalizada). Estado: **diseño para aprobación del operador**. No hay código todavía.
+> y de CLIP-112 (alertas, Finalizada). Estado: **diseño aprobado (2026-12-07); implementado** en la rama `clip-110-tiktok-youtube-remoto` (pendiente de integrar, desplegar y demo).
 
 ## 1. Qué cambia respecto de Facebook
 

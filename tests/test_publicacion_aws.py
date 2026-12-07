@@ -21,7 +21,7 @@ os.environ["PUBLICACION_MOTOR"] = "0"
 from moto import mock_aws  # noqa: E402
 
 from app.publicacion import cola, cuentas, db, delegada, horarios, remoto, remoto_aws  # noqa: E402
-from app.publicacion import facebook  # noqa: E402
+from app.publicacion import facebook, tiktok, youtube  # noqa: E402
 from clipeo_nube import almacen, api, publicador  # noqa: E402
 
 REGION = "us-east-2"
@@ -63,6 +63,8 @@ def aws(monkeypatch):
 @pytest.fixture(autouse=True)
 def sin_esperas(monkeypatch):
     monkeypatch.setattr(facebook, "_dormir", lambda s: None)
+    monkeypatch.setattr(tiktok, "_dormir", lambda s: None)
+    monkeypatch.setattr(youtube, "_dormir", lambda s: None)
     monkeypatch.setattr(facebook, "duracion_s", lambda ruta: None)
 
 
@@ -142,7 +144,7 @@ def test_reprogramar_y_reintento_idempotente(aws):
 
 
 def test_plataforma_no_soportada(aws):
-    r = api.handler({"accion": "encargar", "encargo": encargo(plataforma="tiktok")})
+    r = api.handler({"accion": "encargar", "encargo": encargo(plataforma="kick")})
     assert r["error"] == "plataforma"
 
 
@@ -336,17 +338,26 @@ def test_el_token_se_sube_una_vez_y_otra_vez_si_se_reconecta(pc):
     for _ in range(3):
         delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
     assert cliente.acciones.count("cuenta") == 1
-    cuentas.guardar_tokens(conn, c["id"], {"access_token": "TOKEN-NUEVO"})
+    cuentas.conectar(conn, "tio_yolu", "real", plataforma="facebook",
+                     tokens={"open_id": "PAGINA1", "access_token": "TOKEN-NUEVO"})
+    # (la reconexión real ocurre más tarde: su sello es más nuevo que el de la primera conexión)
+    conn.execute("UPDATE cuentas SET conectada_en = ? WHERE id = ?", ("2099-01-01T00:00:00-05:00", c["id"]))
     delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
     assert cliente.acciones.count("cuenta") == 2
     assert almacen.leer_cuenta("facebook", "tio_yolu")["access_token"] == "TOKEN-NUEVO"
 
 
-def test_tiktok_no_puede_pasar_a_remoto_en_aws_todavia(pc):
+def test_tiktok_sin_secretos_de_app_no_pasa_a_remoto(pc, monkeypatch):
     conn, *_ = pc
+
+    def sin_secretos():
+        raise ValueError("Faltan credenciales de TikTok en Configuración: TIKTOK_CLIENT_SECRET")
+
+    monkeypatch.setattr(tiktok, "credenciales", sin_secretos)
     c = cuentas.conectar(conn, "tio_yolu", "real", plataforma="tiktok", tokens={"access_token": "x"})
-    with pytest.raises(delegada.CambioNoPosible, match="tiktok"):
+    with pytest.raises(delegada.CambioNoPosible, match="TIKTOK_CLIENT_SECRET"):
         delegada.cambiar_ejecucion(conn, c["id"], "remoto")
+    assert cuentas.obtener(conn, c["id"])["ejecucion"] == "local"
 
 
 def test_sin_credencial_de_aws_es_remoto_no_disponible(monkeypatch):
@@ -437,3 +448,188 @@ def test_salud_cuenta_los_disparos_fallidos_y_el_panel_alerta(pc):
     assert any("no pudo disparar 1" in a["texto"] for a in alertas)
     local = cuentas.conectar(conn, "franco_vidal", "real", plataforma="facebook", tokens={"access_token": "x"})
     assert not publicaciones._alertas("facebook", local, {}, None)   # solo en las cuentas remotas
+
+
+# ── CLIP-110: TikTok y YouTube desde AWS ─────────────────────
+
+TT = tiktok.API
+VENCIDO = (datetime.now(LIMA) - timedelta(hours=1)).isoformat()
+
+
+def token_tiktok(conexion="2026-12-01T10:00:00-05:00", access_vence=None):
+    api.handler({"accion": "app", "plataforma": "tiktok", "datos": {"client_key": "CK", "client_secret": "CS"}})
+    return api.handler({"accion": "cuenta", "plataforma": "tiktok", "nicho": "tio_yolu", "datos": {
+        "open_id": "OPEN1", "access_token": "AT-VIEJO", "refresh_token": "RT-1", "conexion": conexion,
+        "access_vence": access_vence or (datetime.now(LIMA) + timedelta(hours=20)).isoformat()}})
+
+
+def tiktok_ok(m, *estados):
+    m.post(f"{TT}/v2/post/publish/inbox/video/init/", json={
+        "data": {"publish_id": "v_inbox_1", "upload_url": "https://up.tiktok/u1"},
+        "error": {"code": "ok", "message": "", "log_id": "L1"}})
+    m.put("https://up.tiktok/u1", status_code=201)
+    m.post(f"{TT}/v2/post/publish/status/fetch/", [
+        {"json": {"data": {"status": e, "fail_reason": None}, "error": {"code": "ok", "log_id": "L2"}}}
+        for e in (estados or ("SEND_TO_USER_INBOX",))])
+
+
+def test_el_sello_de_conexion_protege_el_token_renovado(aws):
+    assert token_tiktok()["aceptado"] is True
+    # La PC reinicia y vuelve a mandar su copia (mismo sello): no pisa lo que AWS tenga.
+    almacen.guardar_cuenta("tiktok", "tio_yolu", {**almacen.leer_cuenta("tiktok", "tio_yolu"),
+                                                  "access_token": "AT-RENOVADO-EN-AWS"})
+    assert token_tiktok()["aceptado"] is False
+    assert almacen.leer_cuenta("tiktok", "tio_yolu")["access_token"] == "AT-RENOVADO-EN-AWS"
+    # Reconexión en la PC (sello más nuevo): sí entra.
+    assert token_tiktok(conexion="2026-12-07T09:00:00-05:00")["aceptado"] is True
+    assert almacen.leer_cuenta("tiktok", "tio_yolu")["access_token"] == "AT-VIEJO"
+
+
+def test_devolver_cuenta_trae_el_token_y_lo_borra(aws):
+    token_tiktok()
+    r = api.handler({"accion": "devolver_cuenta", "plataforma": "tiktok", "nicho": "tio_yolu"})
+    assert r["datos"]["refresh_token"] == "RT-1" and "conexion" not in r["datos"]
+    assert almacen.leer_cuenta("tiktok", "tio_yolu") is None
+    assert api.handler({"accion": "devolver_cuenta", "plataforma": "tiktok", "nicho": "tio_yolu"})["datos"] is None
+
+
+def test_tiktok_renueva_en_aws_y_publica_en_la_bandeja(aws, requests_mock):
+    token_tiktok(access_vence=VENCIDO)
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo(plataforma="tiktok")})
+    requests_mock.post(f"{TT}/v2/oauth/token/", json={
+        "access_token": "AT-NUEVO", "expires_in": 86400, "refresh_token": "RT-2",
+        "refresh_expires_in": 31536000, "open_id": "OPEN1", "scope": "video.upload"})
+    tiktok_ok(requests_mock)
+    assert publicador.handler({"id": "pub1-abc", "version": 1}) == {"publicado": True}
+    cuenta = almacen.leer_cuenta("tiktok", "tio_yolu")
+    assert (cuenta["access_token"], cuenta["refresh_token"]) == ("AT-NUEVO", "RT-2")   # rotó y quedó en AWS
+    assert cuenta["conexion"] == "2026-12-01T10:00:00-05:00"                          # mismo sello
+    renov = [r for r in requests_mock.request_history if r.url.endswith("/oauth/token/")][0]
+    assert "client_secret=CS" in renov.body and "refresh_token=RT-1" in renov.body
+    init = [r for r in requests_mock.request_history if r.url.endswith("/inbox/video/init/")][0]
+    assert init.headers["Authorization"] == "Bearer AT-NUEVO"
+    it = almacen.leer("pub1-abc")
+    assert (it["resultado"], it["publish_id"]) == ("en_bandeja", "v_inbox_1")
+    assert "AT-NUEVO" not in json.dumps(it) and "CS" not in json.dumps(it.get("eventos"))
+
+
+def test_sin_secretos_de_app_no_puede_renovar_y_pide_reconexion(aws, requests_mock, avisos):
+    api.handler({"accion": "cuenta", "plataforma": "tiktok", "nicho": "tio_yolu", "datos": {
+        "access_token": "AT", "refresh_token": "RT", "access_vence": VENCIDO, "conexion": "2026-12-01T10:00:00-05:00"}})
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo(plataforma="tiktok")})
+    publicador.handler({"id": "pub1-abc", "version": 1})
+    it = almacen.leer("pub1-abc")
+    assert (it["resultado"], it["cuenta"], it["codigo"]) == ("devolver", "reconectar", "sin_credenciales")
+    assert not requests_mock.called and len(avisos) == 1
+
+
+class SinTiempo:
+    def get_remaining_time_in_millis(self):
+        return 30_000   # menos que el margen: cualquier espera corta
+
+
+def test_envio_largo_se_confirma_en_una_verificacion_posterior(aws, requests_mock):
+    token_tiktok()
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo(plataforma="tiktok")})
+    tiktok_ok(requests_mock, "PROCESSING_UPLOAD", "SEND_TO_USER_INBOX")
+    r = publicador.handler({"id": "pub1-abc", "version": 1}, SinTiempo())
+    assert r == {"publicado": False, "verificando": True}
+    it = almacen.leer("pub1-abc")
+    assert (it["estado"], it["verificaciones"], it["publish_id"]) == ("verificando", 1, "v_inbox_1")
+    disparo = json.loads(schedule("pub1-abc-v1")["Target"]["Input"])
+    assert disparo == {"id": "pub1-abc", "modo": "verificar"}
+    # Mientras verifica, la PC no puede reprogramarlo ni cancelarlo
+    assert api.handler({"accion": "encargar", "encargo": encargo(plataforma="tiktok", version=2)})["error"] == "no_modificable"
+    assert api.handler({"accion": "cancelar", "id": "pub1-abc"})["cancelado"] is False
+
+    assert publicador.handler({"id": "pub1-abc", "modo": "verificar"}) == {"verificado": True, "resultado": "en_bandeja"}
+    assert len([r for r in requests_mock.request_history if r.url.endswith("/inbox/video/init/")]) == 1   # nunca reenvía
+    assert almacen.leer("pub1-abc")["resultado"] == "en_bandeja"
+
+
+def test_sin_confirmacion_tras_las_verificaciones_es_sin_confirmar(aws, requests_mock, avisos, monkeypatch):
+    monkeypatch.setattr(publicador, "MAX_VERIFICACIONES", 2)
+    token_tiktok()
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo(plataforma="tiktok")})
+    tiktok_ok(requests_mock, "PROCESSING_DOWNLOAD")
+    publicador.handler({"id": "pub1-abc", "version": 1}, SinTiempo())
+    assert publicador.handler({"id": "pub1-abc", "modo": "verificar"})["verificaciones"] == 1
+    assert almacen.leer("pub1-abc")["verificaciones"] == 2
+    assert publicador.handler({"id": "pub1-abc", "modo": "verificar"})["resultado"] == "sin_confirmar"
+    assert len(avisos) == 1 and "no se sabe" in avisos[0][0]
+
+
+def test_verificacion_que_no_llego_se_pide_desde_consultar(aws, monkeypatch):
+    almacen.crear({"id": "pub1-abc", "version": 1, "estado": almacen.VERIFICANDO, "plataforma": "tiktok",
+                   "nicho": "tio_yolu", "verificar_en": "2026-01-01T00:00:00+00:00"})
+    pedidas = []
+    monkeypatch.setattr(almacen, "pedir_recuperacion", lambda eid, modo="recuperar": pedidas.append((eid, modo)))
+    api.handler({"accion": "consultar", "ids": ["pub1-abc"]})
+    api.handler({"accion": "consultar", "ids": ["pub1-abc"]})
+    assert pedidas == [("pub1-abc", "verificar")]   # una sola vez
+
+
+def test_youtube_publica_desde_aws(aws, requests_mock):
+    api.handler({"accion": "app", "plataforma": "youtube", "datos": {"client_id": "CID", "client_secret": "CS"}})
+    api.handler({"accion": "cuenta", "plataforma": "youtube", "nicho": "tio_yolu", "datos": {
+        "access_token": "YT-AT", "refresh_token": "YT-RT", "conexion": "2026-12-01T10:00:00-05:00",
+        "access_vence": (datetime.now(LIMA) + timedelta(minutes=50)).isoformat()}})
+    subir_video("pub1-abc")
+    meta = {"titulo": "Tío Yolu", "descripcion": "d #Shorts", "tags": ["tio yolu"]}
+    api.handler({"accion": "encargar", "encargo": encargo(plataforma="youtube", metadatos=json.dumps(meta))})
+    sesion = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&upload_id=XYZ"
+    requests_mock.post(f"{youtube.UPLOAD}/videos", headers={"Location": sesion}, status_code=200)
+    requests_mock.put(sesion, status_code=201, json={"id": "VID1"})
+    requests_mock.get(f"{youtube.API}/videos", json={"items": [{"status": {"uploadStatus": "processed",
+                                                                          "privacyStatus": "public"}}]})
+    assert publicador.handler({"id": "pub1-abc", "version": 1}) == {"publicado": True}
+    assert almacen.leer("pub1-abc")["publish_id"] == "VID1"
+
+
+def test_pc_tiktok_a_remoto_lleva_secretos_y_al_volver_trae_el_token(pc, monkeypatch):
+    conn, ej, cliente, video = pc
+    monkeypatch.setattr(tiktok, "credenciales", lambda: {"client_key": "CK", "client_secret": "CS",
+                                                        "redirect_uri": "x"})
+    c = cuentas.conectar(conn, "tio_yolu", "real", plataforma="tiktok", tokens={
+        "open_id": "OPEN1", "access_token": "AT-PC", "refresh_token": "RT-PC",
+        "access_vence": (datetime.now(LIMA) + timedelta(hours=5)).isoformat()})
+    delegada.cambiar_ejecucion(conn, c["id"], "remoto")
+    assert almacen.leer_app("tiktok") == {"client_key": "CK", "client_secret": "CS"}
+    assert cuentas.obtener(conn, c["id"])["token_remoto"] == 1
+    # AWS renueva (rota el refresh_token); la PC reinicia y vuelve a mandar su copia: no la pisa
+    almacen.guardar_cuenta("tiktok", "tio_yolu", {**almacen.leer_cuenta("tiktok", "tio_yolu"),
+                                                  "access_token": "AT-AWS", "refresh_token": "RT-AWS"})
+    ej._tokens.clear()
+    delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
+    assert almacen.leer_cuenta("tiktok", "tio_yolu")["refresh_token"] == "RT-AWS"
+    # La PC no renueva un token que es de AWS
+    from app.publicacion import motor
+    vencida = {**cuentas.obtener(conn, c["id"]), "access_vence": VENCIDO}
+    assert motor._asegurar_token(conn, vencida) is vencida
+    # Vuelta a local: el token vigente vuelve a la PC y sale de AWS (CLIP-111)
+    delegada.cambiar_ejecucion(conn, c["id"], "local")
+    local = cuentas.obtener(conn, c["id"])
+    assert (local["access_token"], local["refresh_token"], local["token_remoto"]) == ("AT-AWS", "RT-AWS", 0)
+    assert almacen.leer_cuenta("tiktok", "tio_yolu") is None
+
+
+def test_si_queda_algo_en_curso_el_token_vuelve_cuando_termina(pc, requests_mock):
+    conn, ej, cliente, video = pc
+    c = _cuenta_facebook(conn)
+    pub = cola.encolar(conn, "20261206_1", "c1", "tio_yolu", str(video), "Título", plataforma="facebook")
+    delegada.cambiar_ejecucion(conn, c["id"], "remoto")
+    delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
+    p = cola.obtener(conn, pub["id"])
+    # sale justo ahora (enviando) y la cuenta vuelve a local: el token sigue en AWS mientras tanto
+    almacen.actualizar(p["remoto_id"], {"estado": almacen.ENVIANDO, "enviando_desde": almacen.iso(almacen.ahora())})
+    delegada.cambiar_ejecucion(conn, c["id"], "local")
+    assert almacen.leer_cuenta("facebook", "tio_yolu") is not None
+    assert cuentas.obtener(conn, c["id"])["token_remoto"] == 1
+    almacen.actualizar(p["remoto_id"], {"estado": almacen.TERMINADO, "resultado": "en_bandeja"})
+    delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
+    assert almacen.leer_cuenta("facebook", "tio_yolu") is None
+    assert cuentas.obtener(conn, c["id"])["token_remoto"] == 0

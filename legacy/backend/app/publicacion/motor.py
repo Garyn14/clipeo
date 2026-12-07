@@ -106,6 +106,8 @@ def _asegurar_token(conn, cuenta: dict) -> dict:
     modulo = MODULOS[cuenta["plataforma"]]
     if cuenta["modo"] != "real" or not modulo.necesita_renovar(cuenta):
         return cuenta
+    if cuenta.get("token_remoto"):
+        return cuenta   # CLIP-110: el token es del servicio remoto (dueño único); la PC no lo renueva
     if not cuenta.get("refresh_token"):
         raise ErrorEnvio(RECONECTAR, "sin_token", "La cuenta no tiene token — conectala desde el panel")
     try:

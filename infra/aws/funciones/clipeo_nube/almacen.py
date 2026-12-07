@@ -17,6 +17,7 @@ from botocore.config import Config
 from botocore.exceptions import ClientError
 
 PROGRAMADO, ENVIANDO, TERMINADO, CANCELADO = "programado", "enviando", "terminado", "cancelado"
+VERIFICANDO = "verificando"   # CLIP-110: subido, esperando confirmación de la plataforma en otro disparo
 
 _clientes: dict = {}
 
@@ -52,7 +53,7 @@ def iso(t: datetime) -> str:
 
 # ── DynamoDB ─────────────────────────────────────────────────
 
-_NUMEROS = {"version", "duracion_s"}
+_NUMEROS = {"version", "duracion_s", "verificaciones"}
 
 
 def _a_dynamo(item: dict) -> dict:
@@ -204,16 +205,38 @@ def leer_cuenta(plataforma: str, nicho: str) -> dict | None:
     return json.loads(r["Parameter"]["Value"])
 
 
+def parametro_app(plataforma: str) -> str:
+    return f"/clipeo/apps/{plataforma}"
+
+
+def guardar_app(plataforma: str, datos: dict) -> None:
+    """CLIP-110: secretos de la app de la plataforma (para renovar tokens)."""
+    cliente("ssm").put_parameter(Name=parametro_app(plataforma), Type="SecureString",
+                                 Value=json.dumps(datos), Overwrite=True)
+
+
+def leer_app(plataforma: str) -> dict | None:
+    try:
+        r = cliente("ssm").get_parameter(Name=parametro_app(plataforma), WithDecryption=True)
+    except ClientError as e:
+        if e.response["Error"]["Code"] == "ParameterNotFound":
+            return None
+        raise
+    return json.loads(r["Parameter"]["Value"])
+
+
 # ── Scheduler (un disparo por encargo) ───────────────────────
 
 MARGEN_MINIMO = timedelta(minutes=1)
 
 
-def programar(encargo_id: str, version: int, hora_utc: datetime) -> str:
-    """Crea o actualiza la programación del encargo. Devuelve la hora efectiva (ISO UTC)."""
+def programar(encargo_id: str, version: int, hora_utc: datetime, nombre: str | None = None,
+              entrada: dict | None = None) -> str:
+    """Crea o actualiza la programación del encargo. Devuelve la hora efectiva (ISO UTC).
+    CLIP-110: `nombre`/`entrada` para otros disparos del mismo encargo (verificaciones)."""
     hora = max(hora_utc, ahora() + MARGEN_MINIMO).replace(microsecond=0)
     args = {
-        "Name": encargo_id,
+        "Name": nombre or encargo_id,
         "GroupName": _env("CLIPEO_GRUPO"),
         "ScheduleExpression": f"at({hora.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')})",
         "ScheduleExpressionTimezone": "UTC",
@@ -222,7 +245,7 @@ def programar(encargo_id: str, version: int, hora_utc: datetime) -> str:
         "Target": {
             "Arn": _env("CLIPEO_PUBLICADOR_ARN"),
             "RoleArn": _env("CLIPEO_SCHEDULER_ROL_ARN"),
-            "Input": json.dumps({"id": encargo_id, "version": version}),
+            "Input": json.dumps(entrada or {"id": encargo_id, "version": version}),
             "RetryPolicy": {"MaximumRetryAttempts": 0},
             "DeadLetterConfig": {"Arn": _env("CLIPEO_DLQ_ARN")},
         },
@@ -244,9 +267,9 @@ def desprogramar(encargo_id: str) -> None:
             raise
 
 
-def pedir_recuperacion(encargo_id: str) -> None:
+def pedir_recuperacion(encargo_id: str, modo: str = "recuperar") -> None:
     cliente("lambda").invoke(FunctionName=_env("CLIPEO_PUBLICADOR_ARN"), InvocationType="Event",
-                             Payload=json.dumps({"id": encargo_id, "modo": "recuperar"}).encode())
+                             Payload=json.dumps({"id": encargo_id, "modo": modo}).encode())
 
 
 # ── Alertas (CLIP-112) ───────────────────────────────────────
