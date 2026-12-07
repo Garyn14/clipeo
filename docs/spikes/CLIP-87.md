@@ -1,6 +1,9 @@
 # Spike CLIP-87 · Publicar sin depender de la PC encendida
 
 > [Líder técnico] · 2026-11-25 · Timebox: 1 día, sin código de producción. Decide el operador.
+>
+> **Actualización 2026-12-06:** se agrega la **opción E · publicación delegada** (propuesta del operador), que pasa a
+> ser la recomendada. Las opciones A–D se conservan como antecedente. Ver la sección «E. Publicación delegada».
 
 ## Pregunta
 
@@ -24,7 +27,7 @@ Siguen en la PC; solo se desacopla el último paso.
 
 ## Opciones con costo ≈ 0
 
-### A. VM gratuita siempre encendida (Oracle Cloud Always Free) — **recomendada**
+### A. VM gratuita siempre encendida (Oracle Cloud Always Free) — *recomendada el 2026-11-25, superada por E*
 
 El motor de publicación se empaqueta como un servicio propio (`publicador/`, mismo código y misma base) en una VM
 gratuita con Docker. El panel local, al aprobar un clip, **sube el video y su texto** al servicio; la página
@@ -67,7 +70,7 @@ Publicaciones lee el estado del servicio en vez de la base local.
 | Mantenimiento | VM + respaldos | Bajo | Bajo | VM + respaldos |
 | Riesgo principal | Política de Oracle | Más piezas y proveedores | Retrasos, repo público | Costo |
 
-## Recomendación
+## Recomendación del 2026-11-25 (superada por la opción E)
 
 **Opción A** (Oracle Always Free), con la **D** como plan B usando exactamente el mismo contenedor. El código no
 cambia entre A y D: solo dónde corre. Antes de implementar, el operador debe confirmar en la página oficial de Oracle
@@ -88,6 +91,142 @@ operador en su máquina.
    redirect URI de YouTube nueva. Guía en `docs/OPERACION.md`.
 4. **Corte y prueba:** migrar las cuentas conectadas (o reconectarlas), una semana en paralelo solo con TikTok
    borradores y luego YouTube.
+
+---
+
+## E. Publicación delegada (AWS serverless) — **recomendada (2026-12-06)**
+
+### Idea
+
+No se muda el motor: **solo se delega el último paso**. La PC sigue siendo la que decide (cola, horarios, tope
+diario, separación de 2 h, regla nocturna, revisión) y un servicio remoto **solo ejecuta** "publica X en la cuenta Y a
+tal hora". No hay nada siempre encendido: cada encargo programa un disparo único que enciende una función, publica,
+guarda el resultado y se apaga.
+
+**La hora se calcula en local.** La estimación que ya muestra la página Publicaciones (`horarios.estimar`) pasa a ser
+la hora del encargo. Funciona porque **el plan solo cambia por acciones del operador en la PC** (reordenar,
+descartar, pausar, cambiar horarios o tope): con la PC apagada nadie cambia nada y lo encargado sigue siendo válido.
+Cuando algo cambia con la PC prendida, local recalcula y **actualiza** los encargos afectados (idempotente por id).
+Las reglas de horarios viven en un solo lugar; no se duplican en el remoto.
+
+### Flujo
+
+```
+PC (modo remoto)                         AWS
+────────────────                         ───────────────────────────────────────
+cola local ──encarga / actualiza──►  API (Lambda) ──► DynamoDB: encargos
+   │        (video directo a S3 con     └──► EventBridge Scheduler: un disparo por encargo
+   │         URL firmada)                              │ a la hora exacta
+   │                                                   ▼
+   ◄──── consulta resultados ───────────  Lambda publicador ──► TikTok / YouTube / Facebook
+                                          (lee el video de S3 y la conexión cifrada,
+                                           publica, guarda el resultado, se apaga)
+```
+
+1. **Interruptor** `PUBLICACION_MODO=local|remoto` (Configuración). En `local` el motor publica como hoy.
+2. En `remoto`, todo lo que entra a la cola local se **encarga** automáticamente: el estado local pasa a
+   **`encargada`** (el "flag de enviado") y guarda el id y la versión del encargo.
+3. El **sincronizador** local (reemplaza al envío en modo remoto) encarga lo nuevo, actualiza lo que cambió de hora,
+   cancela lo descartado o pausado y **trae resultados**: `encargada` → `en_bandeja` / `publicada` / `error` /
+   `sin_confirmar`, con la etiqueta "(remoto)".
+4. Volver a local es **solo configuración**: se cancelan los encargos pendientes, vuelven a la cola local y las
+   conexiones regresan (ver decisión 1).
+
+### Piezas y buenas prácticas
+
+| Pieza | Para qué | Práctica |
+|---|---|---|
+| **S3** | Videos encargados | Subida directa desde la PC con URL firmada; regla de ciclo de vida que borra a los N días de publicado. |
+| **DynamoDB** | Un registro por encargo (estado, hora, `publish_id`, resultado, versión) | Transiciones **condicionales** (`programado → enviando`): un disparo doble no puede publicar dos veces. Modo aprovisionado bajo (el gratis siempre no cubre bajo demanda). |
+| **EventBridge Scheduler** | Disparo único por encargo, `ActionAfterCompletion=DELETE` | Sin reintentos ciegos (0 reintentos); fallos a una cola de mensajes fallidos (DLQ). |
+| **Lambda publicador** | Reutiliza los publicadores Python actuales | Guarda el `publish_id` **antes** de subir; si queda dudoso → `sin_confirmar` y programa su propia verificación. |
+| **Lambda API** | Encargar, actualizar, cancelar, consultar resultados | Contrato versionado; autenticación IAM con un usuario de permisos mínimos para la PC. |
+| **Parameter Store (SecureString)** | Conexiones OAuth por cuenta | Cifrado con la clave gestionada `aws/ssm`; gratis a diferencia de Secrets Manager. |
+| **AWS SAM** | Infraestructura como código en el repo | Se crea y destruye con un comando; permisos mínimos por pieza; **alarma de presupuesto US$1**. |
+
+### Decisiones no negociables
+
+1. **Las conexiones tienen un solo dueño.** TikTok y YouTube rotan sus permisos al renovarse: si la PC y el remoto
+   renovaran a la vez, uno invalidaría al otro. En modo remoto **el remoto es el dueño**; al volver a local se
+   traen de vuelta. Facebook (permisos de página que no vencen) no tiene este problema.
+2. **Lo encargado no se mueve a ciegas:** cada cambio es una actualización versionada; si la versión no cuadra, se
+   cancela y se vuelve a encargar.
+3. **Nunca reenviar a ciegas** (igual que hoy): lo dudoso queda `sin_confirmar` para revisión.
+4. **Escala por datos, no por arquitectura:** más clientes o cuentas = más registros y más disparos.
+
+### Costo (verificado el 2026-12-06 en fuentes oficiales; reconfirmar al crear la cuenta)
+
+Volumen estimado: 3 clientes × 3 plataformas × tope 5/día ≈ **1 350 publicaciones/mes**, ~25 MB c/u.
+
+| Servicio | Gratis siempre (no vence a los 12 meses) | Uso estimado | Costo |
+|---|---|---|---|
+| Lambda | 1 M solicitudes y 400 000 GB-s al mes | ~1 350 ejecuciones × ~30 GB-s ≈ 40 000 GB-s | 0 |
+| EventBridge Scheduler | 14 M invocaciones al mes | ~1 400 | 0 |
+| DynamoDB | 25 GB y 25 RCU/WCU aprovisionadas | KB | 0 |
+| Salida a internet | **100 GB/mes** agregados en toda la cuenta | ~34 GB | 0 |
+| Parameter Store estándar | Sin cargo; KMS con 20 000 solicitudes gratis al mes (dato de terceros, confirmar) | Pocas | 0 |
+| S3 | No es gratis siempre | Pocos GB transitorios por el borrado automático | centavos |
+
+**Ojo con la cuenta:** desde el 15-07-2025 las cuentas nuevas eligen *plan Gratis* o *plan de Pago* (ambos con
+US$100 de crédito + hasta US$100 más). El **plan Gratis cierra la cuenta al terminar** (90 días para pasar a pago o
+se borra). Recomendación: crear la cuenta en **plan de Pago** (los créditos y lo gratis siempre siguen aplicando) con
+la alarma de presupuesto de US$1. Si el operador ya tuvo una cuenta AWS, no recibe créditos, pero lo gratis siempre
+sí aplica.
+
+### Alternativas fuera de AWS (mismo contrato, otra implementación)
+
+| Opción | Por qué no es la primera |
+|---|---|
+| Google Cloud (Cloud Run + Cloud Tasks + Firestore + Cloud Storage) | Equivalente directo y Python, pero la salida a internet gratis es mínima (no verificado a fondo): unos dólares al mes. Plan alternativo válido. |
+| Cloudflare (Workers + Durable Objects + R2) | R2 sin costo de salida, pero **no corre nuestro Python** (reescribir publicadores) y el plan gratis limita la CPU. |
+| Equipo propio en casa (Raspberry Pi / mini PC) | Cero nube y mismo código; compra única y depende de la luz e internet de casa. **Plan B.** |
+| Opciones A–D de arriba | Algo siempre encendido que mantener; Oracle recortó y reclama instancias. |
+
+Como el contrato (encargar / actualizar / cancelar / resultados) es el mismo, se puede cambiar de proveedor **sin
+tocar lo local**.
+
+### Riesgos
+
+- **Traspaso de conexiones** (decisión 1): es el punto delicado; por eso Facebook va primero.
+- **Plataformas que rechacen IP de centro de datos** al publicar: se detecta en la etapa 2 con un solo cliente.
+- **PC apagada más tiempo que lo encargado:** no aplica, porque en modo remoto todo lo encolado se encarga.
+- **Conexión que vence con la PC apagada** (p. ej. reautorizar TikTok): el remoto marca error y se avisa; requiere
+  al operador igual que hoy.
+
+### Etapas (cada una con demo; nada se integra sin OK del operador)
+
+0. **Decisión (este documento).** El operador crea la cuenta de AWS (plan de Pago, alarma US$1). Claude no crea
+   cuentas ni escribe credenciales. *Demo:* spike aprobado y cuenta lista.
+1. **Preparar lo local, sin nube.** Interruptor de modo, estado `encargada`, sincronizador y un **remoto simulado**
+   en proceso para probar. *Demo:* en modo local nada cambia; en modo simulado los clips pasan a `encargada` →
+   "publicada (remoto)".
+2. **Primer remoto real: solo Facebook y un cliente.** Infraestructura SAM (S3, DynamoDB, API, Scheduler, Lambda
+   publicador). *Demo:* con la PC apagada, un Reel sale a su hora y al prenderla figura "publicado (remoto)".
+3. **TikTok y YouTube.** Traspaso de conexiones con dueño único y vuelta a local sin código. *Demo:* un cliente
+   completo en las 3 plataformas con la PC apagada, y regreso a local.
+4. **Operación y corte.** Alertas de error, verificación de `sin_confirmar` en el remoto, guía en
+   `docs/OPERACION.md`; una semana en paralelo y luego los 3 clientes. *Demo:* una semana sin depender de la PC.
+
+### Borrador de tickets (si se aprueba; se detallan al planificar cada sprint)
+
+1. **Modo de publicación y estado `encargada`** (etapa 1): interfaz de ejecutor `local`/`remoto`, sincronizador,
+   remoto simulado, tests.
+2. **Infraestructura remota con SAM** (etapa 2): S3 + DynamoDB + API + Scheduler + Lambda publicador (Facebook),
+   permisos mínimos, alarma de presupuesto.
+3. **Conexiones con dueño único** (etapa 3): traspaso PC ↔ remoto, renovación remota de TikTok y YouTube.
+4. **Vuelta a local sin código** (etapa 3): cancelar encargos pendientes y devolverlos a la cola local.
+5. **Operación** (etapa 4): alertas, verificación de `sin_confirmar`, guía de operación y corte.
+
+## Fuentes de la opción E (consultadas el 2026-12-06)
+
+- AWS Free Tier: [preguntas frecuentes](https://aws.amazon.com/free/faqs/),
+  [actualización de 2025 (créditos y planes)](https://aws.amazon.com/blogs/aws/aws-free-tier-update-new-customers-can-get-started-and-explore-aws-with-up-to-200-in-credits/).
+- Salida de datos: [100 GB/mes gratis](https://aws.amazon.com/blogs/aws/aws-free-tier-data-transfer-expansion-100-gb-from-regions-and-1-tb-from-amazon-cloudfront-per-month/),
+  [preguntas frecuentes de la red global](https://aws.amazon.com/about-aws/global-infrastructure/global-network/faqs).
+- EventBridge Scheduler: [precios](https://aws.amazon.com/eventbridge/pricing/),
+  [borrado tras completar](https://aws.amazon.com/blogs/compute/automatically-delete-schedules-upon-completion-with-amazon-eventbridge-scheduler).
+- Parameter Store: [cifrado con KMS](https://docs.aws.amazon.com/kms/latest/developerguide/services-parameter-store.html),
+  [Parameter Store vs Secrets Manager](https://builder.aws.com/content/3Kle9C6B3xeZc2B4BHEnQCGqHOy/parameter-store-vs-secrets-manager-when-dollar040-is-worth-it).
 
 ## Fuentes (consultadas el 2026-11-25; reconfirmar antes de implementar)
 
