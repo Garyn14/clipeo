@@ -4,6 +4,11 @@
 >
 > **Actualización 2026-12-06:** se agrega la **opción E · publicación delegada** (propuesta del operador), que pasa a
 > ser la recomendada. Las opciones A–D se conservan como antecedente. Ver la sección «E. Publicación delegada».
+>
+> **Ajuste 2026-12-06 (operador): migración progresiva, cuenta por cuenta.** No hay un interruptor global: cada
+> cuenta (cliente × plataforma) elige quién la publica, `local` (por defecto, esta PC) o `remoto`. Lo local no se
+> desactiva hasta que la nube esté 100 % probada; una cuenta vuelve a local con un clic. Aprobado: la opción E con
+> este ajuste. Tickets CLIP-108…112; **CLIP-108 (etapa 1) integrado** en el PR #73.
 
 ## Pregunta
 
@@ -207,15 +212,27 @@ tocar lo local**.
 4. **Operación y corte.** Alertas de error, verificación de `sin_confirmar` en el remoto, guía en
    `docs/OPERACION.md`; una semana en paralelo y luego los 3 clientes. *Demo:* una semana sin depender de la PC.
 
-### Borrador de tickets (si se aprueba; se detallan al planificar cada sprint)
+**Con el ajuste de migración progresiva**, cada etapa se aplica **cuenta por cuenta**: el "modo" de la etapa 1 es por
+cuenta (`cuentas.ejecucion`), la etapa 2 pasa a remoto una sola cuenta de Facebook, y el corte de la etapa 4 avanza
+cuenta por cuenta, siempre con regreso a local disponible.
 
-1. **Modo de publicación y estado `encargada`** (etapa 1): interfaz de ejecutor `local`/`remoto`, sincronizador,
-   remoto simulado, tests.
-2. **Infraestructura remota con SAM** (etapa 2): S3 + DynamoDB + API + Scheduler + Lambda publicador (Facebook),
-   permisos mínimos, alarma de presupuesto.
-3. **Conexiones con dueño único** (etapa 3): traspaso PC ↔ remoto, renovación remota de TikTok y YouTube.
-4. **Vuelta a local sin código** (etapa 3): cancelar encargos pendientes y devolverlos a la cola local.
-5. **Operación** (etapa 4): alertas, verificación de `sin_confirmar`, guía de operación y corte.
+### Tickets (creados en Jira el 2026-12-06)
+
+| Ticket | Etapa | Qué | Estado |
+|---|---|---|---|
+| CLIP-108 | 1 | Modo por cuenta (`local`/`remoto`), estado `encargada`, sincronizador (`delegada.py`), contrato `remoto.py` y remoto simulado; tests. | **Finalizada** (PR #73) |
+| CLIP-109 | 2 | Infraestructura AWS con SAM (S3, DynamoDB, API, Scheduler, Lambda publicador de Facebook), permisos mínimos, alarma de presupuesto. Requiere la cuenta de AWS del operador. | Por hacer |
+| CLIP-110 | 3 | Conexiones con dueño único (traspaso PC ↔ remoto) y TikTok/YouTube remotos. | Por hacer |
+| CLIP-111 | 3 | Volver a local sin código: cancelar encargos pendientes en el remoto real y devolverlos a la cola. | Por hacer |
+| CLIP-112 | 4 | Operación: alertas, verificación de `sin_confirmar`, `docs/OPERACION.md` y corte cuenta por cuenta. | Por hacer |
+
+**Lo que dejó la etapa 1 (CLIP-108)** y usan las siguientes:
+- La PC decide la hora (`horarios.estimar`) y encarga con `encargar(id, versión, hora…)`; cada revisión cancela lo
+  sobrante → trae resultados → encarga lo nuevo y reprograma lo que cambió. Lo que sale en menos de 10 min queda firme.
+- Nunca duplicar: el id del encargo se anota antes de pedirlo (`remoto_pendiente`), un reintento usa el mismo id,
+  la PC no envía nada con `remoto_pendiente`, y un resultado remoto se aplica aunque el clip figure cancelado.
+- `PUBLICACION_REMOTO` elige el ejecutor (vacío = ninguno, `simulado`); CLIP-109 agrega el de AWS con el mismo contrato.
+- Volver a local ya funciona con el simulado; CLIP-111 lo lleva al remoto real.
 
 ## Fuentes de la opción E (consultadas el 2026-12-06)
 

@@ -1,9 +1,23 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-05 (Facebook Reels en los 3 clientes, Directos cerrados, tope diario; CLIP-101…107)
+> Última actualización: 2026-12-06 (publicación delegada: spike CLIP-87 cerrado, CLIP-108 integrado; CLIP-107)
 
 ## Ahora
+
+- **Al 2026-12-06** — Publicación delegada (publicar con la PC apagada), etapa 1 lista.
+  - **CLIP-107 · duración de cada candidato en Fuentes** (PR #71): Finalizada.
+  - **CLIP-87 · spike** (PR #72): Finalizada. Aprobada la **opción E, publicación delegada en AWS serverless**: la PC
+    decide la hora y el remoto solo ejecuta "publica esto a esta hora" (`docs/spikes/CLIP-87.md`). Ajuste del
+    operador: **migración progresiva cuenta por cuenta**; lo local no se apaga hasta que la nube esté 100 % probada.
+  - **CLIP-108 · etapa 1** (PR #73): Finalizada. Cada cuenta tiene `ejecucion` `local` (por defecto) o `remoto`
+    (fila "Publica" en Publicaciones); en remoto la cola se encarga sola con su hora (estado `encargada`). Solo hay
+    remoto **simulado** (`PUBLICACION_REMOTO=simulado`, solo cuentas simuladas). **Las 9 cuentas reales siguen en
+    local.**
+  - **Siguiente: CLIP-109** (etapa 2: infraestructura AWS con SAM + publicador remoto de Facebook, una cuenta).
+    **Bloqueo (operador):** crear la cuenta de AWS en **plan de Pago** con alarma de presupuesto de US$1; Claude no
+    crea cuentas ni escribe credenciales. Después: CLIP-110/111 (etapa 3) y CLIP-112 (etapa 4, corte).
+  - **Stand by:** CLIP-106, CLIP-75, CLIP-22, CLIP-16/17, re-medir Fritz.
 
 - **Al 2026-12-05** — Publicación en 3 plataformas para los 3 clientes; Directos cerrado.
   - **CLIP-101 · Facebook Reels** (PR #67 y #68): Finalizada. App de Meta "Clipeo Publicador" en modo desarrollo,
@@ -21,9 +35,8 @@
     el roomId; se graba por `m.tiktok.com/share/live/<sala>/` y la api-live (status 4) dice cuándo terminó.
   - **Directos (CLIP-88/89/90)**: Finalizadas con la demo del operador (live real de Tío Yolu grabado y procesado).
     Para dejar de escuchar una cuenta sin borrarla: desmarcar **Vigilar** en Directos.
-  - **Por hacer:** **CLIP-107** (duración de los candidatos en Fuentes, siguiente con OK del operador), **CLIP-106**
-    (spike: entrada por cliente y configuración global vs. por cliente). **Stand by:** spike CLIP-87, CLIP-75, CLIP-22,
-    CLIP-16/17.
+  - **Por hacer (al 2026-12-05):** CLIP-107 (cerrado el 12-06) y CLIP-106 (spike: entrada por cliente y
+    configuración global vs. por cliente). El spike CLIP-87 se retomó y cerró el 12-06.
   - **Negocio:** un posible cliente 4 (tienda mayorista de zapatillas, contacto entrante por TikTok) en conversación;
     propuesta enviada (primer mes de prueba con tope de clips mensual). Si acepta: alta como cliente, sus lives en
     Directos y sus 3 plataformas.
