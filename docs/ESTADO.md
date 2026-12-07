@@ -11,9 +11,11 @@
     al motor) integrados; `levantar` reiniciado.
   - **En remoto:** Facebook · Tío Yolu (id 9), Franco Vidal (id 8) y Fritz / zapatillas_peru (id 7), desde el
     2026-12-07. TikTok y YouTube siguen en la PC (CLIP-110). Detalle y reversión: `infra/aws/BITACORA.md`.
-  - **Lo del operador:** activar la etiqueta de costos `proyecto` desde la cuenta **administradora** de la organización
-    (`738370936078`) y, cuando aparezca (~24 h), crear el presupuesto `clipeo-mensual` (US$1, filtro
-    `proyecto=clipeo`, para no mezclar con el otro proyecto). Revisar el primer Reel remoto de Fritz y de Franco.
+  - **Costos:** presupuesto **descartado**. La cuenta ya tiene un límite de gasto de US$20/mes del "proyecto" de la
+    organización (cubre también al otro proyecto) y la etiqueta de costos no se puede activar desde esta cuenta. Si el
+    operador ve un gasto raro, pide revisarlo y el agente lo consulta por servicio (`aws ce get-cost-and-usage
+    --profile clipeo --region us-east-1`, solo lectura).
+  - **Lo del operador:** revisar el primer Reel remoto de Fritz (hoy 10:20) y de Franco.
   - **Lo del agente:** CLIP-112 mínimo (alertas sobre `clipeo-dlq` y `sin_confirmar`) y diseño de CLIP-110
     (TikTok/YouTube remotos) para aprobación.
 
