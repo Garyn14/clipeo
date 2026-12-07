@@ -221,7 +221,7 @@ cuenta por cuenta, siempre con regreso a local disponible.
 | Ticket | Etapa | Qué | Estado |
 |---|---|---|---|
 | CLIP-108 | 1 | Modo por cuenta (`local`/`remoto`), estado `encargada`, sincronizador (`delegada.py`), contrato `remoto.py` y remoto simulado; tests. | **Finalizada** (PR #73) |
-| CLIP-109 | 2 | Infraestructura AWS con SAM (S3, DynamoDB, API, Scheduler, Lambda publicador de Facebook), permisos mínimos, alarma de presupuesto. Requiere la cuenta de AWS del operador. | Por hacer |
+| CLIP-109 | 2 | Infraestructura AWS con SAM (S3, DynamoDB, API, Scheduler, Lambda publicador de Facebook), permisos mínimos, alarma de presupuesto. En la cuenta del operador, aislada del otro proyecto (`infra/aws/README.md`). | En revisión (PR #75, desplegado) |
 | CLIP-110 | 3 | Conexiones con dueño único (traspaso PC ↔ remoto) y TikTok/YouTube remotos. | Por hacer |
 | CLIP-111 | 3 | Volver a local sin código: cancelar encargos pendientes en el remoto real y devolverlos a la cola. | Por hacer |
 | CLIP-112 | 4 | Operación: alertas, verificación de `sin_confirmar`, `docs/OPERACION.md` y corte cuenta por cuenta. | Por hacer |
