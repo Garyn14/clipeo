@@ -18,10 +18,10 @@
 | Stack `clipeo-publicacion` | Desplegado: Lambdas `clipeo-api` y `clipeo-publicador`, tabla `clipeo-encargos`, bucket `clipeo-videos-316658061957`, grupo de Scheduler `clipeo`, cola `clipeo-dlq`, roles `clipeo-api-rol`, `clipeo-publicador-rol` y `clipeo-scheduler-rol`. |
 | Bucket `clipeo-sam-316658061957` | Artefactos de SAM (privado). |
 | Parámetros SSM `/clipeo/cuentas/*` | Ninguno: todavía no hay tokens de Páginas. |
-| Usuario IAM `clipeo-pc` | **Creado** (opción A, usuario simple, elegida por el operador). Política en línea `clipeo-pc` = `iam/clipeo-pc.json` (solo `lambda:InvokeFunction` sobre `clipeo-api`). Sin acceso a la consola. **Sin llave todavía**: la crea el operador. |
+| Usuario IAM `clipeo-pc` | **Creado** (opción A, usuario simple, elegida por el operador). Política en línea `clipeo-pc` = `iam/clipeo-pc.json` (solo `lambda:InvokeFunction` sobre `clipeo-api`). Sin acceso a la consola. **1 llave**, creada por el operador el 2026-12-07 y guardada solo en el perfil local `clipeo-pc`. |
 | Cuentas de Clipeo en remoto | **Ninguna.** Las 9 publican desde la PC. |
 | Presupuesto `clipeo-mensual` | **No creado** (lo hace el operador en Billing). |
-| Config local | `PUBLICACION_REMOTO` vacío (todavía no está en `aws`). |
+| Config local | `PUBLICACION_REMOTO = aws` (desde el 2026-12-07; vuelve a vacío para apagar el modo remoto). `PUBLICACION_AWS_PERFIL` vacío = `clipeo-pc`. **Hace falta reiniciar `levantar` para cargar el código del PR #75.** |
 
 ## Perfiles locales de AWS CLI (en `~/.aws/config`, sin secretos en el repo)
 
@@ -30,7 +30,7 @@
 | `default` | Del **otro proyecto** | Nadie de Clipeo. |
 | `clipeo-admin` | Sesión temporal del operador (`aws login --profile clipeo-admin`; vence en horas). | Claude, solo para cambios en IAM de Clipeo y con OK del operador. |
 | `clipeo` | Asume el rol `clipeo-deployer` desde `clipeo-admin`. Región `us-east-2`. | Claude: todo despliegue y lectura. |
-| `clipeo-pc` | Pendiente: lo crea el operador con `aws configure --profile clipeo-pc` cuando genere la llave. Región `us-east-2`. | El backend (`PUBLICACION_AWS_PERFIL` vacío = `clipeo-pc`). |
+| `clipeo-pc` | Llave del usuario `clipeo-pc`, guardada por el operador (`aws configure`). Región `us-east-2`. | El backend (`PUBLICACION_AWS_PERFIL` vacío = `clipeo-pc`). |
 
 ## Registro
 
@@ -52,3 +52,6 @@
 | 2026-12-07 | Operador | — | Integró el PR #75 (CLIP-109) en `main`. Confirmó que la organización de AWS es suya. | — |
 | 2026-12-07 | Operador | — | Para el acceso de la PC eligió la **opción A** (usuario simple) frente a B (usuario + rol) y C (Roles Anywhere). B y C quedan como mejora futura. | — |
 | 2026-12-07 | Claude (OK del operador: "Sigamos el plan original") | `clipeo-admin` | Creó el usuario IAM `clipeo-pc` con la etiqueta `proyecto=clipeo` y la política en línea `clipeo-pc` (`iam/clipeo-pc.json`). No tiene llaves ni acceso a la consola. Nota: el SCP de la organización **niega** `iam:GetLoginProfile`, así que no se puede comprobar el acceso a la consola por CLI; no se creó ningún perfil de inicio de sesión. | `aws iam delete-user-policy --user-name clipeo-pc --policy-name clipeo-pc` + `aws iam delete-user --user-name clipeo-pc` (antes, borrar sus llaves) |
+| 2026-12-07 | Operador | — | Creó la llave del usuario `clipeo-pc` en la consola y la guardó con `aws configure --profile clipeo-pc`. | IAM → `clipeo-pc` → desactivar o borrar la llave |
+| 2026-12-07 | Claude | `clipeo-pc` | Comprobó la llave (sin leerla): la identidad es `user/clipeo-pc`; invocar `clipeo-api` (`consultar` vacío) responde ok; listar stacks se niega, como corresponde. | — |
+| 2026-12-07 | Claude | local | Puso `PUBLICACION_REMOTO = aws` desde la API de Configuración (`PUT /config/env`). Mientras ninguna cuenta esté en remoto, no cambia nada. | Configuración → `PUBLICACION_REMOTO` vacío |
