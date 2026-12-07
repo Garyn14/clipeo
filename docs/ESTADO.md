@@ -33,7 +33,8 @@
   - **Lo del operador (en este orden):**
     1. ~~Confirmar que la organización de AWS es suya~~ **Confirmado el 2026-12-07** (quien la administra puede entrar; ahí irán los
        tokens de las Páginas). Preguntado y aún sin respuesta: no pasar ninguna cuenta real a remoto sin esto.
-    2. Crear `clipeo-pc` y su llave (`infra/aws/README.md` → "Credencial de la PC") y `aws configure --profile clipeo-pc`.
+    2. Usuario `clipeo-pc` **creado por Claude el 2026-12-07** (opción A). Falta que el operador cree **su llave** en la
+       consola y ejecute `aws configure --profile clipeo-pc` (`infra/aws/README.md` → "Credencial de la PC").
     3. ~~Integrar el PR #75~~ (hecho 2026-12-07); en Configuración → avanzado `PUBLICACION_REMOTO = aws`; reiniciar `levantar`.
     4. Elegir la cuenta de la demo (propuesta: Facebook **NandoClips-yol**, Tío Yolu) y pasarla a remoto en
        Publicaciones → con la PC apagada el Reel sale a su hora → al prender figura "Publicado (remoto)".

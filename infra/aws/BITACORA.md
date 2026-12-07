@@ -18,7 +18,7 @@
 | Stack `clipeo-publicacion` | Desplegado: Lambdas `clipeo-api` y `clipeo-publicador`, tabla `clipeo-encargos`, bucket `clipeo-videos-316658061957`, grupo de Scheduler `clipeo`, cola `clipeo-dlq`, roles `clipeo-api-rol`, `clipeo-publicador-rol` y `clipeo-scheduler-rol`. |
 | Bucket `clipeo-sam-316658061957` | Artefactos de SAM (privado). |
 | Parámetros SSM `/clipeo/cuentas/*` | Ninguno: todavía no hay tokens de Páginas. |
-| Credencial de la PC (`clipeo-pc`) | **No existe.** Pendiente de la decisión usuario vs. usuario + rol (ver abajo). |
+| Usuario IAM `clipeo-pc` | **Creado** (opción A, usuario simple, elegida por el operador). Política en línea `clipeo-pc` = `iam/clipeo-pc.json` (solo `lambda:InvokeFunction` sobre `clipeo-api`). Sin acceso a la consola. **Sin llave todavía**: la crea el operador. |
 | Cuentas de Clipeo en remoto | **Ninguna.** Las 9 publican desde la PC. |
 | Presupuesto `clipeo-mensual` | **No creado** (lo hace el operador en Billing). |
 | Config local | `PUBLICACION_REMOTO` vacío (todavía no está en `aws`). |
@@ -30,7 +30,7 @@
 | `default` | Del **otro proyecto** | Nadie de Clipeo. |
 | `clipeo-admin` | Sesión temporal del operador (`aws login --profile clipeo-admin`; vence en horas). | Claude, solo para cambios en IAM de Clipeo y con OK del operador. |
 | `clipeo` | Asume el rol `clipeo-deployer` desde `clipeo-admin`. Región `us-east-2`. | Claude: todo despliegue y lectura. |
-| `clipeo-pc` | Pendiente. La llave permanente del backend. | El backend (`PUBLICACION_AWS_PERFIL`). |
+| `clipeo-pc` | Pendiente: lo crea el operador con `aws configure --profile clipeo-pc` cuando genere la llave. Región `us-east-2`. | El backend (`PUBLICACION_AWS_PERFIL` vacío = `clipeo-pc`). |
 
 ## Registro
 
@@ -50,3 +50,5 @@
 | 2026-12-06 | Claude | `clipeo` | Prueba de humo real (`infra/aws/humo.py`, cuenta ficticia `prueba_humo`): encargar, subir, cancelar y un disparo real del Scheduler. Terminó en `devolver` y no tocó Facebook. Después borró los ítems `humo-*` de la tabla y los videos. La DLQ quedó vacía. | — |
 | 2026-12-06 | Claude | local | Instaló en la PC `boto3`, `moto` (tests) y `botocore[crt]` (necesario para usar `aws login` desde Python). | `pip uninstall` |
 | 2026-12-07 | Operador | — | Integró el PR #75 (CLIP-109) en `main`. Confirmó que la organización de AWS es suya. | — |
+| 2026-12-07 | Operador | — | Para el acceso de la PC eligió la **opción A** (usuario simple) frente a B (usuario + rol) y C (Roles Anywhere). B y C quedan como mejora futura. | — |
+| 2026-12-07 | Claude (OK del operador: "Sigamos el plan original") | `clipeo-admin` | Creó el usuario IAM `clipeo-pc` con la etiqueta `proyecto=clipeo` y la política en línea `clipeo-pc` (`iam/clipeo-pc.json`). No tiene llaves ni acceso a la consola. Nota: el SCP de la organización **niega** `iam:GetLoginProfile`, así que no se puede comprobar el acceso a la consola por CLI; no se creó ningún perfil de inicio de sesión. | `aws iam delete-user-policy --user-name clipeo-pc --policy-name clipeo-pc` + `aws iam delete-user --user-name clipeo-pc` (antes, borrar sus llaves) |
