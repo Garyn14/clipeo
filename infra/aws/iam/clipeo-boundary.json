@@ -31,7 +31,8 @@
         "lambda:InvokeFunction",
         "logs:CreateLogGroup",
         "logs:CreateLogStream",
-        "logs:PutLogEvents"
+        "logs:PutLogEvents",
+        "sns:Publish"
       ],
       "Resource": [
         "arn:aws:s3:::clipeo-*",
@@ -42,7 +43,8 @@
         "arn:aws:sqs:*:*:clipeo-*",
         "arn:aws:ssm:*:*:parameter/clipeo/*",
         "arn:aws:lambda:*:*:function:clipeo-*",
-        "arn:aws:logs:*:*:log-group:/aws/lambda/clipeo-*:*"
+        "arn:aws:logs:*:*:log-group:/aws/lambda/clipeo-*:*",
+        "arn:aws:sns:*:*:clipeo-*"
       ]
     },
     {
@@ -51,7 +53,9 @@
       "Action": "iam:PassRole",
       "Resource": "arn:aws:iam::*:role/clipeo-*",
       "Condition": {
-        "StringEquals": { "iam:PassedToService": "scheduler.amazonaws.com" }
+        "StringEquals": {
+          "iam:PassedToService": "scheduler.amazonaws.com"
+        }
       }
     }
   ]

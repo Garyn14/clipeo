@@ -8,9 +8,11 @@ a medias (la Lambda murió).
 2. Baja el video de S3, lee el token de la cuenta de SSM y publica con el MISMO publicador de la
    PC (app/publicacion/facebook.py). El publish_id se anota apenas la plataforma lo da.
 3. terminado + resultado (contrato de remoto.py) y borra el video.
+4. Si no salió bien, avisa por correo (tema clipeo-alertas, CLIP-112).
 """
 
 import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from app.publicacion.base import (
@@ -44,6 +46,41 @@ def _terminar(eid: str, resultado: dict, eventos: list) -> None:
         a.borrar_video(eid)
     except Exception:   # noqa: BLE001 — el ciclo de vida del bucket lo borra igual
         pass
+    _avisar(eid, resultado)
+
+
+_QUE_PASO = {
+    "error": "no se publicó (error)",
+    "sin_confirmar": "no se sabe si se publicó",
+    "devolver": "no se publicó y volvió a la cola",
+    "reintentable": "no se publicó por un problema temporal",
+}
+
+
+def _hora_lima(hora: str | None) -> str:
+    if not hora:
+        return "-"
+    lima = timezone(timedelta(hours=-5))   # Lima no tiene horario de verano
+    return datetime.fromisoformat(hora).astimezone(lima).strftime("%Y-%m-%d %H:%M")
+
+
+def _avisar(eid: str, resultado: dict) -> None:
+    res = resultado.get("resultado")
+    if res not in _QUE_PASO:
+        return
+    enc = a.leer(eid) or {}
+    plataforma, nicho = enc.get("plataforma", "?"), enc.get("nicho", "?")
+    lineas = [
+        f"{plataforma} · {nicho}: el clip \"{(enc.get('titulo') or '').strip()[:120]}\" {_QUE_PASO[res]}.",
+        f"Motivo: {resultado.get('mensaje') or '-'}",
+        f"Hora prevista: {_hora_lima(enc.get('hora'))} (Lima) · encargo {eid}",
+    ]
+    if resultado.get("cuenta") == "reconectar":
+        lineas.append("La cuenta necesita reconectarse: hazlo en Publicaciones al prender la PC.")
+    elif resultado.get("cuenta") == "pausar":
+        lineas.append("La plataforma pidió pausar la cuenta.")
+    lineas.append("Al prender la PC, Publicaciones trae el detalle y las acciones.")
+    a.avisar(f"Clipeo: {plataforma} · {nicho} — {_QUE_PASO[res]}", "\n".join(lineas))
 
 
 def publicar(eid: str, version: int) -> dict:

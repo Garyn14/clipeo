@@ -247,3 +247,24 @@ def desprogramar(encargo_id: str) -> None:
 def pedir_recuperacion(encargo_id: str) -> None:
     cliente("lambda").invoke(FunctionName=_env("CLIPEO_PUBLICADOR_ARN"), InvocationType="Event",
                              Payload=json.dumps({"id": encargo_id, "modo": "recuperar"}).encode())
+
+
+# ── Alertas (CLIP-112) ───────────────────────────────────────
+
+def avisar(asunto: str, texto: str) -> bool:
+    """Publica un aviso en el tema clipeo-alertas (le llega por correo al operador). Nunca lanza:
+    un aviso que falla no puede cambiar el resultado de una publicación."""
+    tema = os.environ.get("CLIPEO_ALERTAS_ARN")
+    if not tema:
+        return False
+    try:
+        cliente("sns").publish(TopicArn=tema, Subject=asunto[:100], Message=texto)
+        return True
+    except Exception:   # noqa: BLE001
+        return False
+
+
+def mensajes_dlq() -> int:
+    r = cliente("sqs").get_queue_attributes(QueueUrl=_env("CLIPEO_DLQ_URL"),
+                                            AttributeNames=["ApproximateNumberOfMessages"])
+    return int(r["Attributes"].get("ApproximateNumberOfMessages", 0))

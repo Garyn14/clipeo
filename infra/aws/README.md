@@ -56,6 +56,21 @@ sam deploy
 Desplegado por primera vez el 2026-12-06; prueba de humo real: encargar → subir → cancelar, y un disparo del
 Scheduler que ejecutó `clipeo-publicador` (cuenta ficticia sin token → `devolver`, sin tocar Facebook).
 
+## Alertas (CLIP-112)
+
+- Tema SNS **`clipeo-alertas`**. `clipeo-publicador` avisa ahí cuando un encargo no sale bien (`error`,
+  `sin_confirmar`, `devolver`, `reintentable`), con la plataforma, el cliente, el clip, el motivo y la hora en Lima,
+  nunca con tokens. Además hay dos alarmas de CloudWatch que avisan al mismo tema:
+  `clipeo-dlq-con-mensajes` (el Scheduler no pudo disparar) y `clipeo-publicador-errores` (la Lambda falló).
+- **El correo no va en la plantilla** (no debe estar en el repo). Se suscribe una vez:
+  `aws sns subscribe --profile clipeo --topic-arn <TemaAlertas> --protocol email --notification-endpoint <correo>`,
+  y el operador confirma con el enlace que le llega. La suscripción sobrevive a los redespliegues.
+- Con la PC prendida, Publicaciones muestra una alerta en las cuentas en remoto si `clipeo-dlq` tiene mensajes
+  (acción `salud` de `clipeo-api`).
+- Qué hacer con un mensaje en la DLQ: leerlo (`aws sqs receive-message --profile clipeo --queue-url <url>`). Trae
+  el id del encargo. Ese encargo quedó `programado` sin salir; volver la cuenta a local y otra vez a remoto lo
+  reencarga. Después, borrar el mensaje.
+
 ## Credencial de la PC (`clipeo-pc`)
 
 La PC publica sola, así que necesita una llave permanente, con **un solo permiso**: invocar `clipeo-api`

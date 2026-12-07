@@ -24,6 +24,8 @@ Globals:
         CLIPEO_DLQ_ARN: !GetAtt Dlq.Arn
         CLIPEO_SCHEDULER_ROL_ARN: !GetAtt SchedulerRol.Arn
         CLIPEO_PUBLICADOR_ARN: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:clipeo-publicador
+        CLIPEO_DLQ_URL: !Ref Dlq
+        CLIPEO_ALERTAS_ARN: !Ref Alertas
 
 Resources:
   Grupo:
@@ -67,6 +69,46 @@ Resources:
       QueueName: clipeo-dlq
       MessageRetentionPeriod: 1209600
 
+  # ── Alertas (CLIP-112). La suscripción de correo se crea aparte (aws sns subscribe): el correo no va al repo ──
+
+  Alertas:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: clipeo-alertas
+      DisplayName: Clipeo
+
+  AlarmaDlq:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: clipeo-dlq-con-mensajes
+      AlarmDescription: El Scheduler no pudo disparar una publicacion de Clipeo (mensaje en clipeo-dlq).
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions: [{Name: QueueName, Value: !GetAtt Dlq.QueueName}]
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alertas]
+
+  AlarmaPublicador:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: clipeo-publicador-errores
+      AlarmDescription: La Lambda clipeo-publicador fallo (error o tiempo agotado).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: clipeo-publicador}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alertas]
+
   # ── Roles (cada uno con lo mínimo y con el límite clipeo-boundary) ──
 
   ApiRol:
@@ -108,6 +150,9 @@ Resources:
                 Action: lambda:InvokeFunction
                 Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:clipeo-publicador
               - Effect: Allow
+                Action: sqs:GetQueueAttributes
+                Resource: !GetAtt Dlq.Arn
+              - Effect: Allow
                 Action: [logs:CreateLogStream, logs:PutLogEvents]
                 Resource: !Sub arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/clipeo-api:*
 
@@ -139,6 +184,9 @@ Resources:
               - Effect: Allow
                 Action: ssm:GetParameter
                 Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/cuentas/*
+              - Effect: Allow
+                Action: sns:Publish
+                Resource: !Ref Alertas
               - Effect: Allow
                 Action: [logs:CreateLogStream, logs:PutLogEvents]
                 Resource: !Sub arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/clipeo-publicador:*
@@ -207,3 +255,5 @@ Outputs:
     Value: clipeo-api
   Bucket:
     Value: !Ref Videos
+  TemaAlertas:
+    Value: !Ref Alertas

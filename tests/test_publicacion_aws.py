@@ -53,6 +53,7 @@ def aws(monkeypatch):
         arn = boto3.client("sqs", region_name=REGION).get_queue_attributes(
             QueueUrl=dlq["QueueUrl"], AttributeNames=["QueueArn"])["Attributes"]["QueueArn"]
         monkeypatch.setenv("CLIPEO_DLQ_ARN", arn)
+        monkeypatch.setenv("CLIPEO_DLQ_URL", dlq["QueueUrl"])
         recuperaciones = []
         monkeypatch.setattr(almacen, "pedir_recuperacion", recuperaciones.append)
         yield recuperaciones
@@ -378,3 +379,61 @@ def test_encargos_nuevos_con_presupuesto_por_revision(pc, monkeypatch):
     for _ in range(2):
         delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
     assert all(cola.obtener(conn, p["id"])["estado"] == "encargada" for p in pubs)
+
+
+# ── CLIP-112: alertas ────────────────────────────────────────
+
+@pytest.fixture
+def avisos(monkeypatch):
+    enviados = []
+    monkeypatch.setattr(almacen, "avisar", lambda asunto, texto: enviados.append((asunto, texto)) or True)
+    return enviados
+
+
+def test_si_no_sale_bien_avisa_por_correo_sin_el_token(aws, requests_mock, avisos):
+    guardar_token()
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo()})
+    requests_mock.post(f"{API}/PAGINA1/video_reels", status_code=400,
+                       json={"error": {"code": 190, "message": "token"}})
+    publicador.handler({"id": "pub1-abc", "version": 1})
+    assert len(avisos) == 1
+    asunto, texto = avisos[0]
+    assert "facebook · tio_yolu" in asunto and "volvió a la cola" in asunto
+    assert "reconectarse" in texto and "(Lima)" in texto and TOKEN not in asunto + texto
+
+
+def test_si_sale_bien_no_avisa(aws, requests_mock, avisos):
+    guardar_token()
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo()})
+    facebook_ok(requests_mock)
+    publicador.handler({"id": "pub1-abc", "version": 1})
+    assert avisos == []
+
+
+def test_aviso_real_por_sns_y_nunca_rompe(aws, monkeypatch):
+    sns = boto3.client("sns", region_name=REGION)
+    tema = sns.create_topic(Name="clipeo-alertas")["TopicArn"]
+    assert almacen.avisar("x", "y") is False   # sin tema configurado no hace nada
+    monkeypatch.setenv("CLIPEO_ALERTAS_ARN", tema)
+    assert almacen.avisar("Clipeo: prueba", "texto") is True
+    monkeypatch.setenv("CLIPEO_ALERTAS_ARN", tema + "-no-existe")
+    assert almacen.avisar("Clipeo: prueba", "texto") is False
+
+
+def test_salud_cuenta_los_disparos_fallidos_y_el_panel_alerta(pc):
+    conn, ej, cliente, video = pc
+    c = _cuenta_facebook(conn)
+    delegada.cambiar_ejecucion(conn, c["id"], "remoto")
+    delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
+    assert delegada.salud_remota == {"dlq": 0}
+    boto3.client("sqs", region_name=REGION).send_message(QueueUrl=os.environ["CLIPEO_DLQ_URL"], MessageBody="{}")
+    delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
+    assert delegada.salud_remota == {"dlq": 1}
+
+    from app.routers import publicaciones
+    alertas = publicaciones._alertas("facebook", cuentas.obtener(conn, c["id"]), {}, None)
+    assert any("no pudo disparar 1" in a["texto"] for a in alertas)
+    local = cuentas.conectar(conn, "franco_vidal", "real", plataforma="facebook", tokens={"access_token": "x"})
+    assert not publicaciones._alertas("facebook", local, {}, None)   # solo en las cuentas remotas
