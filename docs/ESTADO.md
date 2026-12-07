@@ -1,9 +1,23 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-07 (CLIP-109 integrado y desplegado; organización AWS confirmada; bitácora de AWS)
+> Última actualización: 2026-12-07 (CLIP-109 Finalizada; las 3 cuentas de Facebook publican desde AWS)
 
 ## Ahora
+
+- **Al 2026-12-07 (mañana) — las 3 cuentas de Facebook publican desde AWS.**
+  - CLIP-109 **Finalizada** (demo OK: con la PC apagada, AWS publicó 4 Reels de Tío Yolu a su hora). PR #79 (videos
+    30 días en S3) y **PR #80** (encargos nuevos con presupuesto de 120 s por revisión: la subida de videos ya no frena
+    al motor) integrados; `levantar` reiniciado.
+  - **En remoto:** Facebook · Tío Yolu (id 9), Franco Vidal (id 8) y Fritz / zapatillas_peru (id 7), desde el
+    2026-12-07. TikTok y YouTube siguen en la PC (CLIP-110). Detalle y reversión: `infra/aws/BITACORA.md`.
+  - **Costos:** presupuesto **descartado**. La cuenta ya tiene un límite de gasto de US$20/mes del "proyecto" de la
+    organización (cubre también al otro proyecto) y la etiqueta de costos no se puede activar desde esta cuenta. Si el
+    operador ve un gasto raro, pide revisarlo y el agente lo consulta por servicio (`aws ce get-cost-and-usage
+    --profile clipeo --region us-east-1`, solo lectura).
+  - **Lo del operador:** revisar el primer Reel remoto de Fritz (hoy 10:20) y de Franco.
+  - **Lo del agente:** CLIP-112 mínimo (alertas sobre `clipeo-dlq` y `sin_confirmar`) y diseño de CLIP-110
+    (TikTok/YouTube remotos) para aprobación.
 
 - **Al 2026-12-07 — TRASPASO A OTRO AGENTE. Empezar aquí.** Publicación delegada, etapa 2 (CLIP-109).
   - **Dónde está:** CLIP-109 **implementado, desplegado en AWS y probado en real** (sin tocar Facebook). Código en la
@@ -11,7 +25,7 @@
     [`infra/aws/BITACORA.md`](../infra/aws/BITACORA.md)** (regla del operador: es el pase entre agentes; leerla
     antes de tocar AWS y actualizarla en el momento). Diseño y decisiones:
     [`docs/tickets/CLIP-109.md`](tickets/CLIP-109.md); operación de AWS: `infra/aws/README.md` (en esa rama hasta
-    integrar). **Ninguna cuenta real está en remoto: las 9 siguen publicando desde la PC.**
+    integrar). (Ver arriba: hoy las 3 de Facebook están en remoto.)
   - **Cuenta de AWS (la personal del operador, COMPARTIDA con otro proyecto):** id `316658061957`, plan **Paid**
     (~US$99,76 de créditos al 2026-12-06). Es **miembro de una organización de AWS** (administradora
     `738370936078`) con un SCP que **solo permite `us-east-2` (Ohio)**. El otro proyecto vive ahí mismo: stack
