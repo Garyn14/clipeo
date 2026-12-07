@@ -18,8 +18,8 @@
   - **Lo del operador:** revisar el primer Reel remoto de Fritz (hoy 10:20) y de Franco.
   - **CLIP-112 mínimo** (PR #82, desplegado 09:06): si un Reel no sale bien en AWS, o el Scheduler/la Lambda
     fallan, llega un **correo** al operador (tema SNS `clipeo-alertas`, suscripción confirmada); Publicaciones alerta
-    en las cuentas remotas si `clipeo-dlq` tiene mensajes. IAM v3 aplicado por el operador. Jira: En revisión hasta su
-    OK. Detalle en `docs/tickets/CLIP-112.md` e `infra/aws/README.md` §Alertas.
+    en las cuentas remotas si `clipeo-dlq` tiene mensajes. IAM v3 aplicado por el operador. **Demo OK → Finalizada**
+    (2026-12-07). Detalle en `docs/tickets/CLIP-112.md` e `infra/aws/README.md` §Alertas.
   - **Lo del agente:** diseño de CLIP-110 (TikTok/YouTube remotos) para aprobación.
 
 - **Al 2026-12-07 — TRASPASO A OTRO AGENTE. Empezar aquí.** Publicación delegada, etapa 2 (CLIP-109).
