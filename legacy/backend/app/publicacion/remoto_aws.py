@@ -21,7 +21,10 @@ from app.publicacion.remoto import EncargoNoModificable, Encargo, EstadoEncargo,
 FUNCION = "clipeo-api"
 REGION = "us-east-2"
 PERFIL_DEFAULT = "clipeo-pc"
-PLATAFORMAS = ("facebook",)   # TikTok y YouTube remotos llegan en CLIP-110
+PLATAFORMAS = ("facebook", "tiktok", "youtube")   # CLIP-110: TikTok y YouTube
+CAMPOS_TOKEN = ("open_id", "access_token", "access_vence", "refresh_token", "refresh_vence")
+# Secretos de la app que el remoto necesita para renovar tokens (Facebook no renueva: token de Página).
+SECRETOS_APP = {"tiktok": ("client_key", "client_secret"), "youtube": ("client_id", "client_secret")}
 TIMEOUT_SUBIDA = (15, 600)
 
 
@@ -38,6 +41,7 @@ class EjecutorAws:
     def __init__(self, cliente=None):
         self._cliente = cliente
         self._tokens: dict[tuple[str, str], str] = {}   # huella del último token enviado por cuenta
+        self._apps: dict[str, str] = {}                  # huella de los secretos de app enviados
 
     # ── Transporte ───────────────────────────────────────────
 
@@ -122,10 +126,12 @@ class EjecutorAws:
     # ── Tokens de la cuenta (SSM, vía la API) ────────────────
 
     def guardar_cuenta(self, cuenta: dict) -> None:
-        """Copia el token de la cuenta al remoto si cambió desde la última vez (reconexiones)."""
+        """Copia el token de la cuenta al remoto si cambió desde la última vez (reconexiones).
+        CLIP-110: va con el sello de la conexión; el remoto solo lo acepta si es más nuevo que el suyo,
+        así una copia vieja de la PC nunca pisa un token que el remoto ya renovó."""
         clave = (cuenta["plataforma"], cuenta["nicho"])
-        datos = {"open_id": cuenta.get("open_id"), "access_token": cuenta.get("access_token"),
-                 "refresh_token": cuenta.get("refresh_token")}
+        datos = {k: cuenta.get(k) for k in CAMPOS_TOKEN}
+        datos["conexion"] = cuenta.get("conectada_en") or cuenta.get("creada")
         huella = hashlib.sha256(json.dumps(datos, sort_keys=True).encode()).hexdigest()
         if self._tokens.get(clave) == huella:
             return
@@ -135,6 +141,28 @@ class EjecutorAws:
     def borrar_cuenta(self, cuenta: dict) -> None:
         self._llamar("cuenta", plataforma=cuenta["plataforma"], nicho=cuenta["nicho"], datos=None)
         self._tokens.pop((cuenta["plataforma"], cuenta["nicho"]), None)
+
+    def devolver_cuenta(self, cuenta: dict) -> dict | None:
+        """CLIP-110/111: trae el token vigente (el remoto pudo renovarlo) y lo borra del remoto."""
+        r = self._llamar("devolver_cuenta", plataforma=cuenta["plataforma"], nicho=cuenta["nicho"])
+        self._tokens.pop((cuenta["plataforma"], cuenta["nicho"]), None)
+        datos = r.get("datos") or None
+        return {k: datos[k] for k in CAMPOS_TOKEN if k in datos} if datos else None
+
+    def guardar_app(self, plataforma: str) -> None:
+        """Copia al remoto los secretos de la app (para renovar tokens) si cambiaron. Lanza ValueError si
+        faltan en Configuración."""
+        campos = SECRETOS_APP.get(plataforma)
+        if not campos:
+            return
+        from app.publicacion import tiktok, youtube
+        cred = {"tiktok": tiktok, "youtube": youtube}[plataforma].credenciales()
+        datos = {k: cred[k] for k in campos}
+        huella = hashlib.sha256(json.dumps(datos, sort_keys=True).encode()).hexdigest()
+        if self._apps.get(plataforma) == huella:
+            return
+        self._llamar("app", plataforma=plataforma, datos=datos)
+        self._apps[plataforma] = huella
 
 
 def _duracion(ruta: str) -> float | None:

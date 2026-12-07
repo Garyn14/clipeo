@@ -90,7 +90,8 @@ def plan(conn, cuenta: dict, momento: datetime) -> list[dict]:
 
 def sincronizar(conn, lista: list[dict], momento: datetime, anotar: Anotar) -> None:
     remotas = [c for c in lista if c.get("ejecucion") == "remoto"]
-    if not remotas and not cola.pendientes_remotos(conn):
+    token_afuera = [c for c in lista if c.get("ejecucion") != "remoto" and c.get("token_remoto")]
+    if not remotas and not token_afuera and not cola.pendientes_remotos(conn):
         return
     ej = ejecutor()
     if ej is None:
@@ -103,6 +104,8 @@ def sincronizar(conn, lista: list[dict], momento: datetime, anotar: Anotar) -> N
             ej.procesar_vencidos(momento)
         traer_resultados(conn, ej)
         _actualizar_salud(ej)
+        for c in token_afuera:   # CLIP-110/111: volvió a local con algo en curso; ya terminó → el token vuelve
+            traer_token(conn, ej, cuentas.obtener(conn, c["id"]))
     except RemotoNoDisponible as e:
         for c in remotas:
             anotar(c, f"servicio remoto no disponible ({e}) — se reintenta en la próxima revisión")
@@ -113,10 +116,12 @@ def sincronizar(conn, lista: list[dict], momento: datetime, anotar: Anotar) -> N
             # releída: traer_resultados() pudo pausarla o pedir reconexión
             cuenta = cuentas.obtener(conn, c["id"])
             if hasattr(ej, "guardar_cuenta") and cuenta.get("access_token") and _plataforma_soportada(ej, cuenta):
-                ej.guardar_cuenta(cuenta)   # CLIP-109: si se reconectó, el remoto recibe el token nuevo
+                _enviar_token(conn, ej, cuenta)   # CLIP-109: si se reconectó, el remoto recibe el token nuevo
             encargar_cuenta(conn, ej, cuenta, momento, anotar, limite)
         except RemotoNoDisponible as e:
             anotar(c, f"servicio remoto no disponible ({e}) — se reintenta en la próxima revisión")
+        except ValueError as e:   # CLIP-110: faltan los secretos de la app en Configuración
+            anotar(c, f"modo remoto: no se pudo copiar la cuenta al servicio remoto ({e})")
 
 
 def _actualizar_salud(ej: Ejecutor) -> None:
@@ -256,22 +261,49 @@ def cambiar_ejecucion(conn, cuenta_id: int, valor: str) -> dict:
             if not cuenta.get("access_token"):
                 raise CambioNoPosible("La cuenta no está conectada: conéctala antes de pasarla a remoto")
             try:
-                ej.guardar_cuenta(cuenta)
+                _enviar_token(conn, ej, cuenta)
+            except ValueError as e:   # faltan los secretos de la app en Configuración
+                raise CambioNoPosible(str(e)) from e
             except RemotoNoDisponible as e:
                 raise CambioNoPosible(f"No se pudo hablar con el servicio remoto: {e}") from e
     nueva = cuentas.cambiar_ejecucion(conn, cuenta_id, valor)
     if valor == "local" and ej is not None:
         try:
             cancelar_sobrantes(conn, ej, cuentas.listar(conn))
-            # CLIP-109: el token sale del remoto si ya no queda nada de la cuenta allá (si queda algo en
-            # curso, lo necesita; se borra al volver a cambiar de modo — lo cierra CLIP-111).
-            vivos = [p for p in cola.pendientes_remotos(conn)
-                     if (p["plataforma"], p["nicho"]) == (cuenta["plataforma"], cuenta["nicho"])]
-            if hasattr(ej, "borrar_cuenta") and not vivos:
-                ej.borrar_cuenta(cuenta)
+            # CLIP-110/111: el token vuelve a la PC si ya no queda nada de la cuenta allá; si queda algo en
+            # curso, lo necesita, y vuelve en la revisión en que eso termine (sincronizar).
+            traer_token(conn, ej, cuentas.obtener(conn, cuenta_id))
         except RemotoNoDisponible:
             pass   # el motor lo reintenta en cada revisión
     return nueva
+
+
+def _enviar_token(conn, ej: Ejecutor, cuenta: dict) -> None:
+    """CLIP-110: secretos de la app (para renovar) + token de la cuenta; desde aquí el token es del remoto."""
+    if hasattr(ej, "guardar_app"):
+        ej.guardar_app(cuenta["plataforma"])
+    ej.guardar_cuenta(cuenta)
+    if not cuenta.get("token_remoto"):
+        cuentas.marcar_token_remoto(conn, cuenta["id"], True)
+
+
+def traer_token(conn, ej: Ejecutor, cuenta: dict) -> None:
+    """CLIP-110/111: si la cuenta ya no tiene nada vivo en el remoto, trae su token vigente (el remoto pudo
+    renovarlo) y lo borra de allá. La PC vuelve a ser la dueña del token."""
+    if cuenta.get("ejecucion") == "remoto":
+        return
+    vivos = [p for p in cola.pendientes_remotos(conn)
+             if (p["plataforma"], p["nicho"]) == (cuenta["plataforma"], cuenta["nicho"])]
+    if vivos:
+        return
+    if hasattr(ej, "devolver_cuenta"):
+        datos = ej.devolver_cuenta(cuenta)
+        if datos and datos.get("access_token"):
+            cuentas.guardar_tokens(conn, cuenta["id"], datos)
+    elif hasattr(ej, "borrar_cuenta"):
+        ej.borrar_cuenta(cuenta)
+    if cuenta.get("token_remoto"):
+        cuentas.marcar_token_remoto(conn, cuenta["id"], False)
 
 
 def _plataforma_soportada(ej: Ejecutor, cuenta: dict) -> bool:

@@ -33,14 +33,12 @@ from typing import Callable
 from urllib.parse import urlencode
 
 import requests
-from dotenv import dotenv_values
 
 from app.publicacion.base import (
     DESCONOCIDO, ENTREGADO, ERROR, FALLO, NO_SUBIDO, PAUSAR, RECONECTAR, REINTENTABLE, SIN_CONFIRMAR,
     ErrorEnvio, Recuperacion, Registrar,
 )
 from app.publicacion.horarios import ahora, iso
-from app.services.env_manager import ENV_PATH
 
 NOMBRE = "YouTube"
 MENSAJE_ENTREGA = "YouTube confirmó: el video está subido y procesado"
@@ -103,6 +101,10 @@ _FALLAS = {
 # ── Configuración ────────────────────────────────────────────
 
 def credenciales() -> dict:
+    # CLIP-110: se importan aquí para que el publicador corra también en AWS Lambda (sin el backend);
+    # allá esta función se reemplaza por una que lee los secretos de la app desde SSM.
+    from dotenv import dotenv_values
+    from app.services.env_manager import ENV_PATH
     valores = dotenv_values(str(ENV_PATH)) if ENV_PATH.exists() else {}
     cred = {
         "client_id": (valores.get("YOUTUBE_CLIENT_ID") or "").strip(),

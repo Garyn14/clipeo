@@ -30,14 +30,12 @@ from typing import Callable
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import requests
-from dotenv import dotenv_values
 
 from app.publicacion.base import (
     DESCONOCIDO, ENTREGADO, ERROR, ESTADOS_EN_BANDEJA, FALLO, NO_SUBIDO, PAUSAR, RECONECTAR, REINTENTABLE,
     SIN_CONFIRMAR, ErrorEnvio, Recuperacion, Registrar,
 )
 from app.publicacion.horarios import ahora, iso
-from app.services.env_manager import ENV_PATH
 
 NOMBRE = "TikTok"
 MENSAJE_ENTREGA = "TikTok confirmó: el borrador está en la bandeja"
@@ -91,6 +89,10 @@ _FALLAS = {
 # ── Configuración ────────────────────────────────────────────
 
 def credenciales() -> dict:
+    # CLIP-110: se importan aquí para que el publicador corra también en AWS Lambda (sin el backend);
+    # allá esta función se reemplaza por una que lee los secretos de la app desde SSM.
+    from dotenv import dotenv_values
+    from app.services.env_manager import ENV_PATH
     valores = dotenv_values(str(ENV_PATH)) if ENV_PATH.exists() else {}
     cred = {
         "client_key": (valores.get("TIKTOK_CLIENT_KEY") or "").strip(),

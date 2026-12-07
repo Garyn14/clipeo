@@ -7,6 +7,8 @@ no tiene URL pública. Implementa el contrato de app/publicacion/remoto.py:
   {"accion": "cancelar",  "id"}                       → {"ok", "cancelado": bool}
   {"accion": "consultar", "ids": [...]}               → {"ok", "estados": [...]}
   {"accion": "cuenta",    "plataforma", "nicho", "datos": {...} | None}  → {"ok"}  (token a SSM / borrarlo)
+  {"accion": "devolver_cuenta", "plataforma", "nicho"}  → {"ok", "datos": {...} | None}  (CLIP-110: token vigente; lo borra)
+  {"accion": "app", "plataforma", "datos": {...}}      → {"ok"}  (CLIP-110: secretos de la app a SSM)
   {"accion": "salud"}                                 → {"ok", "dlq": n}  (CLIP-112: disparos fallidos en clipeo-dlq)
 
 Nunca se registra el evento recibido: puede traer tokens.
@@ -16,7 +18,10 @@ from datetime import datetime, timedelta, timezone
 
 from clipeo_nube import almacen as a
 
-PLATAFORMAS = ("facebook",)              # CLIP-109: TikTok y YouTube llegan en CLIP-110
+PLATAFORMAS = ("facebook", "tiktok", "youtube")   # CLIP-110
+CAMPOS_TOKEN = ("open_id", "access_token", "access_vence", "refresh_token", "refresh_vence", "conexion")
+SECRETOS_APP = {"tiktok": ("client_key", "client_secret"), "youtube": ("client_id", "client_secret")}
+LIMITE_VERIFICANDO = timedelta(minutes=15)   # una verificación programada que no llegó (DLQ) se pide a mano
 LIMITE_ENVIANDO = timedelta(minutes=16)  # la Lambda publicadora dura como máximo 15 min
 _CAMPOS_ENCARGO = ("plataforma", "nicho", "slot", "titulo", "texto", "metadatos", "duracion_s")
 
@@ -33,6 +38,10 @@ def handler(evento, contexto=None):
         return {"ok": True, "estados": consultar(evento.get("ids") or [])}
     if accion == "cuenta":
         return cuenta(evento["plataforma"], evento["nicho"], evento.get("datos"))
+    if accion == "devolver_cuenta":
+        return devolver_cuenta(evento["plataforma"], evento["nicho"])
+    if accion == "app":
+        return app(evento["plataforma"], evento["datos"])
     if accion == "salud":
         return {"ok": True, "dlq": a.mensajes_dlq()}
     return {"ok": False, "error": "accion_desconocida", "mensaje": f"acción no soportada: {accion}"}
@@ -59,7 +68,7 @@ def encargar(enc: dict) -> dict:
         a.crear({"id": eid, "version": version, "estado": a.PROGRAMADO, "hora": a.iso(hora),
                  "creado": a.iso(a.ahora()), **datos})
         actual = a.leer(eid)
-    elif actual["estado"] in (a.ENVIANDO, a.TERMINADO):
+    elif actual["estado"] in (a.ENVIANDO, a.VERIFICANDO, a.TERMINADO):
         return {"ok": False, "error": "no_modificable", "mensaje": f"el encargo ya salió ({actual['estado']})"}
     elif version > actual["version"] or actual["estado"] == a.CANCELADO:
         if not a.video_existe(eid):
@@ -70,7 +79,7 @@ def encargar(enc: dict) -> dict:
             valores={":c_prog": a.PROGRAMADO, ":c_canc": a.CANCELADO, ":c_ver": actual["version"]})
         if not ok:
             nuevo = a.leer(eid) or {}
-            if nuevo.get("estado") in (a.ENVIANDO, a.TERMINADO):
+            if nuevo.get("estado") in (a.ENVIANDO, a.VERIFICANDO, a.TERMINADO):
                 return {"ok": False, "error": "no_modificable", "mensaje": f"el encargo ya salió ({nuevo['estado']})"}
             return {"ok": False, "error": "conflicto", "mensaje": "el encargo cambió a la vez; se reintenta"}
         actual = a.leer(eid)
@@ -108,15 +117,50 @@ def consultar(ids: list[str]) -> list[dict]:
                 valores={":c_env": a.ENVIANDO, ":c_lim": limite})
             if pedida:
                 a.pedir_recuperacion(it["id"])
+        elif it["estado"] == a.VERIFICANDO and (it.get("verificar_en") or "") < a.iso(a.ahora() - LIMITE_VERIFICANDO):
+            # La verificación programada no llegó (falla del Scheduler): se pide ahora (consulta, nunca reenvía).
+            pedida = a.actualizar(it["id"], {"verificar_en": a.iso(a.ahora() + LIMITE_VERIFICANDO)},
+                                  condicion="#e = :c_ver", valores={":c_ver": a.VERIFICANDO})
+            if pedida:
+                a.pedir_recuperacion(it["id"], modo="verificar")
         estados.append({k: it.get(k) for k in (
             "id", "estado", "version", "resultado", "mensaje", "codigo", "publish_id", "enviada_en",
             "confirmada_en", "cuenta")} | {"eventos": it.get("eventos") or []})
     return estados
 
 
+def _sello(valor: str | None) -> datetime | None:
+    try:
+        return datetime.fromisoformat(valor) if valor else None
+    except ValueError:
+        return None
+
+
 def cuenta(plataforma: str, nicho: str, datos: dict | None) -> dict:
-    if datos:
-        a.guardar_cuenta(plataforma, nicho, {k: datos.get(k) for k in ("open_id", "access_token", "refresh_token")})
-    else:
+    """Guarda (o borra) el token de la cuenta. CLIP-110, dueño único: si el remoto ya tiene un token con un
+    sello de conexión igual o más nuevo (lo pudo renovar), no se pisa con la copia de la PC."""
+    if not datos:
         a.borrar_cuenta(plataforma, nicho)
+        return {"ok": True}
+    nuevo = {k: datos.get(k) for k in CAMPOS_TOKEN}
+    actual = a.leer_cuenta(plataforma, nicho)
+    if actual and actual.get("access_token"):
+        sello_actual, sello_nuevo = _sello(actual.get("conexion")), _sello(nuevo.get("conexion"))
+        if sello_actual and (not sello_nuevo or sello_nuevo <= sello_actual):
+            return {"ok": True, "aceptado": False}
+    a.guardar_cuenta(plataforma, nicho, nuevo)
+    return {"ok": True, "aceptado": True}
+
+
+def devolver_cuenta(plataforma: str, nicho: str) -> dict:
+    datos = a.leer_cuenta(plataforma, nicho)
+    a.borrar_cuenta(plataforma, nicho)
+    return {"ok": True, "datos": {k: v for k, v in (datos or {}).items() if k != "conexion"} or None}
+
+
+def app(plataforma: str, datos: dict) -> dict:
+    campos = SECRETOS_APP.get(plataforma)
+    if not campos or not all(datos.get(k) for k in campos):
+        return {"ok": False, "error": "app", "mensaje": f"faltan secretos de la app de {plataforma}"}
+    a.guardar_app(plataforma, {k: datos[k] for k in campos})
     return {"ok": True}

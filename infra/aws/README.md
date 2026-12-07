@@ -43,8 +43,16 @@ Para cambiar una política: editar el JSON y publicar una versión nueva con el 
 ## Stack `clipeo-publicacion` (CLIP-109)
 
 Diseño: [`docs/tickets/CLIP-109.md`](../../docs/tickets/CLIP-109.md). Código: `template.yaml` (SAM),
-`funciones/clipeo_nube/` (`api.py`, `publicador.py`, `almacen.py`); el publicador de Facebook es el mismo de la PC
-(`legacy/backend/app/publicacion/facebook.py`), copiado al paquete por `empaquetar.py`.
+`funciones/clipeo_nube/` (`api.py`, `publicador.py`, `almacen.py`); los publicadores de Facebook, TikTok y YouTube
+son los mismos de la PC (`legacy/backend/app/publicacion/*.py`), copiados al paquete por `empaquetar.py`.
+
+**CLIP-110 (TikTok y YouTube).** Mientras una cuenta está en remoto, **su token es de AWS**: el publicador lo renueva
+antes de publicar y lo guarda en `/clipeo/cuentas/<plataforma>/<nicho>` con el sello de la conexión (`conexion`); la
+API solo acepta un token de la PC con un sello más nuevo (una reconexión). Los secretos de las apps están en
+`/clipeo/apps/tiktok` y `/clipeo/apps/youtube` (SecureString; los copia la PC). Al volver a local, la acción
+`devolver_cuenta` entrega el token vigente a la PC y lo borra. Si la Lambda se queda sin tiempo esperando la
+confirmación, el encargo pasa a `verificando` y el Scheduler dispara `{"id", "modo": "verificar"}` cada 5 min (hasta 6
+veces; nunca reenvía); después, `sin_confirmar` con correo.
 
 **Desplegar** (con la sesión del operador vigente):
 ```

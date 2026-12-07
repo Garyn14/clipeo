@@ -69,14 +69,14 @@ def conectar(conn: sqlite3.Connection, nicho: str, modo: str, nombre: str | None
         existente = por_nicho(conn, nicho, plataforma)
         if existente:
             _actualizar(conn, existente["id"], modo=modo, nombre=nombre or existente["nombre"],
-                        estado="conectada", motivo=None, pausada_hasta=None, **tokens)
+                        estado="conectada", motivo=None, pausada_hasta=None, conectada_en=momento, **tokens)
             cuenta_id = existente["id"]
         else:
             cuenta_id = conn.execute(
                 "INSERT INTO cuentas (plataforma, nicho, modo, nombre, estado, horarios, creada, actualizada, "
-                "open_id, access_token, access_vence, refresh_token, refresh_vence) "
-                "VALUES (?,?,?,?, 'conectada', ?,?,?, ?,?,?,?,?)",
-                (plataforma, nicho, modo, nombre, HORARIOS_DEFAULT, momento, momento,
+                "conectada_en, open_id, access_token, access_vence, refresh_token, refresh_vence) "
+                "VALUES (?,?,?,?, 'conectada', ?,?,?,?, ?,?,?,?,?)",
+                (plataforma, nicho, modo, nombre, HORARIOS_DEFAULT, momento, momento, momento,
                  tokens.get("open_id"), tokens.get("access_token"), tokens.get("access_vence"),
                  tokens.get("refresh_token"), tokens.get("refresh_vence")),
             ).lastrowid
@@ -88,6 +88,11 @@ def conectar(conn: sqlite3.Connection, nicho: str, modo: str, nombre: str | None
 def guardar_tokens(conn: sqlite3.Connection, cuenta_id: int, tokens: dict) -> dict:
     _actualizar(conn, cuenta_id, **tokens)
     return obtener(conn, cuenta_id)
+
+
+def marcar_token_remoto(conn: sqlite3.Connection, cuenta_id: int, remoto: bool) -> None:
+    """CLIP-110: el token vive en el remoto (1) o volvió a la PC (0). Mientras es 1, la PC no lo renueva."""
+    conn.execute("UPDATE cuentas SET token_remoto = ? WHERE id = ?", (1 if remoto else 0, cuenta_id))
 
 
 def pausar(conn: sqlite3.Connection, cuenta_id: int, motivo: str, duracion: timedelta = PAUSA_PENDIENTES) -> None:

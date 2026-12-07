@@ -137,8 +137,10 @@ Resources:
                 Action: s3:ListBucket
                 Resource: !GetAtt Videos.Arn
               - Effect: Allow
-                Action: [ssm:PutParameter, ssm:DeleteParameter]
-                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/cuentas/*
+                Action: [ssm:PutParameter, ssm:DeleteParameter, ssm:GetParameter]
+                Resource:
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/cuentas/*
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/apps/*
               - Effect: Allow
                 Action: [scheduler:CreateSchedule, scheduler:UpdateSchedule, scheduler:DeleteSchedule, scheduler:GetSchedule]
                 Resource: !Sub arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/clipeo/*
@@ -182,8 +184,18 @@ Resources:
                 Action: s3:ListBucket
                 Resource: !GetAtt Videos.Arn
               - Effect: Allow
-                Action: ssm:GetParameter
+                Action: [ssm:GetParameter, ssm:PutParameter]
                 Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/cuentas/*
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/apps/*
+              - Effect: Allow
+                Action: [scheduler:CreateSchedule, scheduler:UpdateSchedule]
+                Resource: !Sub arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/clipeo/*
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt SchedulerRol.Arn
+                Condition: {StringEquals: {iam:PassedToService: scheduler.amazonaws.com}}
               - Effect: Allow
                 Action: sns:Publish
                 Resource: !Ref Alertas

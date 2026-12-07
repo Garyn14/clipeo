@@ -2,8 +2,9 @@
 empaquetar.py — Arma infra/aws/.build/ (el código de las Lambdas) sin Docker ni Python 3.13 local.
 
 Copia las funciones (clipeo_nube/) y, del backend de la PC, el publicador que se reutiliza tal cual
-(app/publicacion/base.py y facebook.py); instala `requests` para Linux arm64 / Python 3.13 con
-ruedas binarias. boto3 ya viene en el runtime de Lambda.
+(app/publicacion/base.py, horarios.py y los publicadores facebook/tiktok/youtube); instala `requests` y
+`tzdata` (zona de Lima para horarios.py) para Linux arm64 / Python 3.13 con ruedas binarias. boto3 ya viene
+en el runtime de Lambda.
 
 Uso:  python infra/aws/empaquetar.py
 """
@@ -17,7 +18,7 @@ AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 BUILD = AQUI / ".build"
 BACKEND = RAIZ / "legacy" / "backend" / "app" / "publicacion"
-DEPENDENCIAS = ["requests"]
+DEPENDENCIAS = ["requests", "tzdata"]
 
 
 def main() -> None:
@@ -31,7 +32,7 @@ def main() -> None:
     destino.mkdir(parents=True)
     (BUILD / "app" / "__init__.py").write_text("", encoding="utf-8")
     (destino / "__init__.py").write_text("", encoding="utf-8")
-    for nombre in ("base.py", "facebook.py"):
+    for nombre in ("base.py", "horarios.py", "facebook.py", "tiktok.py", "youtube.py"):
         shutil.copy2(BACKEND / nombre, destino / nombre)
     subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--target", str(BUILD),
                     "--platform", "manylinux2014_aarch64", "--python-version", "3.13", "--implementation", "cp",
