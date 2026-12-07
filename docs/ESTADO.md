@@ -5,6 +5,18 @@
 
 ## Ahora
 
+- **Al 2026-12-07 (tarde) — toda la cola está en AWS; la PC ya no hace falta para publicar.**
+  - **CLIP-113** (PR #91, integrado; Jira: En revisión): `PUBLICACION_PRESUPUESTO_ENCARGOS_S` (Configuración →
+    avanzado) = segundos por revisión para subir clips al remoto; vacío = 120; **0 = sin límite**; se lee en cada
+    revisión, sin reiniciar. Se puso en 0 de 12:10 a 15:43 (subida de ~166 videos, ~0,8 por minuto: lo limita la
+    subida de internet) y volvió a vacío. **259 publicaciones encargadas en AWS** (hasta el 14–17/12), 0 en cola en
+    la PC. Franco Vidal no tiene cola (hay que procesar material nuevo).
+  - **CLIP-110: renovación de tokens en AWS probada en real** — YouTube · Tío Yolu y Fritz renovaron su token en AWS
+    a las 14:20 (fecha de modificación de `/clipeo/cuentas/youtube/*`; sin leer valores). Lo enviado desde AWS entre
+    12:20 y 15:50 quedó publicado/en bandeja (TikTok, YouTube y Facebook), DLQ 0. Pendiente: TikTok · Tío Yolu
+    (token vence ~22:52) y si la app de Google está en "Testing". Con eso y el OK del operador, CLIP-110 y CLIP-113
+    a Finalizada.
+
 - **Al 2026-12-07 (mañana) — las 3 cuentas de Facebook publican desde AWS.**
   - CLIP-109 **Finalizada** (demo OK: con la PC apagada, AWS publicó 4 Reels de Tío Yolu a su hora). PR #79 (videos
     30 días en S3) y **PR #80** (encargos nuevos con presupuesto de 120 s por revisión: la subida de videos ya no frena
