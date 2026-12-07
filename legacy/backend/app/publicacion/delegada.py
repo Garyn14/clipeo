@@ -22,6 +22,7 @@ se corta, se reintenta con el mismo id); lo que está a menos de una revisión d
 firme (no se reprograma); nada con remoto_pendiente lo envía la PC.
 """
 
+import time
 import uuid
 from datetime import datetime, timedelta
 from typing import Callable
@@ -32,6 +33,12 @@ from app.publicacion.remoto import (
 )
 
 MARGEN_FIRME = timedelta(minutes=horarios.REVISION_CADA_MIN)
+# Encargar algo nuevo puede subir su video (AWS: ~1 min por clip) y el motor espera con su candado.
+# Por revisión se encargan clips nuevos solo durante este tiempo (sumando todas las cuentas), lo más
+# próximo a salir primero; lo demás sigue 'En cola' y se encarga en las revisiones siguientes. Cada
+# cuenta encarga al menos uno por revisión, para que ninguna quede esperando a otra.
+PRESUPUESTO_NUEVOS_S = 120
+_reloj = time.monotonic
 
 Anotar = Callable[[dict, str], None]
 
@@ -96,13 +103,14 @@ def sincronizar(conn, lista: list[dict], momento: datetime, anotar: Anotar) -> N
         for c in remotas:
             anotar(c, f"servicio remoto no disponible ({e}) — se reintenta en la próxima revisión")
         return
+    limite = _reloj() + PRESUPUESTO_NUEVOS_S
     for c in remotas:
         try:
             # releída: traer_resultados() pudo pausarla o pedir reconexión
             cuenta = cuentas.obtener(conn, c["id"])
             if hasattr(ej, "guardar_cuenta") and cuenta.get("access_token") and _plataforma_soportada(ej, cuenta):
                 ej.guardar_cuenta(cuenta)   # CLIP-109: si se reconectó, el remoto recibe el token nuevo
-            encargar_cuenta(conn, ej, cuenta, momento, anotar)
+            encargar_cuenta(conn, ej, cuenta, momento, anotar, limite)
         except RemotoNoDisponible as e:
             anotar(c, f"servicio remoto no disponible ({e}) — se reintenta en la próxima revisión")
 
@@ -152,7 +160,10 @@ def _encargo(pub: dict, version: int, sale: datetime, slot: datetime) -> Encargo
                    titulo=pub["titulo"], texto=pub["texto"], metadatos=pub["metadatos"])
 
 
-def encargar_cuenta(conn, ej: Ejecutor, cuenta: dict, momento: datetime, anotar: Anotar) -> None:
+def encargar_cuenta(conn, ej: Ejecutor, cuenta: dict, momento: datetime, anotar: Anotar,
+                    limite: float | None = None) -> None:
+    """Encarga lo nuevo y reprograma lo que cambió de hora. Con `limite` (reloj monotónico), pasado
+    ese momento ya no encarga clips nuevos (salvo el primero): quedan para la próxima revisión."""
     if ej.solo_cuentas_simuladas and cuenta["modo"] != "simulado":
         anotar(cuenta, f"el servicio remoto '{ej.nombre}' no publica cuentas reales — vuelve la cuenta a local")
         return
@@ -165,12 +176,15 @@ def encargar_cuenta(conn, ej: Ejecutor, cuenta: dict, momento: datetime, anotar:
         return
     _cancelar_excluidos(conn, ej, cuenta)
 
-    nuevos = reprogramados = 0
+    nuevos = reprogramados = postergados = 0
     for item in plan(conn, cuenta, momento):
         if item["firme"]:
             continue
         pub, sale, slot = item["pub"], item["sale"], item["slot"]
         if pub["estado"] == "en_cola":
+            if nuevos and limite is not None and _reloj() >= limite:
+                postergados += 1
+                continue
             if not pub["remoto_id"]:
                 pub = cola.reservar_remoto(conn, pub["id"], f"pub{pub['id']}-{uuid.uuid4().hex[:12]}")
             version = (pub["remoto_version"] or 0) + 1
@@ -191,6 +205,8 @@ def encargar_cuenta(conn, ej: Ejecutor, cuenta: dict, momento: datetime, anotar:
     partes = [f"{len(encargados)} encargado(s) al servicio remoto"]
     if nuevos or reprogramados:
         partes.append(f"{nuevos} nuevo(s), {reprogramados} reprogramado(s)")
+    if postergados:
+        partes.append(f"{postergados} por encargar en las próximas revisiones")
     if encargados:
         partes.append(f"el próximo sale a las {encargados[0]['sale'].strftime('%H:%M')}")
     anotar(cuenta, "modo remoto: " + "; ".join(partes))

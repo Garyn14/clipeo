@@ -354,3 +354,27 @@ def test_sin_credencial_de_aws_es_remoto_no_disponible(monkeypatch):
             raise RuntimeError("sin red")
     with pytest.raises(remoto.RemotoNoDisponible):
         remoto_aws.EjecutorAws(cliente=Roto()).consultar(["x"])
+
+
+def test_encargos_nuevos_con_presupuesto_por_revision(pc, monkeypatch):
+    """La subida de videos no frena al motor: pasado el presupuesto, lo nuevo espera a la próxima
+    revisión (lo más próximo a salir primero), y cada cuenta encarga al menos uno por revisión."""
+    conn, ej, cliente, video = pc
+    c = _cuenta_facebook(conn)
+    otra = cuentas.conectar(conn, "zapatillas_peru", "real", plataforma="facebook",
+                            tokens={"open_id": "PAGINA2", "access_token": TOKEN})
+    pubs = [cola.encolar(conn, "20261206_1", f"c{i}", "tio_yolu", str(video), "T", plataforma="facebook")
+            for i in range(3)]
+    pz = cola.encolar(conn, "20261206_1", "z1", "zapatillas_peru", str(video), "T", plataforma="facebook")
+    delegada.cambiar_ejecucion(conn, c["id"], "remoto")
+    delegada.cambiar_ejecucion(conn, otra["id"], "remoto")
+    monkeypatch.setattr(delegada, "PRESUPUESTO_NUEVOS_S", 0)
+    notas = []
+    delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: notas.append(m))
+    estados = [cola.obtener(conn, p["id"])["estado"] for p in pubs]
+    assert estados == ["encargada", "en_cola", "en_cola"]   # el primero de la fila (el más próximo)
+    assert cola.obtener(conn, pz["id"])["estado"] == "encargada"   # la otra cuenta no espera
+    assert any("2 por encargar" in n for n in notas)
+    for _ in range(2):
+        delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
+    assert all(cola.obtener(conn, p["id"])["estado"] == "encargada" for p in pubs)
