@@ -38,7 +38,20 @@ MARGEN_FIRME = timedelta(minutes=horarios.REVISION_CADA_MIN)
 # próximo a salir primero; lo demás sigue 'En cola' y se encarga en las revisiones siguientes. Cada
 # cuenta encarga al menos uno por revisión, para que ninguna quede esperando a otra.
 PRESUPUESTO_NUEVOS_S = 120
+# CLIP-113: PUBLICACION_PRESUPUESTO_ENCARGOS_S (.env / entorno) lo cambia sin reiniciar: segundos por
+# revisión; 0 = sin límite (sube toda la cola de una vez); vacío = PRESUPUESTO_NUEVOS_S.
 _reloj = time.monotonic
+
+
+def _presupuesto() -> float | None:
+    """Segundos para encargar lo nuevo en esta revisión, o None si no hay límite."""
+    from app.publicacion.simulado import _opcion
+    valor = _opcion("PUBLICACION_PRESUPUESTO_ENCARGOS_S")
+    try:
+        segundos = float(valor) if valor else float(PRESUPUESTO_NUEVOS_S)
+    except ValueError:
+        segundos = float(PRESUPUESTO_NUEVOS_S)
+    return None if segundos <= 0 and valor else segundos
 
 # CLIP-112: lo último que dijo el remoto sobre su salud ({"dlq": n}); lo lee el panel (alertas).
 salud_remota: dict = {}
@@ -110,7 +123,8 @@ def sincronizar(conn, lista: list[dict], momento: datetime, anotar: Anotar) -> N
         for c in remotas:
             anotar(c, f"servicio remoto no disponible ({e}) — se reintenta en la próxima revisión")
         return
-    limite = _reloj() + PRESUPUESTO_NUEVOS_S
+    presupuesto = _presupuesto()
+    limite = None if presupuesto is None else _reloj() + presupuesto
     for c in remotas:
         try:
             # releída: traer_resultados() pudo pausarla o pedir reconexión
