@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SoloEstaCuenta",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::316658061957:root" },
+      "Action": ["sts:AssumeRole", "sts:SetSourceIdentity"]
+    }
+  ]
+}

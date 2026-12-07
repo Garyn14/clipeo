@@ -1,0 +1,14 @@
+# CLIP-109 · despliegue del stack de Clipeo. Sin secretos: usa el perfil local `clipeo` (rol clipeo-deployer).
+# Antes: python infra/aws/empaquetar.py   ·   Luego (desde infra/aws): sam deploy
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "clipeo-publicacion"
+region = "us-east-2"
+profile = "clipeo"
+s3_bucket = "clipeo-sam-316658061957"
+s3_prefix = "clipeo-publicacion"
+capabilities = "CAPABILITY_NAMED_IAM"
+confirm_changeset = false
+fail_on_empty_changeset = false
+tags = "proyecto=\"clipeo\""

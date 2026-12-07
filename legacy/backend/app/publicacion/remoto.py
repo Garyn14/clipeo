@@ -13,7 +13,8 @@ etapa 2 (CLIP-109), el servicio en AWS.
   consultar(ids)     estado de cada encargo; los que el remoto no conoce no aparecen.
 
 Qué ejecutor se usa lo dice PUBLICACION_REMOTO (.env / Configuración): vacío = ninguno
-(ninguna cuenta puede pasar a remoto), "simulado" = remoto simulado dentro de esta PC.
+(ninguna cuenta puede pasar a remoto), "simulado" = remoto simulado dentro de esta PC,
+"aws" = servicio en AWS (remoto_aws.py, CLIP-109; por ahora solo Facebook).
 """
 
 from dataclasses import dataclass, field
@@ -77,11 +78,20 @@ class Ejecutor(Protocol):
     def consultar(self, ids: list[str]) -> dict[str, EstadoEncargo]: ...
 
 
+_aws = None
+
+
 def ejecutor() -> Ejecutor | None:
     """El ejecutor configurado en PUBLICACION_REMOTO, o None."""
+    global _aws
     from app.publicacion.simulado import _opcion
     valor = _opcion("PUBLICACION_REMOTO").lower()
     if valor == "simulado":
         from app.publicacion.remoto_simulado import EjecutorSimulado
         return EjecutorSimulado()
+    if valor == "aws":   # CLIP-109: uno solo por proceso (guarda la sesión de AWS y qué tokens ya subió)
+        if _aws is None:
+            from app.publicacion.remoto_aws import EjecutorAws
+            _aws = EjecutorAws()
+        return _aws
     return None

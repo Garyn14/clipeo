@@ -1,0 +1,119 @@
+"""
+api.py — Lambda clipeo-api. Solo la invoca la PC (lambda:InvokeFunction con la credencial clipeo-pc);
+no tiene URL pública. Implementa el contrato de app/publicacion/remoto.py:
+
+  {"accion": "subir",     "id"}                       → {"ok", "url"}  (PUT firmado del video, 15 min)
+  {"accion": "encargar",  "encargo": {...}}           → {"ok"} | {"ok": False, "error": "no_modificable" | "video_faltante" | "conflicto"}
+  {"accion": "cancelar",  "id"}                       → {"ok", "cancelado": bool}
+  {"accion": "consultar", "ids": [...]}               → {"ok", "estados": [...]}
+  {"accion": "cuenta",    "plataforma", "nicho", "datos": {...} | None}  → {"ok"}  (token a SSM / borrarlo)
+
+Nunca se registra el evento recibido: puede traer tokens.
+"""
+
+from datetime import datetime, timedelta, timezone
+
+from clipeo_nube import almacen as a
+
+PLATAFORMAS = ("facebook",)              # CLIP-109: TikTok y YouTube llegan en CLIP-110
+LIMITE_ENVIANDO = timedelta(minutes=16)  # la Lambda publicadora dura como máximo 15 min
+_CAMPOS_ENCARGO = ("plataforma", "nicho", "slot", "titulo", "texto", "metadatos", "duracion_s")
+
+
+def handler(evento, contexto=None):
+    accion = (evento or {}).get("accion")
+    if accion == "subir":
+        return {"ok": True, "url": a.url_subida(evento["id"])}
+    if accion == "encargar":
+        return encargar(evento["encargo"])
+    if accion == "cancelar":
+        return {"ok": True, "cancelado": cancelar(evento["id"])}
+    if accion == "consultar":
+        return {"ok": True, "estados": consultar(evento.get("ids") or [])}
+    if accion == "cuenta":
+        return cuenta(evento["plataforma"], evento["nicho"], evento.get("datos"))
+    return {"ok": False, "error": "accion_desconocida", "mensaje": f"acción no soportada: {accion}"}
+
+
+def _hora_utc(hora: str) -> datetime:
+    t = datetime.fromisoformat(hora)
+    if t.tzinfo is None:
+        raise ValueError("la hora del encargo debe traer zona horaria")
+    return t.astimezone(timezone.utc)
+
+
+def encargar(enc: dict) -> dict:
+    eid, version = enc["id"], int(enc["version"])
+    if enc.get("plataforma") not in PLATAFORMAS:
+        return {"ok": False, "error": "plataforma", "mensaje": f"el remoto aún no publica {enc.get('plataforma')}"}
+    hora = _hora_utc(enc["hora"])
+    datos = {k: enc.get(k) for k in _CAMPOS_ENCARGO}
+    actual = a.leer(eid)
+
+    if actual is None:
+        if not a.video_existe(eid):
+            return {"ok": False, "error": "video_faltante", "mensaje": "el video del encargo no está subido"}
+        a.crear({"id": eid, "version": version, "estado": a.PROGRAMADO, "hora": a.iso(hora),
+                 "creado": a.iso(a.ahora()), **datos})
+        actual = a.leer(eid)
+    elif actual["estado"] in (a.ENVIANDO, a.TERMINADO):
+        return {"ok": False, "error": "no_modificable", "mensaje": f"el encargo ya salió ({actual['estado']})"}
+    elif version > actual["version"] or actual["estado"] == a.CANCELADO:
+        if not a.video_existe(eid):
+            return {"ok": False, "error": "video_faltante", "mensaje": "el video del encargo no está subido"}
+        ok = a.actualizar(
+            eid, {"version": max(version, actual["version"]), "estado": a.PROGRAMADO, "hora": a.iso(hora), **datos},
+            condicion="(#e = :c_prog OR #e = :c_canc) AND #v = :c_ver",
+            valores={":c_prog": a.PROGRAMADO, ":c_canc": a.CANCELADO, ":c_ver": actual["version"]})
+        if not ok:
+            nuevo = a.leer(eid) or {}
+            if nuevo.get("estado") in (a.ENVIANDO, a.TERMINADO):
+                return {"ok": False, "error": "no_modificable", "mensaje": f"el encargo ya salió ({nuevo['estado']})"}
+            return {"ok": False, "error": "conflicto", "mensaje": "el encargo cambió a la vez; se reintenta"}
+        actual = a.leer(eid)
+    # Misma versión ya programada (reintento de la PC): se vuelve a asegurar la programación (idempotente).
+    if actual["estado"] == a.PROGRAMADO:
+        efectiva = a.programar(eid, actual["version"], datetime.fromisoformat(actual["hora"]))
+        if efectiva != actual["hora"]:
+            a.actualizar(eid, {"hora": efectiva}, condicion="#e = :c_prog", valores={":c_prog": a.PROGRAMADO})
+    return {"ok": True}
+
+
+def cancelar(eid: str) -> bool:
+    actual = a.leer(eid)
+    if actual is None or actual["estado"] == a.CANCELADO:
+        return True
+    if actual["estado"] != a.PROGRAMADO:
+        return False
+    if not a.actualizar(eid, {"estado": a.CANCELADO, "cancelado_en": a.iso(a.ahora())},
+                        condicion="#e = :c_prog", valores={":c_prog": a.PROGRAMADO}):
+        return (a.leer(eid) or {}).get("estado") == a.CANCELADO
+    a.desprogramar(eid)
+    a.borrar_video(eid)
+    return True
+
+
+def consultar(ids: list[str]) -> list[dict]:
+    estados = []
+    limite = a.iso(a.ahora() - LIMITE_ENVIANDO)
+    for it in a.leer_varios(ids):
+        if it["estado"] == a.ENVIANDO and (it.get("enviando_desde") or "") < limite:
+            # La Lambda publicadora murió a media publicación: se le pregunta a la plataforma (nunca se reenvía).
+            pedida = a.actualizar(
+                it["id"], {"recuperacion_pedida": a.iso(a.ahora())},
+                condicion="#e = :c_env AND (attribute_not_exists(recuperacion_pedida) OR recuperacion_pedida < :c_lim)",
+                valores={":c_env": a.ENVIANDO, ":c_lim": limite})
+            if pedida:
+                a.pedir_recuperacion(it["id"])
+        estados.append({k: it.get(k) for k in (
+            "id", "estado", "version", "resultado", "mensaje", "codigo", "publish_id", "enviada_en",
+            "confirmada_en", "cuenta")} | {"eventos": it.get("eventos") or []})
+    return estados
+
+
+def cuenta(plataforma: str, nicho: str, datos: dict | None) -> dict:
+    if datos:
+        a.guardar_cuenta(plataforma, nicho, {k: datos.get(k) for k in ("open_id", "access_token", "refresh_token")})
+    else:
+        a.borrar_cuenta(plataforma, nicho)
+    return {"ok": True}

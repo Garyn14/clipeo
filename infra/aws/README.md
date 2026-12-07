@@ -1,0 +1,75 @@
+# AWS de Clipeo · preparación (CLIP-109)
+
+Publicación delegada (spike CLIP-87, opción E) en la **cuenta personal del operador, compartida con otro proyecto**.
+Regla: **Clipeo no puede ver ni tocar nada que no sea suyo.** Claude no crea usuarios ni escribe llaves: los pasos
+de consola los hace el operador.
+
+## Cómo se aísla Clipeo
+
+| Capa | Qué |
+|---|---|
+| Nombres | Todo recurso de Clipeo empieza con `clipeo-` (stack `clipeo-publicacion`, tabla, buckets, funciones, roles) y los parámetros van en `/clipeo/…`. |
+| Región | Solo **`us-east-2` (Ohio)**: la organización de AWS a la que pertenece la cuenta (SCP) solo permite esa región, y la política de Clipeo niega cualquier otra. El otro proyecto (stack `dra-satipo-cuenta`) también está en Ohio: el aislamiento es por nombres y permisos, no por región. |
+| Quién despliega | **Rol** IAM `clipeo-deployer` (sin llaves permanentes) con [`iam/clipeo-deployer.json`](iam/clipeo-deployer.json): solo recursos `clipeo-*`; no puede ver ni listar recursos ajenos, usuarios ni políticas. Confianza: [`iam/clipeo-deployer-trust.json`](iam/clipeo-deployer-trust.json) (solo esta cuenta). |
+| Límite de permisos | Política **`clipeo-boundary`** ([`iam/clipeo-boundary.json`](iam/clipeo-boundary.json)): todo rol que cree el deployer **debe** llevarla como *permissions boundary*, así ninguna Lambda de Clipeo puede tocar el otro proyecto aunque se le adjunte una política más amplia. El deployer no puede quitar ni cambiar ese límite. |
+| PC (operación diaria) | Credencial aparte `clipeo-pc` (se define en el diseño de CLIP-109): solo invocar las funciones `clipeo-*` y subir videos a su bucket. |
+| Costo | Etiqueta `proyecto=clipeo` en todo + presupuesto de **US$1** filtrado por esa etiqueta, además del de la cuenta. |
+| Perfil local | Todo comando usa `--profile clipeo`; el perfil `default` (otro proyecto) no se usa nunca. |
+
+## Cómo quedó (2026-12-06)
+
+- Cuenta en plan **Paid** (créditos ~US$99,76), miembro de una organización de AWS con SCP que solo permite `us-east-2`.
+- Creados con el perfil del operador: políticas `clipeo-boundary` y `clipeo-deployer` (v2) y el rol `clipeo-deployer`,
+  todos con la etiqueta `proyecto=clipeo`.
+- Perfil local `clipeo` (en `~/.aws/config`, sin secretos): `role_arn` = rol `clipeo-deployer`,
+  `source_profile = clipeo-admin`, región `us-east-2`.
+- Aislamiento comprobado: con `--profile clipeo` se **niega** ver el stack del otro proyecto, listar usuarios IAM,
+  listar parámetros SSM y grupos de logs.
+
+## Uso
+
+1. **Iniciar sesión** (el operador, en el navegador; dura unas horas):
+   ```
+   aws login --profile clipeo-admin
+   ```
+2. Claude trabaja solo con `--profile clipeo` (asume el rol limitado).
+3. Pendiente para el primer despliegue: Billing → Cost allocation tags → activar `proyecto`; Budgets → crear
+   `clipeo-mensual`, US$1, filtro etiqueta `proyecto=clipeo`.
+
+Para cambiar una política: editar el JSON y publicar una versión nueva con el perfil del operador
+(`aws iam create-policy-version --set-as-default`); el rol de Clipeo no puede cambiar sus propias políticas.
+`clipeo-boundary` va en v2 (CLIP-109: `dynamodb:BatchGetItem`, `ssm:DeleteParameter`).
+
+## Stack `clipeo-publicacion` (CLIP-109)
+
+Diseño: [`docs/tickets/CLIP-109.md`](../../docs/tickets/CLIP-109.md). Código: `template.yaml` (SAM),
+`funciones/clipeo_nube/` (`api.py`, `publicador.py`, `almacen.py`); el publicador de Facebook es el mismo de la PC
+(`legacy/backend/app/publicacion/facebook.py`), copiado al paquete por `empaquetar.py`.
+
+**Desplegar** (con la sesión del operador vigente):
+```
+python infra/aws/empaquetar.py
+cd infra/aws
+sam deploy
+```
+`samconfig.toml` ya trae stack, región, perfil `clipeo`, bucket de artefactos `clipeo-sam-<cuenta>` y la etiqueta.
+Desplegado por primera vez el 2026-12-06; prueba de humo real: encargar → subir → cancelar, y un disparo del
+Scheduler que ejecutó `clipeo-publicador` (cuenta ficticia sin token → `devolver`, sin tocar Facebook).
+
+## Credencial de la PC (`clipeo-pc`)
+
+La PC publica sola, así que necesita una llave permanente, con **un solo permiso**: invocar `clipeo-api`
+([`iam/clipeo-pc.json`](iam/clipeo-pc.json)). Pasos (la llave la crea y guarda el operador, nunca en el chat):
+1. IAM → Users → Create user `clipeo-pc`, **sin** acceso a la consola; Add permissions → Create inline policy →
+   JSON con `iam/clipeo-pc.json`, nombre `clipeo-pc`. Etiqueta `proyecto=clipeo`.
+2. Security credentials → Create access key → "Application running outside AWS".
+3. En la PC: `aws configure --profile clipeo-pc` (región `us-east-2`).
+4. En Clipeo, Configuración → avanzado: `PUBLICACION_REMOTO = aws` (`PUBLICACION_AWS_PERFIL` vacío = `clipeo-pc`)
+   y reiniciar `levantar`.
+Si la llave se filtrara: IAM → `clipeo-pc` → desactivarla. Solo permite encargar en cuentas que ya están en remoto.
+
+## Dar de baja Clipeo
+
+`sam delete --stack-name clipeo-publicacion --profile clipeo` borra solo lo de Clipeo (vaciar antes el bucket
+`clipeo-videos-<cuenta>`; borrar a mano `clipeo-sam-<cuenta>` y los parámetros `/clipeo/cuentas/*`); luego el
+operador elimina el rol `clipeo-deployer`, el usuario `clipeo-pc` y las dos políticas.

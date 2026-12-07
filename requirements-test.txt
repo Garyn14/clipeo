@@ -8,3 +8,5 @@ anthropic
 fastapi
 httpx
 tzdata
+boto3
+moto[dynamodb,s3,ssm,scheduler]

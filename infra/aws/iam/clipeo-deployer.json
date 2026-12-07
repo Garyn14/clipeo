@@ -1,0 +1,97 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SoloLaRegionDeClipeo",
+      "Effect": "Deny",
+      "NotAction": ["iam:*", "sts:*", "ce:*"],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": { "aws:RequestedRegion": "us-east-2" }
+      }
+    },
+    {
+      "Sid": "StacksClipeo",
+      "Effect": "Allow",
+      "Action": "cloudformation:*",
+      "Resource": [
+        "arn:aws:cloudformation:*:*:stack/clipeo-*/*",
+        "arn:aws:cloudformation:*:aws:transform/Serverless-2016-10-31"
+      ]
+    },
+    {
+      "Sid": "LecturaGeneralCloudFormation",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:ValidateTemplate",
+        "cloudformation:GetTemplateSummary",
+        "cloudformation:ListStacks"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "RecursosClipeo",
+      "Effect": "Allow",
+      "Action": ["s3:*", "lambda:*", "dynamodb:*", "sqs:*", "scheduler:*", "ssm:*", "logs:*"],
+      "Resource": [
+        "arn:aws:s3:::clipeo-*",
+        "arn:aws:s3:::clipeo-*/*",
+        "arn:aws:lambda:*:*:function:clipeo-*",
+        "arn:aws:dynamodb:*:*:table/clipeo-*",
+        "arn:aws:dynamodb:*:*:table/clipeo-*/*",
+        "arn:aws:sqs:*:*:clipeo-*",
+        "arn:aws:scheduler:*:*:schedule-group/clipeo*",
+        "arn:aws:scheduler:*:*:schedule/clipeo*/*",
+        "arn:aws:ssm:*:*:parameter/clipeo/*",
+        "arn:aws:logs:*:*:log-group:/aws/lambda/clipeo-*",
+        "arn:aws:logs:*:*:log-group:/aws/lambda/clipeo-*:*"
+      ]
+    },
+    {
+      "Sid": "LecturaSinNombre",
+      "Effect": "Allow",
+      "Action": ["lambda:GetAccountSettings", "ce:GetCostAndUsage"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "RolesClipeoSoloConLimite",
+      "Effect": "Allow",
+      "Action": ["iam:CreateRole", "iam:PutRolePolicy", "iam:AttachRolePolicy", "iam:DetachRolePolicy", "iam:DeleteRolePolicy"],
+      "Resource": "arn:aws:iam::*:role/clipeo-*",
+      "Condition": {
+        "ArnLike": { "iam:PermissionsBoundary": "arn:aws:iam::*:policy/clipeo-boundary" }
+      }
+    },
+    {
+      "Sid": "RolesClipeoGestion",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole",
+        "iam:DeleteRole",
+        "iam:UpdateRole",
+        "iam:UpdateAssumeRolePolicy",
+        "iam:TagRole",
+        "iam:UntagRole",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies"
+      ],
+      "Resource": "arn:aws:iam::*:role/clipeo-*"
+    },
+    {
+      "Sid": "PasarRolesClipeo",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::*:role/clipeo-*",
+      "Condition": {
+        "StringEquals": { "iam:PassedToService": ["lambda.amazonaws.com", "scheduler.amazonaws.com"] }
+      }
+    },
+    {
+      "Sid": "NuncaQuitarElLimite",
+      "Effect": "Deny",
+      "Action": ["iam:DeleteRolePermissionsBoundary", "iam:PutRolePermissionsBoundary", "iam:CreatePolicyVersion", "iam:DeletePolicy", "iam:SetDefaultPolicyVersion"],
+      "Resource": "*"
+    }
+  ]
+}
