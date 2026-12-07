@@ -16,8 +16,11 @@
     operador ve un gasto raro, pide revisarlo y el agente lo consulta por servicio (`aws ce get-cost-and-usage
     --profile clipeo --region us-east-1`, solo lectura).
   - **Lo del operador:** revisar el primer Reel remoto de Fritz (hoy 10:20) y de Franco.
-  - **Lo del agente:** CLIP-112 mínimo (alertas sobre `clipeo-dlq` y `sin_confirmar`) y diseño de CLIP-110
-    (TikTok/YouTube remotos) para aprobación.
+  - **CLIP-112 mínimo** (PR #82, desplegado 09:06): si un Reel no sale bien en AWS, o el Scheduler/la Lambda
+    fallan, llega un **correo** al operador (tema SNS `clipeo-alertas`, suscripción confirmada); Publicaciones alerta
+    en las cuentas remotas si `clipeo-dlq` tiene mensajes. IAM v3 aplicado por el operador. Jira: En revisión hasta su
+    OK. Detalle en `docs/tickets/CLIP-112.md` e `infra/aws/README.md` §Alertas.
+  - **Lo del agente:** diseño de CLIP-110 (TikTok/YouTube remotos) para aprobación.
 
 - **Al 2026-12-07 — TRASPASO A OTRO AGENTE. Empezar aquí.** Publicación delegada, etapa 2 (CLIP-109).
   - **Dónde está:** CLIP-109 **implementado, desplegado en AWS y probado en real** (sin tocar Facebook). Código en la
