@@ -34,10 +34,12 @@
     1. ~~Confirmar que la organización de AWS es suya~~ **Confirmado el 2026-12-07** (quien la administra puede entrar; ahí irán los
        tokens de las Páginas). Preguntado y aún sin respuesta: no pasar ninguna cuenta real a remoto sin esto.
     2. ~~`clipeo-pc`~~ Hecho el 2026-12-07: usuario creado por Claude (opción A), llave y perfil del operador, comprobado.
-       `PUBLICACION_REMOTO = aws` ya puesto. Falta que el operador **reinicie `levantar`**.
-    3. ~~Integrar el PR #75~~ (hecho 2026-12-07); en Configuración → avanzado `PUBLICACION_REMOTO = aws`; reiniciar `levantar`.
-    4. Elegir la cuenta de la demo (propuesta: Facebook **NandoClips-yol**, Tío Yolu) y pasarla a remoto en
-       Publicaciones → con la PC apagada el Reel sale a su hora → al prender figura "Publicado (remoto)".
+       `PUBLICACION_REMOTO = aws` puesto y `levantar` reiniciado.
+    3. ~~Integrar el PR #75~~ (hecho 2026-12-07).
+    4. **Demo en curso:** Facebook · Tío Yolu (NandoClips-yol, cuenta id 9) **en remoto desde el 2026-12-07**. Con la PC
+       apagada, AWS publicó 4 Reels a su hora (00:50, 02:50, 04:50, 06:50), conciliados al prender (detalle en
+       `infra/aws/BITACORA.md`). Falta: que el operador vea los Reels en la Página y dé el OK de la demo → CLIP-109
+       Finalizada. Rama `clip-109-ciclo-videos` (videos 30 días en S3 + bitácora) con PR pendiente de integrar.
     5. Presupuesto: Billing → Cost allocation tags → activar `proyecto`; Budgets → `clipeo-mensual`, US$1, filtro
        `proyecto=clipeo`.
   - **Lo del agente:** cuando el operador avise, comprobar el perfil `clipeo-pc` (solo identidad, sin leer llaves),
