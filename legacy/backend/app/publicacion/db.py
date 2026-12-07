@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS cuentas (
     refresh_vence  TEXT,
     horarios       TEXT NOT NULL,              -- "8,12,16,20"
     max_por_dia    INTEGER,                    -- CLIP-102: tope de envíos por día (NULL = sin tope)
+    ejecucion      TEXT NOT NULL DEFAULT 'local', -- CLIP-108: 'local' (publica esta PC) | 'remoto' (se encarga)
     creada         TEXT NOT NULL,
     actualizada    TEXT NOT NULL,
     UNIQUE (plataforma, nicho)
@@ -61,7 +62,7 @@ CREATE TABLE IF NOT EXISTS publicaciones (
     metadatos       TEXT,                      -- JSON que va por la API (YouTube: titulo/descripcion/tags; Facebook: descripcion)
     sesion_subida   TEXT,                      -- URL de la subida reanudable de YouTube (nunca a eventos ni al panel)
     orden           REAL NOT NULL,
-    estado          TEXT NOT NULL,             -- en_cola | enviando | en_bandeja | sin_confirmar | error | cancelado
+    estado          TEXT NOT NULL,             -- en_cola | encargada | enviando | en_bandeja | sin_confirmar | error | cancelado
     slot            TEXT,                      -- horario que cubre (ISO, minutos)
     publish_id      TEXT,
     subida_completa INTEGER NOT NULL DEFAULT 0, -- 1 = TikTok respondió 201 (desde ahí puede existir el borrador)
@@ -74,6 +75,10 @@ CREATE TABLE IF NOT EXISTS publicaciones (
     enviada_en      TEXT,
     confirmada_en   TEXT,
     actualizada_en  TEXT NOT NULL,
+    remoto_id       TEXT,                      -- CLIP-108: id del encargo en el servicio remoto
+    remoto_version  INTEGER,                   -- versión del encargo (sube al reprogramarlo)
+    remoto_hora     TEXT,                      -- hora a la que el remoto lo publica
+    remoto_pendiente INTEGER NOT NULL DEFAULT 0, -- 1 = puede existir un encargo vivo en el remoto
     UNIQUE (plataforma, session_id, clip_id)
 );
 
@@ -143,8 +148,10 @@ def conectar() -> sqlite3.Connection:
 def _migrar(conn: sqlite3.Connection) -> None:
     """Columnas agregadas después de crear la base (CREATE TABLE IF NOT EXISTS no las suma)."""
     nuevas = {
-        "publicaciones": {"texto": "TEXT", "metadatos": "TEXT", "sesion_subida": "TEXT"},
-        "cuentas": {"max_por_dia": "INTEGER"},
+        "publicaciones": {"texto": "TEXT", "metadatos": "TEXT", "sesion_subida": "TEXT",
+                          "remoto_id": "TEXT", "remoto_version": "INTEGER", "remoto_hora": "TEXT",
+                          "remoto_pendiente": "INTEGER NOT NULL DEFAULT 0"},
+        "cuentas": {"max_por_dia": "INTEGER", "ejecucion": "TEXT NOT NULL DEFAULT 'local'"},
         "revisiones": {"plataforma": "TEXT NOT NULL DEFAULT 'tiktok'"},
     }
     for tabla, columnas in nuevas.items():

@@ -8,6 +8,13 @@ Estados:
                      └─▶ sin_confirmar (no se pudo saber si llegó)
   en_cola ─▶ cancelado  (clip descartado/editado, o quitado a mano)
 
+CLIP-108 · cuentas en ejecución 'remoto' (publicación delegada, ver delegada.py):
+  en_cola ─▶ encargada ─▶ en_bandeja | error | sin_confirmar   (resultado que trae el remoto)
+                      ├─▶ en_cola    (reintentable / problema de la cuenta / vuelta a local)
+                      └─▶ cancelado  (descartado o quitado: se cancela también en el remoto)
+  remoto_pendiente = 1 mientras pueda existir un encargo vivo en el remoto: nada local lo envía
+  y su resultado se aplica aunque el clip ya figure cancelado (nunca se pierde lo publicado).
+
 error y sin_confirmar solo salen por acción manual (reintentar / marcar recibido): un
 borrador repetido es peor que uno que falta, así que nunca se reenvía a ciegas.
 Cada cambio de estado queda como evento (trazabilidad).
@@ -24,6 +31,8 @@ from app.publicacion.horarios import ahora, dia, iso
 
 PLATAFORMA = "tiktok"   # default de las funciones (la primera plataforma); el motor pasa la de cada cuenta
 MAX_INTENTOS = 3
+EN_FILA = ("en_cola", "encargada")   # CLIP-108: lo que todavía espera su turno (orden de la cola)
+_SIN_REMOTO = {"remoto_id": None, "remoto_version": None, "remoto_hora": None, "remoto_pendiente": 0}
 
 
 class TransicionInvalida(Exception):
@@ -71,8 +80,9 @@ def listar(conn: sqlite3.Connection, nicho: str | None = None, estado: str | Non
     if estado:
         sql += " AND estado = ?"
         args.append(estado)
-    sql += " ORDER BY CASE estado WHEN 'en_cola' THEN 0 ELSE 1 END, " \
-           "CASE estado WHEN 'en_cola' THEN orden END, COALESCE(enviada_en, actualizada_en) DESC"
+    sql += " ORDER BY CASE WHEN estado IN ('en_cola', 'encargada') THEN 0 ELSE 1 END, " \
+           "CASE WHEN estado IN ('en_cola', 'encargada') THEN orden END, " \
+           "COALESCE(enviada_en, actualizada_en) DESC"
     return [dict(f) for f in conn.execute(sql, args).fetchall()]
 
 
@@ -101,7 +111,7 @@ def primero_enviable(conn: sqlite3.Connection, nicho: str, plataforma: str = PLA
 def primero_en_cola(conn: sqlite3.Connection, nicho: str, plataforma: str = PLATAFORMA) -> dict | None:
     fila = conn.execute(
         "SELECT * FROM publicaciones WHERE plataforma = ? AND nicho = ? AND estado = 'en_cola' "
-        "ORDER BY orden LIMIT 1",
+        "AND remoto_pendiente = 0 ORDER BY orden LIMIT 1",
         (plataforma, nicho),
     ).fetchone()
     return dict(fila) if fila else None
@@ -152,7 +162,8 @@ def _cambiar(conn: sqlite3.Connection, pub: dict, nuevo: str, mensaje: str,
 
 def _orden_al_final(conn: sqlite3.Connection, nicho: str, plataforma: str) -> float:
     fila = conn.execute(
-        "SELECT MAX(orden) AS m FROM publicaciones WHERE plataforma = ? AND nicho = ? AND estado = 'en_cola'",
+        "SELECT MAX(orden) AS m FROM publicaciones WHERE plataforma = ? AND nicho = ? "
+        "AND estado IN ('en_cola', 'encargada')",
         (plataforma, nicho),
     ).fetchone()
     return (fila["m"] or 0) + 1
@@ -160,7 +171,8 @@ def _orden_al_final(conn: sqlite3.Connection, nicho: str, plataforma: str) -> fl
 
 def _orden_al_frente(conn: sqlite3.Connection, nicho: str, plataforma: str) -> float:
     fila = conn.execute(
-        "SELECT MIN(orden) AS m FROM publicaciones WHERE plataforma = ? AND nicho = ? AND estado = 'en_cola'",
+        "SELECT MIN(orden) AS m FROM publicaciones WHERE plataforma = ? AND nicho = ? "
+        "AND estado IN ('en_cola', 'encargada')",
         (plataforma, nicho),
     ).fetchone()
     return (fila["m"] if fila["m"] is not None else 1) - 1
@@ -180,9 +192,11 @@ def encolar(conn: sqlite3.Connection, session_id: str, clip_id: str, nicho: str,
         if fila:
             pub = dict(fila)
             if pub["estado"] == "cancelado":
+                # CLIP-108: si el remoto aún puede tener su encargo, se conserva el id (se reprograma, no se duplica)
+                remoto = {} if pub["remoto_pendiente"] else _SIN_REMOTO
                 _cambiar(conn, pub, "en_cola", "aprobado de nuevo", orden=_orden_al_final(conn, nicho, plataforma),
                          ruta_video=ruta_video, titulo=titulo, texto=texto, metadatos=meta, intentos=0, slot=None,
-                         publish_id=None, sesion_subida=None, error_codigo=None, error_mensaje=None)
+                         publish_id=None, sesion_subida=None, error_codigo=None, error_mensaje=None, **remoto)
             return obtener(conn, pub["id"])
 
         momento = iso(ahora())
@@ -197,21 +211,25 @@ def encolar(conn: sqlite3.Connection, session_id: str, clip_id: str, nicho: str,
         return obtener(conn, cur.lastrowid)
 
 
-def cancelar_por_clip(conn: sqlite3.Connection, session_id: str, clip_id: str, motivo: str) -> None:
+def cancelar_por_clip(conn: sqlite3.Connection, session_id: str, clip_id: str, motivo: str) -> bool:
     """Clip descartado o editado en la revisión: sale de las colas de todas las plataformas
-    en las que todavía no se envió."""
+    en las que todavía no se envió. True si alguno estaba encargado al remoto (hay que cancelarlo allá)."""
+    remoto = False
     with db.transaccion(conn):
         for fila in conn.execute(
-            "SELECT * FROM publicaciones WHERE session_id = ? AND clip_id = ? AND estado = 'en_cola'",
+            "SELECT * FROM publicaciones WHERE session_id = ? AND clip_id = ? "
+            "AND estado IN ('en_cola', 'encargada')",
             (session_id, clip_id),
         ).fetchall():
             _cambiar(conn, dict(fila), "cancelado", motivo)
+            remoto = remoto or bool(fila["remoto_pendiente"])
+    return remoto
 
 
 def quitar(conn: sqlite3.Connection, pub_id: int) -> dict:
     with db.transaccion(conn):
         pub = obtener(conn, pub_id)
-        if pub["estado"] not in ("en_cola", "error"):
+        if pub["estado"] not in ("en_cola", "encargada", "error"):
             raise TransicionInvalida(f"No se puede quitar una publicación en estado {pub['estado']}")
         _cambiar(conn, pub, "cancelado", "quitado a mano desde el panel")
     return obtener(conn, pub_id)
@@ -221,17 +239,17 @@ def mover(conn: sqlite3.Connection, pub_id: int, direccion: str) -> dict:
     """Intercambia el lugar con el vecino de arriba/abajo en la cola."""
     with db.transaccion(conn):
         pub = obtener(conn, pub_id)
-        if pub["estado"] != "en_cola":
+        if pub["estado"] not in EN_FILA:
             raise TransicionInvalida("Solo se reordena lo que está en cola")
         if direccion == "arriba":
             vecino = conn.execute(
-                "SELECT * FROM publicaciones WHERE plataforma = ? AND nicho = ? AND estado = 'en_cola' "
-                "AND orden < ? ORDER BY orden DESC LIMIT 1", (pub["plataforma"], pub["nicho"], pub["orden"]),
+                "SELECT * FROM publicaciones WHERE plataforma = ? AND nicho = ? "
+                "AND estado IN ('en_cola', 'encargada') AND orden < ? ORDER BY orden DESC LIMIT 1", (pub["plataforma"], pub["nicho"], pub["orden"]),
             ).fetchone()
         elif direccion == "abajo":
             vecino = conn.execute(
-                "SELECT * FROM publicaciones WHERE plataforma = ? AND nicho = ? AND estado = 'en_cola' "
-                "AND orden > ? ORDER BY orden ASC LIMIT 1", (pub["plataforma"], pub["nicho"], pub["orden"]),
+                "SELECT * FROM publicaciones WHERE plataforma = ? AND nicho = ? "
+                "AND estado IN ('en_cola', 'encargada') AND orden > ? ORDER BY orden ASC LIMIT 1", (pub["plataforma"], pub["nicho"], pub["orden"]),
             ).fetchone()
         else:
             raise ValueError("direccion debe ser 'arriba' o 'abajo'")
@@ -248,7 +266,8 @@ def reintentar(conn: sqlite3.Connection, pub_id: int) -> dict:
         pub = obtener(conn, pub_id)
         if pub["estado"] not in ("error", "sin_confirmar", "cancelado"):
             raise TransicionInvalida(f"No se reintenta una publicación en estado {pub['estado']}")
-        _cambiar(conn, pub, "en_cola", "reintento manual desde el panel",
+        remoto = {} if pub["remoto_pendiente"] else _SIN_REMOTO   # CLIP-108: ver encolar()
+        _cambiar(conn, pub, "en_cola", "reintento manual desde el panel", **remoto,
                  orden=_orden_al_frente(conn, pub["nicho"], pub["plataforma"]), intentos=0, slot=None, publish_id=None,
                  sesion_subida=None, subida_completa=0, error_codigo=None, error_mensaje=None, proceso_pid=None,
                  proceso_inicio=None)
@@ -334,3 +353,129 @@ def resolver(conn: sqlite3.Connection, pub_id: int, resultado: str, mensaje: str
         else:
             raise ValueError(f"resultado desconocido: {resultado}")
     return obtener(conn, pub_id)
+
+
+# ── CLIP-108: publicación delegada (las usa delegada.py) ──────
+
+def pendientes_remotos(conn: sqlite3.Connection) -> list[dict]:
+    """Publicaciones que pueden tener un encargo vivo en el remoto."""
+    return [dict(f) for f in conn.execute(
+        "SELECT * FROM publicaciones WHERE remoto_pendiente = 1 ORDER BY id").fetchall()]
+
+
+def en_fila(conn: sqlite3.Connection, nicho: str, plataforma: str) -> list[dict]:
+    """La cola de una cuenta en orden: lo que espera (en_cola) y lo ya encargado al remoto."""
+    return [dict(f) for f in conn.execute(
+        "SELECT * FROM publicaciones WHERE plataforma = ? AND nicho = ? AND estado IN ('en_cola', 'encargada') "
+        "ORDER BY orden", (plataforma, nicho)).fetchall()]
+
+
+def cancelar(conn: sqlite3.Connection, pub_id: int, motivo: str) -> dict:
+    """Saca de la cola algo que espera (en_cola o encargada). Si tenía encargo, sigue
+    remoto_pendiente hasta que el remoto confirme la cancelación (delegada.cancelar_sobrantes)."""
+    with db.transaccion(conn):
+        pub = obtener(conn, pub_id)
+        if pub["estado"] in EN_FILA:
+            _cambiar(conn, pub, "cancelado", motivo)
+    return obtener(conn, pub_id)
+
+
+def reservar_remoto(conn: sqlite3.Connection, pub_id: int, remoto_id: str) -> dict:
+    """Anota el id ANTES de pedirle nada al remoto: si el proceso se corta, el próximo intento
+    reutiliza el mismo id (el remoto lo trata como el mismo encargo) y nunca se duplica."""
+    conn.execute("UPDATE publicaciones SET remoto_id = ?, remoto_pendiente = 1, actualizada_en = ? WHERE id = ?",
+                 (remoto_id, iso(ahora()), pub_id))
+    return obtener(conn, pub_id)
+
+
+def marcar_encargada(conn: sqlite3.Connection, pub_id: int, version: int, hora: str, slot: str) -> dict:
+    """en_cola → encargada (o reprogramación de una encargada) con la hora que aceptó el remoto."""
+    with db.transaccion(conn):
+        pub = obtener(conn, pub_id)
+        detalle = {"remoto_id": pub["remoto_id"], "version": version, "hora": hora}
+        if pub["estado"] == "encargada":
+            conn.execute("UPDATE publicaciones SET remoto_version = ?, remoto_hora = ?, slot = ?, actualizada_en = ? "
+                         "WHERE id = ?", (version, hora, slot, iso(ahora()), pub_id))
+            registrar_evento(conn, pub_id, "remoto", f"encargo reprogramado: sale a las {hora[11:16]}", detalle)
+        else:
+            _cambiar(conn, pub, "encargada", f"encargado al servicio remoto: sale a las {hora[11:16]}", detalle,
+                     remoto_version=version, remoto_hora=hora, slot=slot)
+    return obtener(conn, pub_id)
+
+
+def liberar_remoto(conn: sqlite3.Connection, pub_id: int, mensaje: str) -> dict:
+    """El remoto confirmó que el encargo ya no existe (cancelado): lo encargado vuelve a la cola local."""
+    with db.transaccion(conn):
+        pub = obtener(conn, pub_id)
+        if pub["estado"] == "encargada":
+            _cambiar(conn, pub, "en_cola", mensaje, slot=None, **_SIN_REMOTO)
+        else:
+            conn.execute("UPDATE publicaciones SET remoto_id = NULL, remoto_version = NULL, remoto_hora = NULL, "
+                         "remoto_pendiente = 0, actualizada_en = ? WHERE id = ?", (iso(ahora()), pub_id))
+            registrar_evento(conn, pub_id, "remoto", mensaje)
+    return obtener(conn, pub_id)
+
+
+def resolver_remoto(conn: sqlite3.Connection, pub_id: int, resultado: str, mensaje: str, *,
+                    codigo: str | None = None, publish_id: str | None = None, enviada_en: str | None = None,
+                    confirmada_en: str | None = None, detalle: dict | None = None) -> dict:
+    """
+    Aplica el resultado final de un encargo (lo que trajo el remoto). Se aplica aunque el clip
+    ya figure cancelado: si el remoto lo publicó antes de poder cancelarlo, queda a la vista.
+      en_bandeja | sin_confirmar | error → igual que un envío local
+      reintentable → vuelve a la cola (gasta un intento; error si se agotaron)
+      devolver     → vuelve a la cola sin gastar intento (problema de la cuenta)
+    """
+    with db.transaccion(conn):
+        pub = obtener(conn, pub_id)
+        mensaje = f"(remoto) {mensaje}"
+        base: dict = {"remoto_pendiente": 0}
+        if enviada_en:
+            base["enviada_en"] = enviada_en
+        if publish_id:
+            base["publish_id"] = publish_id
+        if resultado in ("en_bandeja", "sin_confirmar", "error"):
+            if resultado == "en_bandeja":
+                campos = {**base, "confirmada_en": confirmada_en or iso(ahora())}
+            else:
+                campos = {**base, "error_codigo": codigo, "error_mensaje": mensaje}
+                if resultado == "error":
+                    campos["slot"] = None
+            try:
+                with _Punto(conn):
+                    _cambiar(conn, pub, resultado, mensaje, detalle, **campos)
+            except sqlite3.IntegrityError:   # su horario ya lo ocupa otro envío (vuelta a local a mitad)
+                _cambiar(conn, pub, resultado, mensaje, detalle, **{**campos, "slot": None})
+        elif resultado in ("reintentable", "devolver"):
+            if pub["estado"] not in EN_FILA:   # ya no está en la cola (p. ej. cancelado): solo se cierra el encargo
+                conn.execute("UPDATE publicaciones SET remoto_pendiente = 0, actualizada_en = ? WHERE id = ?",
+                             (iso(ahora()), pub_id))
+                registrar_evento(conn, pub_id, "remoto", f"{mensaje} — el clip ya no estaba en la cola", detalle)
+            else:
+                intentos = pub["intentos"] + (1 if resultado == "reintentable" else 0)
+                if intentos >= MAX_INTENTOS:
+                    texto = f"{mensaje} (se agotaron los {MAX_INTENTOS} intentos)"
+                    _cambiar(conn, pub, "error", texto, detalle, slot=None, intentos=intentos, error_codigo=codigo,
+                             error_mensaje=texto, **_SIN_REMOTO)
+                else:
+                    _cambiar(conn, pub, "en_cola", mensaje, detalle, slot=None, intentos=intentos,
+                             error_codigo=codigo, error_mensaje=mensaje, **_SIN_REMOTO)
+        else:
+            raise ValueError(f"resultado remoto desconocido: {resultado}")
+    return obtener(conn, pub_id)
+
+
+class _Punto:
+    """SAVEPOINT: deshace solo el intento que chocó con el índice único, no toda la transacción."""
+
+    def __init__(self, conn: sqlite3.Connection):
+        self.conn = conn
+
+    def __enter__(self):
+        self.conn.execute("SAVEPOINT intento")
+
+    def __exit__(self, tipo, *_):
+        if tipo is not None:
+            self.conn.execute("ROLLBACK TO intento")
+        self.conn.execute("RELEASE intento")
+        return False

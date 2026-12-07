@@ -25,7 +25,7 @@ import traceback
 from datetime import datetime
 from pathlib import Path
 
-from app.publicacion import cola, cuentas, db, facebook, horarios, tiktok, youtube
+from app.publicacion import cola, cuentas, db, delegada, facebook, horarios, tiktok, youtube
 from app.publicacion.base import (
     ENTREGADO, FALLO, NO_SUBIDO, PAUSAR, RECONECTAR, REINTENTABLE, SIN_CONFIRMAR, ErrorEnvio,
 )
@@ -196,6 +196,8 @@ def _revisar_cuenta(conn, cuenta: dict, momento: datetime) -> None:
     def anotar(decision: str, envio: bool = False) -> None:
         _anotar_revision(conn, plataforma, nicho, decision, envio)
 
+    if cuenta.get("ejecucion") == "remoto":
+        return   # CLIP-108: la publica el servicio remoto (lo anota delegada.sincronizar)
     if cuenta["estado"] == "pausada":
         anotar(f"cuenta pausada hasta {cuenta['pausada_hasta']}: {cuenta['motivo']}")
         return
@@ -225,6 +227,7 @@ def tick() -> None:
             recuperar(conn)
             cuentas.reanudar_vencidas(conn, momento)
             lista = cuentas.listar(conn)
+            _sincronizar(conn, lista, momento)
             for cuenta in lista:
                 # cada cuenta por separado: un error en una plataforma no frena a la otra
                 try:
@@ -243,6 +246,44 @@ def tick() -> None:
             conn.close()
 
 
+def _sincronizar(conn, lista: list[dict], momento: datetime) -> None:
+    """CLIP-108: publicación delegada. Un problema con el remoto nunca frena a las cuentas locales."""
+    try:
+        delegada.sincronizar(conn, lista, momento,
+                             lambda c, decision: _anotar_revision(conn, c["plataforma"], c["nicho"], decision))
+    except Exception as e:
+        traceback.print_exc()
+        for c in lista:
+            if c.get("ejecucion") == "remoto":
+                _anotar_revision(conn, c["plataforma"], c["nicho"],
+                                 f"error interno del sincronizador remoto: {type(e).__name__}: {e}")
+
+
+def sincronizar_remoto() -> None:
+    """Sincroniza ya (sin esperar la revisión): tras quitar o descartar un clip encargado, para
+    cancelarlo en el remoto cuanto antes. Si no hay nada remoto, no hace nada."""
+    with _lock:
+        conn = db.conectar()
+        try:
+            _sincronizar(conn, cuentas.listar(conn), horarios.ahora())
+        finally:
+            conn.close()
+
+
+def sincronizar_en_fondo() -> None:
+    threading.Thread(target=sincronizar_remoto, name="sincronizar-remoto", daemon=True).start()
+
+
+def cambiar_ejecucion(cuenta_id: int, valor: str) -> dict:
+    """CLIP-108: pasa una cuenta a remoto o la devuelve a local (con el candado del motor)."""
+    with _lock:
+        conn = db.conectar()
+        try:
+            return delegada.cambiar_ejecucion(conn, cuenta_id, valor)
+        finally:
+            conn.close()
+
+
 def enviar_ahora(nicho: str, plataforma: str = "tiktok") -> dict:
     """Envío de prueba: el primero de la cola, sin esperar horario (respeta pausa/reconexión)."""
     with _lock:
@@ -252,6 +293,9 @@ def enviar_ahora(nicho: str, plataforma: str = "tiktok") -> dict:
             cuenta = cuentas.por_nicho(conn, nicho, plataforma)
             if not cuenta:
                 raise EnvioNoPosible(f"El nicho {nicho} no tiene cuenta de {_nombre(plataforma)} conectada")
+            if cuenta.get("ejecucion") == "remoto":
+                raise EnvioNoPosible("La cuenta publica en modo remoto: sus clips los envía el servicio remoto "
+                                     "a su hora (vuelve la cuenta a local para enviar desde esta PC)")
             if cuenta["estado"] != "conectada":
                 raise EnvioNoPosible(f"La cuenta está {cuenta['estado']}: {cuenta['motivo'] or ''}".strip())
             primero = cola.primero_enviable(conn, nicho, plataforma)   # CLIP-36: salta y cancela excluidos

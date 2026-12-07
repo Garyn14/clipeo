@@ -164,6 +164,16 @@ ENV_FIELDS = [
                 "desarrollo Meta acepta localhost); si cambia, regístrala en Facebook Login → Configuración.",
     },
     {
+        "key": "PUBLICACION_REMOTO",
+        "seccion": "pruebas",
+        "avanzado": True,
+        "label": "Publicación — servicio remoto (publicación delegada)",
+        "secret": False,
+        "help": "CLIP-108. Vacío = ninguna cuenta puede publicar en modo remoto. 'simulado' = servicio remoto "
+                "de prueba dentro de esta PC (solo cuentas simuladas, no publica de verdad). El servicio en la "
+                "nube llega en CLIP-109. Aplica desde la siguiente revisión.",
+    },
+    {
         "key": "PUBLICACION_SIMULAR_FALLA",
         "seccion": "pruebas",
         "avanzado": True,

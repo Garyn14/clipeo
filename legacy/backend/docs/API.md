@@ -186,3 +186,6 @@ El primero devuelve `{"url"}` para autorizar en Google (`access_type=offline`, `
 
 ### `POST /cuentas/{id}/reanudar` · `POST /cuentas/{id}/horarios` · `POST /cuentas/{id}/tope`
 Reanuda una cuenta pausada. Horarios: `{"horarios": "8,12,16,20"}` (horas enteras de 0 a 23). Tope diario (CLIP-102): `{"max_por_dia": 3}` o `{"max_por_dia": null}` para quitarlo; 400 si es menor que 1, 404 si la cuenta no existe. La cuenta devuelta trae `max_por_dia`.
+
+### `POST /cuentas/{id}/ejecucion`
+CLIP-108 (publicación delegada). `{"ejecucion": "remoto" | "local"}`: quién publica la cuenta. A `remoto`, todo lo que esté y entre a su cola se encarga al servicio remoto con su hora (estado `encargada`, con `remoto_id`, `remoto_hora`, `remoto_pendiente` en cada publicación; `sale_aprox` es la hora del encargo). A `local`, lo encargado que no salió se cancela en el remoto y vuelve a la cola. 409 si no hay servicio remoto configurado (`PUBLICACION_REMOTO`) o si el remoto simulado recibe una cuenta real; 400 si el valor es otro; 404 si la cuenta no existe. `enviar-ahora` responde 409 en una cuenta remota.

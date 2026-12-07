@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
-from app.publicacion import cola, cuentas, db, facebook, horarios, motor, tiktok, youtube
+from app.publicacion import cola, cuentas, db, delegada, facebook, horarios, motor, tiktok, youtube
 from app.publicacion.base import ErrorEnvio
 from app.publicacion.db import PLATAFORMAS
 from investigacion.negocio import nombre_cliente
@@ -46,6 +46,10 @@ class TopeBody(BaseModel):
     max_por_dia: int | None = None   # CLIP-102: None = sin tope
 
 
+class EjecucionBody(BaseModel):
+    ejecucion: str            # CLIP-108: "local" | "remoto"
+
+
 def _publica(pub: dict) -> dict:
     """La publicación tal como la ve el panel: sin la URL de la sesión de subida (sirve para subir)."""
     return {k: v for k, v in pub.items() if k != "sesion_subida"}
@@ -73,6 +77,11 @@ def _estimaciones(conn, plataforma: str, nicho: str, cuenta: dict | None, moment
         return {**vacio, "motivo": "sin cuenta conectada: los clips esperan en la cola"}
     if cuenta["estado"] == "requiere_reconexion":
         return {**vacio, "motivo": "hay que reconectar la cuenta para que se envíe algo"}
+    if cuenta.get("ejecucion") == "remoto":   # CLIP-108: lo encargado sale a su hora; lo demás, estimado
+        plan = delegada.plan(conn, cuenta, momento)
+        return {**vacio, "por_pub": {i["pub"]["id"]: {
+            "sale": horarios.iso(i["sale"]),
+            "horario": i["pub"]["slot"] if i["firme"] else horarios.iso(i["slot"])} for i in plan}}
     en_cola = cola.listar(conn, nicho, "en_cola", plataforma=plataforma)
     pausa = (datetime.fromisoformat(cuenta["pausada_hasta"])
              if cuenta["estado"] == "pausada" and cuenta["pausada_hasta"] else None)
@@ -129,11 +138,13 @@ def resumen():
                 "SELECT estado, COUNT(*) AS n FROM publicaciones WHERE plataforma = ? AND nicho = ? GROUP BY estado",
                 (plataforma, nicho))}
             horas = horarios.parsear_horarios(cuenta["horarios"]) if cuenta else None
-            dias_cola = round(conteos.get("en_cola", 0) / len(horas), 1) if horas else None
+            en_espera = conteos.get("en_cola", 0) + conteos.get("encargada", 0)   # CLIP-108
+            dias_cola = round(en_espera / len(horas), 1) if horas else None
             ultima = conn.execute("SELECT * FROM revisiones WHERE plataforma = ? AND nicho = ? ORDER BY id DESC LIMIT 1",
                                   (plataforma, nicho)).fetchone()
             est = _estimaciones(conn, plataforma, nicho, cuenta, momento)
-            primero = cola.primero_en_cola(conn, nicho, plataforma)
+            fila = cola.en_fila(conn, nicho, plataforma)
+            primero = min(fila, key=lambda p: est["por_pub"].get(p["id"], {}).get("sale") or "~") if fila else None
             proximo = None
             if primero and primero["id"] in est["por_pub"]:
                 proximo = {**est["por_pub"][primero["id"]], "id": primero["id"],
@@ -166,7 +177,7 @@ def listar(nicho: str | None = None, estado: str | None = None, plataforma: str 
         pubs = cola.listar(conn, nicho, estado, plataforma=plataforma)
         momento = horarios.ahora()
         estimado: dict[int, dict] = {}
-        for n in {p["nicho"] for p in pubs if p["estado"] == "en_cola"}:
+        for n in {p["nicho"] for p in pubs if p["estado"] in cola.EN_FILA}:
             estimado.update(_estimaciones(conn, plataforma, n, cuentas.por_nicho(conn, n, plataforma),
                                           momento)["por_pub"])
         return [{**_publica(p), "sale_aprox": estimado.get(p["id"], {}).get("sale"),
@@ -203,7 +214,10 @@ def detalle(pub_id: int):
 def _accion(fn, pub_id: int, *args):
     conn = db.conectar()
     try:
-        return _con_eventos(conn, fn(conn, pub_id, *args))
+        pub = _con_eventos(conn, fn(conn, pub_id, *args))
+        if pub.get("remoto_pendiente"):   # CLIP-108: reflejar en el remoto ya (cancelar o reprogramar)
+            motor.sincronizar_en_fondo()
+        return pub
     except cola.PublicacionNoEncontrada:
         raise HTTPException(404, "Publicación no encontrada")
     except (cola.TransicionInvalida, ValueError) as e:
@@ -495,6 +509,19 @@ def cambiar_tope(cuenta_id: int, body: TopeBody):
         raise HTTPException(400, str(e))
     finally:
         conn.close()
+
+
+@router.post("/cuentas/{cuenta_id}/ejecucion")
+def cambiar_ejecucion(cuenta_id: int, body: EjecucionBody):
+    """CLIP-108: quién publica esta cuenta. Volver a local cancela lo encargado y lo devuelve a la cola."""
+    try:
+        return cuentas.publica(motor.cambiar_ejecucion(cuenta_id, body.ejecucion))
+    except cuentas.CuentaNoEncontrada:
+        raise HTTPException(404, "Cuenta no encontrada")
+    except delegada.CambioNoPosible as e:
+        raise HTTPException(409, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @router.post("/cuentas/{cuenta_id}/horarios")
