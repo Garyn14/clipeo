@@ -220,6 +220,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ horarios }),
     }),
+  // CLIP-108: quién publica la cuenta: esta PC (local) o el servicio remoto
+  cambiarEjecucion: (cuentaId: number, ejecucion: "local" | "remoto") =>
+    request<CuentaPublicacion>(`/publicaciones/cuentas/${cuentaId}/ejecucion`, {
+      method: "POST",
+      body: JSON.stringify({ ejecucion }),
+    }),
   // CLIP-102: tope opcional de envíos por día de una cuenta (null = sin tope)
   cambiarTope: (cuentaId: number, maxPorDia: number | null) =>
     request<CuentaPublicacion>(`/publicaciones/cuentas/${cuentaId}/tope`, {

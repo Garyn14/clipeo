@@ -50,12 +50,16 @@ const PLATAFORMA_UI: Record<
 
 const PLATAFORMAS = Object.keys(PLATAFORMA_UI) as Plataforma[];
 
-function estadoLabel(plataforma: Plataforma, estado: EstadoPublicacion): string {
-  return estado === "en_bandeja" ? PLATAFORMA_UI[plataforma].entregado : ESTADO_LABEL[estado];
+function estadoLabel(plataforma: Plataforma, estado: EstadoPublicacion, remoto = false): string {
+  const base = estado === "en_bandeja" ? PLATAFORMA_UI[plataforma].entregado : ESTADO_LABEL[estado];
+  // CLIP-108: lo que salió desde el servicio remoto se marca como tal
+  const marcar = remoto && !["encargada", "en_cola", "cancelado"].includes(estado);
+  return marcar ? `${base} (remoto)` : base;
 }
 
 const ESTADO_LABEL: Record<EstadoPublicacion, string> = {
   en_cola: "En cola",
+  encargada: "Encargada (remoto)",
   enviando: "Enviando",
   en_bandeja: "En tu bandeja",
   sin_confirmar: "Sin confirmar",
@@ -365,8 +369,8 @@ function NichoPublicacion({ resumen }: { resumen: ResumenNicho }) {
   const reanudarMutation = useMutation({ mutationFn: () => api.reanudarCuenta(cuenta!.id), onSuccess: refrescar });
 
   const pubs = pubsQuery.data ?? [];
-  const enCola = pubs.filter((p) => p.estado === "en_cola");
-  const historial = pubs.filter((p) => p.estado !== "en_cola");
+  const enCola = pubs.filter((p) => p.estado === "en_cola" || p.estado === "encargada");
+  const historial = pubs.filter((p) => p.estado !== "en_cola" && p.estado !== "encargada");
   const rev = resumen.ultima_revision;
   const errorAccion = revisarMutation.error ?? enviarMutation.error ?? reanudarMutation.error;
 
@@ -396,6 +400,10 @@ function NichoPublicacion({ resumen }: { resumen: ResumenNicho }) {
               <dd>
                 <EditorTope cuentaId={cuenta.id} maxPorDia={cuenta.max_por_dia} onGuardado={refrescar} />
               </dd>
+              <dt>Publica</dt>
+              <dd>
+                <EditorEjecucion cuentaId={cuenta.id} ejecucion={cuenta.ejecucion} onGuardado={refrescar} />
+              </dd>
               <dt>Próximo envío</dt>
               <dd>
                 {resumen.proximo_envio ? (
@@ -414,7 +422,10 @@ function NichoPublicacion({ resumen }: { resumen: ResumenNicho }) {
               </dd>
               <dt>En cola</dt>
               <dd>
-                {resumen.conteos.en_cola ?? 0} clip(s)
+                {(resumen.conteos.en_cola ?? 0) + (resumen.conteos.encargada ?? 0)} clip(s)
+                {(resumen.conteos.encargada ?? 0) > 0 && (
+                  <span className="hint"> · {resumen.conteos.encargada} encargado(s) al servicio remoto</span>
+                )}
                 {resumen.dias_cola !== null && <span className="hint"> · alcanza para {resumen.dias_cola} día(s)</span>}
               </dd>
               {cuenta.estado === "pausada" && (
@@ -449,8 +460,14 @@ function NichoPublicacion({ resumen }: { resumen: ResumenNicho }) {
           {cuenta && (
             <button
               className="btn btn-secondary"
-              disabled={enviarMutation.isPending || !enCola.length || cuenta.estado !== "conectada"}
-              title="Envía el primero de la cola sin esperar el horario"
+              disabled={
+                enviarMutation.isPending || !enCola.length || cuenta.estado !== "conectada" || cuenta.ejecucion === "remoto"
+              }
+              title={
+                cuenta.ejecucion === "remoto"
+                  ? "La cuenta publica en modo remoto: sus clips salen desde el servicio remoto a su hora"
+                  : "Envía el primero de la cola sin esperar el horario"
+              }
               onClick={() => enviarMutation.mutate()}
             >
               {enviarMutation.isPending ? "Enviando..." : "Enviar ahora (prueba)"}
@@ -573,6 +590,56 @@ function EditorHorarios({
         {elegidas.length === 0 && <span className="hint">Elige al menos un horario.</span>}
       </div>
       {guardar.isError && <p className="error">{(guardar.error as Error).message}</p>}
+    </div>
+  );
+}
+
+/** CLIP-108: quién publica la cuenta. Migración progresiva: cuenta por cuenta, y vuelve a local con un clic.
+ *  La confirmación va dentro de la página (el navegador integrado bloquea window.confirm). */
+function EditorEjecucion({
+  cuentaId,
+  ejecucion,
+  onGuardado,
+}: {
+  cuentaId: number;
+  ejecucion: "local" | "remoto";
+  onGuardado: () => void;
+}) {
+  const [confirmando, setConfirmando] = useState(false);
+  const destino = ejecucion === "local" ? "remoto" : "local";
+  const cambiar = useMutation({
+    mutationFn: () => api.cambiarEjecucion(cuentaId, destino),
+    onSuccess: () => {
+      setConfirmando(false);
+      onGuardado();
+    },
+  });
+  return (
+    <div className="pub-horarios">
+      {ejecucion === "remoto" ? <strong>Servicio remoto</strong> : <span>Esta PC</span>}{" "}
+      {!confirmando ? (
+        <button className="btn-link" onClick={() => setConfirmando(true)}>
+          {ejecucion === "local" ? "Pasar a remoto" : "Volver a esta PC"}
+        </button>
+      ) : (
+        <div className="pub-horarios-editor">
+          <p className="hint">
+            {ejecucion === "local"
+              ? "Todo lo que esté y entre a la cola de esta cuenta se encargará al servicio remoto con su hora; " +
+                "se publica aunque la PC esté apagada. Las demás cuentas siguen igual."
+              : "Lo encargado que aún no salió se cancela en el servicio remoto y vuelve a la cola de esta PC."}
+          </p>
+          <div className="acciones">
+            <button className="btn btn-primary" onClick={() => cambiar.mutate()} disabled={cambiar.isPending}>
+              {cambiar.isPending ? "Cambiando..." : "Confirmar"}
+            </button>
+            <button className="btn btn-secondary" onClick={() => setConfirmando(false)}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+      {cambiar.isError && <p className="error">{(cambiar.error as Error).message}</p>}
     </div>
   );
 }
@@ -853,6 +920,7 @@ function ColaTabla({ pubs, onChanged }: { pubs: Publicacion[]; onChanged: () => 
                   <>
                     <strong>{cuando(p.sale_aprox)}</strong>
                     {p.horario_estimado && <div className="hint">horario {horaCorta(p.horario_estimado)}</div>}
+                    {p.estado === "encargada" && <span className="pill pub-estado-encargada">encargada (remoto)</span>}
                   </>
                 ) : (
                   <span className="hint">—</span>
@@ -956,7 +1024,9 @@ function FilaHistorial({
     <>
       <tr>
         <td>
-          <span className={`pill pub-estado-${pub.estado}`}>{estadoLabel(pub.plataforma, pub.estado)}</span>
+          <span className={`pill pub-estado-${pub.estado}`}>
+            {estadoLabel(pub.plataforma, pub.estado, !!pub.remoto_id)}
+          </span>
         </td>
         <td>
           <div>{pub.titulo ?? pub.clip_id}</div>

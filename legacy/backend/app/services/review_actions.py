@@ -174,9 +174,12 @@ def _sacar_de_cola(session_dir: Path, clip_id: str, motivo: str) -> None:
         from app.publicacion import cola, db
         conn = db.conectar()
         try:
-            cola.cancelar_por_clip(conn, session_dir.name, clip_id, motivo)
+            remoto = cola.cancelar_por_clip(conn, session_dir.name, clip_id, motivo)
         finally:
             conn.close()
+        if remoto:   # CLIP-108: estaba encargado al servicio remoto: cancelarlo allá cuanto antes
+            from app.publicacion import motor
+            motor.sincronizar_en_fondo()
     except Exception as e:
         print(f"[REVISION] ⚠ no se pudo sacar {clip_id} de la cola de publicación: {type(e).__name__}: {e}")
 

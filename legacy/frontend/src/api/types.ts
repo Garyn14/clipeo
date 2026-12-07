@@ -300,6 +300,7 @@ export type Plataforma = "tiktok" | "youtube" | "facebook";
 
 export type EstadoPublicacion =
   | "en_cola"
+  | "encargada" // CLIP-108: encargada al servicio remoto (sale a su hora aunque la PC esté apagada)
   | "enviando"
   | "en_bandeja"
   | "sin_confirmar"
@@ -321,6 +322,7 @@ export interface CuentaPublicacion {
   refresh_vence: string | null;
   horarios: string;
   max_por_dia: number | null; // CLIP-102: tope de envíos por día (null = sin tope)
+  ejecucion: "local" | "remoto"; // CLIP-108: quién publica la cuenta (esta PC o el servicio remoto)
   creada: string;
   actualizada: string;
 }
@@ -395,6 +397,10 @@ export interface Publicacion {
   enviada_en: string | null;
   confirmada_en: string | null;
   actualizada_en: string;
+  /** CLIP-108: id del encargo en el servicio remoto (queda al publicarse desde allí) */
+  remoto_id: string | null;
+  remoto_hora: string | null;
+  remoto_pendiente: number;
   /** Solo en cola: cuándo sale y qué horario cubre (estimación con las reglas del motor) */
   sale_aprox?: string | null;
   horario_estimado?: string | null;

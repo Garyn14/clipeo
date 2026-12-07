@@ -1131,6 +1131,13 @@ a.btn {
   color: var(--text-faint);
 }
 
+.pub-estado-encargada {
+  --c: var(--info);
+  color: var(--info);
+  border-color: rgba(143, 169, 196, 0.4);
+  margin-top: 0.25rem;
+}
+
 .pub-estado-enviando {
   --c: var(--info);
   color: var(--info);

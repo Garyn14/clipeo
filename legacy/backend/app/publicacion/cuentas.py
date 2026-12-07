@@ -20,7 +20,8 @@ from app.publicacion.horarios import HORARIOS_DEFAULT, ahora, iso, parsear_horar
 PAUSA_PENDIENTES = timedelta(hours=24)
 
 _CAMPOS_PUBLICOS = ("id", "plataforma", "nicho", "modo", "nombre", "estado", "motivo", "pausada_hasta",
-                    "access_vence", "refresh_vence", "horarios", "max_por_dia", "creada", "actualizada")
+                    "access_vence", "refresh_vence", "horarios", "max_por_dia", "ejecucion", "creada",
+                    "actualizada")
 
 
 class CuentaNoEncontrada(Exception):
@@ -128,4 +129,20 @@ def cambiar_tope(conn: sqlite3.Connection, cuenta_id: int, max_por_dia: int | No
         raise ValueError(f"Tope diario inválido: {max_por_dia!r} (entero desde 1, o vacío para no tener tope)")
     obtener(conn, cuenta_id)
     _actualizar(conn, cuenta_id, max_por_dia=max_por_dia)
+    return obtener(conn, cuenta_id)
+
+
+EJECUCIONES = ("local", "remoto")
+
+
+def cambiar_ejecucion(conn: sqlite3.Connection, cuenta_id: int, ejecucion: str) -> dict:
+    """CLIP-108: quién publica esta cuenta (local = esta PC, remoto = servicio delegado).
+    Solo cambia el campo; mover lo encargado lo hace delegada.cambiar_ejecucion()."""
+    if ejecucion not in EJECUCIONES:
+        raise ValueError(f"Ejecución inválida: {ejecucion!r} (local o remoto)")
+    cuenta = obtener(conn, cuenta_id)
+    if cuenta["ejecucion"] != ejecucion:
+        _actualizar(conn, cuenta_id, ejecucion=ejecucion)
+        registrar_evento(conn, None, "cuenta", f"publicación de la cuenta: {cuenta['ejecucion']} → {ejecucion}",
+                         cuenta_id=cuenta_id)
     return obtener(conn, cuenta_id)
