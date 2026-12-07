@@ -20,7 +20,11 @@
     fallan, llega un **correo** al operador (tema SNS `clipeo-alertas`, suscripción confirmada); Publicaciones alerta
     en las cuentas remotas si `clipeo-dlq` tiene mensajes. IAM v3 aplicado por el operador. **Demo OK → Finalizada**
     (2026-12-07). Detalle en `docs/tickets/CLIP-112.md` e `infra/aws/README.md` §Alertas.
-  - **Lo del agente:** diseño de CLIP-110 (TikTok/YouTube remotos) para aprobación.
+  - **CLIP-110** (PR #86, desplegado 10:08; cierra **CLIP-111**): TikTok y YouTube pueden publicar desde AWS. En
+    remoto el token es de AWS (lo renueva allá; la PC no; sello `conectada_en`; al volver a local vuelve a la PC).
+    Envíos largos: `verificando` + verificación cada 5 min. Jira: En revisión hasta la demo progresiva:
+    1) TikTok · Tío Yolu una noche, 2) YouTube · Tío Yolu (antes: ver si la app de Google está en "Testing", que
+    invalida el permiso cada 7 días), 3) el resto. Las 6 cuentas de TikTok/YouTube siguen en local hasta su OK.
 
 - **Al 2026-12-07 — TRASPASO A OTRO AGENTE. Empezar aquí.** Publicación delegada, etapa 2 (CLIP-109).
   - **Dónde está:** CLIP-109 **implementado, desplegado en AWS y probado en real** (sin tocar Facebook). Código en la
