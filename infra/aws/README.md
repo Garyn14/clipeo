@@ -1,8 +1,8 @@
 # AWS de Clipeo · preparación (CLIP-109)
 
 Publicación delegada (spike CLIP-87, opción E) en la **cuenta personal del operador, compartida con otro proyecto**.
-Regla: **Clipeo no puede ver ni tocar nada que no sea suyo.** Claude no crea usuarios ni escribe llaves: los pasos
-de consola los hace el operador.
+Regla: **Clipeo no puede ver ni tocar nada que no sea suyo.** Claude no escribe llaves; usuarios y roles los crea
+solo con OK explícito del operador. **Toda acción se anota en [`BITACORA.md`](BITACORA.md)** (el pase entre agentes).
 
 ## Cómo se aísla Clipeo
 

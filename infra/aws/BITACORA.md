@@ -1,0 +1,52 @@
+# Bitácora de acciones en AWS (Clipeo)
+
+> **Regla del operador (2026-12-07):** cada acción sobre AWS se anota aquí **en el momento**. La conversación puede
+> pasar a otro agente en cualquier momento, y este archivo es el "pase". Se anotan: fecha, quién la hizo, con qué
+> perfil, qué cambió y cómo se revierte. **Nunca** se anotan llaves, tokens ni contraseñas.
+>
+> Cuenta `316658061957` (Paid). Es miembro de la organización `738370936078`, que es del operador (confirmado el
+> 2026-12-07). Solo se usa la región `us-east-2`, la única que permite el SCP.
+> La cuenta tiene **otro proyecto** (stack `dra-satipo-cuenta`, perfil local `default`): **no se toca**.
+> Reglas: `infra/aws/README.md`. Estado general: `docs/ESTADO.md`.
+
+## Estado actual (actualizar con cada acción)
+
+| Recurso | Estado |
+|---|---|
+| Políticas IAM | `clipeo-boundary` **v2**, `clipeo-deployer` **v2** |
+| Rol `clipeo-deployer` | Activo. Lo asume el perfil local `clipeo`. |
+| Stack `clipeo-publicacion` | Desplegado: Lambdas `clipeo-api` y `clipeo-publicador`, tabla `clipeo-encargos`, bucket `clipeo-videos-316658061957`, grupo de Scheduler `clipeo`, cola `clipeo-dlq`, roles `clipeo-api-rol`, `clipeo-publicador-rol` y `clipeo-scheduler-rol`. |
+| Bucket `clipeo-sam-316658061957` | Artefactos de SAM (privado). |
+| Parámetros SSM `/clipeo/cuentas/*` | Ninguno: todavía no hay tokens de Páginas. |
+| Credencial de la PC (`clipeo-pc`) | **No existe.** Pendiente de la decisión usuario vs. usuario + rol (ver abajo). |
+| Cuentas de Clipeo en remoto | **Ninguna.** Las 9 publican desde la PC. |
+| Presupuesto `clipeo-mensual` | **No creado** (lo hace el operador en Billing). |
+| Config local | `PUBLICACION_REMOTO` vacío (todavía no está en `aws`). |
+
+## Perfiles locales de AWS CLI (en `~/.aws/config`, sin secretos en el repo)
+
+| Perfil | Qué es | Quién lo usa |
+|---|---|---|
+| `default` | Del **otro proyecto** | Nadie de Clipeo. |
+| `clipeo-admin` | Sesión temporal del operador (`aws login --profile clipeo-admin`; vence en horas). | Claude, solo para cambios en IAM de Clipeo y con OK del operador. |
+| `clipeo` | Asume el rol `clipeo-deployer` desde `clipeo-admin`. Región `us-east-2`. | Claude: todo despliegue y lectura. |
+| `clipeo-pc` | Pendiente. La llave permanente del backend. | El backend (`PUBLICACION_AWS_PERFIL`). |
+
+## Registro
+
+| Fecha | Quién | Perfil | Acción | Cómo revertir |
+|---|---|---|---|---|
+| 2026-12-06 | Operador | — | Instaló AWS CLI 2.43.3 y SAM CLI 1.174.1 con `winget`. | `winget uninstall` |
+| 2026-12-06 | Operador | — | `aws login --profile clipeo-admin`: creó el perfil local `clipeo-admin`. | Borrar la sección del perfil en `~/.aws/config`. |
+| 2026-12-06 | Claude | `clipeo-admin` | **Revisión de solo lectura**: identidad, plan Paid (US$99,76 de créditos), sin recursos `clipeo-*` previos. Encontró la organización y el SCP (`us-east-1`, `us-west-1`, `us-west-2` y `sa-east-1` bloqueadas) y el stack `dra-satipo-cuenta` en `us-east-2`. | — |
+| 2026-12-06 | Claude (OK del operador: "Sí, créalos") | `clipeo-admin` | Creó las políticas `clipeo-boundary` y `clipeo-deployer` y el rol `clipeo-deployer` (con `clipeo-deployer-trust.json`, la política adjunta y la etiqueta `proyecto=clipeo`). | `aws iam detach-role-policy` + `delete-role` + `delete-policy` |
+| 2026-12-06 | Claude | local | Configuró el perfil `clipeo`: `role_arn` del rol `clipeo-deployer`, `source_profile=clipeo-admin`, `us-east-2`, `role_session_name=clipeo-claude`. | Borrar el perfil en `~/.aws/config`. |
+| 2026-12-06 | Claude | `clipeo` | Probó el aislamiento: le niega ver el stack ajeno y listar usuarios. Vio que el perfil podía listar los **nombres** de los parámetros SSM y de los grupos de logs de toda la cuenta. | — |
+| 2026-12-06 | Claude | `clipeo-admin` | `clipeo-deployer` **v2**: le quitó `ssm:DescribeParameters` y `logs:DescribeLogGroups`. Volvió a probar y ahora ambos se niegan. | `create-policy-version` con el JSON anterior |
+| 2026-12-06 | Claude (OK del operador: "Aprobado, procede") | `clipeo-admin` | `clipeo-boundary` **v2**: agregó `dynamodb:BatchGetItem` y `ssm:DeleteParameter`. | `create-policy-version` / `set-default-policy-version v1` |
+| 2026-12-06 | Claude | `clipeo` | Creó el bucket `clipeo-sam-316658061957`: privado, con bloqueo de acceso público y la etiqueta. | `aws s3 rb --force` |
+| 2026-12-06 | Claude | `clipeo` | `sam deploy`: creó el stack `clipeo-publicacion`. | `sam delete --stack-name clipeo-publicacion` (vaciar antes el bucket de videos) |
+| 2026-12-06 | Claude | `clipeo` | Redespliegue: la URL firmada de S3 pasó al endpoint regional (con el global daba 403). | — |
+| 2026-12-06 | Claude | `clipeo` | Prueba de humo real (`infra/aws/humo.py`, cuenta ficticia `prueba_humo`): encargar, subir, cancelar y un disparo real del Scheduler. Terminó en `devolver` y no tocó Facebook. Después borró los ítems `humo-*` de la tabla y los videos. La DLQ quedó vacía. | — |
+| 2026-12-06 | Claude | local | Instaló en la PC `boto3`, `moto` (tests) y `botocore[crt]` (necesario para usar `aws login` desde Python). | `pip uninstall` |
+| 2026-12-07 | Operador | — | Integró el PR #75 (CLIP-109) en `main`. Confirmó que la organización de AWS es suya. | — |
