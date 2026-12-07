@@ -114,6 +114,11 @@ class EjecutorAws:
                     confirmada_en=e.get("confirmada_en"), cuenta=e.get("cuenta"), eventos=e.get("eventos") or [])
         return estados
 
+    def salud(self) -> dict:
+        """CLIP-112: {"dlq": n} — disparos que el Scheduler no pudo hacer (mensajes en clipeo-dlq)."""
+        r = self._llamar("salud")
+        return {"dlq": int(r.get("dlq") or 0)}
+
     # ── Tokens de la cuenta (SSM, vía la API) ────────────────
 
     def guardar_cuenta(self, cuenta: dict) -> None:

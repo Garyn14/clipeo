@@ -115,6 +115,10 @@ def _alertas(plataforma: str, cuenta: dict | None, conteos: dict[str, int], dias
     if conteos.get("sin_confirmar"):
         alertas.append({"nivel": "error",
                         "texto": f"{conteos['sin_confirmar']} envío(s) sin confirmar: {_DONDE_VERIFICAR[plataforma]}"})
+    if cuenta and cuenta.get("ejecucion") == "remoto" and delegada.salud_remota.get("dlq"):
+        alertas.append({"nivel": "error",
+                        "texto": f"El servicio remoto no pudo disparar {delegada.salud_remota['dlq']} publicación(es): "
+                                 "revisar la cola clipeo-dlq en AWS (infra/aws/README.md)"})
     if cuenta and dias_cola is not None and dias_cola < 1:
         alertas.append({"nivel": "warn", "texto": "Queda menos de un día de clips en la cola"})
     return alertas

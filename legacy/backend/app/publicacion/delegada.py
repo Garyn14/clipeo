@@ -40,6 +40,9 @@ MARGEN_FIRME = timedelta(minutes=horarios.REVISION_CADA_MIN)
 PRESUPUESTO_NUEVOS_S = 120
 _reloj = time.monotonic
 
+# CLIP-112: lo último que dijo el remoto sobre su salud ({"dlq": n}); lo lee el panel (alertas).
+salud_remota: dict = {}
+
 Anotar = Callable[[dict, str], None]
 
 
@@ -99,6 +102,7 @@ def sincronizar(conn, lista: list[dict], momento: datetime, anotar: Anotar) -> N
         if hasattr(ej, "procesar_vencidos"):   # remoto simulado: el "disparo a la hora" ocurre aquí
             ej.procesar_vencidos(momento)
         traer_resultados(conn, ej)
+        _actualizar_salud(ej)
     except RemotoNoDisponible as e:
         for c in remotas:
             anotar(c, f"servicio remoto no disponible ({e}) — se reintenta en la próxima revisión")
@@ -113,6 +117,16 @@ def sincronizar(conn, lista: list[dict], momento: datetime, anotar: Anotar) -> N
             encargar_cuenta(conn, ej, cuenta, momento, anotar, limite)
         except RemotoNoDisponible as e:
             anotar(c, f"servicio remoto no disponible ({e}) — se reintenta en la próxima revisión")
+
+
+def _actualizar_salud(ej: Ejecutor) -> None:
+    if not hasattr(ej, "salud"):
+        return
+    try:
+        salud_remota.clear()
+        salud_remota.update(ej.salud())
+    except RemotoNoDisponible:
+        pass   # sin dato: el panel no inventa una alerta
 
 
 def traer_resultados(conn, ej: Ejecutor) -> None:
@@ -208,7 +222,7 @@ def encargar_cuenta(conn, ej: Ejecutor, cuenta: dict, momento: datetime, anotar:
     if postergados:
         partes.append(f"{postergados} por encargar en las próximas revisiones")
     if encargados:
-        partes.append(f"el próximo sale a las {encargados[0]['sale'].strftime('%H:%M')}")
+        partes.append(f"el próximo sale a las {encargados[0]['sale'].astimezone(horarios.ZONA).strftime('%H:%M')}")
     anotar(cuenta, "modo remoto: " + "; ".join(partes))
 
 

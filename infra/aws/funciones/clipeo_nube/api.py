@@ -7,6 +7,7 @@ no tiene URL pública. Implementa el contrato de app/publicacion/remoto.py:
   {"accion": "cancelar",  "id"}                       → {"ok", "cancelado": bool}
   {"accion": "consultar", "ids": [...]}               → {"ok", "estados": [...]}
   {"accion": "cuenta",    "plataforma", "nicho", "datos": {...} | None}  → {"ok"}  (token a SSM / borrarlo)
+  {"accion": "salud"}                                 → {"ok", "dlq": n}  (CLIP-112: disparos fallidos en clipeo-dlq)
 
 Nunca se registra el evento recibido: puede traer tokens.
 """
@@ -32,6 +33,8 @@ def handler(evento, contexto=None):
         return {"ok": True, "estados": consultar(evento.get("ids") or [])}
     if accion == "cuenta":
         return cuenta(evento["plataforma"], evento["nicho"], evento.get("datos"))
+    if accion == "salud":
+        return {"ok": True, "dlq": a.mensajes_dlq()}
     return {"ok": False, "error": "accion_desconocida", "mensaje": f"acción no soportada: {accion}"}
 
 
