@@ -171,7 +171,7 @@ ENV_FIELDS = [
         "secret": False,
         "help": "CLIP-108. Vacío = ninguna cuenta puede publicar en modo remoto. 'simulado' = servicio remoto "
                 "de prueba dentro de esta PC (solo cuentas simuladas, no publica de verdad). 'aws' = servicio "
-                "en AWS (CLIP-109; por ahora solo Facebook; ver infra/aws/README.md). Aplica desde la "
+                "en AWS (CLIP-109/110: Facebook, TikTok y YouTube; ver infra/aws/README.md). Aplica desde la "
                 "siguiente revisión.",
     },
     {
@@ -182,6 +182,16 @@ ENV_FIELDS = [
         "secret": False,
         "help": "CLIP-109. Perfil local de AWS CLI con el que la PC habla con el servicio remoto (vacío = "
                 "'clipeo-pc'). Solo el nombre: la llave la guarda AWS CLI en esta PC, nunca en Clipeo.",
+    },
+    {
+        "key": "PUBLICACION_PRESUPUESTO_ENCARGOS_S",
+        "seccion": "pruebas",
+        "avanzado": True,
+        "label": "Publicación — segundos por revisión para subir clips al remoto",
+        "secret": False,
+        "help": "CLIP-113. Vacío = 120 (sube unos pocos por revisión y no frena a las cuentas locales). "
+                "0 = sin límite: una revisión sube toda la cola de las cuentas remotas (puede tardar una "
+                "hora o más según la subida). Aplica desde la siguiente revisión, sin reiniciar.",
     },
     {
         "key": "PUBLICACION_SIMULAR_FALLA",

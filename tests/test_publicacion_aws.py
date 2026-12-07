@@ -380,7 +380,7 @@ def test_encargos_nuevos_con_presupuesto_por_revision(pc, monkeypatch):
     pz = cola.encolar(conn, "20261206_1", "z1", "zapatillas_peru", str(video), "T", plataforma="facebook")
     delegada.cambiar_ejecucion(conn, c["id"], "remoto")
     delegada.cambiar_ejecucion(conn, otra["id"], "remoto")
-    monkeypatch.setattr(delegada, "PRESUPUESTO_NUEVOS_S", 0)
+    monkeypatch.setattr(delegada, "_presupuesto", lambda: 0.0)
     notas = []
     delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: notas.append(m))
     estados = [cola.obtener(conn, p["id"])["estado"] for p in pubs]
@@ -389,6 +389,28 @@ def test_encargos_nuevos_con_presupuesto_por_revision(pc, monkeypatch):
     assert any("2 por encargar" in n for n in notas)
     for _ in range(2):
         delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
+    assert all(cola.obtener(conn, p["id"])["estado"] == "encargada" for p in pubs)
+
+
+@pytest.mark.parametrize("valor, esperado", [("", 120.0), ("300", 300.0), ("0", None), ("x", 120.0)])
+def test_presupuesto_configurable(monkeypatch, valor, esperado):
+    """CLIP-113: PUBLICACION_PRESUPUESTO_ENCARGOS_S; 0 = sin límite; vacío o inválido = el de siempre."""
+    from app.publicacion import simulado
+    monkeypatch.setattr(simulado, "_opcion", lambda clave, default="": valor)
+    assert delegada._presupuesto() == esperado
+
+
+def test_sin_limite_encarga_toda_la_cola(pc, monkeypatch):
+    """CLIP-113: con presupuesto 0 (sin límite) una sola revisión encarga todo, aunque el reloj avance."""
+    conn, ej, cliente, video = pc
+    c = _cuenta_facebook(conn)
+    pubs = [cola.encolar(conn, "20261206_1", f"c{i}", "tio_yolu", str(video), "T", plataforma="facebook")
+            for i in range(3)]
+    delegada.cambiar_ejecucion(conn, c["id"], "remoto")
+    monkeypatch.setattr(delegada, "_presupuesto", lambda: None)
+    reloj = iter(range(0, 10_000, 500))
+    monkeypatch.setattr(delegada, "_reloj", lambda: next(reloj))
+    delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
     assert all(cola.obtener(conn, p["id"])["estado"] == "encargada" for p in pubs)
 
 
