@@ -38,8 +38,7 @@
     3. ~~Integrar el PR #75~~ (hecho 2026-12-07).
     4. **Demo en curso:** Facebook · Tío Yolu (NandoClips-yol, cuenta id 9) **en remoto desde el 2026-12-07**. Con la PC
        apagada, AWS publicó 4 Reels a su hora (00:50, 02:50, 04:50, 06:50), conciliados al prender (detalle en
-       `infra/aws/BITACORA.md`). Falta: que el operador vea los Reels en la Página y dé el OK de la demo → CLIP-109
-       Finalizada. Rama `clip-109-ciclo-videos` (videos 30 días en S3 + bitácora) con PR pendiente de integrar.
+       `infra/aws/BITACORA.md`). **Demo OK del operador (2026-12-07) → CLIP-109 Finalizada.** Rama `clip-109-ciclo-videos` (videos 30 días en S3 + bitácora) con PR pendiente de integrar.
     5. Presupuesto: Billing → Cost allocation tags → activar `proyecto`; Budgets → `clipeo-mensual`, US$1, filtro
        `proyecto=clipeo`.
   - **Lo del agente:** cuando el operador avise, comprobar el perfil `clipeo-pc` (solo identidad, sin leer llaves),
