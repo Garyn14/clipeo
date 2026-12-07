@@ -86,6 +86,7 @@ CLAUDE.md, docs/                 ← documentación (este archivo + análisis + 
 legacy/                          ← PILOTO v1_full (el que se usa hoy); ver legacy/README.md y legacy/CLAUDE.md
 legacy/tests/                    ← tests del piloto (con `tests/`: 479 en total al 2026-11-21, todos pasan)
 evaluacion/                      ← evaluación de calidad (desde CLIP-20)
+infra/aws/                       ← publicación delegada en AWS (CLIP-109): SAM, Lambdas, políticas IAM, guía
 ```
 
 Estructura objetivo (se crea en CLIP-16, ver ARQUITECTURA_OBJETIVO §8):
@@ -122,6 +123,10 @@ Estructura objetivo (se crea en CLIP-16, ver ARQUITECTURA_OBJETIVO §8):
 - **Windows**: usar `gh` en `C:\Program Files\GitHub CLI\gh.exe` (cuerpos con `--body-file`); los scripts que
   escriben a archivo o consola deben forzar UTF-8 (`sys.stdout.reconfigure(encoding="utf-8")`): cp1252 tumba un print
   con "→" o emojis. Los heredocs largos de bash fallan con comillas: escribir el script a un archivo y ejecutarlo.
+- **AWS (cuenta del operador compartida con otro proyecto)**: todo comando con `--profile clipeo` (rol limitado a
+  `clipeo-*` en `us-east-2`); **nunca** el perfil `default` ni nada del otro proyecto (stack `dra-satipo-cuenta`).
+  La sesión `clipeo-admin` la abre el operador (`aws login`); con ella solo se cambian políticas IAM de Clipeo y con
+  su OK. Llaves y usuarios los crea él. Detalle en `infra/aws/README.md` y `docs/ESTADO.md`.
 - **Navegador integrado**: bloquea `window.confirm`/`alert` (devuelven falso sin mostrar nada): usar confirmaciones
   dentro de la página. Las cookies se conservan con "Conservar cookies → Compartidas".
 - Responder en español, indicando el rol (`[Analista]`, `[Líder técnico]`, `[Desarrollador]`).

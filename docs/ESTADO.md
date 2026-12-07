@@ -1,9 +1,50 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-06 (publicación delegada: spike CLIP-87 cerrado, CLIP-108 integrado; CLIP-107)
+> Última actualización: 2026-12-07 (CLIP-109 desplegado en AWS, PR #75 abierto; traspaso a otro agente)
 
 ## Ahora
+
+- **Al 2026-12-07 — TRASPASO A OTRO AGENTE. Empezar aquí.** Publicación delegada, etapa 2 (CLIP-109).
+  - **Dónde está:** CLIP-109 **implementado, desplegado en AWS y probado en real** (sin tocar Facebook). Código en la
+    rama `clip-109-aws-infra`, **PR #75 abierto** (Jira: En revisión). Diseño y decisiones:
+    [`docs/tickets/CLIP-109.md`](tickets/CLIP-109.md); operación de AWS: `infra/aws/README.md` (en esa rama hasta
+    integrar). **Ninguna cuenta real está en remoto: las 9 siguen publicando desde la PC.**
+  - **Cuenta de AWS (la personal del operador, COMPARTIDA con otro proyecto):** id `316658061957`, plan **Paid**
+    (~US$99,76 de créditos al 2026-12-06). Es **miembro de una organización de AWS** (administradora
+    `738370936078`) con un SCP que **solo permite `us-east-2` (Ohio)**. El otro proyecto vive ahí mismo: stack
+    **`dra-satipo-cuenta`** y el perfil `default` de la PC. **Nunca tocarlos ni usar el perfil `default`.**
+  - **Perfiles de AWS CLI en esta PC** (AWS CLI 2.43, SAM CLI 1.174; ninguno guarda secretos en el repo):
+    - `clipeo-admin`: sesión **temporal del operador** (`aws login --profile clipeo-admin`, la abre él en el
+      navegador; vence en horas). Claude solo la usa, con OK del operador, para cambiar las políticas IAM de Clipeo.
+    - `clipeo`: asume el rol **`clipeo-deployer`** (desde `clipeo-admin`). **Todo el trabajo de Claude en AWS va con
+      `--profile clipeo`**: solo ve y toca recursos `clipeo-*` en `us-east-2`; comprobado que se le niega ver el stack
+      del otro proyecto, usuarios IAM, parámetros SSM y grupos de logs ajenos.
+    - `clipeo-pc`: **pendiente, lo crea el operador** (usuario IAM con un solo permiso: invocar `clipeo-api`). Es la
+      llave permanente con la que el backend publica en remoto.
+    - Desde Python, la sesión de `aws login` necesita `botocore[crt]` (ya instalado en esta PC).
+  - **Lo desplegado** (stack `clipeo-publicacion`): Lambdas `clipeo-api` y `clipeo-publicador` (Python 3.13, arm64),
+    DynamoDB `clipeo-encargos`, bucket privado `clipeo-videos-316658061957`, Scheduler (grupo `clipeo`), cola
+    `clipeo-dlq`, roles `clipeo-*-rol` con el límite `clipeo-boundary` (v2); bucket de artefactos
+    `clipeo-sam-316658061957`. Desplegar: `python infra/aws/empaquetar.py` y `sam deploy` desde `infra/aws`.
+    Prueba de humo real: `python infra/aws/humo.py` (cuenta ficticia, no toca Facebook).
+  - **Lo del operador (en este orden):**
+    1. **Confirmar que la organización de AWS es suya** (quien la administra puede entrar a la cuenta; ahí irán los
+       tokens de las Páginas). Preguntado y aún sin respuesta: no pasar ninguna cuenta real a remoto sin esto.
+    2. Crear `clipeo-pc` y su llave (`infra/aws/README.md` → "Credencial de la PC") y `aws configure --profile clipeo-pc`.
+    3. Revisar e **integrar el PR #75**; en Configuración → avanzado `PUBLICACION_REMOTO = aws`; reiniciar `levantar`.
+    4. Elegir la cuenta de la demo (propuesta: Facebook **NandoClips-yol**, Tío Yolu) y pasarla a remoto en
+       Publicaciones → con la PC apagada el Reel sale a su hora → al prender figura "Publicado (remoto)".
+    5. Presupuesto: Billing → Cost allocation tags → activar `proyecto`; Budgets → `clipeo-mensual`, US$1, filtro
+       `proyecto=clipeo`.
+  - **Lo del agente:** cuando el operador avise, comprobar el perfil `clipeo-pc` (solo identidad, sin leer llaves),
+    acompañar la demo (leer la cola y `clipeo-encargos`, no capturas en bucle) y, con su OK de la demo, CLIP-109 →
+    Finalizada y cerrar con un PR de docs. Luego, con OK: **CLIP-110** (TikTok/YouTube remotos, conexiones con dueño
+    único), **CLIP-111** (volver a local sin código; hoy el token queda en SSM si al volver a local queda algo en
+    curso), **CLIP-112** (alertas sobre `clipeo-dlq`, `sin_confirmar`, guía de operación, corte cuenta por cuenta).
+  - **Ojo:** la rama de trabajo local tiene datos de uso sin commitear (`legacy/investigacion/*`,
+    `legacy/contexto/eventos/*`): son del operador; solo se suben en un PR de datos cuando él lo pide.
+  - **Stand by:** CLIP-106, CLIP-75, CLIP-22, CLIP-16/17, re-medir Fritz; prospecto de zapatillas (cliente 4).
 
 - **Al 2026-12-06** — Publicación delegada (publicar con la PC apagada), etapa 1 lista.
   - **CLIP-107 · duración de cada candidato en Fuentes** (PR #71): Finalizada.
@@ -14,10 +55,7 @@
     (fila "Publica" en Publicaciones); en remoto la cola se encarga sola con su hora (estado `encargada`). Solo hay
     remoto **simulado** (`PUBLICACION_REMOTO=simulado`, solo cuentas simuladas). **Las 9 cuentas reales siguen en
     local.**
-  - **Siguiente: CLIP-109** (etapa 2: infraestructura AWS con SAM + publicador remoto de Facebook, una cuenta).
-    **Bloqueo (operador):** crear la cuenta de AWS en **plan de Pago** con alarma de presupuesto de US$1; Claude no
-    crea cuentas ni escribe credenciales. Después: CLIP-110/111 (etapa 3) y CLIP-112 (etapa 4, corte).
-  - **Stand by:** CLIP-106, CLIP-75, CLIP-22, CLIP-16/17, re-medir Fritz.
+  - Siguió CLIP-109 (ver arriba): se usó la cuenta de AWS que el operador ya tenía, con Clipeo aislado.
 
 - **Al 2026-12-05** — Publicación en 3 plataformas para los 3 clientes; Directos cerrado.
   - **CLIP-101 · Facebook Reels** (PR #67 y #68): Finalizada. App de Meta "Clipeo Publicador" en modo desarrollo,
