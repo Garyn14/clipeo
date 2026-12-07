@@ -1,13 +1,15 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-07 (CLIP-109 desplegado en AWS, PR #75 abierto; traspaso a otro agente)
+> Última actualización: 2026-12-07 (CLIP-109 integrado y desplegado; organización AWS confirmada; bitácora de AWS)
 
 ## Ahora
 
 - **Al 2026-12-07 — TRASPASO A OTRO AGENTE. Empezar aquí.** Publicación delegada, etapa 2 (CLIP-109).
   - **Dónde está:** CLIP-109 **implementado, desplegado en AWS y probado en real** (sin tocar Facebook). Código en la
-    rama `clip-109-aws-infra`, **PR #75 abierto** (Jira: En revisión). Diseño y decisiones:
+    PR #75, **integrado el 2026-12-07** (Jira: En revisión hasta la demo). **Cada acción en AWS se anota en
+    [`infra/aws/BITACORA.md`](../infra/aws/BITACORA.md)** (regla del operador: es el pase entre agentes; leerla
+    antes de tocar AWS y actualizarla en el momento). Diseño y decisiones:
     [`docs/tickets/CLIP-109.md`](tickets/CLIP-109.md); operación de AWS: `infra/aws/README.md` (en esa rama hasta
     integrar). **Ninguna cuenta real está en remoto: las 9 siguen publicando desde la PC.**
   - **Cuenta de AWS (la personal del operador, COMPARTIDA con otro proyecto):** id `316658061957`, plan **Paid**
@@ -29,10 +31,10 @@
     `clipeo-sam-316658061957`. Desplegar: `python infra/aws/empaquetar.py` y `sam deploy` desde `infra/aws`.
     Prueba de humo real: `python infra/aws/humo.py` (cuenta ficticia, no toca Facebook).
   - **Lo del operador (en este orden):**
-    1. **Confirmar que la organización de AWS es suya** (quien la administra puede entrar a la cuenta; ahí irán los
+    1. ~~Confirmar que la organización de AWS es suya~~ **Confirmado el 2026-12-07** (quien la administra puede entrar; ahí irán los
        tokens de las Páginas). Preguntado y aún sin respuesta: no pasar ninguna cuenta real a remoto sin esto.
     2. Crear `clipeo-pc` y su llave (`infra/aws/README.md` → "Credencial de la PC") y `aws configure --profile clipeo-pc`.
-    3. Revisar e **integrar el PR #75**; en Configuración → avanzado `PUBLICACION_REMOTO = aws`; reiniciar `levantar`.
+    3. ~~Integrar el PR #75~~ (hecho 2026-12-07); en Configuración → avanzado `PUBLICACION_REMOTO = aws`; reiniciar `levantar`.
     4. Elegir la cuenta de la demo (propuesta: Facebook **NandoClips-yol**, Tío Yolu) y pasarla a remoto en
        Publicaciones → con la PC apagada el Reel sale a su hora → al prender figura "Publicado (remoto)".
     5. Presupuesto: Billing → Cost allocation tags → activar `proyecto`; Budgets → `clipeo-mensual`, US$1, filtro

@@ -126,7 +126,8 @@ Estructura objetivo (se crea en CLIP-16, ver ARQUITECTURA_OBJETIVO §8):
 - **AWS (cuenta del operador compartida con otro proyecto)**: todo comando con `--profile clipeo` (rol limitado a
   `clipeo-*` en `us-east-2`); **nunca** el perfil `default` ni nada del otro proyecto (stack `dra-satipo-cuenta`).
   La sesión `clipeo-admin` la abre el operador (`aws login`); con ella solo se cambian políticas IAM de Clipeo y con
-  su OK. Llaves y usuarios los crea él. Detalle en `infra/aws/README.md` y `docs/ESTADO.md`.
+  su OK. Las llaves las crea él; usuarios/roles, solo con su OK explícito. **Toda acción en AWS se anota en el momento
+  en `infra/aws/BITACORA.md`** (el pase entre agentes). Detalle en `infra/aws/README.md` y `docs/ESTADO.md`.
 - **Navegador integrado**: bloquea `window.confirm`/`alert` (devuelven falso sin mostrar nada): usar confirmaciones
   dentro de la página. Las cookies se conservan con "Conservar cookies → Compartidas".
 - Responder en español, indicando el rol (`[Analista]`, `[Líder técnico]`, `[Desarrollador]`).
