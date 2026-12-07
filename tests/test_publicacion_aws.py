@@ -1,0 +1,356 @@
+"""CLIP-109: publicación delegada en AWS — Lambdas (infra/aws/funciones) y EjecutorAws de la PC.
+
+AWS simulado con moto; Facebook simulado con requests-mock. Sin red ni cuenta real.
+"""
+
+import io
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import boto3
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ / "legacy" / "backend"))
+sys.path.insert(0, str(RAIZ / "infra" / "aws" / "funciones"))
+os.environ["PUBLICACION_MOTOR"] = "0"
+
+from moto import mock_aws  # noqa: E402
+
+from app.publicacion import cola, cuentas, db, delegada, horarios, remoto, remoto_aws  # noqa: E402
+from app.publicacion import facebook  # noqa: E402
+from clipeo_nube import almacen, api, publicador  # noqa: E402
+
+REGION = "us-east-2"
+PUBLICADOR_ARN = "arn:aws:lambda:us-east-2:123456789012:function:clipeo-publicador"
+API = facebook.API
+TOKEN = "TOKEN-SECRETO-DE-PAGINA"
+LIMA = horarios.ZONA
+
+
+@pytest.fixture
+def aws(monkeypatch):
+    for k, v in {"AWS_ACCESS_KEY_ID": "test", "AWS_SECRET_ACCESS_KEY": "test", "AWS_SESSION_TOKEN": "test",
+                 "AWS_DEFAULT_REGION": REGION, "AWS_REGION": REGION, "CLIPEO_TABLA": "clipeo-encargos",
+                 "CLIPEO_BUCKET": "clipeo-videos-test", "CLIPEO_GRUPO": "clipeo",
+                 "CLIPEO_PUBLICADOR_ARN": PUBLICADOR_ARN,
+                 "CLIPEO_SCHEDULER_ROL_ARN": "arn:aws:iam::123456789012:role/clipeo-scheduler-rol"}.items():
+        monkeypatch.setenv(k, v)
+    with mock_aws():
+        almacen.reiniciar_clientes()
+        boto3.client("dynamodb", region_name=REGION).create_table(
+            TableName="clipeo-encargos", BillingMode="PROVISIONED",
+            ProvisionedThroughput={"ReadCapacityUnits": 2, "WriteCapacityUnits": 2},
+            AttributeDefinitions=[{"AttributeName": "id", "AttributeType": "S"}],
+            KeySchema=[{"AttributeName": "id", "KeyType": "HASH"}])
+        boto3.client("s3", region_name=REGION).create_bucket(
+            Bucket="clipeo-videos-test", CreateBucketConfiguration={"LocationConstraint": REGION})
+        boto3.client("scheduler", region_name=REGION).create_schedule_group(Name="clipeo")
+        dlq = boto3.client("sqs", region_name=REGION).create_queue(QueueName="clipeo-dlq")
+        arn = boto3.client("sqs", region_name=REGION).get_queue_attributes(
+            QueueUrl=dlq["QueueUrl"], AttributeNames=["QueueArn"])["Attributes"]["QueueArn"]
+        monkeypatch.setenv("CLIPEO_DLQ_ARN", arn)
+        recuperaciones = []
+        monkeypatch.setattr(almacen, "pedir_recuperacion", recuperaciones.append)
+        yield recuperaciones
+        almacen.reiniciar_clientes()
+
+
+@pytest.fixture(autouse=True)
+def sin_esperas(monkeypatch):
+    monkeypatch.setattr(facebook, "_dormir", lambda s: None)
+    monkeypatch.setattr(facebook, "duracion_s", lambda ruta: None)
+
+
+def subir_video(eid: str, contenido: bytes = b"\x00" * 2048) -> None:
+    boto3.client("s3", region_name=REGION).put_object(Bucket="clipeo-videos-test",
+                                                      Key=almacen.clave_video(eid), Body=contenido)
+
+
+def guardar_token(nicho="tio_yolu"):
+    api.handler({"accion": "cuenta", "plataforma": "facebook", "nicho": nicho,
+                 "datos": {"open_id": "PAGINA1", "access_token": TOKEN}})
+
+
+def encargo(eid="pub1-abc", version=1, hora=None, **extra) -> dict:
+    hora = hora or (datetime.now(LIMA) + timedelta(hours=2)).replace(microsecond=0)
+    return {"id": eid, "version": version, "plataforma": "facebook", "nicho": "tio_yolu",
+            "hora": hora.isoformat(), "slot": "2026-12-07T12", "titulo": "Título",
+            "texto": "Descripción #tag", "metadatos": json.dumps({"descripcion": "Descripción #tag"}),
+            "duracion_s": 30.0, **extra}
+
+
+def _reels(m) -> list[str]:
+    return [str(r.body) for r in m.request_history if r.method == "POST" and r.url.endswith("/video_reels")]
+
+
+def schedule(eid):
+    return boto3.client("scheduler", region_name=REGION).get_schedule(Name=eid, GroupName="clipeo")
+
+
+def facebook_ok(m, video_id="V123"):
+    m.post(f"{API}/PAGINA1/video_reels", [{"json": {"video_id": video_id, "upload_url": "https://rupload.test/x"}},
+                                          {"json": {"success": True}}])
+    m.post("https://rupload.test/x", json={"success": True})
+    m.get(f"{API}/{video_id}", json={"status": {"video_status": "ready",
+                                                "uploading_phase": {"status": "complete"},
+                                                "processing_phase": {"status": "complete"},
+                                                "publishing_phase": {"status": "complete"}}})
+
+
+# ── clipeo-api ───────────────────────────────────────────────
+
+def test_encargar_crea_programado_y_programa_a_la_hora_en_utc(aws):
+    subir_video("pub1-abc")
+    hora = datetime(2030, 1, 5, 12, 0, tzinfo=LIMA)
+    assert api.handler({"accion": "encargar", "encargo": encargo(hora=hora)}) == {"ok": True}
+    it = almacen.leer("pub1-abc")
+    assert (it["estado"], it["version"], it["hora"]) == ("programado", 1, "2030-01-05T17:00:00+00:00")
+    s = schedule("pub1-abc")
+    assert s["ScheduleExpression"] == "at(2030-01-05T17:00:00)"
+    assert s["Target"]["Arn"] == PUBLICADOR_ARN
+    assert json.loads(s["Target"]["Input"]) == {"id": "pub1-abc", "version": 1}
+    assert s["Target"]["RetryPolicy"]["MaximumRetryAttempts"] == 0
+
+
+def test_encargar_sin_video_lo_pide(aws):
+    r = api.handler({"accion": "encargar", "encargo": encargo()})
+    assert r["error"] == "video_faltante"
+    assert almacen.leer("pub1-abc") is None
+
+
+def test_hora_pasada_sale_en_un_minuto(aws):
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo(hora=datetime(2020, 1, 1, 9, tzinfo=LIMA))})
+    hora = datetime.fromisoformat(almacen.leer("pub1-abc")["hora"])
+    assert timedelta(0) < hora - datetime.now(timezone.utc) <= timedelta(minutes=1, seconds=5)
+
+
+def test_reprogramar_y_reintento_idempotente(aws):
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo()})
+    nueva = datetime(2030, 2, 1, 8, 0, tzinfo=LIMA)
+    assert api.handler({"accion": "encargar", "encargo": encargo(version=2, hora=nueva)}) == {"ok": True}
+    assert api.handler({"accion": "encargar", "encargo": encargo(version=2, hora=nueva)}) == {"ok": True}
+    it = almacen.leer("pub1-abc")
+    assert (it["version"], it["hora"]) == (2, "2030-02-01T13:00:00+00:00")
+    assert json.loads(schedule("pub1-abc")["Target"]["Input"])["version"] == 2
+
+
+def test_plataforma_no_soportada(aws):
+    r = api.handler({"accion": "encargar", "encargo": encargo(plataforma="tiktok")})
+    assert r["error"] == "plataforma"
+
+
+def test_cancelar_programado_borra_programacion_y_video(aws):
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo()})
+    assert api.handler({"accion": "cancelar", "id": "pub1-abc"})["cancelado"] is True
+    assert almacen.leer("pub1-abc")["estado"] == "cancelado"
+    assert not almacen.video_existe("pub1-abc")
+    with pytest.raises(Exception):
+        schedule("pub1-abc")
+    assert api.handler({"accion": "cancelar", "id": "no-existe"})["cancelado"] is True
+
+
+def test_token_en_ssm_cifrado_y_se_borra(aws):
+    guardar_token()
+    p = boto3.client("ssm", region_name=REGION).get_parameter(
+        Name="/clipeo/cuentas/facebook/tio_yolu", WithDecryption=False)["Parameter"]
+    assert p["Type"] == "SecureString"
+    assert almacen.leer_cuenta("facebook", "tio_yolu")["access_token"] == TOKEN
+    api.handler({"accion": "cuenta", "plataforma": "facebook", "nicho": "tio_yolu", "datos": None})
+    assert almacen.leer_cuenta("facebook", "tio_yolu") is None
+
+
+# ── clipeo-publicador ────────────────────────────────────────
+
+def test_publica_con_el_publicador_de_la_pc(aws, requests_mock):
+    guardar_token()
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo()})
+    facebook_ok(requests_mock)
+    assert publicador.handler({"id": "pub1-abc", "version": 1}) == {"publicado": True}
+    it = almacen.leer("pub1-abc")
+    assert (it["estado"], it["resultado"], it["publish_id"]) == ("terminado", "en_bandeja", "V123")
+    assert not almacen.video_existe("pub1-abc")
+    assert TOKEN not in json.dumps(it)   # el token nunca queda en el encargo ni en sus eventos
+    finish = [b for b in _reels(requests_mock) if "upload_phase=finish" in b]
+    assert len(finish) == 1 and "Descripci" in finish[0]
+
+
+def test_version_vieja_o_doble_disparo_no_publica(aws, requests_mock):
+    guardar_token()
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo()})
+    api.handler({"accion": "encargar", "encargo": encargo(version=2)})
+    facebook_ok(requests_mock)
+    assert publicador.handler({"id": "pub1-abc", "version": 1})["publicado"] is False
+    assert not requests_mock.called
+    assert publicador.handler({"id": "pub1-abc", "version": 2})["publicado"] is True
+    assert publicador.handler({"id": "pub1-abc", "version": 2})["publicado"] is False   # segundo disparo
+    assert len([b for b in _reels(requests_mock) if "upload_phase=start" in b]) == 1
+
+
+def test_lo_que_ya_salio_no_se_cancela_ni_reprograma(aws, requests_mock):
+    guardar_token()
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo()})
+    facebook_ok(requests_mock)
+    publicador.handler({"id": "pub1-abc", "version": 1})
+    assert api.handler({"accion": "cancelar", "id": "pub1-abc"})["cancelado"] is False
+    assert api.handler({"accion": "encargar", "encargo": encargo(version=2)})["error"] == "no_modificable"
+
+
+def test_token_invalido_devuelve_y_pide_reconexion(aws, requests_mock):
+    guardar_token()
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo()})
+    requests_mock.post(f"{API}/PAGINA1/video_reels", status_code=400,
+                       json={"error": {"code": 190, "message": "token"}})
+    publicador.handler({"id": "pub1-abc", "version": 1})
+    it = almacen.leer("pub1-abc")
+    assert (it["resultado"], it["cuenta"], it["codigo"]) == ("devolver", "reconectar", "fb_190")
+
+
+def test_duracion_fuera_de_rango_no_llama_a_facebook(aws, requests_mock):
+    guardar_token()
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo(duracion_s=120.0)})
+    publicador.handler({"id": "pub1-abc", "version": 1})
+    assert almacen.leer("pub1-abc")["resultado"] == "error"
+    assert not requests_mock.called
+
+
+def test_sin_token_en_el_remoto_pide_reconexion(aws, requests_mock):
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo()})
+    publicador.handler({"id": "pub1-abc", "version": 1})
+    it = almacen.leer("pub1-abc")
+    assert (it["resultado"], it["cuenta"]) == ("devolver", "reconectar")
+
+
+def test_enviando_colgado_se_recupera_preguntando_a_facebook(aws, requests_mock):
+    guardar_token()
+    subir_video("pub1-abc")
+    api.handler({"accion": "encargar", "encargo": encargo()})
+    viejo = almacen.iso(datetime.now(timezone.utc) - timedelta(minutes=20))
+    almacen.actualizar("pub1-abc", {"estado": "enviando", "enviando_desde": viejo, "publish_id": "V9"})
+    estados = api.handler({"accion": "consultar", "ids": ["pub1-abc"]})["estados"]
+    assert estados[0]["estado"] == "enviando"
+    assert aws == ["pub1-abc"]
+    api.handler({"accion": "consultar", "ids": ["pub1-abc"]})
+    assert aws == ["pub1-abc"]   # se pide una sola vez
+    requests_mock.get(f"{API}/V9", json={"status": {"publishing_phase": {"status": "complete"}}})
+    assert publicador.handler({"id": "pub1-abc", "modo": "recuperar"})["resultado"] == "en_bandeja"
+    assert len([r for r in requests_mock.request_history if r.method == "POST"]) == 0   # nunca reenvía
+
+
+# ── PC: EjecutorAws + sincronizador ──────────────────────────
+
+class LambdaLocal:
+    """Cliente de Lambda que llama a clipeo-api en el mismo proceso (sobre moto)."""
+
+    def __init__(self):
+        self.acciones = []
+
+    def invoke(self, FunctionName, InvocationType, Payload):
+        evento = json.loads(Payload)
+        self.acciones.append(evento["accion"])
+        return {"StatusCode": 200, "Payload": io.BytesIO(json.dumps(api.handler(evento)).encode())}
+
+
+@pytest.fixture
+def pc(aws, tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "pub.db")
+    monkeypatch.setenv("PUBLICACION_REMOTO", "aws")
+    cliente = LambdaLocal()
+    ej = remoto_aws.EjecutorAws(cliente=cliente)
+    monkeypatch.setattr(remoto, "_aws", ej)
+    monkeypatch.setattr(remoto_aws, "_duracion", lambda ruta: 30.0)
+
+    class Resp:
+        status_code = 200
+
+    def put(url, data, headers, timeout):   # la URL firmada: se sube directo al S3 simulado
+        eid = url.split("videos/")[1].split(".mp4")[0]
+        subir_video(eid, data.read())
+        return Resp()
+
+    monkeypatch.setattr(remoto_aws.requests, "put", put)
+    conn = db.conectar()
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"\x00" * 4096)
+    yield conn, ej, cliente, video
+    conn.close()
+
+
+def _cuenta_facebook(conn):
+    return cuentas.conectar(conn, "tio_yolu", "real", nombre="NandoClips-yol", plataforma="facebook",
+                            tokens={"open_id": "PAGINA1", "access_token": TOKEN})
+
+
+def test_pasar_a_remoto_copia_el_token_y_encarga_con_su_hora(pc, requests_mock):
+    conn, ej, cliente, video = pc
+    c = _cuenta_facebook(conn)
+    pub = cola.encolar(conn, "20261206_1", "c1", "tio_yolu", str(video), "Título", plataforma="facebook")
+    delegada.cambiar_ejecucion(conn, c["id"], "remoto")
+    assert almacen.leer_cuenta("facebook", "tio_yolu")["access_token"] == TOKEN
+
+    momento = datetime.now(LIMA)
+    delegada.sincronizar(conn, cuentas.listar(conn), momento, lambda c, m: None)
+    p = cola.obtener(conn, pub["id"])
+    assert p["estado"] == "encargada" and p["remoto_pendiente"] == 1
+    assert almacen.leer(p["remoto_id"])["estado"] == "programado"
+    assert almacen.video_existe(p["remoto_id"])
+
+    # Llega la hora (el Scheduler dispara el publicador) y la PC trae el resultado en la próxima revisión
+    facebook_ok(requests_mock)
+    publicador.handler({"id": p["remoto_id"], "version": p["remoto_version"]})
+    delegada.sincronizar(conn, cuentas.listar(conn), momento, lambda c, m: None)
+    p = cola.obtener(conn, pub["id"])
+    assert p["estado"] == "en_bandeja" and p["publish_id"] == "V123" and p["remoto_pendiente"] == 0
+
+
+def test_volver_a_local_cancela_y_borra_el_token(pc):
+    conn, ej, cliente, video = pc
+    c = _cuenta_facebook(conn)
+    pub = cola.encolar(conn, "20261206_1", "c1", "tio_yolu", str(video), "Título", plataforma="facebook")
+    delegada.cambiar_ejecucion(conn, c["id"], "remoto")
+    delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
+    remoto_id = cola.obtener(conn, pub["id"])["remoto_id"]
+    delegada.cambiar_ejecucion(conn, c["id"], "local")
+    assert cola.obtener(conn, pub["id"])["estado"] == "en_cola"
+    assert almacen.leer(remoto_id)["estado"] == "cancelado"
+    assert almacen.leer_cuenta("facebook", "tio_yolu") is None
+
+
+def test_el_token_se_sube_una_vez_y_otra_vez_si_se_reconecta(pc):
+    conn, ej, cliente, video = pc
+    c = _cuenta_facebook(conn)
+    delegada.cambiar_ejecucion(conn, c["id"], "remoto")
+    for _ in range(3):
+        delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
+    assert cliente.acciones.count("cuenta") == 1
+    cuentas.guardar_tokens(conn, c["id"], {"access_token": "TOKEN-NUEVO"})
+    delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
+    assert cliente.acciones.count("cuenta") == 2
+    assert almacen.leer_cuenta("facebook", "tio_yolu")["access_token"] == "TOKEN-NUEVO"
+
+
+def test_tiktok_no_puede_pasar_a_remoto_en_aws_todavia(pc):
+    conn, *_ = pc
+    c = cuentas.conectar(conn, "tio_yolu", "real", plataforma="tiktok", tokens={"access_token": "x"})
+    with pytest.raises(delegada.CambioNoPosible, match="tiktok"):
+        delegada.cambiar_ejecucion(conn, c["id"], "remoto")
+
+
+def test_sin_credencial_de_aws_es_remoto_no_disponible(monkeypatch):
+    class Roto:
+        def invoke(self, **kw):
+            raise RuntimeError("sin red")
+    with pytest.raises(remoto.RemotoNoDisponible):
+        remoto_aws.EjecutorAws(cliente=Roto()).consultar(["x"])

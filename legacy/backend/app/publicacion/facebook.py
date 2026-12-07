@@ -35,13 +35,14 @@ from typing import Callable
 from urllib.parse import urlencode
 
 import requests
-from dotenv import dotenv_values
 
 from app.publicacion.base import (
     DESCONOCIDO, ENTREGADO, ERROR, FALLO, NO_SUBIDO, PAUSAR, RECONECTAR, REINTENTABLE, SIN_CONFIRMAR,
     ErrorEnvio, Recuperacion, Registrar,
 )
-from app.services.env_manager import ENV_PATH
+
+# CLIP-109: el publicador también corre en AWS Lambda (infra/aws), sin el resto del backend; por eso
+# lo que solo usa el OAuth de la PC (dotenv, env_manager) se importa dentro de credenciales().
 
 NOMBRE = "Facebook"
 MENSAJE_ENTREGA = "Facebook confirmó: el Reel está publicado en la Página"
@@ -80,6 +81,8 @@ _CODIGOS = {
 # ── Configuración ────────────────────────────────────────────
 
 def credenciales() -> dict:
+    from dotenv import dotenv_values
+    from app.services.env_manager import ENV_PATH
     valores = dotenv_values(str(ENV_PATH)) if ENV_PATH.exists() else {}
     cred = {
         "app_id": (valores.get("FACEBOOK_APP_ID") or "").strip(),

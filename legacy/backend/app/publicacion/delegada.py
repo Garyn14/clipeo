@@ -99,7 +99,10 @@ def sincronizar(conn, lista: list[dict], momento: datetime, anotar: Anotar) -> N
     for c in remotas:
         try:
             # releída: traer_resultados() pudo pausarla o pedir reconexión
-            encargar_cuenta(conn, ej, cuentas.obtener(conn, c["id"]), momento, anotar)
+            cuenta = cuentas.obtener(conn, c["id"])
+            if hasattr(ej, "guardar_cuenta") and cuenta.get("access_token") and _plataforma_soportada(ej, cuenta):
+                ej.guardar_cuenta(cuenta)   # CLIP-109: si se reconectó, el remoto recibe el token nuevo
+            encargar_cuenta(conn, ej, cuenta, momento, anotar)
         except RemotoNoDisponible as e:
             anotar(c, f"servicio remoto no disponible ({e}) — se reintenta en la próxima revisión")
 
@@ -152,6 +155,10 @@ def _encargo(pub: dict, version: int, sale: datetime, slot: datetime) -> Encargo
 def encargar_cuenta(conn, ej: Ejecutor, cuenta: dict, momento: datetime, anotar: Anotar) -> None:
     if ej.solo_cuentas_simuladas and cuenta["modo"] != "simulado":
         anotar(cuenta, f"el servicio remoto '{ej.nombre}' no publica cuentas reales — vuelve la cuenta a local")
+        return
+    if not _plataforma_soportada(ej, cuenta):
+        anotar(cuenta, f"el servicio remoto '{ej.nombre}' aún no publica en {cuenta['plataforma']} — "
+                       "vuelve la cuenta a local")
         return
     if cuenta["estado"] == "requiere_reconexion":
         anotar(cuenta, f"modo remoto: cuenta sin enviar (requiere_reconexion): {cuenta['motivo'] or ''}".strip())
@@ -213,10 +220,30 @@ def cambiar_ejecucion(conn, cuenta_id: int, valor: str) -> dict:
             raise CambioNoPosible("No hay servicio remoto configurado (PUBLICACION_REMOTO en Configuración)")
         if ej.solo_cuentas_simuladas and cuenta["modo"] != "simulado":
             raise CambioNoPosible(f"El servicio remoto '{ej.nombre}' es de prueba: solo acepta cuentas simuladas")
-    cuenta = cuentas.cambiar_ejecucion(conn, cuenta_id, valor)
+        if not _plataforma_soportada(ej, cuenta):
+            raise CambioNoPosible(f"El servicio remoto '{ej.nombre}' aún no publica en {cuenta['plataforma']}")
+        if hasattr(ej, "guardar_cuenta"):
+            if not cuenta.get("access_token"):
+                raise CambioNoPosible("La cuenta no está conectada: conéctala antes de pasarla a remoto")
+            try:
+                ej.guardar_cuenta(cuenta)
+            except RemotoNoDisponible as e:
+                raise CambioNoPosible(f"No se pudo hablar con el servicio remoto: {e}") from e
+    nueva = cuentas.cambiar_ejecucion(conn, cuenta_id, valor)
     if valor == "local" and ej is not None:
         try:
             cancelar_sobrantes(conn, ej, cuentas.listar(conn))
+            # CLIP-109: el token sale del remoto si ya no queda nada de la cuenta allá (si queda algo en
+            # curso, lo necesita; se borra al volver a cambiar de modo — lo cierra CLIP-111).
+            vivos = [p for p in cola.pendientes_remotos(conn)
+                     if (p["plataforma"], p["nicho"]) == (cuenta["plataforma"], cuenta["nicho"])]
+            if hasattr(ej, "borrar_cuenta") and not vivos:
+                ej.borrar_cuenta(cuenta)
         except RemotoNoDisponible:
             pass   # el motor lo reintenta en cada revisión
-    return cuenta
+    return nueva
+
+
+def _plataforma_soportada(ej: Ejecutor, cuenta: dict) -> bool:
+    plataformas = getattr(ej, "plataformas", None)
+    return plataformas is None or cuenta["plataforma"] in plataformas

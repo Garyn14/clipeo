@@ -170,8 +170,18 @@ ENV_FIELDS = [
         "label": "Publicación — servicio remoto (publicación delegada)",
         "secret": False,
         "help": "CLIP-108. Vacío = ninguna cuenta puede publicar en modo remoto. 'simulado' = servicio remoto "
-                "de prueba dentro de esta PC (solo cuentas simuladas, no publica de verdad). El servicio en la "
-                "nube llega en CLIP-109. Aplica desde la siguiente revisión.",
+                "de prueba dentro de esta PC (solo cuentas simuladas, no publica de verdad). 'aws' = servicio "
+                "en AWS (CLIP-109; por ahora solo Facebook; ver infra/aws/README.md). Aplica desde la "
+                "siguiente revisión.",
+    },
+    {
+        "key": "PUBLICACION_AWS_PERFIL",
+        "seccion": "pruebas",
+        "avanzado": True,
+        "label": "Publicación — perfil de AWS de la PC",
+        "secret": False,
+        "help": "CLIP-109. Perfil local de AWS CLI con el que la PC habla con el servicio remoto (vacío = "
+                "'clipeo-pc'). Solo el nombre: la llave la guarda AWS CLI en esta PC, nunca en Clipeo.",
     },
     {
         "key": "PUBLICACION_SIMULAR_FALLA",
