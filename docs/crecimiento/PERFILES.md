@@ -3,6 +3,13 @@
 Lista de control de un perfil completo por plataforma. El estado de cada cuenta está en el diagnóstico; cada cambio se
 anota en [`BITACORA.md`](BITACORA.md).
 
+## Acceso a las cuentas (operador, 2026-12-09)
+
+Se trabaja en el perfil de Chrome **CLIPEO** (con Claude in Chrome), donde ya están registradas las cuentas de Google
+de los clientes; TikTok y YouTube entran con su Google. **No se inicia sesión**: solo se **cambia de cuenta** (selector
+de cuentas de Google, "Cambiar de cuenta" en TikTok/YouTube) hacia la del cliente que toca. Facebook: las Páginas
+están en el mismo Facebook del operador. Si una sesión venció, se avisa al operador.
+
 ## Lista de control (todas las plataformas)
 
 - [ ] **Nombre** con la convención de marca (ver [`MARCA.md`](MARCA.md)).
