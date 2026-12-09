@@ -17,7 +17,9 @@ Fuente: <https://support.google.com/youtube/answer/72851> y disponibilidad <http
 - Al cumplirlo, YouTube revisa el canal (suele tardar alrededor de un mes).
 - **Aviso:** YouTube cambia las condiciones del YPP desde el **2027-02-01**; quien ya esté en el programa debe aceptar las
   nuevas condiciones en YouTube Studio **antes del 2027-01-31** (acción del operador).
-- La página no confirma umbrales de un "nivel inferior" (fan funding); no se usan aquí hasta verificarlo.
+- **Primer nivel (visto en YouTube Studio de Fritz, 2026-12-09):** membresías, Supers y Shopping con **500 suscriptores
+  + 3 videos en los últimos 90 días + (3.000 horas en 365 días o 3 M de vistas de Shorts en 90 días)**. Fritz: 21 y
+  7,3 mil vistas de Shorts válidas (al 4-12).
 
 **Lectura para Clipeo:** nuestras cuentas publican **Shorts**, así que la vía realista es la 2 (10 M de vistas de Shorts
 en 90 días) más los 1.000 suscriptores. Es una meta lejana para cuentas nuevas: el diagnóstico dice cuánto falta.
