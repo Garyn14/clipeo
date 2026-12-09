@@ -1,0 +1,26 @@
+# Perfiles completos
+
+Lista de control de un perfil completo por plataforma. El estado de cada cuenta está en el diagnóstico; cada cambio se
+anota en [`BITACORA.md`](BITACORA.md).
+
+## Lista de control (todas las plataformas)
+
+- [ ] **Nombre** con la convención de marca (ver [`MARCA.md`](MARCA.md)).
+- [ ] **Usuario/handle** reconocible (si la plataforma deja cambiarlo sin perder historial).
+- [ ] **Foto de perfil** de la marca (misma en las 3 plataformas del cliente).
+- [ ] **Bio/descripción**: qué es la cuenta ("Lo mejor de <cliente>"), frecuencia ("clips todos los días") y llamado a
+  la acción (seguir, ir al canal del creador).
+- [ ] **Crédito al creador**: link o mención a la cuenta original del cliente (R-01: transparencia).
+- [ ] **Links cruzados**: TikTok ↔ YouTube ↔ Facebook del mismo cliente.
+- [ ] **Portada/banner** (YouTube y Facebook).
+- [ ] **Categoría** correcta (Facebook: "Creador digital" o "Entretenimiento"; YouTube: "Entretenimiento").
+
+## Por plataforma
+
+| Plataforma | Dónde se edita | Notas |
+|---|---|---|
+| TikTok | App o web → Editar perfil | Link en bio solo con 1.000 seguidores (cuenta personal) o cuenta de empresa; el nombre se puede cambiar cada 7 días. |
+| YouTube | YouTube Studio → Personalización | Descripción, links (hasta 14), banner, marca de agua; el handle se cambia con límites. |
+| Facebook | Página → Editar detalles / Panel profesional | Categoría, bio (101 caracteres), sitio web, botón de acción, portada. |
+
+Datos de plataforma a confirmar en cada cuenta al hacer el cambio (las reglas cambian).

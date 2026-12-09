@@ -1,9 +1,17 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-07 (CLIP-109 Finalizada; las 3 cuentas de Facebook publican desde AWS)
+> Última actualización: 2026-12-09 (CLIP-115: rol [Crecimiento] y primer diagnóstico de crecimiento)
 
 ## Ahora
+
+- **Al 2026-12-09 — Rol [Crecimiento] (CLIP-115, En curso).** Comercial + marketing activo, con autorización
+  permanente sobre las cuentas propias (`CLAUDE.md` → *Rol [Crecimiento]*). Carpeta `docs/crecimiento/` (marca,
+  perfiles, SEO, monetización, experimentos, bitácora) y **primer diagnóstico** (`docs/crecimiento/DIAGNOSTICO_2026-12.md`):
+  YouTube · Fritz despegó con títulos de búsqueda y clips cortos; YouTube · Tío Yolu casi sin vistas (mediana 13);
+  TikTok · Fritz rinde menos que con medios/polémica; Franco sin cola; marca dispersa; cliente 4 sin seguimiento.
+  **Lo del operador:** elegir experimentos y tickets derivados. También: CLIP-114 (texto "alcanza para N días")
+  creado, esperando OK; Reel de Tío Yolu reintentado (sale 2026-12-10 00:00).
 
 - **Al 2026-12-07 (tarde) — toda la cola está en AWS; la PC ya no hace falta para publicar.**
   - **CLIP-113** (PR #91, integrado; Jira: En revisión): `PUBLICACION_PRESUPUESTO_ENCARGOS_S` (Configuración →
