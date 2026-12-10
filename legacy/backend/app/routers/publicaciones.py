@@ -143,7 +143,7 @@ def resumen():
                 (plataforma, nicho))}
             horas = horarios.parsear_horarios(cuenta["horarios"]) if cuenta else None
             en_espera = conteos.get("en_cola", 0) + conteos.get("encargada", 0)   # CLIP-108
-            dias_cola = round(en_espera / len(horas), 1) if horas else None
+            dias_cola = horarios.dias_de_cola(en_espera, horas, cuenta["max_por_dia"] if cuenta else None)   # CLIP-114
             ultima = conn.execute("SELECT * FROM revisiones WHERE plataforma = ? AND nicho = ? ORDER BY id DESC LIMIT 1",
                                   (plataforma, nicho)).fetchone()
             est = _estimaciones(conn, plataforma, nicho, cuenta, momento)
