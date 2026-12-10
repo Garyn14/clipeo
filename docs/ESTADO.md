@@ -1,26 +1,35 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-09 (CLIP-115: rol [Crecimiento] y primer diagnóstico de crecimiento)
+> Última actualización: 2026-12-10 (CLIP-116…123: aviso de directos, memoria de Fritz, token de Claude, prospectos)
 
 ## Ahora
 
-- **Al 2026-12-10 — CLIP-118 implementado y desplegado (En revisión).** `clipeo-vigia` corre en AWS cada 30 min
-  (prueba real OK: TikTok responde desde AWS; ninguna cuenta en vivo en ese momento). **Lo del operador:** integrar el
-  PR, **reiniciar `levantar`** (desde ahí la PC manda los objetivos y el latido) y confirmar la suscripción de correo
-  de `clipeo-alertas` si no llegan avisos. Pendiente del criterio 5: el primer directo real detectado desde AWS.
-  Spikes CLIP-116 (migrar a AWS: **no por ahora**) y CLIP-117 cerrados.
-  - **Título:** Aviso de directo en vivo desde AWS (Lambda + SNS, cada 30 min, costo 0). Tarea, etiqueta `infra`.
-  - **Diseño** (opción A del spike CLIP-117, `docs/spikes/CLIP-117.md`): EventBridge Scheduler cada **30 min**
-    (configurable) → Lambda `clipeo-vigia` (curl_cffi como `captura/tipos_directo.py`) → aviso solo en la transición
-    no en vivo → en vivo por el SNS existente `clipeo-alertas` (correo). Respuesta no concluyente nunca cuenta como
-    "no en vivo". **Objetivos sincronizados desde el panel** al guardar Directos (sin copia manual).
-  - **Criterios:** (1) costo 0 con capa gratuita permanente + alerta de presupuesto al primer centavo; (2) aviso en
-    ≤ intervalo; (3) un correo por directo; (4) cambios de objetivos en el panel llegan a AWS sin pasos manuales;
-    (5) primer directo real detectado desde AWS verificado; (6) reglas de AWS del proyecto + `infra/aws/BITACORA.md`;
-    (7) tests sin red, suite en verde.
-  - **Riesgo:** con 30 min se puede perder un directo corto (el del 2026-12-09 duró 21 min); el intervalo se baja sin
-    tocar código.
+- **Al 2026-12-10 (cierre del día).** Todo integrado en `main`. Tickets **En revisión** que se cierran solos:
+
+  | Ticket | Qué es | Se cierra cuando |
+  |---|---|---|
+  | **CLIP-118** | Aviso de directo en vivo desde AWS: `clipeo-vigia` cada 30 min, un correo por directo y solo con la PC apagada (latido cada 10 min, 25 min sin latido = apagada). Los objetivos los sincroniza el vigilante de la PC. | Llega el primer aviso de un directo real (criterio 5). |
+  | **CLIP-119** | Memoria de Fritz con evidencia de lo publicado (`docs/calidad/APRENDIZAJE_2026-12-10.md`): `producto_y_precio` principal, medios a experimento, tipo nuevo `regateo_y_picardia`, títulos con picardía, `estilo_titulo: contorno` y 30–45 s. | Re-medición hacia el **2026-12-31** (confirmar o revertir los experimentos). |
+  | **CLIP-120** | La sesión de Claude del pipeline usa el **token de larga duración** (`CLAUDE_CODE_OAUTH_TOKEN` en `.env`, ya puesto y verificado: `oauth_token`). Sin sesión: `AISinSesionError` (sin reintentos a ciegas) y correo por `clipeo-api` acción `alerta` → `clipeo-alertas`. | Un video o directo completo procesado con el token. |
+
+  - **Causa del incidente (2026-12-09 y 2026-12-10):** la sesión de 8 h de Claude Code no se pudo renovar y el
+    pipeline terminó con 0 clips sin aviso (directo de @elmatiwasi1 y video `eNvl_O5RVQc`). Los dos se recuperaron:
+    4 y 17 clips. **El token vence alrededor del 2027-12-10:** renovarlo antes con `claude setup-token`.
+  - **Spikes cerrados:** CLIP-116 (migrar a AWS: **no por ahora**, `docs/spikes/CLIP-116.md`) y CLIP-117 (aviso de
+    directo, `docs/spikes/CLIP-117.md`). CLIP-114 ("alcanza para N días" con el tope diario) Finalizada.
+  - **Comercial (Jira, etiqueta `comercial`; los datos de prospectos no van al repo):** CLIP-121 Tío Yolu, con un
+    borrador de propuesta en el ticket (precio y modalidad los decide el operador; seguimiento 2026-12-11);
+    CLIP-122 Fritz (2026-12-15); CLIP-123 Wesma, competencia de Fritz que escribió por DM (2026-12-12).
+    **Nadie paga todavía:** Fritz y Yolu son prospectos.
+  - **Perfiles:** Fritz y Yolu quedaron completos en YouTube, TikTok y Facebook (`docs/crecimiento/BITACORA.md`). En
+    espera: marca (nombres, fotos, portadas) y link unificado.
+  - **Siguiente (propuesto, sin OK todavía):**
+    - ticket para limpiar `stream_data/` (más de 112 GB);
+    - ticket para los huecos de la medición, **antes del 2026-12-31**: el enlace automático de TikTok solo lee los
+      últimos 30 videos (de Fritz se midieron 12 de 58) y 7 cuentas externas ya no se pueden leer con yt-dlp;
+    - primer radar de crecimiento y revisión de DMs;
+    - decidir si @foresstclips y @zeclips_0 entran como referencias externas del nicho de negocios.
 
 - **Al 2026-12-09 — Rol [Crecimiento] (CLIP-115, En curso).** Comercial + marketing activo, con autorización
   permanente sobre las cuentas propias (`CLAUDE.md` → *Rol [Crecimiento]*). Carpeta `docs/crecimiento/` (marca,
@@ -358,6 +367,10 @@ limpios; la música era de prueba y no se evalúa), clip_c001_03 (billetera) mej
 
 | Fecha | Decisión |
 |---|---|
+| 2026-12-10 | El pipeline usa un token de larga duración de Claude Code (CLIP-120) y avisa por correo si queda sin sesión. |
+| 2026-12-10 | Aprendizaje Q5: nuestros clips publicados son la base y los externos, una muestra chica. Se agrega "picardía" (regateo y títulos con conflicto) para Fritz (CLIP-119). |
+| 2026-12-10 | Migrar todo a AWS: **no por ahora** (CLIP-116). Sí al aviso de directos cada 30 min (CLIP-118). |
+| 2026-12-10 | Las cuentas son del operador y de nicho (negocios en general, referencia @foresstclips). Fritz y Yolu son prospectos. |
 | 2026-11-17 | Cierre S3: dirección editorial encendida por defecto (demo 3/3 mejor); memoria con datos de @nandoclips93; 10 casos etiquetados por audiencia; mínimo de 15 s para la dirección (máximo sin cambio). |
 | 2026-11-17 | La verdad es la audiencia: con Fritz se explota la data existente; con clientes nuevos, hipótesis + refinamiento (épica Q6). El analista actúa como consultor. |
 | 2026-11-17 | Revisión visual de @nandoclips93: 6/10 del top son recortes de TV/prensa (polémica) → backlog "medios como fuente" (CLIP-27). |
