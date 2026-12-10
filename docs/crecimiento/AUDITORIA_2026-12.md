@@ -12,19 +12,19 @@ Facebook, más lecturas públicas. **No se cambió nada.**
 | **TikTok · Tío Yolu** `@nandoclips08` | **53** | 1.459 "me gusta" en total | Bio **"Clips variados"**; **foto genérica** (avatar de stock); 3 videos fijados ✔ | Revisado por el perfil público: TikTok web no permite cambiar de cuenta sin cerrar sesión (no se cierra sesión). |
 | **YouTube · Fritz** "NandoClips👟" | **21** (+16 en 28 d) | 30,9 mil vistas y 95,7 h en 28 días | Foto de marca ✔; **sin banner**; **sin descripción**; **sin palabras clave**; identificador automático **@NandoClips-n6l** | Shorts sin avisos ni restricciones. Comentario sin responder: "¿Dónde es la tienda?". |
 | **YouTube · Tío Yolu** "nandoClips 🔴" | **1** | 789 vistas y 2,4 h en 28 días; último Short **0 vistas a las 10 h** | **Foto genérica**; descripción "Clips variados"; **sin palabras clave**; identificador automático @nandoClips-q5q | Shorts sin avisos. **País de residencia sin configurar**; audiencia "revisar en cada video" (no fijada como "No es para niños"); solo **funciones estándar** (intermedias/avanzadas sin activar: requieren verificar por teléfono). |
-| **Facebook · Fritz** "NandoClips-zpt" | **0** | (ver hallazgo 1) | **Sin bio, sin contacto, sin links**; categoría "Sitio web de entretenimiento" | Herramientas de la Página (Panel, Estadísticas, Monetización) solo visibles al cambiar a la Página. |
-| **Facebook · Tío Yolu** "NandoClips-yol" | **0** | **Reels con 0–1 vista** tras ~20 publicados | **Foto genérica**, sin bio ni información | Igual que la anterior. |
+| **Facebook · Fritz** "NandoClips-zpt" | 0 → **1** (el operador, 9-12) | (ver hallazgo 1) | Bio de relleno **"Hola, hay diversión"**; categorías "Sitio web de entretenimiento · Solo por diversión · **Artista**" (no encajan); sin contacto ni links | Herramientas de la Página (Panel, Estadísticas, Monetización) solo visibles al cambiar a la Página. |
+| **Facebook · Tío Yolu** "NandoClips-yol" | 0 → **1** (el operador, 9-12) | **Reels con 0–1 vista** tras ~20 publicados | **Foto genérica**; sin bio; categorías "Sitio web de entretenimiento · Emprendedor(a) · Creador(a) digital" | Igual que la anterior. |
 
 ## Hallazgos priorizados
 
-1. **Facebook no está distribuyendo nada (crítico).** Las dos Páginas tienen 0 seguidores y los Reels de NandoClips-yol
-   tienen 0–1 vista. La causa más probable: la app de Meta **"Clipeo Publicador" está en modo desarrollo** (CLIP-101) y,
-   en ese modo, lo que una app publica **solo lo ven las personas con un rol en la app**. Sin sesión, la Página muestra
-   sus fotos pero **ningún Reel**. **Verificación** (operador): abrir la Página desde otra cuenta de Facebook (o pedirle
-   a alguien) y ver si aparecen los Reels; o revisar en developers.facebook.com el modo de la app. **Si se confirma**,
-   hay que pasar la app a **modo en vivo** (Meta pide URL de política de privacidad y puede pedir revisión de permisos
-   como `pages_manage_posts`): es un ticket técnico + acción del operador. Mientras tanto, los Reels publicados **no
-   suman alcance**.
+1. **Facebook casi no distribuye (crítico).** Las dos Páginas tenían 0 seguidores y los Reels de NandoClips-yol 0–1
+   vista. **Hipótesis descartada (2026-12-09):** se pensó que la app de Meta en modo desarrollo ocultaba los Reels, pero el
+   operador los vio desde **otra cuenta de Facebook** y se suscribió a las dos Páginas (ahora 1 seguidor cada una,
+   comprobado sin sesión): **los Reels son públicos**. Causas probables que quedan: Páginas nuevas sin seguidores ni
+   interacción (Facebook prueba los Reels con los seguidores primero), perfil incompleto y la posible marca de
+   **"contenido no original/reutilizado"** en cuentas de clips. **Siguiente verificación:** cambiar al perfil de cada
+   Página y revisar *Panel profesional → Estado de la cuenta / Calidad* y las estadísticas de los Reels (alcance,
+   reproducciones de 3 s).
 2. **YouTube · Tío Yolu: canal sin configurar.** País vacío, sin palabras clave, foto genérica, descripción mínima, sin
    funciones intermedias. Con 1 suscriptor y Shorts de 0–31 vistas, el canal no tiene señales para que YouTube lo
    muestre en Perú. Arreglo de perfil (autorizado) + **país = Perú** + verificación por teléfono (operador).
@@ -45,8 +45,8 @@ Facebook, más lecturas públicas. **No se cambió nada.**
 
 | # | Acción | Quién | Autorización |
 |---|---|---|---|
-| 1 | Verificar si los Reels se ven desde otra cuenta; revisar el modo de la app de Meta | Operador (5 min) | — |
-| 2 | Si se confirma: ticket técnico para pasar la app a modo en vivo (política de privacidad, revisión de permisos) | Líder técnico + operador | OK explícito (términos de Meta) |
+| 1 | ~~Verificar si los Reels se ven desde otra cuenta~~ **Hecho (9-12): se ven; hipótesis del modo desarrollo descartada** | Operador | — |
+| 2 | Revisar *Estado de la cuenta / Calidad* y estadísticas de Reels cambiando al perfil de cada Página | [Crecimiento] | Autorizado (solo leer) |
 | 3 | Completar perfiles de las 6 cuentas: nombre `NandoClips · <Creador>`, bio con crédito al creador y frecuencia, foto de marca, links cruzados, banner (YouTube), categoría (Facebook) | [Crecimiento] | Autorizado (se anota en la bitácora) |
 | 4 | YouTube: país Perú, palabras clave, audiencia "No es para niños" a nivel canal, descripción | [Crecimiento] | Autorizado |
 | 5 | YouTube Tío Yolu: verificación por teléfono (funciones intermedias) | Operador | Es de seguridad |
