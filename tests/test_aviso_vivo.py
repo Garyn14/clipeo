@@ -207,3 +207,14 @@ def test_vigilante_sincroniza_segun_la_opcion(monkeypatch):
         raise RemotoNoDisponible("AWS no respondió (ConnectionError)")
     monkeypatch.setattr(remoto_aws, "sincronizar_directos", sin_red)
     assert "sin conexión" in vigilante.sincronizar_nube()
+
+
+# ── clipeo-api: acción "alerta" (CLIP-120) ───────────────────
+
+def test_api_alerta_publica_con_asunto_ascii(aws, monkeypatch):
+    enviados = []
+    monkeypatch.setattr(almacen, "avisar", lambda asunto, texto: enviados.append((asunto, texto)) or True)
+    r = api.handler({"accion": "alerta", "asunto": "Clipeo: Claude Code sin sesión ⚠️", "texto": "x" * 5000})
+    assert r == {"ok": True}
+    asunto, texto = enviados[0]
+    assert asunto == "Clipeo: Claude Code sin sesion" and len(texto) == 4000

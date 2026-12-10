@@ -11,6 +11,7 @@ no tiene URL pública. Implementa el contrato de app/publicacion/remoto.py:
   {"accion": "app", "plataforma", "datos": {...}}      → {"ok"}  (CLIP-110: secretos de la app a SSM)
   {"accion": "salud"}                                 → {"ok", "dlq": n}  (CLIP-112: disparos fallidos en clipeo-dlq)
   {"accion": "directos", "objetivos": [{nicho, plataforma, usuario}]}  → {"ok", "objetivos": n}
+  {"accion": "alerta", "asunto", "texto"}             → {"ok"}  (CLIP-120: aviso de la PC por clipeo-alertas)
       (CLIP-118: cuentas que vigila clipeo-vigia; cada envío es también el latido de "PC encendida")
 
 Nunca se registra el evento recibido: puede traer tokens.
@@ -46,6 +47,8 @@ def handler(evento, contexto=None):
         return app(evento["plataforma"], evento["datos"])
     if accion == "salud":
         return {"ok": True, "dlq": a.mensajes_dlq()}
+    if accion == "alerta":
+        return {"ok": alerta(evento.get("asunto"), evento.get("texto"))}
     if accion == "directos":
         return directos(evento.get("objetivos") or [])
     return {"ok": False, "error": "accion_desconocida", "mensaje": f"acción no soportada: {accion}"}
@@ -182,3 +185,12 @@ def directos(objetivos: list[dict]) -> dict:
         limpios.append({"nicho": str(o.get("nicho") or ""), "plataforma": plataforma, "usuario": usuario})
     a.guardar_json(a.PARAM_OBJETIVOS, {"objetivos": limpios, "latido": a.iso(a.ahora())})
     return {"ok": True, "objetivos": len(limpios)}
+
+
+def alerta(asunto: str | None, texto: str | None) -> bool:
+    """CLIP-120: la PC avisa al operador por el tema clipeo-alertas (p. ej. Claude Code sin sesión). El asunto de SNS
+    debe ser ASCII y de hasta 100 caracteres; el cuerpo se recorta para no abusar del canal."""
+    import unicodedata
+    asunto = unicodedata.normalize("NFKD", asunto or "Clipeo: aviso de la PC").encode("ascii", "ignore").decode()
+    asunto = " ".join(asunto.split())[:100] or "Clipeo: aviso de la PC"
+    return a.avisar(asunto, (texto or "")[:4000])

@@ -42,7 +42,7 @@ def _salida_ok(texto: str) -> str:
 
 
 @pytest.fixture
-def fake_run(monkeypatch):
+def fake_run(monkeypatch, tmp_path):
     def _instalar(**kwargs):
         fake = _FakeRun(**kwargs)
         monkeypatch.setattr(cli_module.subprocess, "run", fake)
@@ -51,6 +51,11 @@ def fake_run(monkeypatch):
         monkeypatch.delenv("AI_CLI_MODEL", raising=False)
         # CLIP-83: sin perfil activo (no leer el .env real del operador)
         monkeypatch.setattr(cli_module.perfiles, "ruta_env", lambda: Path("no-existe.env"))
+        # CLIP-120: sin token ni aviso real (no tocar la marca de ~/.clipeo ni AWS)
+        monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
+        monkeypatch.delenv("PUBLICACION_REMOTO", raising=False)
+        monkeypatch.delenv("AI_ALERTA_SESION", raising=False)
+        monkeypatch.setenv("AI_ALERTA_SESION_MARCA", str(tmp_path / "marca.json"))
         return fake
     return _instalar
 

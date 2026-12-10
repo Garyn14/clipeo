@@ -25,6 +25,7 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 CLAVE_ACTIVO = "AI_CLI_PERFIL"
+CLAVE_TOKEN = "CLAUDE_CODE_OAUTH_TOKEN"   # CLIP-120: token de larga duración (`claude setup-token`)
 _NOMBRE_VALIDO = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 _LEGACY = Path(__file__).resolve().parents[1]
 
@@ -67,6 +68,18 @@ def perfil_activo() -> str:
     return valor.strip()
 
 
+def token_oauth() -> str:
+    """CLIP-120: token de larga duración de Claude Code, leído del .env en este momento ('' = no hay).
+
+    Lo genera el operador con `claude setup-token` y lo pega en el .env; dura ~1 año y no se renueva cada 8 h, así que
+    no depende de `.credentials.json` (cuya renovación se rompió en paralelo, ver ticket). Si está, manda sobre la
+    sesión del perfil activo. El valor nunca se registra ni se devuelve en estados.
+    """
+    env = ruta_env()
+    valor = (dotenv_values(str(env)).get(CLAVE_TOKEN) if env.exists() else None) or os.environ.get(CLAVE_TOKEN) or ""
+    return valor.strip()
+
+
 def config_dir_activo() -> Path | None:
     """Carpeta que debe usar la próxima llamada a Claude Code, o None para la sesión por defecto.
 
@@ -94,6 +107,10 @@ def estado(nombre: str | None, timeout: int = 20) -> dict:
         return {"sesion": False, "error": "No se encontró 'claude' en el PATH."}
     env = dict(os.environ)
     env.pop("ANTHROPIC_API_KEY", None)
+    env.pop(CLAVE_TOKEN, None)
+    token = "" if nombre else token_oauth()
+    if token:
+        env[CLAVE_TOKEN] = token
     if nombre:
         env["CLAUDE_CONFIG_DIR"] = str(carpeta_perfiles() / validar_nombre(nombre))
     else:
@@ -109,4 +126,5 @@ def estado(nombre: str | None, timeout: int = 20) -> dict:
         "cuenta": data.get("email") or "",
         "plan": data.get("subscriptionType") or "",
         "metodo": data.get("authMethod") or "",
+        "token_larga_duracion": bool(token),
     }

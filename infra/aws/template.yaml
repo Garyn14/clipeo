@@ -159,6 +159,9 @@ Resources:
               - Effect: Allow
                 Action: sqs:GetQueueAttributes
                 Resource: !GetAtt Dlq.Arn
+              - Effect: Allow   # CLIP-120: aviso de la PC (Claude Code sin sesión)
+                Action: sns:Publish
+                Resource: !Ref Alertas
               - Effect: Allow
                 Action: [logs:CreateLogStream, logs:PutLogEvents]
                 Resource: !Sub arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/clipeo-api:*
