@@ -31,3 +31,10 @@ están en el mismo Facebook del operador. Si una sesión venció, se avisa al op
 | Facebook | Página → Editar detalles / Panel profesional | Categoría, bio (101 caracteres), sitio web, botón de acción, portada. |
 
 Datos de plataforma a confirmar en cada cuenta al hacer el cambio (las reglas cambian).
+
+## Criterios del operador (2026-12-09)
+
+- **Las cuentas son del operador, no del creador.** El nicho es *negocios y emprendedores en general* y la cuenta reúne a varios creadores; el modelo de referencia es @foresstclips en TikTok. Las bios no se atan a una persona ni a un rubro.
+- **Textos cortos y directos:** la gente no lee. Una o dos líneas de qué es la cuenta y una llamada a negocios.
+- **No se etiqueta al creador en la descripción de los clips por ahora;** se mantienen los hashtags. Etiquetar queda como idea de experimento.
+- **Idea:** juntar en **un solo link** (link en bio) las otras cuentas y el contacto, para que todo se vea unificado. Pendiente de decidir la herramienta.
