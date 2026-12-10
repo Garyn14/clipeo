@@ -45,3 +45,15 @@ Datos de plataforma a confirmar en cada cuenta al hacer el cambio (las reglas ca
 - **Textos cortos y directos:** la gente no lee. Una o dos líneas de qué es la cuenta y una llamada a negocios.
 - **No se etiqueta al creador en la descripción de los clips por ahora;** se mantienen los hashtags. Etiquetar queda como idea de experimento.
 - **Idea:** juntar en **un solo link** (link en bio) las otras cuentas y el contacto, para que todo se vea unificado. Pendiente de decidir la herramienta.
+
+## Tipo de cuenta en TikTok (2026-12-10)
+
+- **TikTok · Fritz (@nandoclips93) es cuenta de empresa, sin que nadie la haya cambiado:** el operador nunca la pasó
+  a empresa y no hay registro de cuándo cambió. Pudo ser un cambio de TikTok o haber quedado así al crearla. Se
+  detectó en la auditoría del 2026-12-09.
+- **Pasar una cuenta a empresa hoy (TikTok · Yolu, 2026-12-10):** ya no es un toque. La app muestra un
+  **"Business registration"** con dirección real, web opcional y "Industry with audience restrictions" (= *None*
+  para clips). **Se detiene** si pide RUC, documentos, datos bancarios o aceptar términos comerciales: eso es
+  verificación de empresa y excede lo necesario (solo se busca poder poner el link en la bio).
+- Las cuentas personales tienen link en la bio recién desde los 1.000 seguidores; las de empresa, sin mínimo
+  (sujeto a la región).
