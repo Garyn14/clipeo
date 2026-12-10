@@ -29,9 +29,9 @@ import shutil
 import subprocess
 import tempfile
 
-from . import perfiles
+from . import alerta_sesion, perfiles
 from ._response import TextResponse
-from .errors import AIFatalError, AIRetryableError
+from .errors import AIFatalError, AIRetryableError, AISinSesionError
 
 _DEFAULT_MODEL   = "sonnet"
 _DEFAULT_TIMEOUT = 600  # segundos por llamada
@@ -49,7 +49,16 @@ _FLAGS_AISLAMIENTO = [
 # request inválida (ej. prompt demasiado largo).
 _STATUS_FATALES = {400, 401, 403, 404}
 
-_PISTAS_FATALES = ("not logged in", "/login", "please log in", "invalid api key", "authentication")
+_PISTAS_FATALES = ("invalid api key",)
+
+# CLIP-120: sin sesión válida de Claude Code. Antes "Failed to authenticate: OAuth session expired and could not be
+# refreshed" caía como reintentable: 3 reintentos a ciegas y el paso en error sin aviso.
+_PISTAS_SIN_SESION = ("not logged in", "/login", "please log in", "authentication", "failed to authenticate",
+                      "oauth session expired", "could not be refreshed", "oauth token has expired", "invalid bearer")
+_STATUS_SIN_SESION = {401}
+_AYUDA_SIN_SESION = ("Claude Code no tiene sesión válida. Inicia sesión con `claude auth login` o, mejor, genera un "
+                     "token de larga duración con `claude setup-token` y pégalo en el .env como "
+                     "CLAUDE_CODE_OAUTH_TOKEN. Luego reintenta el paso.")
 
 
 def _texto_de_bloques(contenido) -> str:
@@ -91,9 +100,11 @@ def _error_desde_salida(data: dict | None, stdout: str, stderr: str, returncode:
     mensaje = (data or {}).get("result") or stderr.strip() or stdout.strip() or f"exit {returncode}"
     detalle = f"[AI_CLIENT] Claude CLI falló (exit {returncode}, status {status}): {mensaje[:500]}"
 
+    texto = f"{mensaje} {stderr}".lower()
+    if status in _STATUS_SIN_SESION or (status is None and any(p in texto for p in _PISTAS_SIN_SESION)):
+        return AISinSesionError(f"{detalle} — {_AYUDA_SIN_SESION}")
     if status in _STATUS_FATALES:
         return AIFatalError(detalle)
-    texto = f"{mensaje} {stderr}".lower()
     if status is None and any(p in texto for p in _PISTAS_FATALES):
         return AIFatalError(detalle)
     # 429 (límite de uso / rate limit), 5xx, 529 (overloaded), cortes de red y lo
@@ -120,6 +131,10 @@ class _CliMessages:
             raise AIFatalError(f"[AI_CLIENT] {e}") from e
         if carpeta:
             env["CLAUDE_CONFIG_DIR"] = str(carpeta)
+        env.pop(perfiles.CLAVE_TOKEN, None)
+        token = perfiles.token_oauth()   # CLIP-120: si hay token de larga duración, manda sobre la sesión del perfil
+        if token:
+            env[perfiles.CLAVE_TOKEN] = token
 
         with tempfile.TemporaryDirectory(prefix="ai_cli_") as cwd_neutro:
             if system:
@@ -157,7 +172,11 @@ class _CliMessages:
             data = None
 
         if proc.returncode != 0 or data is None or data.get("is_error"):
-            raise _error_desde_salida(data, stdout, stderr, proc.returncode)
+            error = _error_desde_salida(data, stdout, stderr, proc.returncode)
+            if isinstance(error, AISinSesionError):
+                alerta_sesion.avisar(str(error))   # CLIP-120: correo al operador (una vez por episodio; nunca lanza)
+            raise error
+        alerta_sesion.sesion_ok()   # cierra el episodio: el próximo vencimiento vuelve a avisar
 
         texto = data.get("result") or ""
         if not texto.strip():

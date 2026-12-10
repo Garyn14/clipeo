@@ -79,6 +79,14 @@ Scheduler que ejecutó `clipeo-publicador` (cuenta ficticia sin token → `devol
   el id del encargo. Ese encargo quedó `programado` sin salir; volver la cuenta a local y otra vez a remoto lo
   reencarga. Después, borrar el mensaje.
 
+## Aviso de Claude Code sin sesión (CLIP-120)
+
+- Si una llamada del pipeline a Claude Code falla por falta de sesión, la PC invoca `clipeo-api` con la acción
+  **`alerta`** (`{"asunto", "texto"}`), que publica en `clipeo-alertas` (asunto ASCII ≤ 100, cuerpo ≤ 4000). Para eso
+  `clipeo-api-rol` tiene `sns:Publish` sobre ese tema.
+- Un aviso por episodio (la PC lo marca y la próxima llamada que funciona lo rearma). Detalle en
+  `legacy/ai_client/alerta_sesion.py`.
+
 ## Aviso de directos (CLIP-118)
 
 `clipeo-vigia` revisa cada **30 min** (parámetro `VigiaIntervalo` del template, p. ej.

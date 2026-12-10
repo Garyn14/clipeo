@@ -7,6 +7,8 @@ solo o requiere intervención:
                        respuesta vacía o no parseable. Reintentar más tarde suele bastar.
     AIFatalError     — de configuración: CLI no instalado, sesión no iniciada, credenciales.
                        Reintentar sin corregir la causa da el mismo error.
+    AISinSesionError — (CLIP-120) un AIFatalError: Claude Code no tiene sesión válida (venció y no
+                       se pudo renovar, o no hay login). Dispara el aviso por correo al operador.
 """
 
 
@@ -19,4 +21,8 @@ class AIRetryableError(AIError):
 
 
 class AIFatalError(AIError):
+    reintentable = False
+
+
+class AISinSesionError(AIFatalError):
     reintentable = False

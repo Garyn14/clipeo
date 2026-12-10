@@ -87,7 +87,8 @@ def test_estado_lee_auth_status_sin_tokens(entorno, monkeypatch):
 
     monkeypatch.setattr(perfiles.subprocess, "run", fake)
     e = perfiles.estado("cuenta2")
-    assert e == {"sesion": True, "cuenta": "op@ejemplo.com", "plan": "pro", "metodo": "claude.ai"}
+    assert e == {"sesion": True, "cuenta": "op@ejemplo.com", "plan": "pro", "metodo": "claude.ai",
+                 "token_larga_duracion": False}
     assert llamadas[0]["CLAUDE_CONFIG_DIR"] == str(tmp / "perfiles" / "cuenta2")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", "otra")
     perfiles.estado(None)
