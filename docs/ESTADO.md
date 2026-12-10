@@ -5,6 +5,19 @@
 
 ## Ahora
 
+- **Al 2026-12-10 — CLIP-118 creado (Por hacer).** Operador aprobó crearlo; **sin OK de desarrollo todavía**.
+  - **Título:** Aviso de directo en vivo desde AWS (Lambda + SNS, cada 30 min, costo 0). Tarea, etiqueta `infra`.
+  - **Diseño** (opción A del spike CLIP-117, `docs/spikes/CLIP-117.md`): EventBridge Scheduler cada **30 min**
+    (configurable) → Lambda `clipeo-vigia` (curl_cffi como `captura/tipos_directo.py`) → aviso solo en la transición
+    no en vivo → en vivo por el SNS existente `clipeo-alertas` (correo). Respuesta no concluyente nunca cuenta como
+    "no en vivo". **Objetivos sincronizados desde el panel** al guardar Directos (sin copia manual).
+  - **Criterios:** (1) costo 0 con capa gratuita permanente + alerta de presupuesto al primer centavo; (2) aviso en
+    ≤ intervalo; (3) un correo por directo; (4) cambios de objetivos en el panel llegan a AWS sin pasos manuales;
+    (5) primer directo real detectado desde AWS verificado; (6) reglas de AWS del proyecto + `infra/aws/BITACORA.md`;
+    (7) tests sin red, suite en verde.
+  - **Riesgo:** con 30 min se puede perder un directo corto (el del 2026-12-09 duró 21 min); el intervalo se baja sin
+    tocar código.
+
 - **Al 2026-12-09 — Rol [Crecimiento] (CLIP-115, En curso).** Comercial + marketing activo, con autorización
   permanente sobre las cuentas propias (`CLAUDE.md` → *Rol [Crecimiento]*). Carpeta `docs/crecimiento/` (marca,
   perfiles, SEO, monetización, experimentos, bitácora) y **primer diagnóstico** (`docs/crecimiento/DIAGNOSTICO_2026-12.md`):
