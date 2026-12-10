@@ -26,7 +26,7 @@ están en el mismo Facebook del operador. Si una sesión venció, se avisa al op
 
 | Plataforma | Dónde se edita | Notas |
 |---|---|---|
-| TikTok | App o web → Editar perfil | Link en bio solo con 1.000 seguidores (cuenta personal) o cuenta de empresa; el nombre se puede cambiar cada 7 días. |
+| TikTok | App o web → Editar perfil (**el web solo edita foto, usuario, nombre y bio; el link en bio solo desde la app**, verificado el 2026-12-09) | Link en bio solo con 1.000 seguidores (cuenta personal) o cuenta de empresa; el nombre se puede cambiar cada 7 días. |
 | YouTube | YouTube Studio → Personalización | Descripción, links (hasta 14), banner, marca de agua; el handle se cambia con límites. |
 | Facebook | Página → Editar detalles / Panel profesional | Categoría, bio (101 caracteres), sitio web, botón de acción, portada. |
 
