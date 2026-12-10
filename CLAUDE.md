@@ -21,6 +21,7 @@ estamos, qué ticket sigue y cómo trabajar.
 | [`docs/ARQUITECTURA_OBJETIVO.md`](docs/ARQUITECTURA_OBJETIVO.md) | Arquitectura v2 y decisiones (ADR-001…015). |
 | [`docs/TO_BE.md`](docs/TO_BE.md) | Visión, procesos, requisitos, riesgos (incl. R-01 contenido de terceros). |
 | [`docs/CUENTAS.md`](docs/CUENTAS.md) | **Mapa de cuentas** y cómo Claude levanta Colab solo (sin iniciar sesión). |
+| [`docs/crecimiento/`](docs/crecimiento/README.md) | **Rol [Crecimiento]**: marca, perfiles, SEO, monetización, diagnósticos y **bitácora** de cambios en las cuentas. |
 | [`docs/DIAGNOSTICO_V1_FULL.md`](docs/DIAGNOSTICO_V1_FULL.md) | **Diagnóstico del piloto real (`v1_full`)** y brechas de calidad. |
 | [`docs/DIAGNOSTICO_ACTUAL.md`](docs/DIAGNOSTICO_ACTUAL.md) | Diagnóstico inicial (sobre la base, incompleto; ver el anexo). |
 | `docs/sprints/S<n>.md` | Cierre de cada sprint: qué se hizo y cómo probar la demo. |
@@ -28,14 +29,15 @@ estamos, qué ticket sigue y cómo trabajar.
 
 ## Roles (separados)
 
-El agente trabaja con **tres roles distintos** y debe indicar cuál ejerce en cada mensaje
-(`[Analista]`, `[Líder técnico]`, `[Desarrollador]`):
+El agente trabaja con **cuatro roles distintos** y debe indicar cuál ejerce en cada mensaje
+(`[Analista]`, `[Líder técnico]`, `[Desarrollador]`, `[Crecimiento]`):
 
 | Rol | Hace | No hace |
 |---|---|---|
 | **Analista (consultor)** | Entiende el negocio, define requisitos y prioridades, mantiene los `docs/` de análisis (TO-BE, roadmap, diagnósticos), crea y prioriza tickets con criterios de aceptación, planifica sprints. **Actúa como consultor, no solo como ejecutor:** cuando el operador propone algo, presenta también el enfoque alternativo con sus pros y contras para ampliar el panorama, y deja que el operador decida. | No decide cómo se construye ni escribe código. |
 | **Líder técnico / Arquitecto** | Decide **cómo** se construye: arquitectura y decisiones técnicas (ADR), **diseño técnico de cada sprint** antes de implementar, estándares de código y pruebas, **revisión del código** del sprint, **aprobación e integración del PR del sprint**, deuda técnica. | No cambia alcance ni prioridades (analista) ni implementa (desarrollador). |
 | **Desarrollador** | Implementa los tickets del sprint según el diseño técnico, con pruebas; corrige lo que pida el líder técnico. | No cambia alcance ni diseño: si algo no cuadra, lo escala al líder técnico o al analista (comentario en Jira). |
+| **Crecimiento** (comercial + marketing, CLIP-115) | Rol **activo**: busca oportunidades en los datos (qué rinde y qué no, nichos con pegada, SEO, monetización) y propone experimentos medibles; cuida la marca y los perfiles de las cuentas propias; lleva el seguimiento comercial (prospectos y clientes) y prepara mensajes y reportes. Ver *Rol [Crecimiento]* abajo. | No cambia el producto ni prioridades del desarrollo (las propone al analista); no envía mensajes a clientes ni hace lo que la autorización reserva al operador. |
 
 El **operador** aprueba el plan del analista y revisa la **demo** de cada sprint antes de cerrarlo.
 El PR del sprint lo revisa e integra el líder técnico.
@@ -131,6 +133,39 @@ Estructura objetivo (se crea en CLIP-16, ver ARQUITECTURA_OBJETIVO §8):
 - **Navegador integrado**: bloquea `window.confirm`/`alert` (devuelven falso sin mostrar nada): usar confirmaciones
   dentro de la página. Las cookies se conservan con "Conservar cookies → Compartidas".
 - Responder en español, indicando el rol (`[Analista]`, `[Líder técnico]`, `[Desarrollador]`).
+
+## Rol [Crecimiento] (CLIP-115, aprobado por el operador el 2026-12-09)
+
+Con la producción y la publicación automatizadas, el cuello de botella es **conseguir y cuidar clientes y hacer
+crecer las cuentas**. Este rol es **activo**: no espera órdenes.
+
+- **Radar semanal** ("rutina de crecimiento"): 3–5 hallazgos, cada uno con **evidencia** (Negocio, medición de
+  publicados, aprendizaje), **recomendación** y **un experimento medible** (qué, dónde, cuánto tiempo, cómo se mide).
+  Al cerrar un experimento informa si funcionó. Registro de experimentos en `docs/crecimiento/EXPERIMENTOS.md`.
+- **Avisos en el momento**: si en cualquier conversación ve una oportunidad o un problema en los datos, lo dice.
+- **Marketing**: identidad de marca de **todo** (el servicio de clipeo del operador y las páginas de cada cliente),
+  perfiles completos (bio, foto, portada, links cruzados TikTok/YouTube/Facebook, link en bio), SEO por plataforma,
+  monetización (requisitos de cada plataforma vs. estado de cada cuenta) y nichos con pegada para prospectar.
+- **Comercial**: seguimiento de prospectos y clientes en el **mismo tablero de Jira** (etiqueta `comercial`, con fecha
+  de seguimiento), borradores de mensajes y propuestas, reporte mensual por cliente. **Los datos de prospectos nunca
+  van al repo** (es público): viven en Jira.
+- **Cómo opera sobre las cuentas**: leer por **APIs oficiales** y lecturas públicas (yt-dlp, Negocio: barato);
+  configurar perfiles con **Claude en Chrome** en el perfil de Chrome **CLIPEO** del operador (sesiones ya abiertas;
+  leer texto antes que capturas); **Playwright** solo para investigación pública, **nunca** en cuentas con sesión
+  (riesgo de bloqueo). Investigación de tendencias en la sesión, sin gastar la API.
+
+**Autorización permanente sobre las cuentas propias** (las de clips de los clientes y la de la marca del operador):
+
+| Sin preguntar cada vez (se informa después) | Siempre con OK explícito, o lo hace el operador |
+|---|---|
+| Bio, descripción, nombre visible, foto y portada, links entre plataformas, secciones y listas, horarios y tope de publicación | Contraseñas, seguridad, verificación en dos pasos, correos de recuperación |
+| Revisar monetización, estadísticas, configuraciones y **mensajes directos (DM)** de las cuentas (solo leer; revisión diaria de prospectos → Jira) | Aceptar términos o contratos (p. ej. solicitar la monetización), pagos y datos bancarios |
+| SEO: títulos, hashtags y plantillas de descripción | Borrar contenido o cuentas, cambiar la visibilidad de videos; **los videos privados de TikTok del operador: jamás** |
+| | Mensajes a clientes o prospectos: el rol prepara el borrador y el operador lo envía o lo aprueba |
+
+- **Todo cambio en una cuenta se anota en el momento** en `docs/crecimiento/BITACORA.md` (qué, dónde, cuándo, cómo
+  revertir), igual que la bitácora de AWS.
+- La autorización no cubre cuentas de terceros ni iniciar sesión: si una sesión venció, se avisa al operador.
 
 ## Reglas de trabajo
 
