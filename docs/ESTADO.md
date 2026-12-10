@@ -5,8 +5,7 @@
 
 ## Ahora
 
-- **Al 2026-12-10 — ticket pendiente de crear en Jira (el conector perdió `personal-clipeo`; crearlo al reconectar,
-  será CLIP-118).** Operador aprobó crearlo; **sin OK de desarrollo todavía**.
+- **Al 2026-12-10 — CLIP-118 creado (Por hacer).** Operador aprobó crearlo; **sin OK de desarrollo todavía**.
   - **Título:** Aviso de directo en vivo desde AWS (Lambda + SNS, cada 30 min, costo 0). Tarea, etiqueta `infra`.
   - **Diseño** (opción A del spike CLIP-117, `docs/spikes/CLIP-117.md`): EventBridge Scheduler cada **30 min**
     (configurable) → Lambda `clipeo-vigia` (curl_cffi como `captura/tipos_directo.py`) → aviso solo en la transición
