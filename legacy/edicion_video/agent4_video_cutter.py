@@ -77,16 +77,49 @@ _MUSICA_VOLUMEN    = 0.15  # bajo, para no tapar el diálogo original
 ESTILOS_TITULO = ("caja", "contorno")
 
 
-def estilo_titulo_para(clave: str) -> str:
+def estilo_titulo_para(clave: str, nicho: str | None = None) -> str:
     """CLIP-44: experimento de título. Mitad de los clips (asignación estable por sesión/clip) con el título sin caja,
-    con contorno; el resto como siempre. EXPERIMENTO_TITULO=0 lo apaga (todo 'caja'); =caja|contorno lo fija."""
+    con contorno; el resto como siempre. EXPERIMENTO_TITULO=0 lo apaga (todo 'caja'); =caja|contorno lo fija.
+    CLIP-119: si la memoria del nicho fija `estilo_titulo` (caja|contorno), se usa ese en vez del experimento."""
     import hashlib
     modo = os.environ.get("EXPERIMENTO_TITULO", "1").strip().lower()
     if modo in ESTILOS_TITULO:
         return modo
     if modo in ("0", "false", "no"):
         return "caja"
+    fijo = estilo_titulo_del_nicho(nicho)
+    if fijo:
+        return fijo
     return ESTILOS_TITULO[int(hashlib.md5(clave.encode("utf-8")).hexdigest(), 16) % 2]
+
+
+def estilo_titulo_del_nicho(nicho: str | None) -> str | None:
+    """CLIP-119: `estilo_titulo` de investigacion/<nicho>/referencias.yaml, si es un estilo válido."""
+    if not nicho:
+        return None
+    try:
+        import yaml
+        from investigacion import comun
+        ruta = comun.ruta_memoria(nicho)
+        if not ruta.exists():
+            return None
+        valor = (yaml.safe_load(ruta.read_text(encoding="utf-8")) or {}).get("estilo_titulo")
+    except Exception:  # noqa: BLE001 — una memoria ilegible no frena el corte
+        return None
+    valor = str(valor or "").strip().lower()
+    return valor if valor in ESTILOS_TITULO else None
+
+
+def nicho_de_sesion(ruta: Path) -> str | None:
+    """CLIP-119: el nicho (config) de la sesión, leído del pipeline_estado.json más cercano hacia arriba."""
+    for carpeta in [ruta, *ruta.parents]:
+        estado = carpeta / "pipeline_estado.json"
+        if estado.exists():
+            try:
+                return json.loads(estado.read_text(encoding="utf-8")).get("config") or None
+            except (OSError, ValueError):
+                return None
+    return None
 
 
 def _titulo_con_contorno(filters: list[str]) -> list[str]:
@@ -1236,6 +1269,7 @@ def run_agent(
         sys.exit(1)
 
     session_dir    = contenido_file.parent
+    nicho          = nicho_de_sesion(session_dir)   # CLIP-119: estilo de título fijado por la memoria del nicho
     contenido_data = json.loads(contenido_file.read_text(encoding="utf-8")).get("contenido", [])
     a_publicar     = [c for c in contenido_data if c.get("publicar")]
 
@@ -1299,7 +1333,7 @@ def run_agent(
         meta_name = f"{clip_id}.json"
         clip_path = clips_dir / clip_name
         meta_path = clips_dir / meta_name
-        estilo_titulo = estilo_titulo_para(f"{session_dir.name}/{clip_id}")   # CLIP-44
+        estilo_titulo = estilo_titulo_para(f"{session_dir.name}/{clip_id}", nicho)   # CLIP-44 / CLIP-119
         info_corte: dict = {}
 
         print(f"[AGENT4] Clip {i + 1}/{len(a_publicar)}  →  {clip_name}")

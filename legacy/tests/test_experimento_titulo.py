@@ -38,3 +38,39 @@ def test_comparar_agrupa_outliers_por_variante(tmp_path):
     etiquetas = [{"clave_correccion": "s1/c1", "outlier": 2.0}, {"clave_correccion": "s1/c2", "outlier": 5.0},
                  {"clave_correccion": "s1/c3", "outlier": 0.5}, {"clave_correccion": "s1/nada", "outlier": 9.0}]
     assert comparar(etiquetas, tmp_path) == {"caja": [2.0], "contorno": [5.0, 0.5]}
+
+
+def test_la_memoria_del_nicho_fija_el_estilo(monkeypatch, tmp_path):
+    """CLIP-119: `estilo_titulo` en referencias.yaml gana al experimento; EXPERIMENTO_TITULO fijo gana a la memoria."""
+    from investigacion import comun
+    (tmp_path / "fritz").mkdir()
+    (tmp_path / "fritz" / "referencias.yaml").write_text("estilo_titulo: contorno\n", encoding="utf-8")
+    (tmp_path / "otro").mkdir()
+    (tmp_path / "otro" / "referencias.yaml").write_text("estilo_titulo: rarisimo\n", encoding="utf-8")
+    monkeypatch.setattr(comun, "carpeta_nicho", lambda nicho: tmp_path / nicho)
+    monkeypatch.delenv("EXPERIMENTO_TITULO", raising=False)
+    claves = [f"s/clip_c001_{i:02d}" for i in range(40)]
+    assert {a4.estilo_titulo_para(c, "fritz") for c in claves} == {"contorno"}
+    assert {a4.estilo_titulo_para(c, "otro") for c in claves} == {"caja", "contorno"}     # valor inválido: experimento
+    assert {a4.estilo_titulo_para(c, "sin_memoria") for c in claves} == {"caja", "contorno"}
+    monkeypatch.setenv("EXPERIMENTO_TITULO", "caja")
+    assert a4.estilo_titulo_para("x", "fritz") == "caja"
+
+
+def test_nicho_de_sesion_lee_el_estado_hacia_arriba(tmp_path):
+    chunk = tmp_path / "sesion" / "chunks" / "c001"
+    chunk.mkdir(parents=True)
+    assert a4.nicho_de_sesion(chunk) is None
+    (tmp_path / "sesion" / "pipeline_estado.json").write_text(json.dumps({"config": "zapatillas_peru"}), encoding="utf-8")
+    assert a4.nicho_de_sesion(chunk) == "zapatillas_peru"
+
+
+def test_memoria_real_de_fritz_fija_contorno_y_trae_los_tipos_nuevos():
+    import yaml
+    from investigacion import comun
+    d = yaml.safe_load(comun.ruta_memoria("zapatillas_peru").read_text(encoding="utf-8"))
+    assert d["estilo_titulo"] == "contorno"
+    tipos = {t["tipo"]: t for t in d["tipos_que_funcionan"]}
+    assert tipos["regateo_y_picardia"]["estado"] == "experimento"
+    assert tipos["medios_y_polemica"]["estado"] == "experimento"
+    assert tipos["producto_y_precio"]["estado"] == "principal"
