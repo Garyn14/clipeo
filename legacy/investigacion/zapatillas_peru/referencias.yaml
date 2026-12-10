@@ -4,8 +4,11 @@
 # Fuente de métricas: investigacion/zapatillas_peru/videos.jsonl · muestra: muestra.jsonl
 # 2026-11-17 (CLIP-30, aprobado por el operador): ajustes con 73 videos de la cuenta propia
 # (cuenta_propia.jsonl; propuesta y evidencia en docs/calidad/MEMORIA_PROPUESTA_S3.md).
+# 2026-12-10 (CLIP-119, aprobado por el operador): ciclo Q5 con 53 clips publicados por Clipeo medidos (41 YouTube,
+# 12 TikTok, ≥ 3 días); evidencia en docs/calidad/APRENDIZAJE_2026-12-10.md. Experimentos a re-medir ~2026-12-31.
 
-actualizado: 2026-12-02
+actualizado: 2026-12-10
+estilo_titulo: contorno   # CLIP-119: título sin caja, con contorno (YouTube 5,0x vs caja 0,8x); lo lee el cortador
 metodo: >
   1.178 videos de 21 cuentas (creadores, cuentas de clips, medios y la cuenta propia @nandoclips93);
   se compara el 25% de mayor outlier contra el 25% menor y se leen los fotogramas de 58 clips.
@@ -41,6 +44,25 @@ hallazgos:
       noticiero ("exige a su jefe de tienda limpiar el helado" se descartó por eso), y tiene que contar lo que
       de verdad pasa en el clip: un título que promete algo que el clip no muestra se descarta ("el título miente").
       Si para entender el momento hace falta algo que no está en el clip, no hay clip ("sin contexto").
+      2026-12-10 (operador, experimento): la picardía es buscar la polémica en cómo se cuenta. Primero el conflicto
+      o la reacción del OTRO, con un verbo fuerte (bota, tira, humilla, deja en visto), y Fritz como el que pierde
+      o el culpable, con una etiqueta (regateador, tacaño). Se puede exagerar, pero sobre algo que sí pasa en el
+      clip. Ej: Fritz regatea mucho a un proveedor chino que dice "no no no, muy barato" →
+      "Chino bota al tío Fritz por regateador 😂" (no "El tío Fritz negocia con un proveedor chino").
+
+  - id: medicion_publicados_2026_12_10
+    regla: >
+      (CLIP-119, 53 clips publicados por Clipeo, ≥ 3 días; outlier = vistas ÷ mediana de la plataforma) En YouTube
+      (n=41, mediana 172 vistas) producto_y_precio es lo que más rinde (6,2x, n=14) y el mejor clip (42,8x, T-Rex y
+      su marca propia) fue marcado "ninguno": explicar un producto con algo que lo distingue SÍ rinde.
+      medios_y_polemica (0,2x, n=5) y el material de medios (0,1x, 4 de 4 bajo lo normal) rinden poco, al revés de
+      la memoria anterior: pasa a experimento. jefe_y_trabajadores: YouTube 0,2x (n=6) pero en TikTok dio el mejor
+      clip (131K, "sorprende a Rafo"). La fuerza del juez no predijo las vistas (YouTube: 6–7 → 0,4x; ≤ 5 → 1,6x).
+
+  - id: duracion_30_45
+    regla: >
+      (CLIP-119) Duración objetivo 30–45 s: en YouTube 30–45 s rinde 1,5x (n=23) y 45–60 s solo 0,4x (n=11). Pasar de
+      45 s solo si el momento lo necesita completo (llegar al remate); el arranque va en el conflicto.
 
   - id: cuenta_propia_diciembre_2026
     regla: >
@@ -50,10 +72,16 @@ hallazgos:
       Regla: si no hay un tipo que funcione ("ninguno"), la fuerza no pasa de 3. producto_y_precio solo sube de 4
       con una cifra concreta de X a Y dicha con seguridad Y algo en juego (un reto, un rival, un cliente); el precio
       solo, en la charla de la tienda, es el día a día que no rinde.
+      2026-12-10 (CLIP-119): con lo ya publicado esto se corrige en parte, ver medicion_publicados_2026_12_10:
+      producto_y_precio (incluida la explicación de un producto con algo que lo distingue) es hoy lo que más rinde
+      y puede pasar de 4; medios_y_polemica pasa a experimento.
 
 formula_titulo: >
   [Personaje] + [acción concreta] + [con quién / qué está en juego] + emoji o "XD".
   Ej: "El tío Fritz hace descuento a mamita que no tenía cómo pagar".
+  Con picardía (CLIP-119, experimento): [reacción del otro con verbo fuerte] + [Fritz como el que pierde o el
+  culpable] + emoji. Ej: "Chino bota al tío Fritz por regateador 😂" · "Cliente le saca 50 soles al tío Fritz y él
+  no se lo perdona 😂". Siempre fiel a lo que pasa en el clip.
 
 tipos_que_funcionan:
   - tipo: generosidad_con_humilde
@@ -103,9 +131,12 @@ tipos_que_funcionan:
       - {titulo: "El Tio Fritz le gana los 200 Mil a Dennis 💀", vistas: 861600, outlier: 18.8, cuenta: sendooclips}
       - {titulo: "El tío fritz realiza esfuerzo sobrehumano con tal de no regalar pelota XD", vistas: 51800, outlier: 26.0, cuenta: nandoclips93, propia: true}
   - tipo: medios_y_polemica
+    estado: experimento   # CLIP-119: en lo publicado por Clipeo rinde poco (YouTube 0,2x, n=5); re-medir ~2026-12-31
     descripcion: >
       El personaje en TV o prensa, o en una polémica: dinero cuestionado, "puro show", originalidad de lo que
-      vende, extorsión, seguridad. Es lo que más rinde en la cuenta propia (7 de 7 sobre lo normal, mediana 51x).
+      vende, extorsión, seguridad. Rindió mucho en la cuenta propia hasta oct-2026 (7 de 7 sobre lo normal, mediana
+      51x), pero lo publicado por Clipeo en nov–dic rinde poco (YouTube 0,2x; material de medios 0,1x): no darle
+      fuerza alta solo por ser medios; necesita algo nuevo y fuerte (una cifra, una confesión, un rival).
       Incluye al personaje DEFENDIENDO en TV o prensa la originalidad, el origen o la legalidad de lo que vende
       o de su dinero: aunque hable del producto, es polémica, no pitch.
     ejemplos:
@@ -115,14 +146,32 @@ tipos_que_funcionan:
       - {titulo: "Fritz confiesa que las pichangas de 200k y el Corvette eran puro show", vistas: 256400, outlier: 51.4, cuenta: nandoclips93, propia: true}
       - {titulo: "Fritz confiesa que sus vendedores usan chaleco antibala", vistas: 199800, outlier: 40.0, cuenta: nandoclips93, propia: true}
   - tipo: producto_y_precio
+    estado: principal   # CLIP-119: lo que más rinde en lo publicado por Clipeo (YouTube 6,2x, n=14)
     descripcion: >
-      Una comparación concreta de precio (de X a Y) o el reclamo de ser el número uno, dicho con seguridad.
-      NO la charla técnica del producto ni el lanzamiento de un modelo (Shenlong 0,2x, chocolateras 0,3x).
-      NO cuando lo dice para defenderse en TV o prensa (eso es medios_y_polemica).
+      Una comparación concreta de precio (de X a Y), los tipos de precio (etiqueta, mayorista, emprendedor) o el
+      reclamo de ser el número uno, dicho con seguridad. También EXPLICAR UN PRODUCTO con algo que lo distingue
+      (marca propia, impermeable, para qué sirve, a quién le conviene): no se marca "ninguno". NO la lectura plana
+      de características sin gancho ni el lanzamiento de un modelo sin precio ni rasgo claro (Shenlong 0,2x,
+      chocolateras 0,3x). NO cuando lo dice para defenderse en TV o prensa (eso es medios_y_polemica).
     ejemplos:
+      - {titulo: "El tío Fritz explica las T-Rex / y su marca propia impermeable 👟", vistas: 7366, outlier: 42.8, cuenta: NandoClips (YouTube), propia: true}
+      - {titulo: "El tío Fritz explica sus precios / de etiqueta, mayorista y emprendedor", vistas: 2658, outlier: 15.5, cuenta: NandoClips (YouTube), propia: true}
+      - {titulo: "El tío Fritz responde a críticos: / comprar a 90 y vender a 140 💰", vistas: 12700, outlier: 14.8, cuenta: nandoclips93, propia: true}
+      - {titulo: "El tío Fritz compara las F50 de Messi: / de 259 retail a 168 mayorista 💰", vistas: 1637, outlier: 9.5, cuenta: NandoClips (YouTube), propia: true}
       - {titulo: "El tío Fritz muestra la verdadera tecnología de 599.00 a 99.90", vistas: 184100, outlier: 36.9, cuenta: nandoclips93, propia: true}
       - {titulo: "El Tío Fritz dice ser el número uno sin competencia en Adidas y Reebok", vistas: 94000, outlier: 18.8, cuenta: nandoclips93, propia: true}
       - {titulo: "Fritz corrige el precio en vivo antes de que lo llamen Floro", vistas: 22700, outlier: 4.6, cuenta: nandoclips93, propia: true}
+  - tipo: regateo_y_picardia
+    estado: experimento   # CLIP-119, propuesto por el operador; re-medir ~2026-12-31
+    descripcion: >
+      Fritz negocia o regatea con viveza (con un proveedor chino, un cliente, su camarógrafo, un competidor) y el
+      OTRO se resiste o reacciona: "no no no, muy barato", se ríe, se ofende, lo bota o cede. Lo viral es la
+      pulseada y la reacción, no el precio; las cifras suman pero no son obligatorias. Distinto de producto_y_precio
+      (Fritz anuncia o explica un precio a cámara) y de humor_picaro (doble sentido). Título con picardía.
+    ejemplos:
+      - {titulo: "Chino bota al tío Fritz por regateador 😂", nota: "ejemplo del operador (formato del título)"}
+      - {titulo: "Fritz hace excepción de precio a cliente que regatea 199 a 150", nota: "el juez lo marcó ninguno y lo descartó"}
+      - {titulo: "El tío Fritz negocia con su camarógrafo el kit: de 59 a 24,90 💰", nota: "publicado como producto_y_precio"}
   - tipo: evento_fuerte
     descripcion: Accidente, atentado, algo que pasó de verdad y es noticia.
     ejemplos:

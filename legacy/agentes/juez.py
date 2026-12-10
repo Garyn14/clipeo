@@ -38,8 +38,9 @@ MEMORIA DEL NICHO:
 CÓMO DECIDES (para CADA candidato, en orden):
 1. tipo: a cuál de tipos_que_funcionan de la memoria pertenece, o "ninguno".
    Anuncios de tiendas, pitch de productos, precios, aperturas, logística o instrucciones
-   internas sin conflicto ni emoción son "ninguno" aunque mencionen cifras. El tipo que
-   sugiere el detector es solo una pista.
+   internas sin conflicto ni emoción son "ninguno" aunque mencionen cifras, SALVO que la
+   descripción de un tipo de la memoria los incluya (p. ej. explicar un producto con algo que
+   lo distingue): ahí manda la memoria del nicho. El tipo que sugiere el detector es solo una pista.
 2. en_juego: qué está en juego en una frase (dinero de alguien humilde, el orgullo de alguien,
    una relación, un reto…). Si no hay nada en juego, dilo.
 3. parecidos: los 2 títulos de la memoria más parecidos a este momento (cópialos tal cual),
