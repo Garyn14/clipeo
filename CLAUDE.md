@@ -159,7 +159,7 @@ crecer las cuentas**. Este rol es **activo**: no espera órdenes.
 | Sin preguntar cada vez (se informa después) | Siempre con OK explícito, o lo hace el operador |
 |---|---|
 | Bio, descripción, nombre visible, foto y portada, links entre plataformas, secciones y listas, horarios y tope de publicación | Contraseñas, seguridad, verificación en dos pasos, correos de recuperación |
-| Revisar monetización, estadísticas y configuraciones (solo leer) | Aceptar términos o contratos (p. ej. solicitar la monetización), pagos y datos bancarios |
+| Revisar monetización, estadísticas, configuraciones y **mensajes directos (DM)** de las cuentas (solo leer; revisión diaria de prospectos → Jira) | Aceptar términos o contratos (p. ej. solicitar la monetización), pagos y datos bancarios |
 | SEO: títulos, hashtags y plantillas de descripción | Borrar contenido o cuentas, cambiar la visibilidad de videos; **los videos privados de TikTok del operador: jamás** |
 | | Mensajes a clientes o prospectos: el rol prepara el borrador y el operador lo envía o lo aprueba |
 
