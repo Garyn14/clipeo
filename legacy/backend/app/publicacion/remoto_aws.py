@@ -165,6 +165,16 @@ class EjecutorAws:
         self._apps[plataforma] = huella
 
 
+def sincronizar_directos(objetivos: list[dict], cliente=None) -> int:
+    """CLIP-118: manda a AWS las cuentas de directo activas que vigila clipeo-vigia; el envío también es el latido de
+    "PC encendida" (mientras llegue, la nube no avisa: el vigilante de la PC graba solo). Devuelve cuántas quedaron.
+    Lanza RemotoNoDisponible si AWS no responde."""
+    r = EjecutorAws(cliente)._llamar("directos", objetivos=objetivos)
+    if not r.get("ok"):
+        raise RemotoNoDisponible(r.get("mensaje") or "el servicio remoto rechazó los objetivos")
+    return int(r.get("objetivos") or 0)
+
+
 def _duracion(ruta: str) -> float | None:
     from app.publicacion.facebook import duracion_s
     return duracion_s(Path(ruta))

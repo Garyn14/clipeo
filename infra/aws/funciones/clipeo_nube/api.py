@@ -10,6 +10,8 @@ no tiene URL pública. Implementa el contrato de app/publicacion/remoto.py:
   {"accion": "devolver_cuenta", "plataforma", "nicho"}  → {"ok", "datos": {...} | None}  (CLIP-110: token vigente; lo borra)
   {"accion": "app", "plataforma", "datos": {...}}      → {"ok"}  (CLIP-110: secretos de la app a SSM)
   {"accion": "salud"}                                 → {"ok", "dlq": n}  (CLIP-112: disparos fallidos en clipeo-dlq)
+  {"accion": "directos", "objetivos": [{nicho, plataforma, usuario}]}  → {"ok", "objetivos": n}
+      (CLIP-118: cuentas que vigila clipeo-vigia; cada envío es también el latido de "PC encendida")
 
 Nunca se registra el evento recibido: puede traer tokens.
 """
@@ -44,6 +46,8 @@ def handler(evento, contexto=None):
         return app(evento["plataforma"], evento["datos"])
     if accion == "salud":
         return {"ok": True, "dlq": a.mensajes_dlq()}
+    if accion == "directos":
+        return directos(evento.get("objetivos") or [])
     return {"ok": False, "error": "accion_desconocida", "mensaje": f"acción no soportada: {accion}"}
 
 
@@ -164,3 +168,17 @@ def app(plataforma: str, datos: dict) -> dict:
         return {"ok": False, "error": "app", "mensaje": f"faltan secretos de la app de {plataforma}"}
     a.guardar_app(plataforma, {k: datos[k] for k in campos})
     return {"ok": True}
+
+
+def directos(objetivos: list[dict]) -> dict:
+    """CLIP-118: guarda las cuentas de directo activas que vigila clipeo-vigia y la hora de este envío (latido:
+    mientras la PC lo manda, su propio vigilante graba y la nube no avisa)."""
+    limpios, vistos = [], set()
+    for o in objetivos:
+        plataforma, usuario = str(o.get("plataforma") or ""), str(o.get("usuario") or "").lstrip("@").lower()
+        if not plataforma or not usuario or (plataforma, usuario) in vistos:
+            continue
+        vistos.add((plataforma, usuario))
+        limpios.append({"nicho": str(o.get("nicho") or ""), "plataforma": plataforma, "usuario": usuario})
+    a.guardar_json(a.PARAM_OBJETIVOS, {"objetivos": limpios, "latido": a.iso(a.ahora())})
+    return {"ok": True, "objetivos": len(limpios)}

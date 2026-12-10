@@ -5,7 +5,11 @@
 
 ## Ahora
 
-- **Al 2026-12-10 — CLIP-118 creado (Por hacer).** Operador aprobó crearlo; **sin OK de desarrollo todavía**.
+- **Al 2026-12-10 — CLIP-118 implementado y desplegado (En revisión).** `clipeo-vigia` corre en AWS cada 30 min
+  (prueba real OK: TikTok responde desde AWS; ninguna cuenta en vivo en ese momento). **Lo del operador:** integrar el
+  PR, **reiniciar `levantar`** (desde ahí la PC manda los objetivos y el latido) y confirmar la suscripción de correo
+  de `clipeo-alertas` si no llegan avisos. Pendiente del criterio 5: el primer directo real detectado desde AWS.
+  Spikes CLIP-116 (migrar a AWS: **no por ahora**) y CLIP-117 cerrados.
   - **Título:** Aviso de directo en vivo desde AWS (Lambda + SNS, cada 30 min, costo 0). Tarea, etiqueta `infra`.
   - **Diseño** (opción A del spike CLIP-117, `docs/spikes/CLIP-117.md`): EventBridge Scheduler cada **30 min**
     (configurable) → Lambda `clipeo-vigia` (curl_cffi como `captura/tipos_directo.py`) → aviso solo en la transición

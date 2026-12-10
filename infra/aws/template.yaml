@@ -10,6 +10,10 @@ Parameters:
     Type: String
     Default: clipeo-boundary
     Description: Politica que limita todo rol de Clipeo (permissions boundary).
+  VigiaIntervalo:
+    Type: String
+    Default: 30 minutes
+    Description: Cada cuanto revisa clipeo-vigia si los objetivos de Directos estan en vivo (CLIP-118). Ej. "10 minutes".
 
 Globals:
   Function:
@@ -141,6 +145,7 @@ Resources:
                 Resource:
                   - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/cuentas/*
                   - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/apps/*
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/directos/objetivos
               - Effect: Allow
                 Action: [scheduler:CreateSchedule, scheduler:UpdateSchedule, scheduler:DeleteSchedule, scheduler:GetSchedule]
                 Resource: !Sub arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/clipeo/*
@@ -222,10 +227,41 @@ Resources:
             Statement:
               - Effect: Allow
                 Action: lambda:InvokeFunction
-                Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:clipeo-publicador
+                Resource:
+                  - !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:clipeo-publicador
+                  - !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:clipeo-vigia
               - Effect: Allow
                 Action: sqs:SendMessage
                 Resource: !GetAtt Dlq.Arn
+
+  VigiaRol:   # CLIP-118
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: clipeo-vigia-rol
+      PermissionsBoundary: !Sub arn:aws:iam::${AWS::AccountId}:policy/${Boundary}
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: clipeo-vigia
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/directos/*
+              - Effect: Allow
+                Action: ssm:PutParameter
+                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/directos/estado
+              - Effect: Allow
+                Action: sns:Publish
+                Resource: !Ref Alertas
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/clipeo-vigia:*
 
   # ── Funciones ──
 
@@ -240,6 +276,57 @@ Resources:
     Properties:
       LogGroupName: /aws/lambda/clipeo-publicador
       RetentionInDays: 14
+
+  VigiaLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/clipeo-vigia
+      RetentionInDays: 14
+
+  Vigia:   # CLIP-118: aviso por correo cuando un objetivo de Directos entra en vivo
+    Type: AWS::Serverless::Function
+    DependsOn: VigiaLogs
+    Properties:
+      FunctionName: clipeo-vigia
+      CodeUri: .build_vigia/
+      Handler: clipeo_nube.vigia.handler
+      Role: !GetAtt VigiaRol.Arn
+      MemorySize: 256
+      Timeout: 120
+      Environment:
+        Variables:
+          CLIPEO_VIGIA_INTERVALO: !Ref VigiaIntervalo
+          CLIPEO_VIGIA_LATIDO_MIN: "25"
+
+  VigiaHorario:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: clipeo-vigia
+      GroupName: !Ref Grupo
+      Description: Revisa si los objetivos de Directos estan en vivo (CLIP-118).
+      ScheduleExpression: !Sub rate(${VigiaIntervalo})
+      FlexibleTimeWindow: {Mode: "OFF"}
+      State: ENABLED
+      Target:
+        Arn: !GetAtt Vigia.Arn
+        RoleArn: !GetAtt SchedulerRol.Arn
+        RetryPolicy: {MaximumRetryAttempts: 0}
+
+  AlarmaVigia:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: clipeo-vigia-errores
+      AlarmDescription: La Lambda clipeo-vigia fallo (error o tiempo agotado); el aviso de directos no esta revisando.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: clipeo-vigia}]
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alertas]
 
   Api:
     Type: AWS::Serverless::Function

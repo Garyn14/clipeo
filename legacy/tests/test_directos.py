@@ -226,6 +226,7 @@ def vig(raiz, monkeypatch):
     from app.directos import vigilante
     _, stream = raiz
     monkeypatch.setattr(vigilante, "STREAM_DATA", stream)
+    monkeypatch.setenv("DIRECTOS_AVISO_NUBE", "0")   # CLIP-118: nunca llamar a AWS desde los tests
     lanzados = []
     monkeypatch.setattr(vigilante, "lanzar_grabador", lambda nicho, cuenta, verificar=False: lanzados.append(
         (nicho, cuenta["usuario"], verificar)) or 4242)

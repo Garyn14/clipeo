@@ -291,3 +291,25 @@ def mensajes_dlq() -> int:
     r = cliente("sqs").get_queue_attributes(QueueUrl=_env("CLIPEO_DLQ_URL"),
                                             AttributeNames=["ApproximateNumberOfMessages"])
     return int(r["Attributes"].get("ApproximateNumberOfMessages", 0))
+
+
+# ── SSM (directos vigilados, CLIP-118) ───────────────────────
+
+PARAM_OBJETIVOS = "/clipeo/directos/objetivos"   # {"objetivos": [{nicho, plataforma, usuario}], "latido": ISO}
+PARAM_ESTADO = "/clipeo/directos/estado"         # {"tiktok:usuario": true | false | null}
+
+
+def leer_json(nombre: str) -> dict | None:
+    try:
+        r = cliente("ssm").get_parameter(Name=nombre)
+    except ClientError as e:
+        if e.response["Error"]["Code"] == "ParameterNotFound":
+            return None
+        raise
+    return json.loads(r["Parameter"]["Value"])
+
+
+def guardar_json(nombre: str, datos: dict) -> None:
+    """Parámetro estándar (gratis, hasta 4 KB): sin secretos, solo usuarios públicos y estados."""
+    cliente("ssm").put_parameter(Name=nombre, Type="String", Overwrite=True,
+                                 Value=json.dumps(datos, ensure_ascii=False, separators=(",", ":")))
