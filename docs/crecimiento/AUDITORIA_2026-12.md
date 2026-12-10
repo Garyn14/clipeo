@@ -22,9 +22,16 @@ Facebook, más lecturas públicas. **No se cambió nada.**
    operador los vio desde **otra cuenta de Facebook** y se suscribió a las dos Páginas (ahora 1 seguidor cada una,
    comprobado sin sesión): **los Reels son públicos**. Causas probables que quedan: Páginas nuevas sin seguidores ni
    interacción (Facebook prueba los Reels con los seguidores primero), perfil incompleto y la posible marca de
-   **"contenido no original/reutilizado"** en cuentas de clips. **Siguiente verificación:** cambiar al perfil de cada
-   Página y revisar *Panel profesional → Estado de la cuenta / Calidad* y las estadísticas de los Reels (alcance,
-   reproducciones de 3 s).
+   **"contenido no original/reutilizado"** en cuentas de clips.
+   **Estadísticas en Meta Business Suite (30 días al 8-12):** NandoClips-yol **18 visualizaciones, 2 espectadores, 8
+   interacciones, 0 visitas, 0 seguidores**; NandoClips-zpt **28 visualizaciones, 2 espectadores, 14 interacciones**.
+   Los Reels recientes tienen 0–1 visualización. Es decir: Facebook los muestra **prácticamente solo a quien administra**.
+   **Calidad de la cuenta: sin problemas ni restricciones** en los últimos 30 días. No es un bloqueo: es falta total de
+   distribución inicial. Pendiente (opcional): el *Panel profesional → Estado de la Página* (elegibilidad para
+   recomendaciones), que solo se ve cambiando al perfil de la Página.
+   **Qué hacer:** completar perfil y categoría; **sembrar audiencia** (invitar a amigos a la Página desde el perfil del
+   operador, link a Facebook desde la bio de TikTok · Fritz con 2,1 mil seguidores, compartir algún Reel); revisar en 2
+   semanas. Publicar sigue costando ~0, así que no se pausa.
 2. **YouTube · Tío Yolu: canal sin configurar.** País vacío, sin palabras clave, foto genérica, descripción mínima, sin
    funciones intermedias. Con 1 suscriptor y Shorts de 0–31 vistas, el canal no tiene señales para que YouTube lo
    muestre en Perú. Arreglo de perfil (autorizado) + **país = Perú** + verificación por teléfono (operador).
