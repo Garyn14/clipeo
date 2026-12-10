@@ -83,6 +83,15 @@ def tope_alcanzado(momento: datetime, max_por_dia: int | None, envios_por_dia: d
     return bool(max_por_dia) and (envios_por_dia or {}).get(dia(momento), 0) >= max_por_dia
 
 
+def dias_de_cola(en_espera: int, horas: list[int] | None, max_por_dia: int | None) -> float | None:
+    """CLIP-114: cuántos días alcanza la cola. Por día salen como mucho tantos clips como horarios, y nunca más
+    que el tope diario (CLIP-102). Sin horarios no se puede estimar (None)."""
+    if not horas:
+        return None
+    por_dia = min(len(horas), max_por_dia) if max_por_dia else len(horas)
+    return round(en_espera / por_dia, 1)
+
+
 def es_noche(hora: int) -> bool:
     return hora >= NOCHE_DESDE_HORA or hora < NOCHE_HASTA_HORA
 

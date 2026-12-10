@@ -729,3 +729,30 @@ def test_base_vieja_gana_la_columna_max_por_dia(tmp_path, monkeypatch):
     c = db.conectar()
     assert "max_por_dia" in {f[1] for f in c.execute("PRAGMA table_info(cuentas)")}
     c.close()
+
+
+def test_dias_de_cola_respeta_el_tope_diario():
+    """CLIP-114: "alcanza para N días" divide por lo que realmente sale al día (horarios, limitado por el tope)."""
+    horas24 = list(range(24))
+    assert horarios.dias_de_cola(40, horas24, 4) == 10.0      # antes: 40 / 24 = 1.7
+    assert horarios.dias_de_cola(40, horas24, None) == 1.7    # sin tope: manda la cantidad de horarios
+    assert horarios.dias_de_cola(9, [9, 13, 19], 5) == 3.0    # tope mayor que los horarios: mandan los horarios
+    assert horarios.dias_de_cola(0, horas24, 4) == 0.0
+    assert horarios.dias_de_cola(10, [], 4) is None
+
+
+def test_resumen_dias_cola_con_tope_y_sin_alerta_falsa(conn, video):
+    """CLIP-114: con 24 horarios, tope 4 y 8 clips en cola alcanza para 2 días: no avisa "menos de un día"."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    cuenta = cuentas.conectar(conn, "zapatillas_peru", "simulado")
+    conn.execute("UPDATE cuentas SET horarios = ?, max_por_dia = 4 WHERE id = ?",
+                 (",".join(str(h) for h in range(24)), cuenta["id"]))
+    for i in range(8):
+        encolar(conn, video, clip_id=f"clip_c001_{i:02d}")
+    conn.commit()
+    r = TestClient(app).get("/publicaciones/resumen").json()
+    fila = next(n for n in r["nichos"] if n["nicho"] == "zapatillas_peru" and n["plataforma"] == "tiktok")
+    assert fila["dias_cola"] == 2.0
+    assert not any("menos de un día" in a["texto"] for a in fila["alertas"])
