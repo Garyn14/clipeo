@@ -7,3 +7,7 @@ autorización: `CLAUDE.md` → *Rol [Crecimiento]*.
 | Fecha y hora (Lima) | Quién | Cuenta | Cambio | Antes | Cómo revertir |
 |---|---|---|---|---|---|
 | 2026-12-08 | Operador | TikTok · Tío Fritz | Tope diario de 5 a **4** al día (TikTok rechazaba por más de 5 borradores pendientes en 24 h) | 5 al día | Publicaciones → Tío Fritz → TikTok → Editar tope |
+| 2026-12-09 | [Crecimiento] (OK del operador) | YouTube · NandoClips👟 (Fritz) | Descripción: "Clips de negocios y emprendedores del Perú 💼 Nuevos todos los días. / ✂️ ¿Quieres clips de tus videos? Escríbenos por DM 📩" | Vacía | Studio → Personalización → Perfil → Descripción |
+| 2026-12-09 | [Crecimiento] (OK del operador) | YouTube · NandoClips👟 (Fritz) | Enlaces: TikTok (tiktok.com/@nandoclips93) y Facebook (Página 61596964362119) | Sin enlaces | Studio → Personalización → Perfil → Enlaces → quitar |
+| 2026-12-09 | [Crecimiento] (OK del operador) | YouTube · NandoClips👟 (Fritz) | País: Perú. Palabras clave: negocios Perú, emprendedores peruanos, emprendimiento, ventas, clips de negocios, Tío Fritz, Fritz Sport | País sin elegir, sin palabras clave | Studio → Configuración → Canal → Información básica |
+| 2026-12-09 | [Crecimiento] (OK del operador) | YouTube · NandoClips👟 (Fritz) | Audiencia del canal: "No creado para niños" | "Revisar en cada video" | Studio → Configuración → Canal → Configuración avanzada |
