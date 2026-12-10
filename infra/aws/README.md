@@ -79,6 +79,23 @@ Scheduler que ejecutó `clipeo-publicador` (cuenta ficticia sin token → `devol
   el id del encargo. Ese encargo quedó `programado` sin salir; volver la cuenta a local y otra vez a remoto lo
   reencarga. Después, borrar el mensaje.
 
+## Aviso de directos (CLIP-118)
+
+`clipeo-vigia` revisa cada **30 min** (parámetro `VigiaIntervalo` del template, p. ej.
+`sam deploy --parameter-overrides VigiaIntervalo="10 minutes"`) si las cuentas activas de Directos están en vivo
+(api-live de TikTok con `curl_cffi`, paquete propio `.build_vigia/`) y, cuando una **pasa** a estar en vivo, manda un
+correo por `clipeo-alertas` para que el operador prenda la PC.
+
+- **Objetivos:** el vigilante de la PC los manda en cada vuelta (acción `directos` de `clipeo-api` →
+  `/clipeo/directos/objetivos`); ese envío es también el **latido**: si llegó hace menos de 25 min, la PC está prendida
+  y su vigilante graba solo, así que la nube no avisa. `DIRECTOS_AVISO_NUBE=0` lo apaga en la PC (por defecto,
+  encendido con `PUBLICACION_REMOTO=aws`).
+- **Estado:** `/clipeo/directos/estado` (último resultado concluyente por cuenta): un correo por directo; un resultado
+  no concluyente nunca cuenta como "terminó".
+- **Costo:** 1.440 invocaciones de ~2 s × 256 MB al mes (≈ 720 GB-s) + 4.320 llamadas de la PC a `clipeo-api`: dentro
+  de la capa gratuita permanente de Lambda, Scheduler, SNS (correo) y SSM estándar.
+- **Apagar sin borrar:** `aws scheduler update-schedule` del horario `clipeo/clipeo-vigia` con `--state DISABLED`.
+
 ## Credencial de la PC (`clipeo-pc`)
 
 La PC publica sola, así que necesita una llave permanente, con **un solo permiso**: invocar `clipeo-api`

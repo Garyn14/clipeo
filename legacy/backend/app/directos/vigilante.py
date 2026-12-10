@@ -7,6 +7,7 @@ En cada vuelta (al arrancar y cada DIRECTOS_INTERVALO_S, por defecto 600 s):
    está en vivo, lanza `captura/grabador.py` en un proceso aparte (sin volver a verificar).
 2. (CLIP-89) Procesa los trozos listos de cada captura: lanza el pipeline con la configuración del cliente, una sesión
    por trozo, y lo anota en el estado de la captura para no procesarlo dos veces.
+3. (CLIP-118) Manda a AWS las cuentas activas (clipeo-vigia avisa por correo si una entra en vivo con la PC apagada).
 
 DIRECTOS_MOTOR=0 lo apaga (tests, o si el operador no quiere vigilar).
 """
@@ -124,11 +125,39 @@ def tick() -> str:
                 traceback.print_exc()
                 partes.append(f"@{cuenta.get('usuario')}: error {type(e).__name__}")
         partes += procesar_trozos()
+        try:
+            nube = sincronizar_nube()
+        except Exception as e:  # noqa: BLE001 — el aviso en la nube nunca frena la vigilancia local
+            traceback.print_exc()
+            nube = f"aviso en la nube: error {type(e).__name__}"
+        if nube:
+            partes.append(nube)
         resumen = " · ".join(partes) or "sin cuentas de directo activas"
         _ultima_vuelta.update(fin=datetime.now().isoformat(timespec="seconds"), resumen=resumen)
         return resumen
     finally:
         _candado.release()
+
+
+def sincronizar_nube() -> str | None:
+    """CLIP-118: manda a AWS (clipeo-vigia) las cuentas activas; cada envío es también el latido de "PC encendida",
+    así la nube solo avisa por correo cuando la PC está apagada. DIRECTOS_AVISO_NUBE=1/0 (por defecto, encendido si
+    PUBLICACION_REMOTO=aws, que es cuando la PC tiene la credencial de AWS)."""
+    from app.publicacion.remoto import RemotoNoDisponible
+    from app.publicacion.simulado import _opcion
+
+    por_defecto = "1" if _opcion("PUBLICACION_REMOTO") == "aws" else "0"
+    if _opcion("DIRECTOS_AVISO_NUBE", por_defecto) != "1":
+        return None
+    from app.publicacion import remoto_aws
+
+    objetivos = [{"nicho": nicho, "plataforma": c["plataforma"], "usuario": c["usuario"]}
+                 for nicho, c in directos.cuentas_activas()]
+    try:
+        n = remoto_aws.sincronizar_directos(objetivos)
+    except RemotoNoDisponible as e:
+        return f"aviso en la nube: sin conexión ({e})"
+    return f"aviso en la nube: {n} cuenta(s) vigiladas"
 
 
 ARCHIVO_PROCESADOS = "procesados.json"   # lo escribe solo el vigilante (el grabador reescribe captura_estado.json)
