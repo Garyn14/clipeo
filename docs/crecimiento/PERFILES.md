@@ -10,6 +10,13 @@ de los clientes; TikTok y YouTube entran con su Google. **No se inicia sesión**
 de cuentas de Google, "Cambiar de cuenta" en TikTok/YouTube) hacia la del cliente que toca. Facebook: las Páginas
 están en el mismo Facebook del operador. Si una sesión venció, se avisa al operador.
 
+**TikTok y YouTube entran con "Continuar con Google" (operador, 2026-12-10)** — vale para **todas** las cuentas de
+clips: las credenciales de Google ya están guardadas en el perfil CLIPEO, así que para pasar de una cuenta a otra en
+**TikTok web** (que no tiene "cambiar cuenta") se **cierra la sesión actual → Iniciar sesión → Continuar con Google →
+se elige la cuenta de Google del cliente** en el selector. No se escribe ninguna contraseña. Si Google pidiera
+contraseña, código o un permiso nuevo (pantalla de consentimiento), se para y se avisa al operador. Al terminar se
+deja abierta la cuenta que corresponda (por defecto, la de Fritz).
+
 ## Lista de control (todas las plataformas)
 
 - [ ] **Nombre** con la convención de marca (ver [`MARCA.md`](MARCA.md)).
