@@ -10,6 +10,8 @@ de los clientes; TikTok y YouTube entran con su Google. **No se inicia sesión**
 de cuentas de Google, "Cambiar de cuenta" en TikTok/YouTube) hacia la del cliente que toca. Facebook: las Páginas
 están en el mismo Facebook del operador. Si una sesión venció, se avisa al operador.
 
+> **2026-12-12, reemplaza lo de cerrar sesión en TikTok:** cada cuenta de TikTok tiene **su propio Chrome** con Playwright por CDP (ver [NAVEGADOR.md](NAVEGADOR.md)). En TikTok **ya no se cierra sesión** para cambiar de cuenta. Lo que sigue aplica a YouTube.
+
 **TikTok y YouTube entran con "Continuar con Google" (operador, 2026-12-10)** — vale para **todas** las cuentas de
 clips: las credenciales de Google ya están guardadas en el perfil CLIPEO, así que para pasar de una cuenta a otra en
 **TikTok web** (que no tiene "cambiar cuenta") se **cierra la sesión actual → Iniciar sesión → Continuar con Google →
