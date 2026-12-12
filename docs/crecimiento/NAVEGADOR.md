@@ -21,7 +21,7 @@ En ese Chrome se cambia con lo que autorizó el operador: **cerrar sesión → I
 - La revisión diaria **no cambia de cuenta**: si encuentra otra cuenta abierta, avisa y termina.
 
 ## Puesta en marcha (una vez)
-1. Abrir el Chrome:
+1. Abrir el Chrome con el acceso directo del escritorio **"Chrome TikTok Clipeo"** (creado el 2026-12-12: `chrome.exe --user-data-dir="%USERPROFILE%\ChromeProfiles\clipeo-tiktok" --remote-debugging-port=9231`), o con el script:
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\chrome-clipeo.ps1
    ```
