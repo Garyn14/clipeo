@@ -10,6 +10,7 @@ no se modifican.
 """
 
 import json
+import logging
 import re
 from datetime import datetime
 from pathlib import Path
@@ -23,6 +24,8 @@ from core.utils import _timestamp_to_seconds
 from investigacion.comun import registrar_correccion, registrar_publicado
 
 from app.services.clip_index import find_clip_entry, list_clips, load_clip_view, regenerate_contenido_final
+
+log = logging.getLogger(__name__)
 
 
 class ClipNotFoundError(Exception):
@@ -295,10 +298,37 @@ def discard_clip(session_id: str, clip_id: str, canal_id: str | None, razon: str
     contenido[entrada["pos"]] = clip
     _save_contenido(entrada["chunk_file"], contenido)
 
-    (session_dir / "clips" / f"{clip_id}.mp4").unlink(missing_ok=True)
-    (session_dir / "clips" / f"{clip_id}.json").unlink(missing_ok=True)
+    _borrar_archivos_clip(session_dir, clip_id)
+    limpiar_restos_descartados(session_dir)
 
     regenerate_contenido_final(session_dir)
+
+
+def _borrar_archivos_clip(session_dir: Path, clip_id: str) -> bool:
+    """
+    CLIP-124: borra el .mp4 y el .json de un clip descartado. En Windows el archivo puede estar
+    abierto (el reproductor de la tarjeta de Revisión lo tiene tomado) y unlink falla con
+    PermissionError: eso no debe tumbar el descarte, que ya quedó guardado. El archivo queda
+    pendiente y se reintenta en el próximo descarte o al finalizar la revisión.
+    """
+    limpio = True
+    for ext in (".mp4", ".json"):
+        ruta = session_dir / "clips" / f"{clip_id}{ext}"
+        try:
+            ruta.unlink(missing_ok=True)
+        except OSError as e:
+            limpio = False
+            log.warning("No se pudo borrar %s (queda pendiente): %s", ruta, e)
+    return limpio
+
+
+def limpiar_restos_descartados(session_dir: Path) -> int:
+    """Reintenta borrar los archivos de los clips ya descartados de la sesión. Devuelve cuántos quedan."""
+    pendientes = 0
+    for c in list_clips(session_dir):
+        if c.get("descartado") and not _borrar_archivos_clip(session_dir, c["clip_id"]):
+            pendientes += 1
+    return pendientes
 
 
 class RevisionIncompletaError(Exception):
@@ -338,6 +368,7 @@ def finalizar_revision(session_id: str) -> None:
     if pendientes:
         raise RevisionIncompletaError(pendientes)
 
+    limpiar_restos_descartados(session_dir)
     ahora = datetime.now().isoformat(timespec="seconds")
     mgr.actualizar_paso(None, "revision", estado="ok", fin=ahora, nota="revisado en la web")
     mgr.actualizar_paso(None, "fin", estado="ok", fin=ahora)
