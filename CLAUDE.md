@@ -152,7 +152,7 @@ crecer las cuentas**. Este rol es **activo**: no espera órdenes.
 - **Cómo opera sobre las cuentas**: leer por **APIs oficiales** y lecturas públicas (yt-dlp, Negocio: barato);
   configurar perfiles con **Claude en Chrome** en el perfil de Chrome **CLIPEO** del operador (sesiones ya abiertas;
   leer texto antes que capturas); **Playwright**: para investigación pública, y desde el 2026-12-12 también para las
-  cuentas de TikTok, **solo conectado por CDP a un Chrome real con perfil propio por cuenta** (nunca un navegador lanzado por
+  cuentas de TikTok, **solo conectado por CDP a un Chrome real con perfil propio** (nunca un navegador lanzado por
   Playwright); ver [`docs/crecimiento/NAVEGADOR.md`](docs/crecimiento/NAVEGADOR.md). Investigación de tendencias en la sesión, sin gastar la API.
 
 **Autorización permanente sobre las cuentas propias** (las de clips de los clientes y la de la marca del operador):

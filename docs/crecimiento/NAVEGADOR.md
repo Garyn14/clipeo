@@ -1,36 +1,40 @@
 # Navegador de las cuentas de TikTok (Chrome dedicado + Playwright por CDP)
 
-Decidido por el operador el 2026-12-12, basado en el flujo de otro de sus proyectos. Reemplaza, **para TikTok**, el uso de Claude in Chrome con un solo perfil, que obligaba a cerrar la sesión de una cuenta para abrir la otra: así se rompió la revisión diaria de DMs.
+Decidido por el operador el 2026-12-12, basado en el flujo de otro de sus proyectos. Reemplaza, **para TikTok**, el uso de Claude in Chrome: la extensión se desconectó a mitad de un cambio de cuenta y dejó TikTok sin sesión.
 
 ## Arquitectura
-Playwright **no** abre su propio navegador. Se abre un **Chrome real** con un perfil dedicado y un puerto de depuración (CDP), y el MCP de Playwright **se conecta** a ese Chrome. El login lo hace el operador una sola vez, y la sesión queda guardada en el perfil.
+Playwright **no** abre su propio navegador. Se abre un **Chrome real** con un perfil dedicado y un puerto de depuración (CDP), y el MCP de Playwright **se conecta** a ese Chrome. El login lo hace el operador, y la sesión queda guardada en el perfil.
 
-| Cuenta | Perfil (`--user-data-dir`) | Puerto CDP | MCP en Claude Code |
+Por decisión del operador (2026-12-12) es **un solo Chrome para las dos cuentas de TikTok**:
+
+| Navegador | Perfil (`--user-data-dir`) | Puerto CDP | MCP en Claude Code |
 |---|---|---|---|
-| TikTok · Fritz (@nandoclips93) | `%USERPROFILE%\ChromeProfiles\clipeo-fritz` | 9231 | `playwright-fritz` |
-| TikTok · Yolu (@nandoclips08) | `%USERPROFILE%\ChromeProfiles\clipeo-yolu` | 9232 | `playwright-yolu` |
+| Chrome TikTok de Clipeo (Fritz @nandoclips93 y Yolu @nandoclips08) | `%USERPROFILE%\ChromeProfiles\clipeo-tiktok` | 9231 | `playwright-tiktok` |
 
 Los puertos 9222–9224 los usan otros proyectos del operador: no reutilizarlos.
 
-YouTube y Facebook siguen en el Chrome **CLIPEO** con Claude in Chrome, porque ahí se cambia de cuenta sin cerrar sesión.
+YouTube y Facebook siguen en el Chrome **CLIPEO** con Claude in Chrome.
+
+### Cambiar de cuenta (Fritz ↔ Yolu)
+En ese Chrome se cambia con lo que autorizó el operador: **cerrar sesión → Iniciar sesión → Continuar con Google → elegir la cuenta**. Nunca se escribe contraseña. Si Google pide contraseña, código o un permiso nuevo, se para y se avisa.
+- **Cuenta por defecto: Yolu (@nandoclips08)**, porque la revisión diaria de DMs de las 9:00 la lee. Después de trabajar en Fritz, **volver a dejar abierta la de Yolu**.
+- La revisión diaria **no cambia de cuenta**: si encuentra otra cuenta abierta, avisa y termina.
 
 ## Puesta en marcha (una vez)
-1. Abrir cada Chrome:
+1. Abrir el Chrome:
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\chrome-clipeo.ps1 fritz
-   powershell -ExecutionPolicy Bypass -File scripts\chrome-clipeo.ps1 yolu
+   powershell -ExecutionPolicy Bypass -File scripts\chrome-clipeo.ps1
    ```
-2. En cada ventana, el **operador** inicia sesión en TikTok con "Continuar con Google" y la cuenta que corresponde. Claude nunca escribe usuario, contraseña ni códigos.
-3. Registrar los MCP, una vez por máquina, dentro de la carpeta del proyecto:
+2. El **operador** inicia sesión en TikTok con "Continuar con Google" y la cuenta de **Yolu**. Para que después Claude pueda cambiar a Fritz sin contraseña, conviene que en ese Chrome queden guardadas **las dos** cuentas de Google: entrar una vez con cada una.
+3. Registrar el MCP, una vez por máquina, dentro de la carpeta del proyecto:
    ```powershell
-   claude mcp add -s local playwright-fritz -- npx @playwright/mcp@0.0.86 --cdp-endpoint http://localhost:9231
-   claude mcp add -s local playwright-yolu  -- npx @playwright/mcp@0.0.86 --cdp-endpoint http://localhost:9232
+   claude mcp add -s local playwright-tiktok -- npx @playwright/mcp@0.0.86 --cdp-endpoint http://localhost:9231
    ```
-   Las herramientas `mcp__playwright-*__*` aparecen en las **sesiones nuevas** de Claude Code. El MCP solo conecta si ese Chrome está abierto.
+   Las herramientas `mcp__playwright-tiktok__*` aparecen en las **sesiones nuevas** de Claude Code. El MCP solo conecta si ese Chrome está abierto.
 4. Comprobar: `curl -s http://localhost:9231/json/version` devuelve JSON.
 
 ## Reglas de uso
-- **Cada cuenta en su Chrome:** nunca cerrar la sesión de TikTok ni entrar a otra cuenta en esos perfiles.
+- **Al terminar, dejar abierta la cuenta de Yolu** (ver "Cambiar de cuenta").
 - **No cerrar** la ventana, el navegador ni las pestañas que no abrió Claude. Reutilizar la pestaña que ya existe.
 - **Leer antes que capturar:** usar `browser_snapshot` antes que capturas de pantalla.
 - **Sin cambios de estado** fuera de lo que autoriza el rol [Crecimiento] en `CLAUDE.md`. Nunca leer ni reportar cookies, tokens ni `localStorage`.
@@ -38,7 +42,7 @@ YouTube y Facebook siguen en el Chrome **CLIPEO** con Claude in Chrome, porque a
 - **Ritmo humano:** pocas páginas por sesión, sin recorrer el perfil en bucle. Es la principal defensa contra la detección.
 
 ## Riesgo aceptado
-TikTok puede detectar un navegador manejado por CDP. El riesgo es menor que con un navegador lanzado por Playwright, pero no es cero. Si aparecen captchas seguidos o avisos de "actividad inusual", parar y volver a Claude in Chrome con un perfil por cuenta.
+TikTok puede detectar un navegador manejado por CDP. El riesgo es menor que con un navegador lanzado por Playwright, pero no es cero. Si aparecen captchas seguidos o avisos de "actividad inusual", parar y volver a Claude in Chrome.
 
 ## Problemas comunes
 | Síntoma | Solución |
