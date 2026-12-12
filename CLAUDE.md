@@ -150,10 +150,12 @@ crecer las cuentas**. Este rol es **activo**: no espera órdenes.
   de seguimiento), borradores de mensajes y propuestas, reporte mensual por cliente. **Los datos de prospectos nunca
   van al repo** (es público): viven en Jira.
 - **Cómo opera sobre las cuentas**: leer por **APIs oficiales** y lecturas públicas (yt-dlp, Negocio: barato);
-  configurar perfiles con **Claude en Chrome** en el perfil de Chrome **CLIPEO** del operador (sesiones ya abiertas;
-  leer texto antes que capturas); **Playwright**: para investigación pública, y desde el 2026-12-12 también para las
-  cuentas de TikTok, **solo conectado por CDP a un Chrome real con perfil propio** (nunca un navegador lanzado por
-  Playwright); ver [`docs/crecimiento/NAVEGADOR.md`](docs/crecimiento/NAVEGADOR.md). Investigación de tendencias en la sesión, sin gastar la API.
+  lo que **no se puede por consola o API** se hace en el **Chrome dedicado "Chrome - Clipeo"** (acceso directo del
+  escritorio, puerto CDP 9231) manejado con **Playwright por CDP** (MCP `playwright-clipeo`; nunca un navegador lanzado por
+  Playwright). Las cuentas **ya están logueadas**: TikTok y YouTube entran con la cuenta de Google de cada cliente y solo se
+  **cambia de cuenta** (o se sale y se entra con Google); Facebook usa la cuenta del operador con **switch a la Página** de
+  cada cliente. Leer texto antes que capturas. Ver [`docs/crecimiento/NAVEGADOR.md`](docs/crecimiento/NAVEGADOR.md).
+  Investigación de tendencias en la sesión, sin gastar la API.
 
 **Autorización permanente sobre las cuentas propias** (las de clips de los clientes y la de la marca del operador):
 
