@@ -381,3 +381,16 @@ limpios; la música era de prueba y no se evalúa), clip_c001_03 (billetera) mej
 | 2026-11-17 | Roles separados: analista (define/prioriza) y desarrollador (implementa tickets aprobados). |
 | 2026-11-17 | Nube vs. local y automatización: decisión pendiente, épica secundaria CLIP-11. |
 | 2026-11-16 | Gestión en Jira (`CLIP`), sprints semanales con demo revisada por el operador. |
+
+## Ticket pendiente de crear en Jira (2026-12-13)
+
+El conector perdió el acceso a `personal-clipeo`. Crear cuando se reconecte (Tarea, hija de la épica CLIP-125, etiquetas `calidad` y `spike`):
+
+**Analizar la calidad de imagen de los clips (quejas de "baja calidad").** Seguidores se quejan de que los clips se ven
+en baja calidad; no se sabe en qué paso se pierde. Analizar: (1) fuente: resolución y bitrate de la descarga y si se
+elige el mejor formato; (2) corte (`agent4_video_cutter.py`): resolución de salida, escalado del recorte vertical,
+códec, CRF/bitrate, preset, fps; (3) subida: si cada plataforma recomprime de más por cómo entregamos el archivo;
+(4) comparar el mismo momento en la fuente, nuestro clip, el publicado y una cuenta de referencia.
+**Criterios:** tabla por etapa con capturas para 2 clips de Fritz y 2 de Yolu; etapa donde se pierde la calidad, con
+evidencia; cambios concretos propuestos con su efecto en peso y tiempo; sin tocar el pipeline todavía; entregable
+`docs/spikes/CLIP-<n>.md`.
