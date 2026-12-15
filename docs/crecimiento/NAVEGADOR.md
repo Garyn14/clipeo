@@ -18,7 +18,19 @@ Los puertos 9222–9224 los usan otros proyectos del operador: no reutilizarlos.
 - **Facebook Reels:** la **cuenta del operador**, con **switch a la Página** de cada uno de los 3 clientes.
 
 ### Cambiar de cuenta
-Se usa la opción **cambiar de cuenta** o, en TikTok web que no la tiene, **cerrar sesión → Iniciar sesión → Continuar con Google → elegir la cuenta**. Nunca se escribe contraseña. Si Google pide contraseña, código o un permiso nuevo, se para y se avisa.
+**Los inicios de sesión y cambios de cuenta de TikTok (y YouTube) se hacen siempre con las cuentas de Google ya guardadas en este Chrome: Claude solo elige la cuenta.** No se escribe ninguna contraseña ni código: las sesiones de Google de cada cliente ya están guardadas en el perfil. Por eso la pantalla "Inicia sesión en TikTok" es **parte normal del cambio de cuenta** y no un motivo para detenerse (aclarado por el operador el 2026-12-15).
+
+Pasos en TikTok web (no tiene "cambiar de cuenta"):
+1. Cerrar sesión: menú del perfil → **Cerrar sesión** (o abrir `https://www.tiktok.com/logout`).
+2. En "Inicia sesión en TikTok" → **Continuar con Google** (suele mostrar la etiqueta "Último inicio de sesión").
+3. En el selector de Google (se abre en una ventana emergente) → **hacer clic en la cuenta del cliente** que corresponda.
+4. Comprobar en el perfil que quedó la cuenta correcta (Yolu = @nandoclips08; Fritz = @nandoclips93).
+
+Solo se para y se avisa si Google pide **contraseña, código, verificación o un permiso nuevo**, o si aparece un captcha.
+
+**Si un clic no responde** (Playwright espera "visible, enabled and stable" y se agota): TikTok tiene superposiciones y animaciones que bloquean el clic normal. Usar `browser_run_code_unsafe` con `click({force: true})`, esperando la ventana emergente de Google con `page.context().waitForEvent('page')`; en los DM, el botón de enviar es `[aria-label="Enviar"]` dentro del iframe. Si tampoco responde después de 2 intentos, avisar al operador sin dejar la sesión a medias sin decirlo.
+
+**Adjuntar imágenes en los DM desde TikTok web no funciona de forma fiable** (2026-12-14: la imagen quedó con error o no se abrió el selector). Las imágenes las envía el operador desde el celular.
 - **Cuenta de TikTok por defecto: Yolu (@nandoclips08)**, porque la revisión diaria de DMs de las 9:00 la lee. Después de trabajar en Fritz, **volver a dejar abierta la de Yolu**.
 - La revisión diaria **no cambia de cuenta**: si encuentra otra cuenta abierta, avisa y termina.
 
@@ -40,7 +52,7 @@ Se usa la opción **cambiar de cuenta** o, en TikTok web que no la tiene, **cerr
 - **No cerrar** la ventana, el navegador ni las pestañas que no abrió Claude. Reutilizar la pestaña que ya existe.
 - **Leer antes que capturar:** usar `browser_snapshot` antes que capturas de pantalla.
 - **Sin cambios de estado** fuera de lo que autoriza el rol [Crecimiento] en `CLAUDE.md`. Nunca leer ni reportar cookies, tokens ni `localStorage`.
-- **Captcha o pantalla de login:** detenerse y avisar al operador. No se resuelven captchas.
+- **Captcha, contraseña o código:** detenerse y avisar al operador. No se resuelven captchas. La pantalla de inicio de sesión de TikTok **no** es motivo para detenerse: se entra con "Continuar con Google" eligiendo la cuenta guardada (ver "Cambiar de cuenta").
 - **Ritmo humano:** pocas páginas por sesión, sin recorrer el perfil en bucle. Es la principal defensa contra la detección.
 
 ## Riesgo aceptado
