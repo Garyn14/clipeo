@@ -381,3 +381,7 @@ limpios; la música era de prueba y no se evalúa), clip_c001_03 (billetera) mej
 | 2026-11-17 | Roles separados: analista (define/prioriza) y desarrollador (implementa tickets aprobados). |
 | 2026-11-17 | Nube vs. local y automatización: decisión pendiente, épica secundaria CLIP-11. |
 | 2026-11-16 | Gestión en Jira (`CLIP`), sprints semanales con demo revisada por el operador. |
+
+## 2026-12-13: CLIP-129 creado
+
+**CLIP-129** (Tarea, hija de la épica CLIP-125): analizar la calidad de imagen de los clips (quejas de "baja calidad"). En Por hacer.
