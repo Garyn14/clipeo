@@ -39,8 +39,11 @@ ENV_FIELDS = [
         "avanzado": False,
         "label": "Motor de transcripción",
         "secret": False,
-        "help": "colab (por defecto) o groq (CLIP-130: API de Groq, sin levantar nada; sin marca de hablantes). "
-                "Se relee en cada trozo: el cambio aplica al siguiente sin reiniciar. "
+        "opciones": [
+            {"valor": "colab", "etiqueta": "Colab (por defecto): GPU del notebook, con marca de hablantes"},
+            {"valor": "groq", "etiqueta": "Groq: API en la nube, sin levantar nada, sin marca de hablantes"},
+        ],
+        "help": "Se relee en cada trozo: el cambio aplica al siguiente sin reiniciar. "
                 "Los directos siguen necesitando Colab para saber si alguien está en vivo.",
     },
     {
@@ -246,6 +249,7 @@ def list_env_status() -> list[dict]:
             "is_set": bool(raw),
             "value": "" if field["secret"] else raw,
             "masked_value": _mask(raw) if field["secret"] and raw else "",
+            "opciones": field.get("opciones", []),
         })
     return resultado
 
@@ -254,6 +258,13 @@ def update_env(updates: dict[str, str]) -> None:
     claves_invalidas = set(updates) - _VALID_KEYS
     if claves_invalidas:
         raise ValueError(f"Campo(s) no editable(s): {', '.join(sorted(claves_invalidas))}")
+
+    # Un campo con opciones cerradas solo acepta una de ellas (o vacío = el valor por defecto).
+    for field in ENV_FIELDS:
+        valor = (updates.get(field["key"]) or "").strip()
+        permitidos = [o["valor"] for o in field.get("opciones", [])]
+        if valor and permitidos and valor not in permitidos:
+            raise ValueError(f"{field['label']}: «{valor}» no es válido (usa {' o '.join(permitidos)})")
 
     if not ENV_PATH.exists():
         ENV_PATH.touch()

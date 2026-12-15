@@ -429,6 +429,8 @@ export interface EnvField {
   is_set: boolean;
   value: string;
   masked_value: string;
+  /** Si trae opciones, se muestra como selector (p. ej. el motor de transcripción). */
+  opciones?: { valor: string; etiqueta: string }[];
 }
 
 // ── CLIP-83: cuenta de Claude por perfiles ──

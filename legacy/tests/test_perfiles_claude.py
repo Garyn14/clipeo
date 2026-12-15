@@ -188,3 +188,18 @@ def test_activar_inexistente_o_invalido(cliente):
     c, _ = cliente
     assert c.put("/config/claude/activo", json={"nombre": "nadie"}).status_code == 404
     assert c.post("/config/claude/perfiles", json={"nombre": "../x"}).status_code == 400
+
+
+def test_motor_de_transcripcion_es_un_selector(cliente):
+    """CLIP-130: el motor se elige de una lista cerrada; un valor fuera de ella no se guarda."""
+    c, env = cliente
+    campos = {f["key"]: f for f in c.get("/config/env").json()}
+    assert [o["valor"] for o in campos["TRANSCRIPCION_MOTOR"]["opciones"]] == ["colab", "groq"]
+    assert campos["GROQ_API_KEY"]["opciones"] == []
+
+    assert c.put("/config/env", json={"values": {"TRANSCRIPCION_MOTOR": "groq"}}).status_code == 200
+    assert "TRANSCRIPCION_MOTOR=groq" in env.read_text(encoding="utf-8")
+
+    r = c.put("/config/env", json={"values": {"TRANSCRIPCION_MOTOR": "grok"}})
+    assert r.status_code == 400 and "groq" in r.json()["detail"]
+    assert "TRANSCRIPCION_MOTOR=groq" in env.read_text(encoding="utf-8")
