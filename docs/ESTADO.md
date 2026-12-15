@@ -1,9 +1,23 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-10 (CLIP-116…123: aviso de directos, memoria de Fritz, token de Claude, prospectos)
+> Última actualización: 2026-12-14 (CLIP-125…130, spike CLIP-128 integrado, seguimiento de Fritz)
 
 ## Ahora
+
+- **Al 2026-12-14.**
+  - **Cola en AWS:** Tío Yolu tiene publicaciones encargadas hasta el 4–5/01 (3 redes); **Fritz hasta el 20–21/12**
+    (hay que procesar material esta semana, lo tiene el operador); Franco Vidal sin cola desde el 07/12 (anotado por
+    el operador). Nada en cola en la PC.
+  - **App de Google:** no está en "Testing". Las cuentas de YouTube se conectaron el 2/12 o antes y siguen publicando
+    pasados los 7 días (en "Testing" el permiso habría vencido). CLIP-110 y CLIP-113 están Finalizada.
+  - **Spike CLIP-128** (PR #105, integrado): transcripción en cascada Groq → CPU local, Colab manual. Implementación
+    en **CLIP-130** (Por hacer, espera OK).
+  - **En stand-by (decisión del operador):** CLIP-125 (edición v2), CLIP-126 (sanciones de TikTok por contenido no
+    original), CLIP-127 (aprobar con prioridad), CLIP-129 (calidad de imagen), CLIP-121 (Yolu) y CLIP-123 (Wesma),
+    y la marca (nombres, fotos, portadas, link unificado).
+  - **CLIP-122 (Fritz):** borrador del primer contacto en Jira, mismo modelo que Yolu (DM de TikTok desde
+    @nandoclips93 en Chrome - Clipeo). Espera el OK del operador al texto; al terminar, dejar abierta la cuenta de Yolu.
 
 - **Al 2026-12-10 (cierre del día).** Todo integrado en `main`. Tickets **En revisión** que se cierran solos:
 
