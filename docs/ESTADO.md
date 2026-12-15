@@ -1,9 +1,20 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-14 (CLIP-125…130, spike CLIP-128 integrado, seguimiento de Fritz)
+> Última actualización: 2026-12-15 (CLIP-130 integrado: selector Colab/Groq; CLIP-131 creado)
 
 ## Ahora
+
+- **Al 2026-12-15.**
+  - **CLIP-130 integrado** (PR #108, En revisión): selector `TRANSCRIPCION_MOTOR` = `colab` | `groq` en
+    Configuración → Transcripción (se relee en cada trozo). Groq: `whisper-large-v3`, ~15 s por trozo de 21 min,
+    tiempos por palabra; **sin hablantes** (el Agente 0 se salta). La consulta de directos sigue en Colab. Se cierra
+    con la demo: un video procesado con `groq` y Colab apagado.
+  - **CLIP-131** (Por hacer, `calidad`, `operador`): evaluación conjunta Groq frente a Colab con sesiones reales
+    para decidir el motor por defecto.
+  - **Facebook:** los dos Reels que fallaron el 14/12 00:00 (caída de Meta) se reintentaron y quedaron encargados
+    para el 16/12 00:00.
+  - **CLIP-122 (Fritz):** primer contacto enviado el 14/12; el seguimiento está en el ticket de Jira.
 
 - **Al 2026-12-14.**
   - **Cola en AWS:** Tío Yolu tiene publicaciones encargadas hasta el 4–5/01 (3 redes); **Fritz hasta el 20–21/12**
@@ -11,8 +22,8 @@
     el operador). Nada en cola en la PC.
   - **App de Google:** no está en "Testing". Las cuentas de YouTube se conectaron el 2/12 o antes y siguen publicando
     pasados los 7 días (en "Testing" el permiso habría vencido). CLIP-110 y CLIP-113 están Finalizada.
-  - **Spike CLIP-128** (PR #105, integrado): transcripción en cascada Groq → CPU local, Colab manual. Implementación
-    en **CLIP-130** (Por hacer, espera OK).
+  - **Spike CLIP-128** (PR #105, integrado): transcripción en cascada Groq → CPU local, Colab manual. Implementado como
+    selector en **CLIP-130** (ver arriba).
   - **En stand-by (decisión del operador):** CLIP-125 (edición v2), CLIP-126 (sanciones de TikTok por contenido no
     original), CLIP-127 (aprobar con prioridad), CLIP-129 (calidad de imagen), CLIP-121 (Yolu) y CLIP-123 (Wesma),
     y la marca (nombres, fotos, portadas, link unificado).
