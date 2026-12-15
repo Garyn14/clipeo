@@ -125,10 +125,11 @@ def detalle(nicho: str):
     cands, previos = fe._pendientes(nicho)
     historial = sorted(actual.values(), key=lambda f: f.get("detectado") or "", reverse=True)[:60]
     try:
-        from transcripcion.video_transcriber import colab_vivo
-        vivo, motivo = colab_vivo(timeout=5)
+        # CLIP-130: lo que importa aquí es si se puede transcribir con el motor elegido (Colab o Groq)
+        from transcripcion.video_transcriber import estado_transcripcion
+        transcripcion = estado_transcripcion(timeout=5)
     except Exception as e:   # noqa: BLE001
-        vivo, motivo = False, str(e)
+        transcripcion = {"motor": "colab", "vivo": False, "motivo": str(e)}
     return {
         "nicho": nicho,
         "cliente": _cliente(nicho, config),
@@ -142,7 +143,7 @@ def detalle(nicho: str):
         "anteriores": _con_plataforma(sorted(previos, key=lambda f: f.get("publicado") or "", reverse=True)),
         "ultima_busqueda": {k: v for k, v in fe.ultima_busqueda(nicho).items() if k != "ids"} or None,
         "historial": _con_plataforma(historial),
-        "colab": {"vivo": vivo, "motivo": motivo},
+        "colab": transcripcion,   # nombre histórico: hoy es el motor de transcripción elegido (CLIP-130)
     }
 
 

@@ -51,6 +51,17 @@ export function EstadoOperacion() {
           {e ? (e.colab.vivo ? "vivo" : "apagado") : "…"}
         </span>
       </div>
+      {e?.transcripcion && (
+        <div className="estado-operacion-fila">
+          <span>Transcripción</span>
+          <span
+            className={`pill ${e.transcripcion.listo ? "pill-ok" : "pill-error"}`}
+            title={e.transcripcion.motivo || undefined}
+          >
+            {e.transcripcion.motor === "groq" ? "Groq" : "Colab"}
+          </span>
+        </div>
+      )}
       <div className="estado-operacion-fila">
         <span>Claude</span>
         <span className="estado-operacion-valor" title={e?.claude.cuenta || undefined}>

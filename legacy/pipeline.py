@@ -460,7 +460,7 @@ def _procesar_chunk(
     corrida retoma exactamente donde quedó. Lanza PasoFallido si un paso queda en error.
     """
     from transcripcion.audio_chunker     import extract_audio_chunk
-    from transcripcion.video_transcriber import transcribe_chunk
+    from transcripcion.video_transcriber import motor_transcripcion, transcribe_chunk
 
     chunk_id    = chunk["id"]
     chunk_dir   = session_dir if modo_test else session_dir / "chunks" / chunk_id
@@ -502,10 +502,14 @@ def _procesar_chunk(
             if not audio_chunk.exists():
                 print(f"[{chunk_id}] Extrayendo audio {chunk['inicio_ts']} → {chunk['fin_ts']}...")
                 extract_audio_chunk(video_path, chunk["inicio_ts"], chunk["fin_ts"], audio_chunk)
-            print(f"[{chunk_id}] Transcribiendo con {'Colab' if usar_colab else 'WhisperX'}...")
-            transcribe_chunk(audio_chunk, chunk_dir, chunk_id, chunk["inicio_segundos"], usar_colab=usar_colab)
+            # CLIP-130: el motor remoto (Colab o Groq) se relee en cada trozo y queda en la nota del paso
+            motor = motor_transcripcion() if usar_colab else "whisperx"
+            nombre_motor = {"colab": "Colab", "groq": "Groq", "whisperx": "WhisperX local"}[motor]
+            print(f"[{chunk_id}] Transcribiendo con {nombre_motor}...")
+            transcribe_chunk(audio_chunk, chunk_dir, chunk_id, chunk["inicio_segundos"], usar_colab=usar_colab,
+                             motor=motor if usar_colab else None)
             salidas.append(audio_chunk)
-            nota = f"{len(trans_chunk.read_text(encoding='utf-8').splitlines())} líneas"
+            nota = f"{len(trans_chunk.read_text(encoding='utf-8').splitlines())} líneas · {nombre_motor}"
 
         # Limpieza de nombres (ecosistemas con personajes)
         if config.get("personajes") and trans_chunk.exists():
@@ -786,7 +790,13 @@ def _run_video_chunks(
 
     canal_id = cfg.get("meta", "id", default="default")
     modo     = "manual" if manual else "automatico"
-    print(f"[PIPELINE] Modo transcripción: {'COLAB (GPU remota)' if usar_colab else 'WHISPERX (local, CPU)'}")
+    if usar_colab:
+        from transcripcion.video_transcriber import motor_transcripcion
+        _motor = motor_transcripcion()
+        print(f"[PIPELINE] Modo transcripción: {'GROQ (API remota)' if _motor == 'groq' else 'COLAB (GPU remota)'}"
+              f" — TRANSCRIPCION_MOTOR, se relee en cada trozo")
+    else:
+        print("[PIPELINE] Modo transcripción: WHISPERX (local, CPU)")
 
     # ── 1. Resolver sesión e input ──────────────────────────
     # Con --session-id (lo usa el backend) la sesión es siempre stream_data/<id>, también
@@ -887,12 +897,20 @@ def _run_video_chunks(
         for c in chunks_estado.values()
     )   # solo importa la transcripción: re-correr desde el juez o el corte no necesita Colab
     if usar_colab and falta_transcribir:
-        from transcripcion.video_transcriber import colab_vivo
-        vivo, motivo = colab_vivo()
-        if not vivo:
-            print(f"\n[PIPELINE] ❌ Colab: {motivo}. Levanta el notebook (celdas 1–2, reiniciar sesión, celda 3), "
-                  f"pega la URL en COLAB_TRANSCRIBE_URL del .env y vuelve a correr.")
-            sys.exit(1)
+        # CLIP-130: con Groq no hay túnel que comprobar, solo que exista la llave
+        from transcripcion.video_transcriber import colab_vivo, groq_configurado, motor_transcripcion
+        if motor_transcripcion() == "groq":
+            ok, motivo = groq_configurado()
+            if not ok:
+                print(f"\n[PIPELINE] ❌ Groq: {motivo}. O cambia TRANSCRIPCION_MOTOR a colab.")
+                sys.exit(1)
+        else:
+            vivo, motivo = colab_vivo()
+            if not vivo:
+                print(f"\n[PIPELINE] ❌ Colab: {motivo}. Levanta el notebook (celdas 1–2, reiniciar sesión, celda 3), "
+                      f"pega la URL en COLAB_TRANSCRIBE_URL del .env y vuelve a correr "
+                      f"(o cambia TRANSCRIPCION_MOTOR a groq).")
+                sys.exit(1)
 
     try:
         ejecutar_paso(mgr, None, "descarga", _descargar)

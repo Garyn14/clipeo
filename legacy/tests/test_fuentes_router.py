@@ -40,10 +40,12 @@ def cliente(tmp_path, monkeypatch):
     return c
 
 
-def test_nichos_detalle_y_404(cliente):
+def test_nichos_detalle_y_404(cliente, monkeypatch):
+    from transcripcion import video_transcriber
+    monkeypatch.setattr(video_transcriber, "motor_transcripcion", lambda: "colab")   # sin depender del .env real
     assert cliente.get("/fuentes").json() == [{"nicho": "n", "cliente": "N", "canales": 1, "candidatos": 0}]
     d = cliente.get("/fuentes/n").json()
-    assert d["activo"] and d["canales"][0]["ultima_revision"] is None and d["colab"] == {"vivo": False, "motivo": "caído"}
+    assert d["activo"] and d["canales"][0]["ultima_revision"] is None and d["colab"] == {"motor": "colab", "vivo": False, "motivo": "caído"}
     assert cliente.get("/fuentes/otro").status_code == 404
 
 
