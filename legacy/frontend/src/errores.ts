@@ -20,6 +20,30 @@ interface Regla {
  * las específicas (tipo + patrón en el mensaje) van antes que las genéricas por tipo.
  */
 const REGLAS: Regla[] = [
+  // ── Groq (transcripción, CLIP-130) ──
+  {
+    tipos: ["GroqError"],
+    patron: /no configurada|rechazó la llave/i,
+    explicacion: {
+      titulo: "Falta la llave de Groq o no es válida",
+      accion: "Revisa la llave de Groq en Configuración → Transcripción (o cambia el motor a colab) y reintenta.",
+    },
+  },
+  {
+    tipos: ["GroqError"],
+    patron: /cupo diario/i,
+    explicacion: {
+      titulo: "Se acabó el cupo diario gratis de Groq",
+      accion: "Cambia el motor de transcripción a colab en Configuración y reintenta, o espera a mañana.",
+    },
+  },
+  {
+    tipos: ["GroqError"],
+    explicacion: {
+      titulo: "Groq no pudo transcribir",
+      accion: "Si es de red o un límite por minuto se reintenta solo. Si persiste, cambia el motor a colab.",
+    },
+  },
   // ── Colab (transcripción) ──
   {
     tipos: ["ColabError"],

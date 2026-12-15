@@ -24,6 +24,7 @@ ffmpeg must be installed system-wide (https://ffmpeg.org/download.html). `core/u
 - `AI_PROVIDER` — `claude_cli` (default) | `anthropic` | `manual`.
 - `ANTHROPIC_API_KEY` — only for `AI_PROVIDER=anthropic`.
 - `HF_TOKEN` — enables speaker diarization in WhisperX. Without it, transcripts have no speaker labels.
+- `TRANSCRIPCION_MOTOR` / `GROQ_API_KEY` (CLIP-130) — remote transcription engine: `colab` (default) or `groq` (Groq API, `whisper-large-v3` with word timestamps, no diarization; audio over 24 MB is recompressed to mono 16 kHz). Re-read from `.env` on every chunk; the chunk's transcription step note records which engine ran (`· Groq` / `· Colab`). `GroqError` follows `ColabError`'s retry rules (no key / rejected key / daily quota → not retried). Live checks still go through Colab.
 - `COLAB_TRANSCRIBE_URL` / `COLAB_AUTH_TOKEN` — remote GPU transcription (`--colab`, always used by the web backend). The URL works with or without the `/transcribe` suffix, and both are re-read from `.env` on every transcription attempt (`video_transcriber._colab_config`), so fixing a stale tunnel URL mid-run is picked up by the next automatic retry.
 
 ## Running

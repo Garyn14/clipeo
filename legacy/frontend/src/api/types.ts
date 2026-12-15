@@ -526,7 +526,7 @@ export interface FuentesNicho {
   anteriores: VideoFuente[];          // CLIP-71: pendientes de búsquedas anteriores o de canales quitados
   ultima_busqueda: { fecha: string; dias?: number; ultimos?: number } | null;
   historial: VideoFuente[];
-  colab: { vivo: boolean; motivo: string };
+  colab: { vivo: boolean; motivo: string; motor?: "colab" | "groq" };   // CLIP-130: estado del motor elegido
 }
 
 export interface ResumenEjecucion {
@@ -615,6 +615,7 @@ export interface FilaNegocioGlobal {
 // ── CLIP-84: estado de la operación (pie de la barra lateral) ──
 export interface EstadoOperacion {
   colab: { vivo: boolean; motivo: string };
+  transcripcion?: { motor: "colab" | "groq"; listo: boolean; motivo: string };   // CLIP-130
   claude: { perfil: string; cuenta: string; sesion: boolean; plan: string };
   errores: number;
 }

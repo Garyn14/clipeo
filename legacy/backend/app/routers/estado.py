@@ -44,6 +44,20 @@ def _colab() -> dict:
     return {"vivo": vivo, "motivo": motivo}
 
 
+def _transcripcion() -> dict:
+    """CLIP-130: motor elegido (TRANSCRIPCION_MOTOR) y si está listo. Con Groq solo mira que exista la llave; con
+    Colab reutiliza el estado del túnel ya cacheado."""
+    from transcripcion.video_transcriber import groq_configurado, motor_transcripcion
+
+    motor = motor_transcripcion()
+    if motor == "groq":
+        listo, motivo = groq_configurado()
+    else:
+        colab = _cacheado("colab", _TTL_COLAB_S, _colab)
+        listo, motivo = colab["vivo"], colab["motivo"]
+    return {"motor": motor, "listo": listo, "motivo": motivo}
+
+
 def _claude() -> dict:
     activo = perfiles.perfil_activo()
     try:
@@ -62,6 +76,7 @@ def get_estado(refrescar: bool = False):
     errores = state_reader.list_errores()
     return {
         "colab": _cacheado("colab", _TTL_COLAB_S, _colab),
+        "transcripcion": _transcripcion(),
         "claude": _cacheado(f"claude:{perfiles.perfil_activo()}", _TTL_CLAUDE_S, _claude),
         "errores": len(errores),
     }

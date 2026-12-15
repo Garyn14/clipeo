@@ -49,3 +49,15 @@ def test_estado_cachea_lo_caro_y_refrescar_lo_limpia(cliente):
     assert llamadas == {"colab": 1, "claude": 1}
     c.get("/estado?refrescar=true")
     assert llamadas == {"colab": 2, "claude": 2}
+
+
+def test_estado_dice_el_motor_de_transcripcion(cliente, monkeypatch):
+    """CLIP-130: con Groq no se mira el túnel, solo la llave; con Colab, el mismo estado del túnel."""
+    from transcripcion import video_transcriber
+    c, _ = cliente
+    monkeypatch.setattr(video_transcriber, "motor_transcripcion", lambda: "colab")
+    assert c.get("/estado").json()["transcripcion"] == {
+        "motor": "colab", "listo": False, "motivo": "el túnel de Colab no responde"}
+    monkeypatch.setattr(video_transcriber, "motor_transcripcion", lambda: "groq")
+    monkeypatch.setattr(video_transcriber, "groq_configurado", lambda: (True, ""))
+    assert c.get("/estado").json()["transcripcion"] == {"motor": "groq", "listo": True, "motivo": ""}

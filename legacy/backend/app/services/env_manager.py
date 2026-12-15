@@ -34,6 +34,24 @@ ENV_PATH = _resolver_env()
 
 ENV_FIELDS = [
     {
+        "key": "TRANSCRIPCION_MOTOR",
+        "seccion": "transcripcion",
+        "avanzado": False,
+        "label": "Motor de transcripción",
+        "secret": False,
+        "help": "colab (por defecto) o groq (CLIP-130: API de Groq, sin levantar nada; sin marca de hablantes). "
+                "Se relee en cada trozo: el cambio aplica al siguiente sin reiniciar. "
+                "Los directos siguen necesitando Colab para saber si alguien está en vivo.",
+    },
+    {
+        "key": "GROQ_API_KEY",
+        "seccion": "transcripcion",
+        "avanzado": False,
+        "label": "Llave de Groq",
+        "secret": True,
+        "help": "Solo si el motor es groq. Se crea gratis en console.groq.com (API Keys).",
+    },
+    {
         "key": "COLAB_TRANSCRIBE_URL",
         "seccion": "transcripcion",
         "avanzado": False,

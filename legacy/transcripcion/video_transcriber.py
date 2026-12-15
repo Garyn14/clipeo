@@ -93,15 +93,17 @@ def _colab_config() -> tuple[str, str]:
     Se leen legacy/.env y el .env de la raíz del repo, en ese orden (CLIP-39: en la
     laptop del operador el .env vive en la raíz).
     """
-    archivos = [dotenv_values(p) for p in (_ENV_PATH, _ENV_PATH_RAIZ) if p.exists()]
+    return _normalizar_url_colab(_valor_env("COLAB_TRANSCRIBE_URL")), _valor_env("COLAB_AUTH_TOKEN")
 
-    def _valor(clave: str) -> str:
-        for archivo in archivos:
-            if archivo.get(clave):
-                return archivo[clave].strip()
-        return os.environ.get(clave, "").strip()
 
-    return _normalizar_url_colab(_valor("COLAB_TRANSCRIBE_URL")), _valor("COLAB_AUTH_TOKEN")
+def _valor_env(clave: str) -> str:
+    """Valor de `clave` releído de los .env (legacy/.env gana sobre el de la raíz) y, sin valor ahí, de os.environ."""
+    for p in (_ENV_PATH, _ENV_PATH_RAIZ):
+        if p.exists():
+            valor = (dotenv_values(p).get(clave) or "").strip()
+            if valor:
+                return valor
+    return os.environ.get(clave, "").strip()
 
 
 def colab_vivo(timeout: float = 10.0) -> tuple[bool, str]:
@@ -233,6 +235,140 @@ def _transcribe_via_colab(
     )
 
     return data
+
+
+# ── CLIP-130: motor de transcripción remota (Colab o Groq) ─────────────────────────────────────
+
+MOTORES = ("colab", "groq")
+GROQ_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
+GROQ_MODELO_DEFECTO = "whisper-large-v3"
+GROQ_MAX_BYTES = 24 * 1024 * 1024   # límite de Groq: 25 MB por archivo (con margen)
+
+
+class GroqError(RuntimeError):
+    """Fallo de la transcripción con Groq. `reintentable` lo lee core/pasos.py, igual que ColabError."""
+
+    def __init__(self, mensaje: str, reintentable: bool = True):
+        super().__init__(mensaje)
+        self.reintentable = reintentable
+
+
+def motor_transcripcion() -> str:
+    """CLIP-130: motor de la transcripción remota según TRANSCRIPCION_MOTOR (colab por defecto). Se relee del .env
+    en cada trozo, así que el cambio desde Configuración aplica al siguiente sin reiniciar nada."""
+    motor = _valor_env("TRANSCRIPCION_MOTOR").lower()
+    if motor and motor not in MOTORES:
+        print(f"[TRANSCRIPCION] ⚠ TRANSCRIPCION_MOTOR={motor!r} no es válido ({'/'.join(MOTORES)}): se usa colab")
+    return motor if motor in MOTORES else "colab"
+
+
+def groq_configurado() -> tuple[bool, str]:
+    """(ok, motivo): ¿hay llave de Groq? Solo dice si existe, nunca su valor."""
+    if _valor_env("GROQ_API_KEY"):
+        return True, ""
+    return False, "falta GROQ_API_KEY en .env (Configuración → Transcripción)"
+
+
+def estado_transcripcion(timeout: float = 10.0) -> dict:
+    """¿Se puede transcribir ahora con el motor elegido? Para la web (barra lateral y Fuentes)."""
+    motor = motor_transcripcion()
+    vivo, motivo = groq_configurado() if motor == "groq" else colab_vivo(timeout=timeout)
+    return {"motor": motor, "vivo": vivo, "motivo": motivo}
+
+
+def _audio_para_groq(audio_path: Path) -> Path:
+    """Si el audio pasa el límite de Groq, lo recomprime a mono 16 kHz 32 kbps (alcanza para voz: ~14 MB por hora)."""
+    if audio_path.stat().st_size <= GROQ_MAX_BYTES:
+        return audio_path
+    import subprocess
+    destino = audio_path.with_name(f"{audio_path.stem}_groq.mp3")
+    if not destino.exists():
+        r = subprocess.run(
+            ["ffmpeg", "-i", str(audio_path), "-vn", "-ac", "1", "-ar", "16000", "-b:a", "32k",
+             "-v", "error", "-y", str(destino)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        if r.returncode != 0:
+            destino.unlink(missing_ok=True)
+            raise GroqError(f"No se pudo recomprimir el audio para Groq: {r.stderr.strip()[:300]}", reintentable=False)
+    if destino.stat().st_size > GROQ_MAX_BYTES:
+        raise GroqError(
+            f"El audio sigue pasando 25 MB tras recomprimirlo ({destino.stat().st_size / 1e6:.1f} MB): "
+            f"usa trozos más cortos o Colab", reintentable=False)
+    return destino
+
+
+def _repartir_palabras(segmentos: list, palabras: list) -> list:
+    """Groq devuelve las palabras aparte de los segmentos: cada una va al segmento donde empieza, para que
+    _write_word_timings (y palabras.json) quede igual que con Colab."""
+    import bisect
+    salida = [{"start": s.get("start", 0), "end": s.get("end", 0), "text": s.get("text", ""), "words": []}
+              for s in segmentos]
+    if not salida:
+        return salida
+    inicios = [s["start"] for s in salida]
+    for w in palabras:
+        if "start" not in w or "end" not in w:
+            continue
+        i = max(bisect.bisect_right(inicios, w["start"]) - 1, 0)
+        salida[i]["words"].append({"word": w.get("word", ""), "start": w["start"], "end": w["end"]})
+    return salida
+
+
+def _error_http_groq(r) -> GroqError:
+    try:
+        detalle = (r.json().get("error") or {}).get("message") or r.text
+    except ValueError:
+        detalle = r.text
+    detalle = (detalle or "").strip()[:400]
+    bajo = detalle.lower()
+    if r.status_code in (401, 403):
+        return GroqError(f"Groq rechazó la llave (HTTP {r.status_code}): revisa GROQ_API_KEY en Configuración",
+                         reintentable=False)
+    if r.status_code == 429:
+        if "per day" in bajo or "(aspd)" in bajo or "(rpd)" in bajo:
+            return GroqError(f"Cupo diario de Groq agotado: cambia TRANSCRIPCION_MOTOR a colab en Configuración "
+                             f"y reintenta, o espera a mañana. Detalle: {detalle}", reintentable=False)
+        return GroqError(f"Groq: límite por minuto/hora (HTTP 429), se reintenta. Detalle: {detalle}")
+    if r.status_code == 413:
+        return GroqError(f"Groq: el audio es demasiado grande (HTTP 413). Detalle: {detalle}", reintentable=False)
+    return GroqError(f"Groq respondió con error {r.status_code}: {detalle}",
+                     reintentable=_status_reintentable(r.status_code))
+
+
+def _transcribe_via_groq(audio_path: Path, language: str = "es", timeout: int = 600) -> dict:
+    """
+    CLIP-130: transcribe con la API de Groq (Whisper large-v3, tiempos por palabra) y devuelve el mismo
+    {"segments": [...con "words"], "language": ...} que Colab. Sin hablantes: Groq no diariza.
+    La llave nunca se imprime ni va a los mensajes de error.
+    """
+    llave = _valor_env("GROQ_API_KEY")
+    if not llave:
+        raise GroqError("GROQ_API_KEY no configurada en .env — pégala en Configuración → Transcripción",
+                        reintentable=False)
+    modelo = _valor_env("GROQ_MODELO") or GROQ_MODELO_DEFECTO
+    audio = _audio_para_groq(audio_path)
+    print(f"[GROQ] Enviando audio ({audio.stat().st_size / (1024 * 1024):.1f} MB) a Groq ({modelo})...")
+    t0 = time.time()
+    try:
+        with open(audio, "rb") as f:
+            r = requests.post(
+                GROQ_URL,
+                headers={"Authorization": f"Bearer {llave}"},
+                files={"file": (audio.name, f, "audio/mpeg")},
+                data=[("model", modelo), ("language", language), ("response_format", "verbose_json"),
+                      ("temperature", "0"),
+                      ("timestamp_granularities[]", "segment"), ("timestamp_granularities[]", "word")],
+                timeout=timeout,
+            )
+    except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as e:
+        raise GroqError(f"Groq no respondió ({type(e).__name__}) — se reintenta") from e
+    if r.status_code != 200:
+        raise _error_http_groq(r)
+    data = r.json()
+    segmentos = _repartir_palabras(data.get("segments") or [], data.get("words") or [])
+    print(f"[GROQ] ✅ {len(segmentos)} segmentos en {time.time() - t0:.1f}s")
+    return {"segments": segmentos, "language": language, "motor": "groq", "modelo": modelo}
 
 
 def transcribe_full(
@@ -369,6 +505,7 @@ def transcribe_chunk(
     model_name: str = "base",
     language: str = "es",
     usar_colab: bool = False,
+    motor: str | None = None,
 ) -> Path:
     """
     Transcribe un fragmento de audio y ajusta los timestamps con offset_segundos
@@ -381,7 +518,13 @@ def transcribe_chunk(
     Retorna Path a transcripcion_completa.txt.
     """
     if usar_colab:
-        data     = _transcribe_via_colab(audio_path, language=language)
+        # CLIP-130: la transcripción remota va por Colab o por Groq según TRANSCRIPCION_MOTOR
+        motor    = motor or motor_transcripcion()
+        etiqueta = f"[{motor.upper()}]"
+        if motor == "groq":
+            data = _transcribe_via_groq(audio_path, language=language)
+        else:
+            data = _transcribe_via_colab(audio_path, language=language)
         segments = data.get("segments", [])
 
         chunk_dir.mkdir(parents=True, exist_ok=True)
@@ -417,9 +560,9 @@ def transcribe_chunk(
         # simplemente no habrá subtítulos animados para esta sesión — no falla.
         n_palabras_ts = _write_word_timings(segments, chunk_dir / "palabras.json", offset_segundos)
         if n_palabras_ts:
-            print(f"[COLAB] [{chunk_id}] Timestamps por palabra: {n_palabras_ts:,} (palabras.json)")
+            print(f"{etiqueta} [{chunk_id}] Timestamps por palabra: {n_palabras_ts:,} (palabras.json)")
 
-        print(f"[COLAB] [{chunk_id}] ✅ {word_count:,} palabras  (offset +{offset_segundos}s)")
+        print(f"{etiqueta} [{chunk_id}] ✅ {word_count:,} palabras  (offset +{offset_segundos}s)")
 
         return out_path
 
