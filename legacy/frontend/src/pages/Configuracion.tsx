@@ -6,7 +6,7 @@ import type { EnvField, PerfilClaude } from "../api/types";
 
 // CLIP-83: la página se ordena por secciones; lo que casi no se toca va plegado en "Avanzado".
 const SECCIONES: { id: string; titulo: string; descripcion: string }[] = [
-  { id: "transcripcion", titulo: "Transcripción (Colab)", descripcion: "Servidor de GPU que transcribe los videos." },
+  { id: "transcripcion", titulo: "Transcripción", descripcion: "Quién transcribe los videos: Colab (GPU del notebook) o Groq (API)." },
   { id: "ia", titulo: "IA (Claude)", descripcion: "Quién responde en los pasos de IA del pipeline." },
   { id: "tiktok", titulo: "Publicación · TikTok", descripcion: "App de TikTok for Developers para enviar borradores." },
   { id: "youtube", titulo: "Publicación · YouTube Shorts", descripcion: "Cliente OAuth de Google Cloud para subir Shorts." },
@@ -37,6 +37,7 @@ export function Configuracion() {
     onSuccess: () => {
       setSaved(true);
       queryClient.invalidateQueries({ queryKey: ["env"] });
+      queryClient.invalidateQueries({ queryKey: ["estado"] }); // la barra lateral muestra el motor al instante
       setTimeout(() => setSaved(false), 3000);
     },
   });
@@ -134,13 +135,24 @@ function CampoEnv({
           <span className="pill pill-warn">sin configurar</span>
         )}
       </span>
-      <input
-        type={field.secret ? "password" : "text"}
-        value={valor}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={field.secret ? (field.masked_value || "sin configurar") : ""}
-        autoComplete="off"
-      />
+      {field.opciones && field.opciones.length > 0 ? (
+        // Vacío en el .env = la primera opción (la de por defecto).
+        <select value={valor || field.opciones[0].valor} onChange={(e) => onChange(e.target.value)}>
+          {field.opciones.map((o) => (
+            <option key={o.valor} value={o.valor}>
+              {o.etiqueta}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input
+          type={field.secret ? "password" : "text"}
+          value={valor}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={field.secret ? (field.masked_value || "sin configurar") : ""}
+          autoComplete="off"
+        />
+      )}
       <span className="campo-env-help">{field.help}</span>
     </label>
   );
