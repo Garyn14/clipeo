@@ -5,6 +5,19 @@
 
 ## Ahora
 
+- **Al 2026-12-16.**
+  - **CLIP-131 (evaluación Groq vs Colab):** hecha en dos rondas (21 trozos, 152 clips); informe en
+    `docs/calidad/GROQ_VS_COLAB_2026-12-15.md` (PR #111) y evidencia en el ticket. **Decisión del operador:** los dos
+    motores quedan configurables; Groq como base (activo hoy), Colab para material de varias voces o cuando haga falta
+    marcar hablantes. Relleno de huecos, audio limpio y prompt de vocabulario: descartados por ahora (el relleno sería
+    un ticket aparte, con filtro y opcional).
+  - **CLIP-132 Finalizada** (PR #112): con Groq, el texto de cada línea se arma con la lista de palabras (antes cortaba
+    palabras en la tilde y perdía puntuación y números: 278 → 0 en 21 trozos). Solo afecta a lo nuevo.
+  - **Pendiente del operador:** volver a descomentar `CLAUDE_CODE_OAUTH_TOKEN` (y reiniciar `levantar`) cuando la otra
+    cuenta tenga cupo; mientras esté comentado vuelve el riesgo de la sesión de 8 h. No aprobar los clips de la sesión
+    de prueba `20261215_182532` (duplicado con Colab). Sesiones de directos del 15/12 sin terminar (fallaron por el
+    límite de Claude): reanudar desde la web cuando haya cupo.
+
 - **Al 2026-12-15.**
   - **CLIP-130 integrado** (PR #108, En revisión): selector `TRANSCRIPCION_MOTOR` = `colab` | `groq` en
     Configuración → Transcripción (se relee en cada trozo). Groq: `whisper-large-v3`, ~15 s por trozo de 21 min,
