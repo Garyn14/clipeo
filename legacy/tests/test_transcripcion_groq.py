@@ -84,7 +84,7 @@ def test_groq_devuelve_el_formato_de_colab_con_palabras(requests_mock, monkeypat
     monkeypatch.setenv("GROQ_API_KEY", LLAVE)
     m = requests_mock.post(vt.GROQ_URL, json=_respuesta_groq())
     data = vt._transcribe_via_groq(audio)
-    assert [s["text"] for s in data["segments"]] == [" hola gentita linda", " cómo están"]
+    assert [s["text"] for s in data["segments"]] == ["hola gentita linda", "cómo están"]
     assert [w["word"] for w in data["segments"][0]["words"]] == ["hola", "gentita", "linda"]
     assert [w["word"] for w in data["segments"][1]["words"]] == ["cómo", "están"]
     pedido = m.last_request
@@ -178,3 +178,21 @@ def test_chunk_sin_motor_explicito_lee_el_selector(monkeypatch, audio, tmp_path,
     env_aislado.write_text("TRANSCRIPCION_MOTOR=colab\n", encoding="utf-8")
     vt.transcribe_chunk(audio, tmp_path / "c", "c001", 0, usar_colab=True)
     assert usados == ["groq", "colab"]
+
+
+# ── CLIP-132: texto de cada línea armado con la lista de palabras ─────
+
+def test_linea_cortada_en_la_tilde_se_arma_con_las_palabras():
+    segs = [{"start": 0.0, "end": 3.0, "text": " meteme una grabaci ve"},
+            {"start": 3.0, "end": 6.0, "text": " nos han llegado 1 y"}]
+    pals = [{"word": w, "start": t, "end": t + 0.3} for w, t in
+            [("meteme", 0.1), ("una", 0.5), ("grabación,", 0.9), ("ve.", 1.5),
+             ("nos", 3.1), ("han", 3.4), ("llegado", 3.7), ("1.230", 4.2), ("y", 4.8)]]
+    salida = vt._repartir_palabras(segs, pals)
+    assert [s["text"] for s in salida] == ["meteme una grabación, ve.", "nos han llegado 1.230 y"]
+
+
+def test_linea_sin_palabras_conserva_el_texto_de_groq():
+    segs = [{"start": 0.0, "end": 2.0, "text": " hola"}, {"start": 5.0, "end": 7.0, "text": " sin palabras"}]
+    salida = vt._repartir_palabras(segs, [{"word": " hola ", "start": 0.2, "end": 0.6}])
+    assert [s["text"] for s in salida] == ["hola", " sin palabras"]
