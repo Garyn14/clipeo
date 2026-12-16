@@ -312,6 +312,13 @@ def _repartir_palabras(segmentos: list, palabras: list) -> list:
             continue
         i = max(bisect.bisect_right(inicios, w["start"]) - 1, 0)
         salida[i]["words"].append({"word": w.get("word", ""), "start": w["start"], "end": w["end"]})
+    # CLIP-132: el texto del segmento de Groq a veces corta palabras en la tilde y pierde puntuación y números
+    # ("grabaci" por "grabación,", "1" por "1.230"); la lista de palabras viene completa, así que el texto de
+    # cada línea se arma con sus palabras. Sin palabras, queda el texto de Groq.
+    for seg in salida:
+        texto = " ".join(p for p in (w["word"].strip() for w in seg["words"]) if p)
+        if texto:
+            seg["text"] = texto
     return salida
 
 
