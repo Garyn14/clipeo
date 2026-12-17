@@ -22,6 +22,7 @@ estamos, qué ticket sigue y cómo trabajar.
 | [`docs/TO_BE.md`](docs/TO_BE.md) | Visión, procesos, requisitos, riesgos (incl. R-01 contenido de terceros). |
 | [`docs/CUENTAS.md`](docs/CUENTAS.md) | **Mapa de cuentas** y cómo Claude levanta Colab solo (sin iniciar sesión). |
 | [`docs/crecimiento/`](docs/crecimiento/README.md) | **Rol [Crecimiento]**: marca, perfiles, SEO, monetización, diagnósticos y **bitácora** de cambios en las cuentas. |
+| [`docs/V3.md`](docs/V3.md) | **Plan V3** (equipo de contenido, edición profesional), en paralelo a la v2, pieza por pieza. |
 | [`docs/DIAGNOSTICO_V1_FULL.md`](docs/DIAGNOSTICO_V1_FULL.md) | **Diagnóstico del piloto real (`v1_full`)** y brechas de calidad. |
 | [`docs/DIAGNOSTICO_ACTUAL.md`](docs/DIAGNOSTICO_ACTUAL.md) | Diagnóstico inicial (sobre la base, incompleto; ver el anexo). |
 | `docs/sprints/S<n>.md` | Cierre de cada sprint: qué se hizo y cómo probar la demo. |
