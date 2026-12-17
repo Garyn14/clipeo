@@ -33,8 +33,12 @@ hallazgos:
       le escapan si nadie habla; conviene que el operador los marque a mano cuando los vea.
 
 formula_titulo: >
-  [Franco Vidal / el alcalde de Ate] + [acción concreta] + [con quién / qué está en juego], sin emoji final salvo
-  humor. Ej: "Franco Vidal recupera la calle / y los vecinos lo enfrentan".
+  VOZ DE FAN (CLIP-136, validado por el operador el 2026-12-16): una frase de 4–9 palabras como la diría un seguidor
+  del alcalde, no un narrador. Una de tres formas: situación ("Cuando…"), opinión o emoción ("Mi alcalde…", "eso es
+  ser alcalde") o cita textual de la frase más fuerte entre «». Nombra o alude al personaje (Franco, Franquito, mi
+  alcalde). Siempre fiel a lo que pasa en el clip. 1 emoji (🥹 emoción, 😂 humor, 🔥 operativo, 💀 remate).
+  Ej: "Mi alcalde recibiendo sus regalos 🥹" · "Cuando en la cancha se olvidan que Franquito es alcalde 😂" ·
+  "«La calle no es cochera» 🔥".
 
 tipos_que_funcionan:
   - tipo: operativo_con_conflicto
