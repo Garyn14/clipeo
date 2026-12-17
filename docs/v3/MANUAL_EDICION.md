@@ -4,6 +4,10 @@
 > Sale de revisar cuadro a cuadro (1 por segundo) 16 clips de referencia de nuestros nichos. El material descargado
 > vive en `stream_data/_v3_referencias/` (ignorado por git) y no entra al repo.
 
+> **Principio del operador (2026-12-16):** una buena edición no necesariamente da más vistas, pero deja la
+> sensación de que hay **trabajo y un equipo detrás** del clip. Eso es lo que separa un clip "hecho por IA" de uno
+> profesional, y es la meta de V3 aunque la métrica de vistas no se mueva.
+
 ## 1. Muestra
 
 Criterio: los clips con más vistas de las cuentas de clips con mejor desempeño medidas en `investigacion/`
@@ -110,3 +114,57 @@ Cada una es un experimento medible: la mitad de los clips de una semana con ella
 - Audio: música y efectos de sonido (requiere escuchar, no solo ver cuadros).
 - Ampliar con enlaces que aporte el operador y con cuentas de otros nichos (podcasts, YouTube).
 - Cruzar cada herramienta con las vistas cuando la muestra sea mayor (hoy 16 clips no alcanzan para correlacionar).
+
+## 8. Referencia externa: @sinmasquedecir.pe (2026-12-16)
+
+Cuenta propuesta por el operador ("aprender de los mejores"). Es la cuenta oficial de clips de un programa de
+streaming peruano de farándula: **no es nuestro nicho ni un clipero independiente**, pero es un equipo profesional
+editando conversación en vivo, que es justo nuestro material. Últimos 120 videos: mediana **91 mil** vistas, máximo
+**1,9 M**; duración típica de **1 a 2,5 min** (más largos que los nuestros). Muestra: los 12 con más vistas (S01–S12) y
+3 por debajo de la mitad de la mediana (S13–S15; S14 no se pudo descargar), revisados con hojas de cuadros.
+
+| Ref | Vistas | Duración |
+|---|---|---|
+| [S01](https://www.tiktok.com/@sinmasquedecir.pe/video/7719287035957153045) | 1,9 M | 87 s |
+| [S02](https://www.tiktok.com/@sinmasquedecir.pe/video/7717807219542084865) | 1,4 M | 128 s |
+| [S03](https://www.tiktok.com/@sinmasquedecir.pe/video/7699606794162818325) | 1,0 M | 20 s |
+| [S05](https://www.tiktok.com/@sinmasquedecir.pe/video/7719270281201601844) | 645 mil | 63 s |
+| [S07](https://www.tiktok.com/@sinmasquedecir.pe/video/7718181579121560852) | 547 mil | 150 s |
+| [S13](https://www.tiktok.com/@sinmasquedecir.pe/video/7712928904150830356) | 46 mil | 76 s |
+
+**Patrones (su plantilla, constante en toda la muestra):**
+
+1. **Pantalla partida arriba/abajo.** Arriba quien habla; abajo la reacción del otro, el aludido o una foto del tema.
+   En el más visto (S01) arriba la conductora y abajo el invitado escuchando; en S05 abajo la foto de los
+   protagonistas del chisme. Nunca un solo plano estático: siempre hay dos caras o una cara + contexto.
+2. **Titular en dos niveles los primeros 3–5 s:** línea chica blanca + línea grande **amarilla condensada en
+   negrita**, casi siempre como **pregunta** ("¿El CEO de América le bajó el dedo a Ethel y Gisela?", "¿Fernando
+   confirma los 35 mil de Said?"). Luego desaparece y entran los subtítulos.
+3. **Subtítulos palabra a palabra:** 1–2 palabras en mayúsculas blancas con contorno, centradas en la línea de corte
+   entre los dos paneles. Ritmo rápido, nunca una frase entera.
+4. **Arranque en montaje:** en los primeros 5–6 s hay 3–5 tomas distintas (la frase gancho, la risa, la reacción,
+   el plano general del set), a veces con un **glitch** de transición (S13) o un **insert** de otro programa como
+   prueba (S07 muestra a la aludida en otro canal). Después se calma a planos de quien habla.
+5. **Marca y cierre:** logo del programa + horario ("LUN A VIE · 10 AM") fijo en la franja media, y **placa final**
+   de 2–3 s con el logo y "por nuestro canal". Franja de patrocinador fija (monetizan el clip).
+6. **El texto del post** es una afirmación o pregunta con nombres propios + 2 emojis + hashtags con los nombres
+   ("Rosángela llama 'don nadie' a sus compañeros 🤯💥").
+
+**Qué separa a los de arriba de los de abajo (con cautela: 3 clips bajos):** los altos abren con una **pregunta
+sobre una persona concreta y un conflicto** (quién le bajó el dedo a quién, quién confirma qué); el bajo revisado
+(S13) abre con una afirmación sin conflicto ("Entrenamos para el vóley, sale mal…") y una foto promocional abajo.
+Coincide con lo que ya mide la memoria del nicho: el conflicto con nombre propio vende.
+
+**Qué tomamos para la caja de herramientas (candidatos para V3):**
+
+- **Pantalla partida hablante/reacción** como plantilla nueva cuando el clip es conversación de dos (Tío Yolu con
+  Jorgito o la Tía Yolu; Franco Vidal con un vecino). Necesita encuadrar dos caras del mismo video (o del video y una
+  foto): es la herramienta más visible de "hay un equipo detrás".
+- **Titular de apertura en dos niveles** (chico + grande amarillo) que cede el paso a los subtítulos; compatible con
+  el título de voz de fan (CLIP-136), que pasaría a ser la línea grande.
+- **Subtítulos de 1–2 palabras** en el centro, en vez de líneas completas.
+- **Montaje de arranque** de 3–5 tomas del mismo clip (gancho → reacción) antes de la historia lineal.
+- **Placa final de marca** de 2 s por cliente (logo + "sígueme"), que hoy no tenemos.
+
+No tomamos la franja de patrocinador (no aplica hasta que un cliente lo pida) ni la duración larga (nuestros nichos
+rinden en 20–60 s según la memoria).
