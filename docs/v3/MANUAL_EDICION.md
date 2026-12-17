@@ -155,16 +155,25 @@ sobre una persona concreta y un conflicto** (quién le bajó el dedo a quién, q
 (S13) abre con una afirmación sin conflicto ("Entrenamos para el vóley, sale mal…") y una foto promocional abajo.
 Coincide con lo que ya mide la memoria del nicho: el conflicto con nombre propio vende.
 
-**Qué tomamos para la caja de herramientas (candidatos para V3):**
+**Qué tomamos para la caja de herramientas (candidatos para V3, un ticket cada uno bajo CLIP-134).** Cada una se
+valida igual que el título de fan: 10 clips en contraste, el operador elige, y solo después se integra al cortador.
+Orden: 138 → 139 → 140 → 141 → 142 (139 depende de CLIP-137, emojis en el título).
 
-- **Pantalla partida hablante/reacción** como plantilla nueva cuando el clip es conversación de dos (Tío Yolu con
+- **CLIP-138 · Pantalla partida hablante/reacción** como plantilla nueva cuando el clip es conversación de dos (Tío Yolu con
   Jorgito o la Tía Yolu; Franco Vidal con un vecino). Necesita encuadrar dos caras del mismo video (o del video y una
   foto): es la herramienta más visible de "hay un equipo detrás".
-- **Titular de apertura en dos niveles** (chico + grande amarillo) que cede el paso a los subtítulos; compatible con
+- **CLIP-139 · Titular de apertura en dos niveles** (chico + grande amarillo) que cede el paso a los subtítulos; compatible con
   el título de voz de fan (CLIP-136), que pasaría a ser la línea grande.
-- **Subtítulos de 1–2 palabras** en el centro, en vez de líneas completas.
-- **Montaje de arranque** de 3–5 tomas del mismo clip (gancho → reacción) antes de la historia lineal.
-- **Placa final de marca** de 2 s por cliente (logo + "sígueme"), que hoy no tenemos.
+- **CLIP-140 · Subtítulos de 1–2 palabras** en el centro, en vez de líneas completas.
+- **CLIP-141 · Montaje de arranque** de 3–5 tomas del mismo clip (gancho → reacción) antes de la historia lineal.
+- **CLIP-142 · Placa final de marca** de 2 s por cliente (logo + "sígueme"), que hoy no tenemos.
 
 No tomamos la franja de patrocinador (no aplica hasta que un cliente lo pida) ni la duración larga (nuestros nichos
 rinden en 20–60 s según la memoria).
+
+**Estado CLIP-138 (2026-12-16):** prototipo en `stream_data/_v3_pantalla_partida/` (ignorado por git): 6 de los 10
+clips del contraste de títulos tienen dos caras en cuadro y salen en pantalla partida 50/50 con el split-screen que ya
+tenía el cortador (`layout_streaming`), con los recortes calculados por detección de caras; los otros 4 no aplican
+(una sola persona en cuadro casi todo el clip), lo que ya es un criterio: la herramienta solo va cuando hay dos.
+Límite del prototipo: el recorte es fijo por clip y la fuente de los directos es de 640 px de ancho, así que cada panel
+se amplía ~3,7×; si la gente se mueve mucho, el panel queda vacío.
