@@ -37,8 +37,13 @@ hallazgos:
       protagoniza el clip, no siempre "el Tío Yolu".
 
 formula_titulo: >
-  [Protagonista] + [acción concreta con picardía] + [con quién / qué está en juego] + emoji (🥹 si es emoción, 😂 si es
-  humor). Ej: "La Tía Yolu le dice a Matiwasi que es su reina 🥹", "Le regalan 100 soles al que haga reír al Tío Yolu".
+  VOZ DE FAN (CLIP-136, validado por el operador el 2026-12-16 con 10 clips en contraste): una frase de 4–9 palabras
+  como la diría un seguidor, no un narrador. Una de tres formas: situación ("Cuando la Tía Yolu te pregunta…",
+  "El jefe cuando…"), opinión o emoción ("…vale más que todo", "eso es ser grande") o cita textual de la frase más
+  fuerte entre «». Nombra o alude al protagonista cuando ayude (ver nombrar_al_protagonista). Siempre fiel a lo que
+  pasa en el clip y sin contar el remate. 1 emoji (🥹 emoción, 😂 humor, 💀 remate).
+  Ej: "4 horas de viaje para elegir UNA zapatilla 😂" · "Llegaron desde Huancavelica y se fueron con panetón 🥹" ·
+  "«A buscar marido» la Tía Yolu no perdona 💀".
 
 tipos_que_funcionan:
   - tipo: familia_y_emocion
