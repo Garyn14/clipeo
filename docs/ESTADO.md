@@ -16,7 +16,10 @@
     **Pendiente en Jira** (el conector se desconectó el 2026-12-18): renombrar CLIP-137 y comentar el alcance ampliado.
   - CLIP-137 **aprobada** (rojo para Tío Yolu; Jira ya actualizado). CLIP-139 titular de apertura **aprobado como herramienta
     opcional** (por clip: todo el clip / apertura / sin título). CLIP-140 subtítulos **descartado**.
-  - Siguen: CLIP-141 montaje de arranque, CLIP-142 placa final. Integrar 137/138/139 al cortador: con OK aparte.
+  - CLIP-141 montaje **en pausa** (redefinido como gancho de resultado). CLIP-142 **aprobado**: placa final y marca de agua
+    discreta, ambas opcionales. Validación de herramientas terminada; **siguiente: integrar 137/138/139/142 al cortador**
+    (paquete de desarrollo, con OK del operador). Antes conviene aprobar la propuesta de marca (`docs/crecimiento/MARCA.md`):
+    nombre visible y color por cliente.
 - **Al 2026-12-16.**
   - **CLIP-131 (evaluación Groq vs Colab):** hecha en dos rondas (21 trozos, 152 clips); informe en
     `docs/calidad/GROQ_VS_COLAB_2026-12-15.md` (PR #111) y evidencia en el ticket. **Decisión del operador:** los dos
