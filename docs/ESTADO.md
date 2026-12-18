@@ -5,6 +5,16 @@
 
 ## Ahora
 
+- **Al 2026-12-18 (V3, edición pieza por pieza; épica CLIP-134).** Método: cada herramienta se valida con 10 clips en
+  contraste (carpeta en `stream_data/_v3_*`, ignorada por git) y el operador elige; solo después se integra, con OK aparte.
+  - CLIP-136 título con voz de fan: integrado (Tío Yolu y Franco Vidal; Fritz sigue CLIP-119 hasta el 31/12). Finalizada.
+  - CLIP-138 pantalla partida: **aprobada solo para fuente horizontal** con dos caras (en los directos verticales no rinde).
+  - CLIP-137 ampliado por el operador a **tipografía de marca** (Anton en dos niveles, contorno negro, emojis a color, comillas
+    tipográficas, color por cliente; inspirado en @sinmasquedecir.pe). Contraste listo en `stream_data/_v3_tipografia/`
+    (rojo propuesto para Tío Yolu), **esperando la elección del operador**. Nota técnica: el emoji de Windows 10 no tiene 🥹
+    (se usa 🥺); al integrar conviene un juego de emojis libre (Twemoji/Noto) para que salga igual en cualquier máquina.
+    **Pendiente en Jira** (el conector se desconectó el 2026-12-18): renombrar CLIP-137 y comentar el alcance ampliado.
+  - Siguen: CLIP-139 titular de apertura, CLIP-140 subtítulos de 1–2 palabras, CLIP-141 montaje de arranque, CLIP-142 placa final.
 - **Al 2026-12-16.**
   - **CLIP-131 (evaluación Groq vs Colab):** hecha en dos rondas (21 trozos, 152 clips); informe en
     `docs/calidad/GROQ_VS_COLAB_2026-12-15.md` (PR #111) y evidencia en el ticket. **Decisión del operador:** los dos
