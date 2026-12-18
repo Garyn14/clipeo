@@ -182,3 +182,12 @@ se amplía ~3,7×; si la gente se mueve mucho, el panel queda vacío.
 podcasts, entrevistas como las referencias de TikTok) con dos caras en cuadro. Con fuente vertical (los directos de
 TikTok) no se aprovecha: cada panel sale de un recorte chico y ampliado. Para la integración (con OK aparte): aplicar
 solo si la fuente es horizontal y hay dos personas; el recorte debe seguir a cada persona.
+
+**Decisiones del operador (2026-12-18):**
+- **CLIP-137 tipografía de marca: aprobada** (Anton en dos niveles, contorno negro, emojis a color, color por cliente;
+  rojo para Tío Yolu). Contraste en `stream_data/_v3_tipografia/`.
+- **CLIP-139 titular de apertura: aprobado como herramienta opcional.** El título es una herramienta, no una regla:
+  por clip se elige **titular todo el clip**, **titular de apertura** (~4 s, grande al centro) o **sin título**.
+  Contraste en `stream_data/_v3_apertura/`.
+- **CLIP-140 subtítulos de 1–2 palabras: descartado.** No se ven bien en nuestro material (directos con ruido y
+  varias voces).
