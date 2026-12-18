@@ -191,3 +191,12 @@ solo si la fuente es horizontal y hay dos personas; el recorte debe seguir a cad
   Contraste en `stream_data/_v3_apertura/`.
 - **CLIP-140 subtítulos de 1–2 palabras: descartado.** No se ven bien en nuestro material (directos con ruido y
   varias voces).
+- **CLIP-141 montaje de arranque: en pausa, redefinido como "gancho de resultado".** El montaje de 2–3 tomas rápidas
+  no suma (se cortan palabras y uno se pierde). Si se retoma: **una sola toma** de 3–6 s cortada en límites de frase
+  que muestre **el desenlace**, solo en clips con desenlace claro y de más de ~45 s. Contrastes en
+  `stream_data/_v3_montaje/` y `stream_data/_v3_montaje_largos/`.
+- **CLIP-142 marca del cliente: aprobadas dos herramientas opcionales.** (1) **Placa final** de 2,5 s (último cuadro
+  difuminado + sello "NANDOCLIPS · <Creador>" con color y emoji + "Síguenos para más"; viene de @sinmasquedecir.pe,
+  que es un programa, no un clipero; ojo con la visualización completa). (2) **Marca de agua discreta** fija todo el
+  clip, que es lo que usan los cliperos de referencia (8/16). Sin @usuario: el mismo clip va a tres plataformas.
+  Nombre y colores según `docs/crecimiento/MARCA.md` (propuesta aún por aprobar). Contraste en `stream_data/_v3_placa/`.
