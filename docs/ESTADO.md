@@ -14,7 +14,9 @@
     (rojo propuesto para Tío Yolu), **esperando la elección del operador**. Nota técnica: el emoji de Windows 10 no tiene 🥹
     (se usa 🥺); al integrar conviene un juego de emojis libre (Twemoji/Noto) para que salga igual en cualquier máquina.
     **Pendiente en Jira** (el conector se desconectó el 2026-12-18): renombrar CLIP-137 y comentar el alcance ampliado.
-  - Siguen: CLIP-139 titular de apertura, CLIP-140 subtítulos de 1–2 palabras, CLIP-141 montaje de arranque, CLIP-142 placa final.
+  - CLIP-137 **aprobada** (rojo para Tío Yolu; Jira ya actualizado). CLIP-139 titular de apertura **aprobado como herramienta
+    opcional** (por clip: todo el clip / apertura / sin título). CLIP-140 subtítulos **descartado**.
+  - Siguen: CLIP-141 montaje de arranque, CLIP-142 placa final. Integrar 137/138/139 al cortador: con OK aparte.
 - **Al 2026-12-16.**
   - **CLIP-131 (evaluación Groq vs Colab):** hecha en dos rondas (21 trozos, 152 clips); informe en
     `docs/calidad/GROQ_VS_COLAB_2026-12-15.md` (PR #111) y evidencia en el ticket. **Decisión del operador:** los dos
