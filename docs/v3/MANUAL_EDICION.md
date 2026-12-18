@@ -177,3 +177,8 @@ tenía el cortador (`layout_streaming`), con los recortes calculados por detecci
 (una sola persona en cuadro casi todo el clip), lo que ya es un criterio: la herramienta solo va cuando hay dos.
 Límite del prototipo: el recorte es fijo por clip y la fuente de los directos es de 640 px de ancho, así que cada panel
 se amplía ~3,7×; si la gente se mueve mucho, el panel queda vacío.
+
+**Decisión CLIP-138 (operador, 2026-12-18):** pantalla partida **aprobada solo para fuentes horizontales** (programas,
+podcasts, entrevistas como las referencias de TikTok) con dos caras en cuadro. Con fuente vertical (los directos de
+TikTok) no se aprovecha: cada panel sale de un recorte chico y ampliado. Para la integración (con OK aparte): aplicar
+solo si la fuente es horizontal y hay dos personas; el recorte debe seguir a cada persona.
