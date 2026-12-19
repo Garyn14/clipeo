@@ -3,7 +3,7 @@ marca.py — herramientas de marca del clip (V3: CLIP-137, 139 y 142).
 
 Decide qué herramientas lleva un clip y las dibuja como imágenes que FFmpeg superpone en la misma pasada del corte:
   - título de marca   Anton en dos niveles, color de la cuenta y emojis a color (`drawtext` no los dibuja)
-  - marca de agua     nombre y distintivo de la cuenta, chico y semitransparente
+  - marca de agua     el sello (logo) de la cuenta, chico, en la esquina inferior derecha
   - placa final       el último cuadro difuminado con el sello de la cuenta
 
 Una herramienta se usa solo si pasa tres filtros, en este orden:
@@ -25,7 +25,8 @@ BLANCO = (255, 255, 255)
 PLACA_S = 2.5
 DURACION_MAX_S = 90.0            # Facebook Reels por API: hasta 90 s
 TITULO_Y = 230                   # alto del título en video vertical
-AGUA_Y, AGUA_OPACIDAD = 1500, 0.6
+AGUA_ANCHO, AGUA_DERECHA, AGUA_BASE, AGUA_OPACIDAD = 216, 1000, 1850, 0.92
+CTA_Y = 1580                     # con sello, el llamado final sube para no quedar debajo de él
 
 _FUENTES = Path(__file__).parent / "assets" / "fonts"
 _ANTON = _FUENTES / "Anton-Regular.ttf"
@@ -68,7 +69,7 @@ def marca_del_nicho(nicho: str | None, ruta: Path | None = None) -> dict | None:
         color = str(m["color"])
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
             raise ValueError(f"color inválido {color!r}")
-        return {"id": fila["marca"], "nombre": str(m["nombre"]), "distintivo": str(m["distintivo"]),
+        return {"id": fila["marca"], "nombre": str(m["nombre"]), "sello": str(m["sello"]), "distintivo": str(m["distintivo"]),
                 "color": tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))}
     except Exception as e:  # noqa: BLE001
         print(f"         ⚠ Marca   : config/marcas.yaml no se pudo usar ({type(e).__name__}: {e}) → corte sin marca")
@@ -232,25 +233,47 @@ def titulo(linea1: str, linea2: str, color, barra: int = 0, apertura: bool = Fal
     return img
 
 
+def sello(marca: dict, ancho: int):
+    """El logo de la cuenta: NANDO en blanco y el distintivo en su color, inclinado como un sticker. Se dibuja al doble
+    y se reduce, para que el giro no deje bordes dentados."""
+    from PIL import Image, ImageDraw, ImageFilter
+    e = 2 * ancho / 340
+    img = Image.new("RGBA", (round(360 * e), round(290 * e)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    def caja(x, y, w, h, fondo, texto, tinta, margen):
+        d.rounded_rectangle([round(v * e) for v in (x, y, x + w, y + h)], radius=round(8 * e), fill=fondo)
+        fuente = _anton(round(100 * e))
+        rec = fuente.getbbox(texto)
+        letra = Image.new("RGBA", (rec[2] - rec[0], rec[3] - rec[1]), (0, 0, 0, 0))
+        ImageDraw.Draw(letra).text((-rec[0], -rec[1]), texto, font=fuente, fill=tinta)
+        tam = (round((w - 2 * margen) * e), round((h - 26) * e))
+        img.alpha_composite(letra.resize(tam, Image.LANCZOS), (round((x + margen) * e), round((y + 13) * e)))
+
+    r, g, b = marca["color"]
+    tinta = (17, 17, 17) if 0.299 * r + 0.587 * g + 0.114 * b > 150 else BLANCO
+    caja(42, 34, 276, 110, BLANCO, marca["sello"], (17, 17, 17), 20)
+    caja(18, 140, 324, 124, marca["color"], marca["distintivo"], tinta, 20)
+    img = img.rotate(7, Image.BICUBIC, expand=True)
+    sombra = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    sombra.putalpha(img.getchannel("A").point(lambda a: round(a * 0.6)).filter(ImageFilter.GaussianBlur(5 * e)))
+    sombra.alpha_composite(img)
+    sombra = sombra.crop(img.getbbox())
+    return sombra.resize((ancho, round(sombra.height * ancho / sombra.width)), Image.LANCZOS)
+
+
 def marca_agua(marca: dict):
-    img = _lienzo()
-    lineas, px = ajustar(limpiar(f"{marca['nombre']} {marca['distintivo']}"), 40, 24)
-    _linea(img, lineas[0], px, BLANCO, AGUA_Y, 3)
-    img.putalpha(img.getchannel("A").point(lambda a: round(a * AGUA_OPACIDAD)))
+    """El sello en la esquina inferior derecha (posición elegida por el operador el 2026-12-19)."""
+    img, logo = _lienzo(), sello(marca, AGUA_ANCHO)
+    logo.putalpha(logo.getchannel("A").point(lambda a: round(a * AGUA_OPACIDAD)))
+    img.alpha_composite(logo, (AGUA_DERECHA - logo.width, AGUA_BASE - logo.height))
     return img
 
 
 def placa(marca: dict):
-    from PIL import ImageDraw
-    img = _lienzo()
-    ImageDraw.Draw(img).rounded_rectangle((90, 700, 990, 1220), radius=48, fill=(0, 0, 0, 170),
-                                          outline=marca["color"], width=8)
-    y = 740
-    for texto, px, color, borde in ((marca["nombre"], 150, BLANCO, 8), (marca["distintivo"], 110, marca["color"], 8),
-                                    ("SÍGUENOS PARA MÁS", 64, BLANCO, 5)):
-        lineas, px = ajustar(limpiar(texto), px, 30, 840)
-        _linea(img, lineas[0], px, color, y, borde)
-        y += _alto_linea(px)
+    img, logo = _lienzo(), sello(marca, 760)
+    img.alpha_composite(logo, ((ANCHO - logo.width) // 2, 600))
+    _linea(img, "SÍGUENOS PARA MÁS", 84, BLANCO, 600 + logo.height + 40, 7)
     return img
 
 

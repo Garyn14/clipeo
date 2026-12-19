@@ -24,7 +24,7 @@
   - **Marca aprobada (2026-12-19):** `NandoClips` + jerga, sin el creador (Vacilón, Chamba; Franco queda fuera por ahora). Distintivo y color son **de la cuenta**, que puede llevar varios clientes. Aplicada en YouTube y
     Facebook de Yolu y Fritz; **CLIP-143** sigue abierto por TikTok (2 cuentas), desde el 2026-12-26.
   - **Herramientas de marca integradas en el cortador** (PR de código, espera la demo `stream_data/_v3_demo_marca`): título y
-    marca de agua para Vacilón, placa construida pero **apagada**, un interruptor por herramienta en Configuración y edición
+    marca de agua (logo "sticker", abajo a la derecha) para Vacilón, placa construida pero **apagada**, un interruptor por herramienta en Configuración y edición
     en Revisión que conserva el estilo (antes lo perdía, y en clips de directos fallaba). Diseño y reglas:
     `docs/v3/DISENO_HERRAMIENTAS.md`. Sigue: contraste de pantalla partida con 10 clips horizontales de Fritz (CLIP-138).
 - **Al 2026-12-16.**

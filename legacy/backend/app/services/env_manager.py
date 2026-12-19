@@ -52,7 +52,7 @@ ENV_FIELDS = [
         "label": "Marca de agua",
         "secret": False,
         "opciones": _SI_NO,
-        "help": "El nombre de la cuenta, chico y semitransparente, durante todo el clip.",
+        "help": "El logo de la cuenta, chico, en la esquina inferior derecha, durante todo el clip.",
     },
     {
         "key": "EDICION_PLACA_FINAL",

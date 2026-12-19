@@ -435,7 +435,7 @@ def _build_vf_crop(source_width: int, source_height: int) -> str:
 def _build_vf(
     linea1: str, linea2: str, font_rel: str, has_letterbox: bool, bar_height: int,
     estilo_texto: str = "fijo",
-    cta_texto: str = "", duracion_clip: float = 0,
+    cta_texto: str = "", duracion_clip: float = 0, cta_y: int = 1780,
     layout: str = "pillarbox",
     layout_streaming: dict | None = None,
     source_width: int = 0, source_height: int = 0,
@@ -742,7 +742,7 @@ def _build_vf(
         filters.append(
             f"drawtext={font_opt}expansion=none:text='{safe_cta}':"
             "fontsize=44:fontcolor=black:"
-            f"x=(w-text_w)/2:y=1780:enable=gte(t\\,{cta_desde:.1f}):"
+            f"x=(w-text_w)/2:y={cta_y}:enable=gte(t\\,{cta_desde:.1f}):"
             "box=1:boxcolor=white@0.85:boxborderw=12"
         )
         params["cta_desde_seg"] = cta_desde
@@ -1154,6 +1154,7 @@ def _cut_clip(
         base, p = _build_vf(
             "" if titulo_de_marca else linea1, "" if titulo_de_marca else linea2, font_rel, has_letterbox, bar_height,
             estilo_estatico, cta_texto="" if plan["placa"] else cta_texto, duracion_clip=duracion, layout=layout,
+            cta_y=mk.CTA_Y if plan["marca_agua"] else 1780,
             layout_streaming=layout_streaming, source_width=source_width, source_height=source_height,
             imagen_relleno_path=imagen_relleno_path, encuadre_filtro=encuadre_filtro, estilo_titulo=estilo_titulo,
         )

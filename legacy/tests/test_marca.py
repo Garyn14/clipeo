@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
 from edicion_video import agent4_video_cutter as a4, control_calidad, marca as mk
 
-MARCA = {"id": "vacilon", "nombre": "NANDOCLIPS", "distintivo": "VACILÓN", "color": (255, 45, 45)}
+MARCA = {"id": "vacilon", "nombre": "NANDOCLIPS", "sello": "NANDO", "distintivo": "VACILÓN", "color": (255, 45, 45)}
 CLAVES = ("EDICION_TITULO_MARCA", "EDICION_MARCA_AGUA", "EDICION_PLACA_FINAL")
 
 
@@ -44,7 +44,7 @@ def test_config_real_solo_vacilon_activa():
 
 
 @pytest.mark.parametrize("texto", [
-    "marcas: {m: {nombre: A, distintivo: B, color: rojo}}\nnichos: {n: {marca: m, activa: true}}",
+    "marcas: {m: {nombre: A, sello: A, distintivo: B, color: rojo}}\nnichos: {n: {marca: m, activa: true}}",
     "marcas: {}\nnichos: {n: {marca: m, activa: true}}",
     "nichos: [",
 ])
@@ -54,7 +54,7 @@ def test_config_rota_no_frena_el_corte(tmp_path, texto, capsys):
 
 
 def test_varios_nichos_comparten_marca(tmp_path):
-    ruta = _config(tmp_path, 'marcas: {m: {nombre: A, distintivo: B, color: "#010203"}}\n'
+    ruta = _config(tmp_path, 'marcas: {m: {nombre: A, sello: A, distintivo: B, color: "#010203"}}\n'
                              "nichos: {x: {marca: m, activa: true}, y: {marca: m, activa: true}}")
     assert mk.marca_del_nicho("x", ruta) == mk.marca_del_nicho("y", ruta)
     assert mk.marca_del_nicho("x", ruta)["color"] == (1, 2, 3)
@@ -138,6 +138,13 @@ def test_limpiar_texto():
     assert mk.limpiar("Perú 🇵🇪 ok") == "PERÚ OK"
 
 
+def test_sello_en_la_esquina_y_dentro_del_video():
+    for distintivo in ("VACILÓN", "CHAMBA", "X"):
+        izq, arriba, der, abajo = mk.marca_agua(dict(MARCA, distintivo=distintivo)).getbbox()
+        assert izq >= 780 and der <= 1000 and arriba >= 1650 and abajo <= 1850   # los directos llegan hasta x=1020
+    assert mk.placa(MARCA).getbbox()
+
+
 def test_emojis_de_la_fuente_del_repo():
     assert mk._emoji("🥹", 60) is not None                      # el que le falta a Windows 10
     assert mk._emoji("😂", 60).height == 60
@@ -187,7 +194,9 @@ def test_con_placa_no_hay_cta_y_se_alarga(monkeypatch, tmp_path):
     cmd = _comandos(monkeypatch, tmp_path, marca=plan(placa=True), cta_texto="Sigue")[0]
     assert "Sigue" not in _fc(cmd) and "apad=pad_dur=2.5" in _fc(cmd) and cmd[cmd.index("-t") + 1] == "42.5"
     sin = _fc(_comandos(monkeypatch, tmp_path, marca=plan(), cta_texto="Sigue")[0])
-    assert "Sigue" in sin
+    assert "Sigue" in sin and "y=1580:" in sin                 # el llamado sube: no queda debajo del sello
+    solo_titulo = _fc(_comandos(monkeypatch, tmp_path, marca=plan(marca_agua=False), cta_texto="Sigue")[0])
+    assert "y=1780:" in solo_titulo
 
 
 def test_si_la_marca_falla_sale_el_corte_de_siempre(monkeypatch, tmp_path, capsys):

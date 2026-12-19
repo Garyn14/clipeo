@@ -45,8 +45,8 @@ cada clip queda en `clips/<id>.json` (`herramientas`, `marca`), para comparar re
 
 ```yaml
 marcas:
-  vacilon: {nombre: NANDOCLIPS, distintivo: VACILÓN, color: "#FF2D2D"}
-  chamba:  {nombre: NANDOCLIPS, distintivo: CHAMBA,  color: "#FFD600"}
+  vacilon: {nombre: NANDOCLIPS, sello: NANDO, distintivo: VACILÓN, color: "#FF2D2D"}
+  chamba:  {nombre: NANDOCLIPS, sello: NANDO, distintivo: CHAMBA,  color: "#FFD600"}
 nichos:
   tio_yolu: {marca: vacilon, activa: true}
   zapatillas_peru: {marca: chamba, activa: false}   # después del 2026-12-31
@@ -80,8 +80,10 @@ Reparto estable por clip, como en CLIP-44, y la variante queda en `clips/<id>.js
 gente se va antes del final. Alternativa: ponerla en todos, con más presencia de marca, pero sin saber si resta vistas.
 
 ### D7 · Marca de agua
-"NANDOCLIPS VACILÓN" pequeño, semitransparente, centrado en la parte baja. La esquina inferior derecha, donde la pone el
-código actual, queda debajo de los botones de TikTok. **El operador aún no la ha visto en un clip**: se valida en la demo.
+El **sello** de la cuenta (NANDO + distintivo, inclinado como un sticker; lo dibuja `marca.sello`) en la **esquina inferior
+derecha**. El operador descartó el texto centrado y eligió este logo y esta posición entre cinco propuestas (2026-12-19),
+sabiendo que en TikTok el disco de la música puede tapar parte del borde. Con sello, el llamado final (CTA) sube de y=1780
+a y=1580 para no quedar debajo. La placa final usa el mismo sello.
 
 ### D8 · Pantalla partida, en un segundo paso
 - Se aplica solo si la fuente es horizontal y hay dos caras en al menos el 30 % del clip; si no, encuadre actual.
