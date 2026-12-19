@@ -19,6 +19,8 @@
   - CLIP-141 montaje **en pausa** (redefinido como gancho de resultado). CLIP-142 **aprobado**: placa final y marca de agua
     discreta, ambas opcionales. Validación de herramientas terminada; **siguiente: integrar 137/138/139/142 al cortador**
     (paquete de desarrollo, con OK del operador).
+  - **Diseño técnico listo** para integrar las herramientas: `docs/v3/DISENO_HERRAMIENTAS.md`. **Espera el OK del operador**
+    (placa en la mitad o en todos; Fritz después del 2026-12-31 o ya).
   - **Marca aprobada (2026-12-19):** `NandoClips` + jerga, sin el creador (Vacilón, Chamba; Franco queda fuera por ahora). Distintivo y color son **de la cuenta**, que puede llevar varios clientes. Aplicada en YouTube y
     Facebook de Yolu y Fritz; **CLIP-143** sigue abierto por TikTok (2 cuentas), desde el 2026-12-26.
 - **Al 2026-12-16.**
