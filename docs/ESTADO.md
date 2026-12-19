@@ -19,9 +19,8 @@
   - CLIP-141 montaje **en pausa** (redefinido como gancho de resultado). CLIP-142 **aprobado**: placa final y marca de agua
     discreta, ambas opcionales. Validación de herramientas terminada; **siguiente: integrar 137/138/139/142 al cortador**
     (paquete de desarrollo, con OK del operador).
-  - **Marca aprobada (2026-12-19):** `NandoClips` + jerga, sin el creador (Vacilón, Chamba; la de Franco por confirmar:
-    Candela o La Firme). Distintivo y color son **de la cuenta**, que puede llevar varios clientes. Aplicada en YouTube de
-    Yolu y Fritz; **CLIP-143** tiene el resto: TikTok desde el 2026-12-26, Facebook (sin sesión) y cuentas de Franco.
+  - **Marca aprobada (2026-12-19):** `NandoClips` + jerga, sin el creador (Vacilón, Chamba; Franco queda fuera por ahora). Distintivo y color son **de la cuenta**, que puede llevar varios clientes. Aplicada en YouTube y
+    Facebook de Yolu y Fritz; **CLIP-143** sigue abierto por TikTok (2 cuentas), desde el 2026-12-26.
 - **Al 2026-12-16.**
   - **CLIP-131 (evaluación Groq vs Colab):** hecha en dos rondas (21 trozos, 152 clips); informe en
     `docs/calidad/GROQ_VS_COLAB_2026-12-15.md` (PR #111) y evidencia en el ticket. **Decisión del operador:** los dos

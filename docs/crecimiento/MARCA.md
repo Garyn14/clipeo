@@ -23,11 +23,10 @@ distintivo y el color son **de la cuenta**, no del cliente. Los íconos se desca
 |---|---|---|
 | Tío Yolu | `NandoClips Vacilón` | Rojo `#FF2D2D` |
 | Tío Fritz | `NandoClips Chamba` | Amarillo `#FFD600` |
-| Franco Vidal | `NandoClips Candela` (opción elegida) o `NandoClips La Firme` (recomendada): **por confirmar** | Azul (tono a fijar al integrar) |
+| Franco Vidal | **Fuera de alcance por ahora** (operador, 2026-12-19); ideas: Candela o La Firme | Azul (tono a fijar al integrar) |
 
-**Estado (2026-12-19):** YouTube de Yolu y Fritz, aplicado. **Pendiente (ticket CLIP-143):** TikTok de Yolu y Fritz (bloqueado
-por el límite de 7 días; sigue con `NandoClips · <Creador>`), las 3 Páginas de Facebook (sin sesión en el Chrome de Clipeo) y
-las cuentas de Franco Vidal (su cuenta de Google no está en ese Chrome).
+**Estado (2026-12-19):** YouTube y Facebook de Yolu y Fritz, aplicado. **Pendiente (ticket CLIP-143):** TikTok de Yolu y Fritz,
+desde el 2026-12-26 (límite de 7 días; sigue con `NandoClips · <Creador>`). Las cuentas de Franco Vidal no se tocan.
 
 **Propuesta original (reemplazada el 2026-12-19 en lo del nombre):**
 - Nombre visible: **`NandoClips · <Creador>`** en las 3 plataformas (p. ej. `NandoClips · Tío Fritz`), con un emoji
