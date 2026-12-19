@@ -15,7 +15,15 @@ ve la audiencia). Decisión del operador (2026-12-09): el rol cuida **los dos**.
 `Nandofranclips`, con y sin guion, emojis distintos) y sin decir de quién son los clips. Quien ve dos cuentas no sabe
 que son de la misma "casa" ni de qué creador es cada una.
 
-**Propuesta (a aprobar por el operador):**
+**Aprobada por el operador el 2026-12-18** (también rige el título, la placa final y la marca de agua de V3, CLIP-137/142):
+
+| Cliente | Nombre visible | Emoji | Color de marca |
+|---|---|---|---|
+| Tío Yolu | `NandoClips · Tío Yolu` | 🔴 | Rojo `#FF2D2D` |
+| Tío Fritz | `NandoClips · Tío Fritz` | 👟 | Amarillo `#FFD600` |
+| Franco Vidal | `NandoClips · Franco Vidal` | 📹 | Azul (tono a fijar al integrar) |
+
+**Propuesta original:**
 - Nombre visible: **`NandoClips · <Creador>`** en las 3 plataformas (p. ej. `NandoClips · Tío Fritz`), con un emoji
   fijo por cliente al final si se quiere distinguir (👟 Fritz, 🔴 Yolu, 📹 Franco).
 - Foto de perfil: un mismo sello "NandoClips" con el color o emoji del cliente.
