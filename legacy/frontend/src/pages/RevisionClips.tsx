@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { PageHeader } from "../components/ui";
-import type { ClipView } from "../api/types";
+import type { ClipView, ModoTitulo } from "../api/types";
 import { TIPO_MOMENTO_LABEL } from "../pasos";
 
 export function RevisionClips() {
@@ -89,6 +89,10 @@ export function RevisionClips() {
   );
 }
 
+// CLIP-139: los modos con subtítulos animados no se ofrecen; si el clip trae uno, se deja como está.
+const modoInicial = (estilo?: string): ModoTitulo | "" =>
+  estilo === "fijo" || estilo === "fijo_inicial" || estilo === "sin_texto" ? estilo : estilo ? "" : "fijo";
+
 function ClipCard({
   clip,
   sessionId,
@@ -105,6 +109,7 @@ function ClipCard({
   const [l2, setL2] = useState(clip.texto_linea2);
   const [inicio, setInicio] = useState(clip.rango_original.inicio ?? "");
   const [fin, setFin] = useState(clip.rango_original.fin ?? "");
+  const [modoTitulo, setModoTitulo] = useState<ModoTitulo | "">(modoInicial(clip.estilo_texto));
   const [razon, setRazon] = useState("");
   const [link, setLink] = useState(clip.publicado?.tiktok?.url ?? "");
 
@@ -121,6 +126,7 @@ function ClipCard({
         texto_linea2: l2,
         inicio,
         fin,
+        modo_titulo: modoTitulo || undefined,
       }),
     onSuccess: () => {
       setEditando(false);
@@ -294,6 +300,15 @@ function ClipCard({
           <label>
             Línea 2
             <input value={l2} onChange={(e) => setL2(e.target.value)} />
+          </label>
+          <label>
+            Mostrar el título
+            <select value={modoTitulo} onChange={(e) => setModoTitulo(e.target.value as ModoTitulo | "")}>
+              {modoTitulo === "" && <option value="">Como está (con subtítulos animados)</option>}
+              <option value="fijo">Todo el clip</option>
+              <option value="fijo_inicial">Solo al inicio</option>
+              <option value="sin_texto">Sin título</option>
+            </select>
           </label>
           <label>
             Inicio (HH:MM:SS)
