@@ -15,18 +15,21 @@ ve la audiencia). Decisión del operador (2026-12-09): el rol cuida **los dos**.
 `Nandofranclips`, con y sin guion, emojis distintos) y sin decir de quién son los clips. Quien ve dos cuentas no sabe
 que son de la misma "casa" ni de qué creador es cada una.
 
-**Aprobada por el operador el 2026-12-18** (también rige el título, la placa final y la marca de agua de V3, CLIP-137/142):
+**Aprobada por el operador el 2026-12-19** (rige también la placa final y la marca de agua de V3, CLIP-142): el nombre es
+**NandoClips + una palabra de jerga peruana**, sin el creador, porque una cuenta puede llevar a **uno o más clientes**. El
+distintivo y el color son **de la cuenta**, no del cliente. Los íconos se descartaron: no dicen nada a quien no nos conoce.
 
-| Cliente | Nombre visible | Emoji | Color de marca |
-|---|---|---|---|
-| Tío Yolu | `NandoClips · Tío Yolu` | 🔴 | Rojo `#FF2D2D` |
-| Tío Fritz | `NandoClips · Tío Fritz` | 👟 | Amarillo `#FFD600` |
-| Franco Vidal | `NandoClips · Franco Vidal` | 📹 | Azul (tono a fijar al integrar) |
+| Cuenta que hoy lleva a | Nombre visible | Color de la cuenta |
+|---|---|---|
+| Tío Yolu | `NandoClips Vacilón` | Rojo `#FF2D2D` |
+| Tío Fritz | `NandoClips Chamba` | Amarillo `#FFD600` |
+| Franco Vidal | `NandoClips Candela` (opción elegida) o `NandoClips La Firme` (recomendada): **por confirmar** | Azul (tono a fijar al integrar) |
 
-**Nombre visible aplicado (2026-12-19):** YouTube y TikTok de Yolu y Fritz. **Pendiente:** las 3 Páginas de Facebook (el
-Chrome de Clipeo está sin sesión de Facebook) y YouTube/TikTok de Franco Vidal (su cuenta de Google no está en ese Chrome).
+**Estado (2026-12-19):** YouTube de Yolu y Fritz, aplicado. **Pendiente (ticket CLIP-143):** TikTok de Yolu y Fritz (bloqueado
+por el límite de 7 días; sigue con `NandoClips · <Creador>`), las 3 Páginas de Facebook (sin sesión en el Chrome de Clipeo) y
+las cuentas de Franco Vidal (su cuenta de Google no está en ese Chrome).
 
-**Propuesta original:**
+**Propuesta original (reemplazada el 2026-12-19 en lo del nombre):**
 - Nombre visible: **`NandoClips · <Creador>`** en las 3 plataformas (p. ej. `NandoClips · Tío Fritz`), con un emoji
   fijo por cliente al final si se quiere distinguir (👟 Fritz, 🔴 Yolu, 📹 Franco).
 - Foto de perfil: un mismo sello "NandoClips" con el color o emoji del cliente.
