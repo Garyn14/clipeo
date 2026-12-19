@@ -22,6 +22,7 @@ import random
 import re
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -242,6 +243,18 @@ def _find_video(session_dir: Path) -> Path | None:
     return max(candidates, key=lambda p: p.stat().st_size)
 
 
+def video_de_sesion(session_dir: Path) -> Path | None:
+    """El video fuente de una sesión: el local con que se lanzó (los directos: `trozo_NNN.mp4`, que vive en la carpeta
+    del directo y no en la de la sesión) o, si no, el que haya en la propia carpeta."""
+    try:
+        url = str(json.loads((session_dir / "pipeline_estado.json").read_text(encoding="utf-8")).get("url") or "")
+    except (OSError, ValueError):
+        url = ""
+    if url.lower().endswith((".mp4", ".mkv", ".webm")) and "://" not in url and Path(url).is_file():
+        return Path(url)
+    return _find_video(session_dir)
+
+
 _CHAR_WIDTH_FACTOR = 0.52   # Arial avg char width / font_size (heurístico, mezcla minúsculas + espacios)
 
 
@@ -422,7 +435,7 @@ def _build_vf_crop(source_width: int, source_height: int) -> str:
 def _build_vf(
     linea1: str, linea2: str, font_rel: str, has_letterbox: bool, bar_height: int,
     estilo_texto: str = "fijo",
-    cta_texto: str = "", duracion_clip: float = 0,
+    cta_texto: str = "", duracion_clip: float = 0, cta_y: int = 1780,
     layout: str = "pillarbox",
     layout_streaming: dict | None = None,
     source_width: int = 0, source_height: int = 0,
@@ -729,7 +742,7 @@ def _build_vf(
         filters.append(
             f"drawtext={font_opt}expansion=none:text='{safe_cta}':"
             "fontsize=44:fontcolor=black:"
-            f"x=(w-text_w)/2:y=1780:enable=gte(t\\,{cta_desde:.1f}):"
+            f"x=(w-text_w)/2:y={cta_y}:enable=gte(t\\,{cta_desde:.1f}):"
             "box=1:boxcolor=white@0.85:boxborderw=12"
         )
         params["cta_desde_seg"] = cta_desde
@@ -926,6 +939,7 @@ def _cut_clip(
     ajustar_inicio: bool = True,
     estilo_titulo: str = "caja",
     info: dict | None = None,
+    marca: dict | None = None,
 ) -> bool:
     """
     Corta [inicio, fin] del video y ejecuta el estilo_texto pedido (decidido
@@ -944,6 +958,9 @@ def _cut_clip(
     se mezcla un efecto corto (ver _pick_sound_effect) anclado a ese
     instante vía adelay — sin momento_enfasis_seg conocido, se omite en vez
     de sonar en un punto arbitrario.
+
+    marca (V3, ver edicion_video/marca.py): herramientas de marca de este clip. Se intenta primero; si algo falla, el
+    clip sale con el título de siempre. Sin marca, los comandos son los mismos que antes.
     """
     inicio   = _normalize_timestamp(inicio)
     fin      = _normalize_timestamp(fin)
@@ -1062,13 +1079,15 @@ def _cut_clip(
     elif imagen_relleno_path:
         print(f"         Imagen  : mood='{mood}' → {imagen_relleno_path.name}")
 
-    def _ffmpeg_cmd(filter_complex_video: str, extra_inputs: list[Path]) -> list[str]:
+    def _ffmpeg_cmd(filter_complex_video: str, extra_inputs: list[Path], base_s: float = 0.0, cola_s: float = 0.0) -> list[str]:
         """
         Arma el comando ffmpeg completo a partir de un filtro de video ya
         armado (debe terminar en [outv]): agrega los inputs de imagen que
         ese filtro referencia, mezcla música de fondo y/o efecto de sonido
         si hay alguno elegido (N pistas de audio en vez de máximo 2), y
         arma el mapeo final de video+audio.
+
+        cola_s: segundos que el video sigue después de `base_s` (placa final); el audio se completa con silencio.
         """
         inputs = ["-ss", inicio, "-i", str(video_path)]
         for p in extra_inputs:
@@ -1078,6 +1097,9 @@ def _cut_clip(
         map_args = ["-map", "[outv]"]
 
         audio_labels = ["0:a"]
+        if cola_s:
+            fc += f";[0:a]atrim=duration={base_s:.3f},asetpts=PTS-STARTPTS[base_a]"
+            audio_labels = ["base_a"]
         next_idx     = 1 + len(extra_inputs)
 
         if musica_path:
@@ -1095,19 +1117,56 @@ def _cut_clip(
 
         if len(audio_labels) > 1:
             joined = "".join(f"[{l}]" for l in audio_labels)
-            fc += f";{joined}amix=inputs={len(audio_labels)}:duration=first:dropout_transition=0:normalize=0[outa]"
+            fc += f";{joined}amix=inputs={len(audio_labels)}:duration=first:dropout_transition=0:normalize=0[{'mezcla' if cola_s else 'outa'}]"
+            audio_labels = ["mezcla"]
+            map_args += ["-map", "[outa]"]
+        elif cola_s:
             map_args += ["-map", "[outa]"]
         else:
             map_args += ["-map", "0:a"]
+        if cola_s:
+            fc += f";[{audio_labels[0]}]apad=pad_dur={cola_s}[outa]"
 
         return [
             "ffmpeg", *inputs,
-            "-t", str(duracion), "-v", "error",
+            "-t", str(base_s + cola_s if cola_s else duracion), "-v", "error",
             "-filter_complex", fc,
             *map_args,
             "-c:v", "libx264", "-preset", _preset_x264(), "-c:a", "aac", "-y",
             str(output_path),
         ]
+
+    def _intento_con_marca() -> tuple[list[str], list[str]]:
+        from edicion_video import marca as mk
+        plan = marca
+        dur  = duracion
+        if plan["placa"]:   # el corte puede salir más corto que lo pedido (fin del video): la placa va tras lo real
+            total = _duracion_video(video_path)
+            if total:
+                dur = min(duracion, total - _timestamp_to_seconds(inicio))
+            if dur <= 0:
+                plan = dict(plan, placa=False)
+        con_animado = bool(vf_animado) and usa_animado
+        modo = estilo_estatico if estilo_estatico in ("fijo", "fijo_inicial") else None
+        if con_animado and estilo_texto == "dinamico":
+            modo = None
+        titulo_de_marca = plan["titulo"] and modo
+        base, p = _build_vf(
+            "" if titulo_de_marca else linea1, "" if titulo_de_marca else linea2, font_rel, has_letterbox, bar_height,
+            estilo_estatico, cta_texto="" if plan["placa"] else cta_texto, duracion_clip=duracion, layout=layout,
+            cta_y=mk.CTA_Y if plan["marca_agua"] else 1780,
+            layout_streaming=layout_streaming, source_width=source_width, source_height=source_height,
+            imagen_relleno_path=imagen_relleno_path, encuadre_filtro=encuadre_filtro, estilo_titulo=estilo_titulo,
+        )
+        if con_animado:
+            base = vf_animado if estilo_texto == "dinamico" else f"{base},{vf_animado}"
+        previos = imagen_extra_inputs if p.get("imagen_activa") and f"[1:v]" in base else []
+        filtro, imagenes, hechas = mk.tramo(
+            _con_zoom(base), plan, linea1, linea2, modo, dur, Path(tmp_marca.name), 1 + len(previos),
+            barra=p.get("bar_height") or 0, apertura_s=_text_display_duration(linea1, linea2),
+        )
+        cola = mk.PLACA_S if plan["placa"] else 0.0
+        return _ffmpeg_cmd(f"[0:v]{filtro}[outv]", previos + imagenes, dur, cola), hechas
 
     if _MARCA_AGUA_PATH.exists():
         print(f"         Marca   : {_MARCA_AGUA_PATH.name}")
@@ -1120,6 +1179,16 @@ def _cut_clip(
         extra_previos = imagen_extra_inputs if incluir_imagen else []
         filtro_marca, extras_marca = _con_marca_agua(filtro, start_index=1 + len(extra_previos))
         return _ffmpeg_cmd(f"[0:v]{filtro_marca}[outv]", extra_previos + extras_marca)
+
+    aplicadas: list[str] = []
+    tmp_marca = tempfile.TemporaryDirectory(prefix="clipeo_marca_") if marca else None
+    if marca:
+        try:
+            cmd_marca, aplicadas = _intento_con_marca()
+            attempts.append(("marca", cmd_marca))
+            print(f"         Marca   : {marca['marca']['distintivo']} — {', '.join(aplicadas)}")
+        except Exception as e:  # noqa: BLE001 — la marca nunca cuesta un clip
+            print(f"  ⚠️  No se pudo armar la marca ({type(e).__name__}: {e}) → corte sin marca")
 
     if vf_animado and estilo_texto == "dinamico_con_titulo":
         print(f"         Subtítulos: animados + título fijo ({len(words)} palabras)")
@@ -1138,16 +1207,36 @@ def _cut_clip(
         [],
     )))
 
+    try:
+        return _correr_intentos(attempts, info, aplicadas)
+    finally:
+        if tmp_marca:
+            tmp_marca.cleanup()
+
+
+def _duracion_video(video_path: Path) -> float | None:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video_path)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        return float(r.stdout.strip())
+    except (AttributeError, ValueError):
+        return None
+
+
+def _correr_intentos(attempts: list[tuple[str, list[str]]], info: dict | None, aplicadas: list[str]) -> bool:
+    """Corre los comandos en orden hasta que uno salga bien. En `info["herramientas"]` deja las de marca que llevó."""
     for label, cmd in attempts:
         result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if result.returncode == 0:
+            if label == "marca" and info is not None:
+                info["herramientas"] = sorted(set(info.get("herramientas") or []) | set(aplicadas))
             if label == "sin subtítulo" and len(attempts) > 1:
                 print(f"  ⚠️  Subtítulo falló — clip guardado sin texto")
-            elif label in ("con subtítulo", "sin texto") and attempts[0][0] == "animado":
+            elif label in ("con subtítulo", "sin texto") and any(a[0] == "animado" for a in attempts):
                 print(f"  ⚠️  Subtítulo animado falló — clip guardado con texto estático")
             return True
         if label != "sin subtítulo":
-            print(f"  ⚠️  {label.capitalize()} falló ({result.stderr.split(chr(10))[-2][:80]}), reintentando...")
+            print(f"  ⚠️  {label.capitalize()} falló ({(result.stderr.strip().splitlines() or ['?'])[-1][:80]}), reintentando...")
 
     print(f"  ❌ FFmpeg error:\n{result.stderr[-600:]}")
     return False
@@ -1171,6 +1260,7 @@ def _cut_compilation(
     persona: str | None = None,
     estilo_titulo: str = "caja",
     info: dict | None = None,
+    marca: dict | None = None,
 ) -> bool:
     """
     MOTOR de compilación multi-segmento (Fase 11, solo el lado de Agente 4
@@ -1186,7 +1276,8 @@ def _cut_compilation(
 
     El hook (linea1/linea2) se quema SOLO en el primer segmento, como
     título de apertura de la compilación — el resto sale sin ese texto.
-    El CTA (si hay) se quema solo en el ÚLTIMO segmento. MVP sin stinger
+    Con título de marca en modo "fijo", en cambio, va en TODOS los segmentos (CLIP-139: "todo el clip").
+    El CTA (si hay) y la placa final van solo en el ÚLTIMO segmento. MVP sin stinger
     de transición entre cortes (corte duro) — pendiente si hace falta.
 
     Retorna False si algún segmento falla en cortarse o si la
@@ -1205,20 +1296,22 @@ def _cut_compilation(
             seg_path   = tmp_dir / f"seg_{i:02d}.mp4"
             es_primero = i == 0
             es_ultimo  = i == len(segmentos) - 1
+            con_titulo = es_primero or bool(marca and marca["titulo"] and estilo_texto == "fijo")
             print(f"         Segmento {i + 1}/{len(segmentos)} : {seg.get('inicio')} → {seg.get('fin')}")
 
             ok = _cut_clip(
                 video_path, seg["inicio"], seg["fin"],
-                linea1 if es_primero else "", linea2 if es_primero else "",
+                linea1 if con_titulo else "", linea2 if con_titulo else "",
                 seg_path, font_rel, has_letterbox, bar_height,
                 session_dir=session_dir, mood=mood,
-                estilo_texto=(estilo_texto if es_primero else "sin_texto"),
+                estilo_texto=(estilo_texto if con_titulo else "sin_texto"),
                 source_width=source_width, source_height=source_height,
                 cta_texto=(cta_texto if es_ultimo else ""),
                 palabras_clave=(palabras_clave if es_primero else None),
                 layout=layout, layout_streaming=layout_streaming,
                 franja_inferior=franja_inferior, persona=persona, ajustar_inicio=es_primero,
                 estilo_titulo=estilo_titulo, info=info,
+                marca=dict(marca, placa=marca["placa"] and es_ultimo) if marca else None,
             )
             if not ok:
                 print(f"  ❌ Falló el segmento {i + 1}/{len(segmentos)} de la compilación")
@@ -1247,6 +1340,104 @@ def _cut_compilation(
             tmp_dir.rmdir()
         except OSError:
             pass
+
+
+def cortar_item(
+    item: dict, video_path: Path, clip_path: Path, session_dir: Path,
+    nicho: str | None = None, vid_info: dict | None = None, font_rel: str | None = None,
+    estilo_titulo: str | None = None,
+) -> tuple[bool, dict]:
+    """
+    Corta UN clip a partir de su entrada de contenido.json y devuelve (ok, metadatos para clips/<id>.json).
+    Es el único lugar que traduce la entrada a parámetros de corte: lo usan el pipeline y la edición en la revisión,
+    para que un clip editado conserve su estilo. No escribe el .json.
+
+    session_dir: carpeta con palabras.json (la del chunk). estilo_titulo: fuerza caja|contorno (al editar, el que tenía).
+    """
+    from edicion_video import control_calidad, marca as mk
+    from edicion_video.encuadre import FRANJA_MEDIOS, canal_de_sesion, persona_del_canal
+
+    clip_id   = clip_path.stem
+    nicho     = nicho or nicho_de_sesion(session_dir)
+    vid_info  = vid_info or _detect_video_info(video_path)
+    font_rel  = _prepare_font()[0] if font_rel is None else font_rel
+    rango     = item.get("rango_original", {})
+    inicio    = rango.get("inicio", "00:00")
+    fin       = rango.get("fin", "00:00")
+    duracion  = rango.get("duracion_segundos", 0)
+    linea1    = item.get("texto_linea1", "")
+    linea2    = item.get("texto_linea2", "")
+    segmentos = item.get("segmentos")
+    clave     = f"{session_dir.name}/{clip_id}"
+    if estilo_titulo not in ESTILOS_TITULO:
+        estilo_titulo = estilo_titulo_para(clave, nicho)   # CLIP-44 / CLIP-119
+    # CLIP-38: en medios (TV/prensa) el encuadre deja fuera el zócalo del noticiero
+    fuente    = item.get("fuente") or {}
+    franja    = FRANJA_MEDIOS if fuente.get("tipo") == "medios" else 0.0
+    persona   = fuente.get("sobre")   # CLIP-40: el encuadre sigue a esta persona
+    if not persona:   # CLIP-46: en streams, el dueño del canal
+        persona = persona_del_canal(canal_de_sesion(session_dir))
+
+    if segmentos:
+        duracion = item.get("duracion_total") or sum(
+            _timestamp_to_seconds(s["fin"]) - _timestamp_to_seconds(s["inicio"]) for s in segmentos
+        )
+        print(f"         Compilación : {len(segmentos)} segmentos  ({duracion}s total)")
+    else:
+        duracion = duracion or _timestamp_to_seconds(fin) - _timestamp_to_seconds(inicio)
+        print(f"         Rango   : {inicio} → {fin}  ({duracion}s)")
+    print(f"         Línea 1 : {linea1}")
+    print(f"         Línea 2 : {linea2}")
+
+    marca = mk.plan_para(nicho, clave)
+    if marca and marca["placa"] and not mk.placa_cabe(duracion):
+        print(f"         Placa   : omitida (el clip pasaría de {mk.DURACION_MAX_S:.0f} s)")
+        marca = dict(marca, placa=False)
+
+    info: dict = {}
+    comun = dict(
+        session_dir=session_dir, mood=item.get("mood", "neutral"), estilo_texto=item.get("estilo_texto", "fijo"),
+        source_width=vid_info["width"], source_height=vid_info["height"],
+        cta_texto=item.get("cta_texto", ""), palabras_clave=item.get("palabras_clave", []),
+        layout=item.get("layout", "pillarbox"), layout_streaming=item.get("layout_streaming"),
+        franja_inferior=franja, persona=persona, estilo_titulo=estilo_titulo, info=info, marca=marca,
+    )
+    cabecera = (linea1, linea2, clip_path, font_rel, vid_info["has_letterbox"], vid_info["bar_height"])
+    if segmentos:
+        ok = _cut_compilation(video_path, segmentos, *cabecera, **comun)
+    else:
+        ok = _cut_clip(video_path, inicio, fin, *cabecera, momento_enfasis_seg=rango.get("momento_enfasis_seg"),
+                       efecto_sonido=item.get("efecto_sonido"), **comun)
+
+    if ok:
+        print(f"  ✅ {clip_path.name} — {clip_path.stat().st_size // 1024} KB\n")
+    else:
+        print(f"  ❌ Falló el corte de {clip_path.name}\n")
+
+    meta = {
+        "clip":                clip_path.name,
+        "texto_linea1":        linea1,
+        "texto_linea2":        linea2,
+        "hashtags":            item.get("hashtags", []),
+        "score":               item.get("score", 0),
+        "duracion_segundos":   duracion,
+        "listo_para_publicar": False,
+    }
+    if item.get("fuente"):   # CLIP-27: medios de terceros (R-01)
+        meta["fuente"] = item["fuente"]
+    herramientas = info.get("herramientas") or []
+    # CLIP-44: variante del título, para cruzarla con la audiencia. "marca" = tipografía de marca (CLIP-137)
+    meta["estilo_titulo"] = "marca" if any(h.startswith("titulo") for h in herramientas) else estilo_titulo
+    if herramientas:
+        meta["herramientas"] = herramientas
+        meta["marca"] = marca["marca"]["id"]
+    if ok:   # CLIP-51/52: control de calidad antes de la revisión (avisos, no descarta)
+        meta["control_calidad"] = control_calidad.revisar(
+            clip_path, duracion_esperada=duracion or None, escala_encuadre=info.get("escala_encuadre"),
+            cola_s=mk.PLACA_S if "placa" in herramientas else 0.0)
+        for h in meta["control_calidad"]:
+            print(f"         ⚠ Calidad: {h['detalle']}")
+    return ok, meta
 
 
 def run_agent(
@@ -1303,96 +1494,11 @@ def run_agent(
     resultados = []
 
     for i, item in enumerate(a_publicar):
-        rango    = item.get("rango_original", {})
-        inicio   = rango.get("inicio",            "00:00")
-        fin      = rango.get("fin",               "00:00")
-        duracion = rango.get("duracion_segundos", 0)
-        linea1   = item.get("texto_linea1",       "")
-        linea2   = item.get("texto_linea2",       "")
-        hashtags = item.get("hashtags",           [])
-        score    = item.get("score",              0)
-        mood     = item.get("mood",                "neutral")
-        estilo_texto = item.get("estilo_texto",    "fijo")
-        momento_enfasis = rango.get("momento_enfasis_seg")
-        cta_texto      = item.get("cta_texto",     "")
-        palabras_clave = item.get("palabras_clave", [])
-        layout         = item.get("layout",        "pillarbox")
-        layout_streaming = item.get("layout_streaming")
-        efecto_sonido  = item.get("efecto_sonido")
-        segmentos      = item.get("segmentos")
-        # CLIP-38: en medios (TV/prensa) el encuadre deja fuera el zócalo del noticiero
-        from edicion_video.encuadre import FRANJA_MEDIOS
-        franja         = FRANJA_MEDIOS if (item.get("fuente") or {}).get("tipo") == "medios" else 0.0
-        persona        = (item.get("fuente") or {}).get("sobre")   # CLIP-40: el encuadre sigue a esta persona
-        if not persona:   # CLIP-46: en streams, el dueño del canal
-            from edicion_video.encuadre import canal_de_sesion, persona_del_canal
-            persona = persona_del_canal(canal_de_sesion(session_dir))
-
         clip_id   = f"{clip_prefix}_{i + 1:02d}" if clip_prefix else f"clip_{i + 1 + clip_offset:03d}"
-        clip_name = f"{clip_id}.mp4"
-        meta_name = f"{clip_id}.json"
-        clip_path = clips_dir / clip_name
-        meta_path = clips_dir / meta_name
-        estilo_titulo = estilo_titulo_para(f"{session_dir.name}/{clip_id}", nicho)   # CLIP-44 / CLIP-119
-        info_corte: dict = {}
-
-        print(f"[AGENT4] Clip {i + 1}/{len(a_publicar)}  →  {clip_name}")
-        if segmentos:
-            duracion = item.get("duracion_total") or sum(
-                _timestamp_to_seconds(s["fin"]) - _timestamp_to_seconds(s["inicio"]) for s in segmentos
-            )
-            print(f"         Compilación : {len(segmentos)} segmentos  ({duracion}s total)")
-        else:
-            print(f"         Rango   : {inicio} → {fin}  ({duracion}s)")
-        print(f"         Línea 1 : {linea1}")
-        print(f"         Línea 2 : {linea2}")
-        print(f"         Texto   : '{_sanitize_text(linea1)}' / '{_sanitize_text(linea2)}'  (sanitizado)")
-
-        if segmentos:
-            ok = _cut_compilation(
-                video_path, segmentos, linea1, linea2, clip_path, font_rel, has_lb, bar_h,
-                session_dir=session_dir, mood=mood, estilo_texto=estilo_texto,
-                source_width=vid_info["width"], source_height=vid_info["height"],
-                cta_texto=cta_texto, palabras_clave=palabras_clave,
-                layout=layout, layout_streaming=layout_streaming, franja_inferior=franja, persona=persona,
-                estilo_titulo=estilo_titulo, info=info_corte,
-            )
-        else:
-            ok = _cut_clip(
-                video_path, inicio, fin, linea1, linea2, clip_path, font_rel, has_lb, bar_h,
-                session_dir=session_dir, mood=mood, estilo_texto=estilo_texto,
-                momento_enfasis_seg=momento_enfasis,
-                source_width=vid_info["width"], source_height=vid_info["height"],
-                cta_texto=cta_texto, palabras_clave=palabras_clave,
-                layout=layout, layout_streaming=layout_streaming,
-                efecto_sonido=efecto_sonido, franja_inferior=franja, persona=persona,
-                estilo_titulo=estilo_titulo, info=info_corte,
-            )
-
-        if ok:
-            size_kb = clip_path.stat().st_size // 1024
-            print(f"  ✅ {clip_name} — {size_kb} KB\n")
-        else:
-            print(f"  ❌ Falló el corte de {clip_name}\n")
-
-        meta = {
-            "clip":                clip_name,
-            "texto_linea1":        linea1,
-            "texto_linea2":        linea2,
-            "hashtags":            hashtags,
-            "score":               score,
-            "duracion_segundos":   duracion,
-            "listo_para_publicar": False,
-        }
-        if item.get("fuente"):   # CLIP-27: medios de terceros (R-01)
-            meta["fuente"] = item["fuente"]
-        meta["estilo_titulo"] = estilo_titulo   # CLIP-44: variante del experimento de título
-        if ok:   # CLIP-51/52: control de calidad antes de la revisión (avisos, no descarta)
-            from edicion_video import control_calidad
-            meta["control_calidad"] = control_calidad.revisar(
-                clip_path, duracion_esperada=duracion or None, escala_encuadre=info_corte.get("escala_encuadre"))
-            for h in meta["control_calidad"]:
-                print(f"         ⚠ Calidad: {h['detalle']}")
+        clip_path = clips_dir / f"{clip_id}.mp4"
+        meta_path = clips_dir / f"{clip_id}.json"
+        print(f"[AGENT4] Clip {i + 1}/{len(a_publicar)}  →  {clip_path.name}")
+        ok, meta = cortar_item(item, video_path, clip_path, session_dir, nicho=nicho, vid_info=vid_info, font_rel=font_rel)
         meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
         resultados.append({"ok": ok, "meta": meta, "path": str(clip_path), "clip_id": clip_id})
 

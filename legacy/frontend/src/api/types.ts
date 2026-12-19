@@ -250,6 +250,9 @@ export interface ClipParecido {
   similitud: number;
 }
 
+/** CLIP-139: título todo el clip, solo al inicio, o sin título */
+export type ModoTitulo = "fijo" | "fijo_inicial" | "sin_texto";
+
 export interface ClipView {
   clip_id: string;
   /** CLIP-82: aprobados parecidos (solo aviso) */
@@ -257,6 +260,9 @@ export interface ClipView {
   score: number;
   texto_linea1: string;
   texto_linea2: string;
+  estilo_texto?: string;
+  /** V3: herramientas de marca que llevó el corte */
+  herramientas?: string[];
   hashtags: string[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   publicacion: Record<string, any>;
@@ -287,6 +293,7 @@ export interface EditClipBody {
   texto_linea2?: string;
   inicio?: string;
   fin?: string;
+  modo_titulo?: ModoTitulo;
 }
 
 export interface DiscardClipBody {

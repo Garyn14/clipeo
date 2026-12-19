@@ -70,7 +70,8 @@
   flex-wrap: wrap;
 }
 
-.form-edicion input {
+.form-edicion input,
+.form-edicion select {
   width: 100%;
 }
 

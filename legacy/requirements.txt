@@ -14,3 +14,6 @@ opencv-python-headless>=4.10
 
 # CLIP-109: publicación delegada en AWS (remoto_aws.py)
 boto3
+
+# CLIP-137: titulo, marca de agua y placa se dibujan como imagen (edicion_video/marca.py)
+Pillow>=10.1

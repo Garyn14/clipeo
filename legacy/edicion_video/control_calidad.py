@@ -79,9 +79,17 @@ def hallazgos(m: dict, duracion_esperada: float | None = None, escala_encuadre: 
     return salida
 
 
-def medir(video: Path) -> dict:
+def _duracion(video: Path) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+                       capture_output=True, text=True, timeout=60)
+    return float(r.stdout.strip())
+
+
+def medir(video: Path, cola_s: float = 0.0) -> dict:
+    """cola_s: segundos del final que no se miden (la placa de marca es una imagen quieta y sin audio a propósito)."""
+    hasta = ["-t", f"{_duracion(video) - cola_s:.3f}"] if cola_s else []
     r = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-i", str(video),
+        ["ffmpeg", "-hide_banner", *hasta, "-i", str(video),
          "-vf", "blackdetect=d=0.2:pix_th=0.10,freezedetect=n=0.003:d=2",
          "-af", f"volumedetect,silencedetect=n={MUDO_DB}dB:d={SILENCIO_MIN_S}",
          "-f", "null", "-"],
@@ -89,9 +97,13 @@ def medir(video: Path) -> dict:
     return parsear(r.stderr)
 
 
-def revisar(video: Path, duracion_esperada: float | None = None, escala_encuadre: float | None = None) -> list[dict]:
+def revisar(video: Path, duracion_esperada: float | None = None, escala_encuadre: float | None = None,
+            cola_s: float = 0.0) -> list[dict]:
     """Hallazgos del clip, o [] si no se pudo medir (el control nunca rompe un corte)."""
     try:
-        return hallazgos(medir(video), duracion_esperada, escala_encuadre)
+        m = medir(video, cola_s)
+        if cola_s and m.get("duracion"):
+            m["duracion"] -= cola_s
+        return hallazgos(m, duracion_esperada, escala_encuadre)
     except Exception:   # noqa: BLE001
         return []

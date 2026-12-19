@@ -1,0 +1,13 @@
+# Marca de las cuentas de clips (CLIP-137/139/142). El distintivo y el color son DE LA CUENTA, que puede llevar varios
+# clientes: varios nichos pueden apuntar a la misma marca. Nombres aprobados: docs/crecimiento/MARCA.md.
+#
+# Qué herramientas se usan se prende y apaga en el panel (Configuración → Herramientas de edición).
+# Aquí solo se decide QUÉ NICHOS tienen marca: sin nicho en la lista, o con `activa: false`, se corta como siempre.
+
+marcas:
+  vacilon: {nombre: NANDOCLIPS, sello: NANDO, distintivo: VACILÓN, color: "#FF2D2D"}
+  chamba:  {nombre: NANDOCLIPS, sello: NANDO, distintivo: CHAMBA,  color: "#FFD600"}
+
+nichos:
+  tio_yolu:        {marca: vacilon, activa: true}
+  zapatillas_peru: {marca: chamba,  activa: false}   # después de la re-medición de títulos del 2026-12-31 (CLIP-119)

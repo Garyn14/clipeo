@@ -32,7 +32,41 @@ def _resolver_env() -> Path:
 
 ENV_PATH = _resolver_env()
 
+_SI_NO = [{"valor": "si", "etiqueta": "Activada"}, {"valor": "no", "etiqueta": "Apagada"}]
+
 ENV_FIELDS = [
+    {
+        "key": "EDICION_TITULO_MARCA",
+        "seccion": "edicion",
+        "avanzado": False,
+        "label": "Título de marca",
+        "secret": False,
+        "opciones": _SI_NO,
+        "help": "Tipografía grande con el color de la cuenta y emojis. Apagada: el título de siempre. "
+                "En cada clip puedes quitarlo o dejarlo solo al inicio desde Revisión → Editar.",
+    },
+    {
+        "key": "EDICION_MARCA_AGUA",
+        "seccion": "edicion",
+        "avanzado": False,
+        "label": "Marca de agua",
+        "secret": False,
+        "opciones": _SI_NO,
+        "help": "El logo de la cuenta, chico, en la esquina inferior derecha, durante todo el clip.",
+    },
+    {
+        "key": "EDICION_PLACA_FINAL",
+        "seccion": "edicion",
+        "avanzado": False,
+        "label": "Placa final",
+        "secret": False,
+        "opciones": [
+            {"valor": "no", "etiqueta": "Apagada"},
+            {"valor": "mitad", "etiqueta": "En la mitad de los clips (para medir si ayuda)"},
+            {"valor": "todos", "etiqueta": "En todos los clips"},
+        ],
+        "help": "2,5 s al final con el sello de la cuenta. No se pone si el clip pasaría de 90 s (límite de Facebook).",
+    },
     {
         "key": "TRANSCRIPCION_MOTOR",
         "seccion": "transcripcion",
