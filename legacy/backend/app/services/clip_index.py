@@ -72,6 +72,8 @@ def load_clip_view(session_dir: Path, entrada: dict) -> dict:
         "score":               item.get("score", 0),
         "texto_linea1":        item.get("texto_linea1", ""),
         "texto_linea2":        item.get("texto_linea2", ""),
+        "estilo_texto":        item.get("estilo_texto", "fijo"),   # CLIP-139: cómo se muestra el título
+        "herramientas":        tecnico.get("herramientas") or [],   # V3: herramientas de marca que llevó el corte
         "hashtags":            item.get("hashtags", []),
         "publicacion":         item.get("publicacion", {}),
         "rango_original":      item.get("rango_original", {}),

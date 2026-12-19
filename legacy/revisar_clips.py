@@ -36,10 +36,9 @@ from pipeline import (
     _guardar_evento_descarte,
 )
 from edicion_video.agent4_video_cutter import (
-    _find_video,
-    _detect_video_info,
-    _prepare_font,
-    _cut_clip,
+    video_de_sesion,
+    cortar_item,
+    nicho_de_sesion,
 )
 from core.clip_ids import asignar_clip_ids
 from core.utils import _timestamp_to_seconds
@@ -96,14 +95,10 @@ def main() -> None:
         )
         sys.exit(1)
 
-    video_path = _find_video(session_dir)
+    video_path = video_de_sesion(session_dir)
     if not video_path:
         print(f"[REVISAR] ❌ No se encontró el video original en: {session_dir}")
         sys.exit(1)
-
-    font_rel, font_name = _prepare_font()
-    vid_info = _detect_video_info(video_path)
-    has_lb, bar_h = vid_info["has_letterbox"], vid_info["bar_height"]
 
     print(f"\n[REVISAR] Sesión : {session_dir.name}")
     print(f"[REVISAR] Video  : {video_path.name}")
@@ -158,26 +153,18 @@ def main() -> None:
 
                 clip["texto_linea1"] = l1
                 clip["texto_linea2"] = l2
+                if (inicio, fin) != (clip["rango_original"].get("inicio"), clip["rango_original"].get("fin")):
+                    clip.pop("segmentos", None)   # cambió el tramo: el montaje pasa a ser un corte simple
                 clip["rango_original"]["inicio"] = inicio
                 clip["rango_original"]["fin"]    = fin
                 nueva_dur = _timestamp_to_seconds(fin) - _timestamp_to_seconds(inicio)
                 clip["rango_original"]["duracion_segundos"] = nueva_dur
 
                 print(f"[REVISAR] Recortando de nuevo {clip_path.name}...")
-                ok = _cut_clip(
-                    video_path, inicio, fin, l1, l2,
-                    clip_path, font_rel, has_lb, bar_h,
-                )
+                chunk_dir = session_dir / "chunks" / e["chunk_file"].stem
+                ok, meta = cortar_item(clip, video_path, clip_path, chunk_dir if chunk_dir.is_dir() else session_dir,
+                                       nicho=nicho_de_sesion(session_dir))
                 if ok:
-                    meta = {
-                        "clip": clip_path.name,
-                        "texto_linea1": l1,
-                        "texto_linea2": l2,
-                        "hashtags": clip.get("hashtags", []),
-                        "score": clip.get("score", 0),
-                        "duracion_segundos": nueva_dur,
-                        "listo_para_publicar": False,
-                    }
                     meta_path.write_text(
                         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
                     )

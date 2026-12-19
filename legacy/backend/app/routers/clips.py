@@ -14,6 +14,7 @@ class EditBody(BaseModel):
     texto_linea2: str | None = None
     inicio: str | None = None
     fin: str | None = None
+    modo_titulo: str | None = None   # CLIP-139: fijo | fijo_inicial | sin_texto
 
 
 class PublicadoBody(BaseModel):
@@ -72,10 +73,12 @@ def edit(session_id: str, clip_id: str, body: EditBody):
     try:
         return review_actions.edit_clip(
             session_id, clip_id, body.canal_id,
-            body.texto_linea1, body.texto_linea2, body.inicio, body.fin,
+            body.texto_linea1, body.texto_linea2, body.inicio, body.fin, body.modo_titulo,
         )
     except review_actions.ClipNotFoundError:
         raise HTTPException(404, "Clip no encontrado")
+    except review_actions.EdicionInvalidaError as e:
+        raise HTTPException(422, str(e))
     except FileNotFoundError as e:
         raise HTTPException(404, str(e))
     except RuntimeError as e:
