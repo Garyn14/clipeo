@@ -23,6 +23,9 @@ que son de la misma "casa" ni de qué creador es cada una.
 | Tío Fritz | `NandoClips · Tío Fritz` | 👟 | Amarillo `#FFD600` |
 | Franco Vidal | `NandoClips · Franco Vidal` | 📹 | Azul (tono a fijar al integrar) |
 
+**Nombre visible aplicado (2026-12-19):** YouTube y TikTok de Yolu y Fritz. **Pendiente:** las 3 Páginas de Facebook (el
+Chrome de Clipeo está sin sesión de Facebook) y YouTube/TikTok de Franco Vidal (su cuenta de Google no está en ese Chrome).
+
 **Propuesta original:**
 - Nombre visible: **`NandoClips · <Creador>`** en las 3 plataformas (p. ej. `NandoClips · Tío Fritz`), con un emoji
   fijo por cliente al final si se quiere distinguir (👟 Fritz, 🔴 Yolu, 📹 Franco).
