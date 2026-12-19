@@ -63,4 +63,5 @@ TikTok puede detectar un navegador manejado por CDP. El riesgo es menor que con 
 |---|---|
 | El MCP no conecta | Ese Chrome no está abierto con el puerto: ejecutar el script |
 | `json/version` no responde | Cerrar todas las ventanas de ese perfil y reabrir con el script |
+| El MCP se queda colgado sin error, aunque `json/version` responde (2026-12-18) | Playwright ve una página **sin dirección** que nunca contesta. No hace falta cerrar Chrome: conectarse con un script corto de `playwright-core` (`connectOverCDP` al 9231) que salte las páginas con `url()` vacía, ponga límite de tiempo a cada paso y trabaje en una pestaña propia |
 | No aparecen las herramientas | Abrir una sesión nueva de Claude Code |
