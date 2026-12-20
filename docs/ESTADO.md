@@ -27,9 +27,8 @@
     marca de agua (logo "sticker", abajo a la derecha) para Vacilón, placa construida pero **apagada**, un interruptor por herramienta en Configuración y edición
     en Revisión que conserva el estilo (antes lo perdía, y en clips de directos fallaba). Diseño y reglas:
     `docs/v3/DISENO_HERRAMIENTAS.md`. Sigue: contraste de pantalla partida con 10 clips horizontales de Fritz (CLIP-138).
-  - **Logo en los perfiles (2026-12-20):** foto y portada nuevas en YouTube y Facebook de Vacilón y Chamba, verificadas.
-    **TikTok sin confirmar:** apareció un captcha al guardar la foto de Yolu; lo resuelve el operador y después se termina
-    Yolu y Fritz. Detalle en `docs/crecimiento/BITACORA.md`.
+  - **Logo en los perfiles (2026-12-20):** foto y portada nuevas en YouTube y Facebook, y foto en TikTok, de Vacilón y Chamba,
+    verificadas. Detalle en `docs/crecimiento/BITACORA.md`.
 - **Al 2026-12-16.**
   - **CLIP-131 (evaluación Groq vs Colab):** hecha en dos rondas (21 trozos, 152 clips); informe en
     `docs/calidad/GROQ_VS_COLAB_2026-12-15.md` (PR #111) y evidencia en el ticket. **Decisión del operador:** los dos

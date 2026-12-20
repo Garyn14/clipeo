@@ -29,7 +29,7 @@ distintivo y el color son **de la cuenta**, no del cliente. Los íconos se desca
 Es el mismo en la marca de agua, la placa, la foto de perfil y la portada; una cuenta nueva solo cambia palabra y color. Lo
 dibuja `marca.sello` (`legacy/edicion_video/marca.py`). Reemplaza las fotos actuales, que no tienen nada en común (la de Chamba,
 además, lleva una zapatilla con un diseño de otra marca). **Subidas el 2026-12-20** con OK del operador
-en YouTube y Facebook de Vacilón y Chamba (foto y portada). **Pendiente:** la foto en TikTok de las dos (un captcha frenó el cambio).
+en YouTube y Facebook (foto y portada) y en TikTok (foto) de Vacilón y Chamba.
 
 **Estado (2026-12-19):** YouTube y Facebook de Yolu y Fritz, aplicado. **Pendiente (ticket CLIP-143):** TikTok de Yolu y Fritz,
 desde el 2026-12-26 (límite de 7 días; sigue con `NandoClips · <Creador>`). Las cuentas de Franco Vidal no se tocan.
