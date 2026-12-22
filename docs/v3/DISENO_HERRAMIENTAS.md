@@ -101,7 +101,7 @@ a y=1580 para no quedar debajo. La placa final usa el mismo sello.
 | 3 | Apertura y selector de título en Revisión | CLIP-139 | Cambiar el título de un clip y verlo recortado |
 | 4 | Placa, marca de agua y selector de placa | CLIP-142 | Clip de 89 s sin placa; clip sin CTA duplicado |
 | 5 | **Demo:** 10 clips de Yolu, en carpeta aparte | — | El operador decide |
-| 6 | Contraste horizontal de pantalla partida y, con OK, su integración | CLIP-138 | El operador decide |
+| 6 | Contraste horizontal de pantalla partida y, con OK, su integración | CLIP-138 | Integrada (OK 2026-12-21) |
 
 Pasos 1 a 4 en un PR, con un commit por paso. El paso 6, en otro PR.
 

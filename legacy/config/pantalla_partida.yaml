@@ -1,0 +1,18 @@
+# CLIP-138 · Plantillas de montaje para la pantalla partida (ver edicion_video/partida.py).
+# Algunos programas muestran, en ciertos tramos, a los conductores en recuadros chicos y al lado un recuadro grande
+# con material de archivo. Con la plantilla, el clip pone a los conductores arriba y el archivo abajo.
+#   canales:       nombre del canal de la fuente (metadata.json de la sesión); basta con que esté contenido
+#   color_hsv:     color de los bordes de los recuadros (OpenCV: H 0-180, S y V 0-255), mínimo y máximo
+#   ignorar_abajo: parte de abajo del cuadro que no se mira (franja con las redes del programa)
+#   min_ancho / min_alto: tamaño mínimo del recuadro detectado, como fracción del cuadro
+#   arriba_x / abajo_x:   qué parte del recuadro detectado va en cada panel, como fracción de su ancho medida
+#                         desde su borde izquierdo (negativa: recuadros a la izquierda sin borde de color)
+plantillas:
+  fritz_sport_podcast:
+    canales: ["Fritz Sport", "FritzSport"]
+    color_hsv: [[0, 150, 150], [20, 255, 255]]
+    ignorar_abajo: 0.13
+    min_ancho: 0.3
+    min_alto: 0.35
+    arriba_x: [-0.345, 0.29]
+    abajo_x: [0.31, 1.0]

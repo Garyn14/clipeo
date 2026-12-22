@@ -991,12 +991,22 @@ def _cut_clip(
         estilo_estatico = estilo_texto
     imagen_relleno_path = _pick_imagen_relleno(mood) if layout == "imagen" else None
     encuadre_filtro = None
+    partida_cuando  = None   # CLIP-138: tramos con pantalla partida (el título de marca va en la costura)
     if has_letterbox and not layout_streaming and layout in ("blur", "pillarbox", "crop"):   # CLIP-38
-        from edicion_video import encuadre
-        encuadre_filtro = encuadre.encuadrar(
+        from edicion_video import encuadre, partida
+        partida_res = partida.partir(
             video_path, _timestamp_to_seconds(inicio), duracion, source_width, source_height,
-            franja_inferior=franja_inferior, persona=persona,
+            canal=encuadre.canal_de_sesion(session_dir) if session_dir else None, franja_inferior=franja_inferior,
         )
+        if partida_res:
+            encuadre_filtro, partida_cuando, _ = partida_res
+            if info is not None:
+                info["pantalla_partida"] = True
+        else:
+            encuadre_filtro = encuadre.encuadrar(
+                video_path, _timestamp_to_seconds(inicio), duracion, source_width, source_height,
+                franja_inferior=franja_inferior, persona=persona,
+            )
     if info is not None:   # CLIP-52: el control de calidad necesita cuánto amplió el encuadre
         from edicion_video.encuadre import escala as _escala
         info["escala_encuadre"] = max(info.get("escala_encuadre") or 0, _escala(encuadre_filtro) or 0) or None
@@ -1164,6 +1174,7 @@ def _cut_clip(
         filtro, imagenes, hechas = mk.tramo(
             _con_zoom(base), plan, linea1, linea2, modo, dur, Path(tmp_marca.name), 1 + len(previos),
             barra=p.get("bar_height") or 0, apertura_s=_text_display_duration(linea1, linea2),
+            partida=partida_cuando,
         )
         cola = mk.PLACA_S if plan["placa"] else 0.0
         return _ffmpeg_cmd(f"[0:v]{filtro}[outv]", previos + imagenes, dur, cola), hechas
