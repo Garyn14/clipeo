@@ -172,6 +172,9 @@ function ClipCard({
         {((clip.juez?.fuerza ?? 0) >= 7 || (clip.juez?.comercial ?? 0) >= 8) && (
           <span className="pill pill-ok" title="Viralidad 7+ o valor comercial 8+: revisar primero">⭐ prioridad</span>
         )}
+        {clip.logo_difuminado && (
+          <span className="pill" title="La grabación traía el logo de otra app y se difuminó">logo difuminado</span>
+        )}
         {clip.fuente?.tipo === "medios" && (
           <span className="pill" title={`Contenido de terceros (R-01) · sobre ${clip.fuente.sobre ?? "?"}`}>
             📺 medios · {clip.fuente.canal_origen ?? "canal desconocido"}

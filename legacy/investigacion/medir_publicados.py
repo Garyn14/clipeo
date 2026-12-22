@@ -74,6 +74,8 @@ def _contexto_clip(clave: str, stream_data: Path) -> dict:
         salida["estilo_titulo"] = meta.get("estilo_titulo")
         if meta.get("herramientas"):   # V3: para comparar clips con y sin cada herramienta
             salida["herramientas"] = meta["herramientas"]
+        if meta.get("logo_difuminado"):   # CLIP-145
+            salida["logo_difuminado"] = True
         salida["medios"] = bool(meta.get("fuente"))
     except (OSError, json.JSONDecodeError):
         pass

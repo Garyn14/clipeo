@@ -119,6 +119,23 @@ Los 25 s son un punto de partida, no un dato medido.
 **Paso 2 (OK aparte): el sistema propone y el operador aprueba.** Las fotos elegidas en el paso 1 son la referencia para
 medir si acierta. Riesgo principal: una foto de otro producto junto a un precio.
 
+### D10 · Difuminar el logo de otra app (CLIP-145)
+TikTok no recomienda videos con la marca de agua o el logo de otro; 10 de los 11 clips restringidos de Fritz llevaban el
+de PRISM Live (CLIP-126). El operador comparó cuatro formas de quitarlo en 5 clips (recortar, tapar con franja, rellenar
+y difuminar) y eligió **difuminar** el 2026-12-22. Un difuminado simple dejaba leer "PRISM": se rellena la caja del logo
+con lo que la rodea, se difumina y el borde se desvanece.
+
+- `edicion_video/logo_ajeno.py` busca el logo **una vez por video** en la mediana de cuadros repartidos: lo que se mueve se
+  borra y el logo, que está quieto, queda. Lo guarda en `logo_ajeno.json` de la sesión.
+- Antes de cada corte comprueba si se ve **en ese clip**: hay directos que lo tienen solo en una parte.
+- El filtro va primero, sobre la fuente, así que sirve igual con encuadre, pantalla partida, foto abajo o video completo.
+- **Sin logo, el corte es el de antes. Con duda no toca nada** y avisa en la tarjeta. Si el difuminado falla, el clip sale
+  sin él y avisa. Después de difuminar vuelve a mirar: si todavía se parece al logo, también avisa.
+- Interruptor: `EDICION_LOGO_AJENO` (*Difuminar logos ajenos*), prendido por defecto.
+- `clips/<id>.json` anota `logo_difuminado`, para comparar cuántos clips restringe TikTok.
+- **Logos conocidos:** PRISM Live y los dos diseños de Kick (Fritz y Franco). Uno nuevo es un recorte en
+  `assets/logos/` y una línea en `LOGOS`. Un logo que no esté ahí **no se detecta ni se avisa**.
+
 ## 4. Orden de trabajo
 
 | Paso | Qué | Ticket | Se comprueba con |
@@ -130,6 +147,7 @@ medir si acierta. Riesgo principal: una foto de otro producto junto a un precio.
 | 5 | **Demo:** 10 clips de Yolu, en carpeta aparte | — | El operador decide |
 | 6 | Contraste horizontal de pantalla partida y, con OK, su integración | CLIP-138 | Integrada (OK 2026-12-21) |
 | 7 | Foto abajo, paso 1: la elige el operador | CLIP-144 | Clips reales de Fritz con foto fija y por momentos |
+| 8 | Difuminar el logo de otra app | CLIP-145 | Directos con y sin logo; clips nuevos sin restricción por logo |
 
 Pasos 1 a 4 en un PR, con un commit por paso. El paso 6, en otro PR.
 

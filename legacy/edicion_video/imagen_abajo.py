@@ -132,12 +132,13 @@ def filtro(vs: list[tuple[dict, float, float]], camara: list[tuple[float, int]],
 # ── Video ───────────────────────────────────────────────────
 
 def extraer(video_path, t: float, destino: Path, recorte: tuple[int, int, int, int] | None = None,
-            ancho: int | None = None) -> Path:
-    """Guarda el cuadro del segundo `t` (recortado al panel, o entero y reducido). RuntimeError si no se pudo."""
+            ancho: int | None = None, previo: str = "") -> Path:
+    """Guarda el cuadro del segundo `t` (recortado al panel, o entero y reducido). RuntimeError si no se pudo.
+    `previo`: filtro sobre el cuadro completo, antes de recortar (el logo difuminado, CLIP-145)."""
     vf = []
     if recorte:
         x, y, w, h = recorte
-        vf = [f"crop={w}:{h}:{x}:{y}", f"scale=1080:{PANEL_ALTO}:flags=lanczos", "setsar=1"]
+        vf = [*([previo] if previo else []), f"crop={w}:{h}:{x}:{y}", f"scale=1080:{PANEL_ALTO}:flags=lanczos", "setsar=1"]
     elif ancho:
         vf = [f"scale='min({ancho},iw)':-2"]
     r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", str(video_path), "-frames:v", "1",
@@ -198,7 +199,7 @@ def _camara(video_path, inicio_s: float, duracion_s: float, ancho: int, alto: in
 
 def preparar(video_path, imagenes: list[dict], inicio_s: float, duracion_s: float, ancho: int, alto: int,
              completo, carpeta: Path, franja_inferior: float = 0.0,
-             persona: str | None = None) -> tuple[str, str, list[Path]] | None:
+             persona: str | None = None, previo: str = "") -> tuple[str, str, list[Path]] | None:
     """(filtro, expresión de cuándo hay foto, archivos de las fotos) o None si ninguna cae en este corte.
     `completo`: función que devuelve el filtro de lo que se ve sin foto; no se llama si la foto va todo el clip."""
     from edicion_video.encuadre import alto_util
@@ -208,7 +209,8 @@ def preparar(video_path, imagenes: list[dict], inicio_s: float, duracion_s: floa
     util = alto_util(alto, franja_inferior)
     if ancho < panel_video(util)[0]:
         raise ImagenInvalidaError("el video no es horizontal")
-    archivos = [extraer(video_path, img["t"], Path(carpeta) / f"foto_{i}.png", caja(img["recorte"], ancho, alto))
+    archivos = [extraer(video_path, img["t"], Path(carpeta) / f"foto_{i}.png", caja(img["recorte"], ancho, alto),
+                        previo=previo)
                 for i, (img, _, _) in enumerate(vs)]
     fija = any(a <= 0 and b >= duracion_s for _, a, b in vs)
     base = "scale=1080:1920,setsar=1" if fija else completo()

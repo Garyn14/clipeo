@@ -15,6 +15,10 @@
     desarrollado:** en Revisión → Editar se elige un cuadro del mismo video, se recorta y se decide cuándo se ve
     (`edicion_video/imagen_abajo.py`, interruptor *Foto abajo*). Solo video horizontal. **Sigue:** que el operador la use en
     clips reales; el paso 2 (el sistema propone la foto y él aprueba) necesita su OK aparte.
+  - **CLIP-126 / CLIP-145 logo ajeno (2026-12-22):** diagnóstico hecho: TikTok restringió 11 clips de Fritz por "no original"
+    y 10 llevan el logo de PRISM Live de la grabación. El operador eligió **difuminarlo**. Desarrollado: se detecta PRISM y
+    Kick una vez por directo y se difumina en cada clip (`edicion_video/logo_ajeno.py`, interruptor *Difuminar logos
+    ajenos*). **Sigue:** comparar cuántos clips nuevos de Fritz salen restringidos frente a los de antes.
   - CLIP-137 ampliado por el operador a **tipografía de marca** (Anton en dos niveles, contorno negro, emojis a color, comillas
     tipográficas, color por cliente; inspirado en @sinmasquedecir.pe). Contraste listo en `stream_data/_v3_tipografia/`
     (rojo propuesto para Tío Yolu), **esperando la elección del operador**. Nota técnica: el emoji de Windows 10 no tiene 🥹
