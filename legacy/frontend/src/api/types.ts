@@ -280,6 +280,8 @@ export interface ClipView {
   fuente?: FuenteClip | null;
   /** CLIP-51/52: avisos del control de calidad (vacío si está todo bien) */
   control_calidad?: { codigo: string; detalle: string }[];
+  /** CLIP-145: se difuminó el logo de otra app */
+  logo_difuminado?: boolean;
 }
 
 export interface FuenteClip {

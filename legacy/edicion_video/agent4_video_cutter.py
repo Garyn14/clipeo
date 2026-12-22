@@ -966,6 +966,7 @@ def _cut_clip(
     info: dict | None = None,
     marca: dict | None = None,
     fotos: tuple[list[dict], Path] | None = None,
+    logo_filtro: str | None = None,
 ) -> bool:
     """
     Corta [inicio, fin] del video y ejecuta el estilo_texto pedido (decidido
@@ -990,6 +991,8 @@ def _cut_clip(
 
     fotos (CLIP-144): (fotos elegidas por el operador, carpeta temporal). Solo lo pasa _cut_clip_con_fotos, que repite
     el corte sin ellas si algo falla; por eso aquí, con foto, no hay último intento sin texto.
+
+    logo_filtro (CLIP-145): difumina el logo de otra app sobre la fuente, antes que todo lo demás, en todos los intentos.
     """
     inicio   = _normalize_timestamp(inicio)
     fin      = _normalize_timestamp(fin)
@@ -1052,7 +1055,7 @@ def _cut_clip(
 
         foto_plan = imagen_abajo.preparar(
             video_path, fotos[0], _timestamp_to_seconds(inicio), duracion, source_width, source_height,
-            _sin_foto, fotos[1], franja_inferior=franja_inferior, persona=persona,
+            _sin_foto, fotos[1], franja_inferior=franja_inferior, persona=persona, previo=logo_filtro or "",
         )
     if not foto_plan and has_letterbox and not layout_streaming and layout in ("blur", "pillarbox", "crop"):   # CLIP-38
         encuadre_filtro, partida_cuando = _encuadre()
@@ -1161,6 +1164,8 @@ def _cut_clip(
             inputs += ["-i", str(p)]
 
         fc       = filter_complex_video
+        if logo_filtro:
+            fc = f"[0:v]{logo_filtro}[_limpio];" + fc.replace("[0:v]", "[_limpio]", 1)
         map_args = ["-map", "[outv]"]
 
         audio_labels = ["0:a"]
@@ -1351,6 +1356,7 @@ def _cut_compilation(
     info: dict | None = None,
     marca: dict | None = None,
     imagenes: list[dict] | None = None,
+    logo_filtro: str | None = None,
 ) -> bool:
     """
     MOTOR de compilación multi-segmento (Fase 11, solo el lado de Agente 4
@@ -1402,6 +1408,7 @@ def _cut_compilation(
                 franja_inferior=franja_inferior, persona=persona, ajustar_inicio=es_primero,
                 estilo_titulo=estilo_titulo, info=info,
                 marca=dict(marca, placa=marca["placa"] and es_ultimo) if marca else None, imagenes=imagenes,
+                logo_filtro=logo_filtro,
             )
             if not ok:
                 print(f"  ❌ Falló el segmento {i + 1}/{len(segmentos)} de la compilación")
@@ -1496,6 +1503,14 @@ def cortar_item(
         except imagen_abajo.ImagenInvalidaError as e:
             sin_foto = str(e)
 
+    from edicion_video import logo_ajeno   # CLIP-145
+    rangos = [(_timestamp_to_seconds(_normalize_timestamp(s["inicio"])), _timestamp_to_seconds(_normalize_timestamp(s["fin"])))
+              for s in (segmentos or [{"inicio": inicio, "fin": fin}])]
+    logo_filtro, aviso_logo = (
+        logo_ajeno.plan(video_path, rangos, _duracion_video(video_path), vid_info["width"], vid_info["height"],
+                        carpeta=session_dir.parent.parent if session_dir.parent.name == "chunks" else session_dir)
+        if logo_ajeno.activado() and video_path.exists() else (None, None))
+
     info: dict = {}
     comun = dict(
         session_dir=session_dir, mood=item.get("mood", "neutral"), estilo_texto=item.get("estilo_texto", "fijo"),
@@ -1506,12 +1521,20 @@ def cortar_item(
         imagenes=None if sin_foto else pedidas,
     )
     cabecera = (linea1, linea2, clip_path, font_rel, vid_info["has_letterbox"], vid_info["bar_height"])
-    if segmentos:
-        ok = _cut_compilation(video_path, segmentos, *cabecera, **comun)
-    else:
-        ok = _cut_clip_con_fotos(video_path, inicio, fin, *cabecera,
-                                 momento_enfasis_seg=rango.get("momento_enfasis_seg"),
-                                 efecto_sonido=item.get("efecto_sonido"), **comun)
+
+    def _cortar(**extra) -> bool:
+        if segmentos:
+            return _cut_compilation(video_path, segmentos, *cabecera, **comun, **extra)
+        return _cut_clip_con_fotos(video_path, inicio, fin, *cabecera,
+                                   momento_enfasis_seg=rango.get("momento_enfasis_seg"),
+                                   efecto_sonido=item.get("efecto_sonido"), **comun, **extra)
+
+    ok = _cortar(**({"logo_filtro": logo_filtro} if logo_filtro else {}))
+    if not ok and logo_filtro:   # el difuminado nunca cuesta un clip
+        print("  ⚠️  Falló con el logo difuminado → corte sin difuminar")
+        logo_filtro, aviso_logo = None, "tiene el logo de otra app y no se pudo difuminar: míralo antes de aprobar"
+        info.clear()
+        ok = _cortar()
 
     if ok:
         print(f"  ✅ {clip_path.name} — {clip_path.stat().st_size // 1024} KB\n")
@@ -1538,6 +1561,8 @@ def cortar_item(
     if info.get("imagen_abajo"):   # para cruzarla con la audiencia y medir el paso 2 (el sistema propone)
         meta["imagen_abajo"] = {"fotos": len(pedidas),
                                 "modo": "todo" if any(i["desde"] is None for i in pedidas) else "momento"}
+    if ok and logo_filtro:   # para comparar con los clips que TikTok restringe
+        meta["logo_difuminado"] = True
     if ok:   # CLIP-51/52: control de calidad antes de la revisión (avisos, no descarta)
         meta["control_calidad"] = control_calidad.revisar(
             clip_path, duracion_esperada=duracion or None, escala_encuadre=info.get("escala_encuadre"),
@@ -1545,6 +1570,8 @@ def cortar_item(
         if pedidas and (sin_foto or info.get("imagen_fallo") or not info.get("imagen_abajo")):
             sin_foto = sin_foto or ("falló al armarla" if info.get("imagen_fallo") else "su momento no cae en el clip")
             meta["control_calidad"].append({"codigo": "imagen_abajo", "detalle": f"salió sin la foto: {sin_foto}"})
+        if aviso_logo:
+            meta["control_calidad"].append({"codigo": "logo_ajeno", "detalle": aviso_logo})
         for h in meta["control_calidad"]:
             print(f"         ⚠ Calidad: {h['detalle']}")
     return ok, meta

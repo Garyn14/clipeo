@@ -76,6 +76,16 @@ ENV_FIELDS = [
                 "Editar, todo el clip o solo unos segundos. Sin foto elegida, el clip sale como siempre.",
     },
     {
+        "key": "EDICION_LOGO_AJENO",
+        "seccion": "edicion",
+        "avanzado": False,
+        "label": "Difuminar logos ajenos",
+        "secret": False,
+        "opciones": _SI_NO,
+        "help": "Si la grabación trae el logo de otra app (PRISM Live o Kick), lo difumina en cada clip: TikTok no "
+                "recomienda videos con el logo de otro. Si no lo encuentra no toca nada, y si duda avisa en Revisión.",
+    },
+    {
         "key": "EDICION_PLACA_FINAL",
         "seccion": "edicion",
         "avanzado": False,
