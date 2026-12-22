@@ -46,3 +46,9 @@ def desfase_inicio(video_path, inicio_s: float) -> int:
         return elegir_desfase(medir(video_path, inicio_s))
     except Exception:   # noqa: BLE001 — nunca rompe un clip (sin OpenCV, video ilegible...)
         return 0
+
+
+def desfase_corte(video_path, inicio_s: float, fin_s: float) -> int:
+    """El desfase que de verdad aplica el corte: solo si al clip le quedan más de 5 s."""
+    desfase = desfase_inicio(video_path, inicio_s)
+    return desfase if fin_s - inicio_s > desfase + 5 else 0

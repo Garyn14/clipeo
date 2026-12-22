@@ -66,6 +66,16 @@ ENV_FIELDS = [
                 "encuadre de siempre.",
     },
     {
+        "key": "EDICION_IMAGEN_ABAJO",
+        "seccion": "edicion",
+        "avanzado": False,
+        "label": "Foto abajo",
+        "secret": False,
+        "opciones": _SI_NO,
+        "help": "Solo con video horizontal: el video arriba y, abajo, una foto del producto que eliges en Revisión → "
+                "Editar, todo el clip o solo unos segundos. Sin foto elegida, el clip sale como siempre.",
+    },
+    {
         "key": "EDICION_PLACA_FINAL",
         "seccion": "edicion",
         "avanzado": False,

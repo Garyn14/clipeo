@@ -92,6 +92,33 @@ a y=1580 para no quedar debajo. La placa final usa el mismo sello.
   Yolu casi no aplica, porque sus directos son verticales.
 - Primero, contraste de 10 clips horizontales de Fritz. Con el OK, se integra.
 
+### D9 · Foto abajo que suma contexto (CLIP-144)
+El video arriba y, abajo, una foto del producto que se nombra. Contraste de 10 clips de Fritz el 2026-12-22
+(`stream_data/_v3_imagen_abajo`). El operador se queda con los dos modos, usados con criterio:
+
+| El clip | Foto |
+|---|---|
+| Un solo producto de principio a fin y corto (hasta unos 25 s) | Todo el clip |
+| Más largo, o el producto es solo una parte | Solo al nombrarlo |
+| Varios productos | Una foto por producto, cada una en su momento |
+| El producto ya se ve grande, no hay nada que mostrar o no hay una foto segura | Sin foto |
+
+Los 25 s son un punto de partida, no un dato medido.
+
+**Paso 1 (este): la elige el operador** en Revisión → Editar → *Foto abajo*.
+- La foto es un cuadro del **mismo video**, recortado. No hay subida de archivos ni imágenes de internet.
+- Se guarda en la entrada del clip (`imagenes`: segundo del video, recorte en fracciones, desde y hasta). No se guarda la
+  imagen: se vuelve a sacar del video en cada corte. Los tiempos son **del video**, no del clip: si se mueve el inicio,
+  la foto sigue entrando con la frase.
+- `edicion_video/imagen_abajo.py` envuelve el filtro que ya había (encuadre o pantalla partida) y encima, mientras hay
+  foto, pone los dos paneles con la geometría de CLIP-138. El título baja a la unión, con marca y sin ella.
+- **Si algo falla, el clip sale normal** y la tarjeta avisa "salió sin la foto". Sin foto elegida, el corte es el de antes.
+- Solo fuente horizontal, que es lo validado. Interruptor: `EDICION_IMAGEN_ABAJO`, prendido por defecto.
+- `clips/<id>.json` anota el modo (`imagen_abajo`) para cruzarlo con la audiencia.
+
+**Paso 2 (OK aparte): el sistema propone y el operador aprueba.** Las fotos elegidas en el paso 1 son la referencia para
+medir si acierta. Riesgo principal: una foto de otro producto junto a un precio.
+
 ## 4. Orden de trabajo
 
 | Paso | Qué | Ticket | Se comprueba con |
@@ -102,6 +129,7 @@ a y=1580 para no quedar debajo. La placa final usa el mismo sello.
 | 4 | Placa, marca de agua y selector de placa | CLIP-142 | Clip de 89 s sin placa; clip sin CTA duplicado |
 | 5 | **Demo:** 10 clips de Yolu, en carpeta aparte | — | El operador decide |
 | 6 | Contraste horizontal de pantalla partida y, con OK, su integración | CLIP-138 | Integrada (OK 2026-12-21) |
+| 7 | Foto abajo, paso 1: la elige el operador | CLIP-144 | Clips reales de Fritz con foto fija y por momentos |
 
 Pasos 1 a 4 en un PR, con un commit por paso. El paso 6, en otro PR.
 

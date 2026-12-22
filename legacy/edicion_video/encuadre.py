@@ -120,10 +120,21 @@ def _reconocedor(cv2, referencias):
     return es_sujeto
 
 
+_ultima_deteccion: dict = {}
+
+
 def detectar_caras(video_path, inicio_s: float, duracion_s: float, referencias=None) -> list[tuple[float, list[tuple]]]:
     """Caras por muestra, en píxeles de la fuente y con t relativo al inicio del clip: (x, y, w, h) o, con
     `referencias` (CLIP-40), (x, y, w, h, es_sujeto). Requiere OpenCV."""
     import cv2   # opcional: sin OpenCV, encuadrar() devuelve None y se usa el layout anterior
+
+    # Un mismo corte la pide hasta tres veces (pantalla partida, encuadre y foto abajo): se guarda la última
+    clave = None
+    if referencias is None:
+        ruta = Path(video_path)
+        clave = (str(ruta), ruta.stat().st_mtime if ruta.exists() else 0, inicio_s, duracion_s)
+        if _ultima_deteccion.get("clave") == clave:
+            return [(t, list(caras)) for t, caras in _ultima_deteccion["muestras"]]
 
     detector = _detector(cv2)
     reconocer = _reconocedor(cv2, referencias)
@@ -145,6 +156,8 @@ def detectar_caras(video_path, inicio_s: float, duracion_s: float, referencias=N
                 caras.append(c + (reconocer(chico, fila),) if reconocer else c)
             muestras.append((round(t, 2), caras))
             t += PASO_S
+        if clave:
+            _ultima_deteccion.update({"clave": clave, "muestras": [(t_, list(c)) for t_, c in muestras]})
         return muestras
     finally:
         cap.release()

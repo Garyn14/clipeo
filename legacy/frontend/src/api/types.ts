@@ -263,6 +263,8 @@ export interface ClipView {
   estilo_texto?: string;
   /** V3: herramientas de marca que llevó el corte */
   herramientas?: string[];
+  /** CLIP-144: fotos abajo elegidas por el operador */
+  imagenes?: ImagenClip[];
   hashtags: string[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   publicacion: Record<string, any>;
@@ -294,6 +296,29 @@ export interface EditClipBody {
   inicio?: string;
   fin?: string;
   modo_titulo?: ModoTitulo;
+  /** Sin el campo no se tocan; [] las quita */
+  imagenes?: ImagenClip[];
+}
+
+/** CLIP-144: foto abajo. Tiempos en segundos del video de la sesión; desde y hasta en null = todo el clip */
+export interface ImagenClip {
+  t: number;
+  /** Fracciones del cuadro; el alto sale de la proporción del panel */
+  recorte: { x: number; y: number; ancho: number };
+  desde: number | null;
+  hasta: number | null;
+}
+
+export interface InfoImagen {
+  disponible: boolean;
+  motivo: string | null;
+  ancho: number;
+  alto: number;
+  duracion_video: number | null;
+  /** Partes del video que suenan en el clip, en orden */
+  tramos: [number, number][];
+  max_fotos: number;
+  proporcion: number;
 }
 
 export interface DiscardClipBody {
