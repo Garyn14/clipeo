@@ -203,9 +203,10 @@ def _lienzo():
 
 # ── Las imágenes ──────────────────────────────────────────────
 
-def titulo(linea1: str, linea2: str, color, barra: int = 0, apertura: bool = False):
+def titulo(linea1: str, linea2: str, color, barra: int = 0, apertura: bool = False, centro: int | None = None):
     """Línea 1 chica y blanca, línea 2 grande en el color de la cuenta (con una sola línea, va la grande). En apertura
     va más grande y hacia el centro. Con franja arriba del video (`barra`), el título se acomoda dentro de ella.
+    `centro` (CLIP-138): alto donde centrar el bloque (la costura de la pantalla partida).
     Devuelve la imagen, o None si no queda texto."""
     l1, l2 = limpiar(linea1), limpiar(linea2)
     if not l2:
@@ -220,7 +221,9 @@ def titulo(linea1: str, linea2: str, color, barra: int = 0, apertura: bool = Fal
     lineas, px = ajustar(l2, px2, 72)
     bloques += [(x, px, color, borde2) for x in lineas]
     alto = sum(_alto_linea(b[1]) for b in bloques)
-    if apertura:
+    if centro is not None:
+        y = centro - alto // 2
+    elif apertura:
         y = 640
     elif barra:
         y = max(50, barra - alto - 15)
@@ -280,9 +283,12 @@ def placa(marca: dict):
 # ── El tramo de FFmpeg ────────────────────────────────────────
 
 def tramo(filtro: str, plan: dict, linea1: str, linea2: str, modo_titulo: str | None, duracion: float,
-          carpeta: Path, indice: int, barra: int = 0, apertura_s: float = 4.0) -> tuple[str, list[Path], list[str]]:
+          carpeta: Path, indice: int, barra: int = 0, apertura_s: float = 4.0,
+          partida: str | None = None) -> tuple[str, list[Path], list[str]]:
     """Agrega a `filtro` (1080×1920, sin etiqueta de salida) las herramientas del plan.
     modo_titulo: "fijo" (todo el clip) | "fijo_inicial" (apertura) | None (sin título de marca).
+    partida (CLIP-138): expresión de FFmpeg verdadera en los tramos con pantalla partida; ahí el título va en la
+    costura entre los dos paneles y, en el resto, en su lugar de siempre.
     indice: primer número de entrada libre. Devuelve (filtro, imágenes a pasar como entradas, herramientas aplicadas)."""
     entradas: list[Path] = []
     aplicadas: list[str] = []
@@ -302,7 +308,14 @@ def tramo(filtro: str, plan: dict, linea1: str, linea2: str, modo_titulo: str | 
         apertura = modo_titulo == "fijo_inicial"
         img = titulo(linea1, linea2, plan["marca"]["color"], barra, apertura)
         if img is not None:
-            superponer(img, "titulo", f"lt(t,{apertura_s:.1f})" if apertura else None)
+            inicio = f"lt(t,{apertura_s:.1f})" if apertura else None
+            if partida:
+                from edicion_video.partida import COSTURA_Y
+                costura = titulo(linea1, linea2, plan["marca"]["color"], centro=COSTURA_Y)
+                superponer(img, "titulo", "*".join(x for x in (inicio, f"not({partida})") if x))
+                superponer(costura, "titulo_costura", "*".join(x for x in (inicio, f"({partida})") if x))
+            else:
+                superponer(img, "titulo", inicio)
             aplicadas.append("titulo_apertura" if apertura else "titulo")
     if plan["marca_agua"]:
         superponer(marca_agua(plan["marca"]), "agua", None)

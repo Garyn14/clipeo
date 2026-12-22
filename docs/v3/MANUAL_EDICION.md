@@ -183,6 +183,20 @@ podcasts, entrevistas como las referencias de TikTok) con dos caras en cuadro. C
 TikTok) no se aprovecha: cada panel sale de un recorte chico y ampliado. Para la integración (con OK aparte): aplicar
 solo si la fuente es horizontal y hay dos personas; el recorte debe seguir a cada persona.
 
+**Contraste horizontal e integración CLIP-138 (2026-12-21):** con un podcast 16:9 de Fritz Sport (César Cueto),
+10 pares en `stream_data/_v3_partida_podcast/`. Lo mejor: los tramos de **montaje con archivo** (conductores arriba,
+la jugada abajo: la "imagen que suma contexto"); bien los planos de dos personas. **OK del operador a la
+integración.** En el cortador (`edicion_video/partida.py`), solo con fuente horizontal, el clip se parte en tramos
+cortados en los cambios de toma:
+- **dos personas** en plano abierto → la del centro arriba, la otra abajo;
+- **montaje con recuadros** (si el canal tiene plantilla en `config/pantalla_partida.yaml`) → conductores arriba,
+  archivo abajo;
+- **primer plano** → el encuadre 4:5 de siempre (CLIP-38).
+Si lo partido no llega al 30% del clip, el clip sale con el encuadre de siempre. El título de marca va en la costura
+entre paneles en los tramos partidos y en su lugar de siempre en el resto. Interruptor en el panel: **Pantalla
+partida** (`EDICION_PANTALLA_PARTIDA`, prendida por defecto). La imagen externa abajo (producto, foto de la persona)
+sigue siendo la pieza 4 del plan V3 (fotos e insertos).
+
 **Decisiones del operador (2026-12-18):**
 - **CLIP-137 tipografía de marca: aprobada** (Anton en dos niveles, contorno negro, emojis a color, color por cliente;
   rojo para Tío Yolu). Contraste en `stream_data/_v3_tipografia/`.

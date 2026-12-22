@@ -55,6 +55,17 @@ ENV_FIELDS = [
         "help": "El logo de la cuenta, chico, en la esquina inferior derecha, durante todo el clip.",
     },
     {
+        "key": "EDICION_PANTALLA_PARTIDA",
+        "seccion": "edicion",
+        "avanzado": False,
+        "label": "Pantalla partida",
+        "secret": False,
+        "opciones": _SI_NO,
+        "help": "Solo con video horizontal: en planos de dos personas, una arriba y otra abajo; en montajes con "
+                "recuadros (si el canal tiene plantilla), el material de archivo abajo. En primeros planos, el "
+                "encuadre de siempre.",
+    },
+    {
         "key": "EDICION_PLACA_FINAL",
         "seccion": "edicion",
         "avanzado": False,
