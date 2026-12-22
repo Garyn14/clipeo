@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
+import { FotosClip } from "../components/FotosClip";
 import { PageHeader } from "../components/ui";
-import type { ClipView, ModoTitulo } from "../api/types";
+import type { ClipView, ImagenClip, ModoTitulo } from "../api/types";
 import { TIPO_MOMENTO_LABEL } from "../pasos";
 
 export function RevisionClips() {
@@ -110,6 +111,8 @@ function ClipCard({
   const [inicio, setInicio] = useState(clip.rango_original.inicio ?? "");
   const [fin, setFin] = useState(clip.rango_original.fin ?? "");
   const [modoTitulo, setModoTitulo] = useState<ModoTitulo | "">(modoInicial(clip.estilo_texto));
+  const [fotos, setFotos] = useState<ImagenClip[]>(clip.imagenes ?? []);
+  const reproductor = useRef<HTMLVideoElement>(null);
   const [razon, setRazon] = useState("");
   const [link, setLink] = useState(clip.publicado?.tiktok?.url ?? "");
 
@@ -127,6 +130,8 @@ function ClipCard({
         inicio,
         fin,
         modo_titulo: modoTitulo || undefined,
+        // CLIP-144: si no se tocaron, no se mandan
+        imagenes: JSON.stringify(fotos) === JSON.stringify(clip.imagenes ?? []) ? undefined : fotos,
       }),
     onSuccess: () => {
       setEditando(false);
@@ -198,7 +203,7 @@ function ClipCard({
       )}
 
       {clip.tiene_video && (
-        <video controls preload="metadata" src={api.clipVideoUrl(sessionId, clip.clip_id)} />
+        <video ref={reproductor} controls preload="metadata" src={api.clipVideoUrl(sessionId, clip.clip_id)} />
       )}
 
       {!editando ? (
@@ -318,6 +323,13 @@ function ClipCard({
             Fin (HH:MM:SS)
             <input value={fin} onChange={(e) => setFin(e.target.value)} />
           </label>
+          <FotosClip
+            sessionId={sessionId}
+            clipId={clip.clip_id}
+            fotos={fotos}
+            onChange={setFotos}
+            segundoDelClip={() => reproductor.current?.currentTime ?? 0}
+          />
           <div className="acciones">
             <button type="submit" className="btn btn-primary" disabled={editMutation.isPending}>
               {editMutation.isPending ? "Re-cortando..." : "Guardar y re-cortar"}

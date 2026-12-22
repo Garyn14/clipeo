@@ -75,6 +75,22 @@
   width: 100%;
 }
 
+/* CLIP-144: foto abajo */
+.fotos-clip { border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); margin: 0.6rem 0 0; padding: 0.7rem; min-width: 0; }
+.fotos-clip legend { padding: 0 0.3rem; color: var(--text-muted); }
+.foto-editor { border-bottom: 1px solid var(--border-subtle); margin-bottom: 0.8rem; padding-bottom: 0.8rem; }
+.foto-cabecera { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.foto-marco { position: relative; overflow: hidden; background: #000; border-radius: var(--radius-sm); }
+.foto-marco img { width: 100%; height: 100%; display: block; user-select: none; }
+.foto-recorte {
+  position: absolute; box-sizing: border-box; border: 2px solid var(--focus); cursor: move; touch-action: none;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+}
+.foto-tiempo { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; }
+.foto-tiempo .btn, .foto-momento .btn, .foto-cabecera .btn { padding: 0.25rem 0.55rem; }
+.foto-momento { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.4rem; }
+.foto-momento span { display: flex; gap: 0.35rem; }
+
 /* ── Configuración ───────────────────────────────── */
 
 .form-config {

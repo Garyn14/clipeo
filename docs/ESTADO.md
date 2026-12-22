@@ -10,7 +10,11 @@
   - CLIP-136 título con voz de fan: integrado (Tío Yolu y Franco Vidal; Fritz sigue CLIP-119 hasta el 31/12). Finalizada.
   - CLIP-138 pantalla partida: **aprobada solo para fuente horizontal** con dos caras (en los directos verticales no rinde).
     Contraste con el podcast de Fritz Sport (2026-12-21) y **OK a la integración**: `edicion_video/partida.py`, interruptor
-    *Pantalla partida* en el panel; plantilla de montaje por canal en `config/pantalla_partida.yaml`.
+    *Pantalla partida* en el panel; plantilla de montaje por canal en `config/pantalla_partida.yaml`. **Integrada** (PR #130).
+  - **CLIP-144 foto abajo (2026-12-22):** el operador aprobó los dos modos (todo el clip / solo al nombrarlo). **Paso 1
+    desarrollado:** en Revisión → Editar se elige un cuadro del mismo video, se recorta y se decide cuándo se ve
+    (`edicion_video/imagen_abajo.py`, interruptor *Foto abajo*). Solo video horizontal. **Sigue:** que el operador la use en
+    clips reales; el paso 2 (el sistema propone la foto y él aprueba) necesita su OK aparte.
   - CLIP-137 ampliado por el operador a **tipografía de marca** (Anton en dos niveles, contorno negro, emojis a color, comillas
     tipográficas, color por cliente; inspirado en @sinmasquedecir.pe). Contraste listo en `stream_data/_v3_tipografia/`
     (rojo propuesto para Tío Yolu), **esperando la elección del operador**. Nota técnica: el emoji de Windows 10 no tiene 🥹

@@ -1,11 +1,25 @@
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
 from app.paths import STREAM_DATA
 from app.services import clip_index, review_actions
 
 router = APIRouter(prefix="/sessions/{session_id}/clips", tags=["clips"])
+
+
+class RecorteBody(BaseModel):
+    x: float
+    y: float
+    ancho: float
+
+
+class ImagenBody(BaseModel):
+    """CLIP-144: foto abajo. Tiempos en segundos del video de la sesión; desde y hasta vacíos = todo el clip."""
+    t: float
+    recorte: RecorteBody
+    desde: float | None = None
+    hasta: float | None = None
 
 
 class EditBody(BaseModel):
@@ -15,6 +29,7 @@ class EditBody(BaseModel):
     inicio: str | None = None
     fin: str | None = None
     modo_titulo: str | None = None   # CLIP-139: fijo | fijo_inicial | sin_texto
+    imagenes: list[ImagenBody] | None = None   # CLIP-144: sin el campo no se tocan; [] las quita
 
 
 class PublicadoBody(BaseModel):
@@ -60,6 +75,35 @@ def get_clip_video(session_id: str, clip_id: str):
     return FileResponse(video_path, media_type="video/mp4")
 
 
+def _con_errores(accion, *args):
+    try:
+        return accion(*args)
+    except review_actions.ClipNotFoundError:
+        raise HTTPException(404, "Clip no encontrado")
+    except review_actions.EdicionInvalidaError as e:
+        raise HTTPException(422, str(e))
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except RuntimeError as e:
+        raise HTTPException(500, str(e))
+
+
+@router.get("/{clip_id}/imagen")
+def info_imagen(session_id: str, clip_id: str):
+    return _con_errores(review_actions.info_imagen, session_id, clip_id)
+
+
+@router.get("/{clip_id}/cuadro")
+def cuadro(session_id: str, clip_id: str, t: float):
+    return Response(_con_errores(review_actions.cuadro, session_id, clip_id, t), media_type="image/jpeg",
+                    headers={"Cache-Control": "private, max-age=3600"})
+
+
+@router.get("/{clip_id}/cuadro-nitido")
+def cuadro_nitido(session_id: str, clip_id: str, t: float, x: float, y: float, ancho: float):
+    return {"t": _con_errores(review_actions.cuadro_nitido, session_id, clip_id, t, x, y, ancho)}
+
+
 @router.post("/{clip_id}/approve")
 def approve(session_id: str, clip_id: str):
     try:
@@ -74,6 +118,7 @@ def edit(session_id: str, clip_id: str, body: EditBody):
         return review_actions.edit_clip(
             session_id, clip_id, body.canal_id,
             body.texto_linea1, body.texto_linea2, body.inicio, body.fin, body.modo_titulo,
+            None if body.imagenes is None else [i.model_dump() for i in body.imagenes],
         )
     except review_actions.ClipNotFoundError:
         raise HTTPException(404, "Clip no encontrado")

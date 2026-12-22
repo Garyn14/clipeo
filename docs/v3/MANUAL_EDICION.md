@@ -194,8 +194,13 @@ cortados en los cambios de toma:
 - **primer plano** → el encuadre 4:5 de siempre (CLIP-38).
 Si lo partido no llega al 30% del clip, el clip sale con el encuadre de siempre. El título de marca va en la costura
 entre paneles en los tramos partidos y en su lugar de siempre en el resto. Interruptor en el panel: **Pantalla
-partida** (`EDICION_PANTALLA_PARTIDA`, prendida por defecto). La imagen externa abajo (producto, foto de la persona)
-sigue siendo la pieza 4 del plan V3 (fotos e insertos).
+partida** (`EDICION_PANTALLA_PARTIDA`, prendida por defecto). La imagen abajo (producto, foto de la persona) es la
+pieza 4 del plan V3 (fotos e insertos): CLIP-144.
+
+**Foto abajo, CLIP-144 (operador, 2026-12-22): aprobados los dos modos**, foto todo el clip y foto solo al nombrar el
+producto, "usados con cerebro". Suma más cuando el producto casi no se distingue o el encuadre lo corta. La foto tiene
+que ser del producto del que se habla en ese momento: si sale antes, confunde. Ante la duda, sin foto. La regla y el
+diseño están en `docs/v3/DISENO_HERRAMIENTAS.md` (D9).
 
 **Decisiones del operador (2026-12-18):**
 - **CLIP-137 tipografía de marca: aprobada** (Anton en dos niveles, contorno negro, emojis a color, color por cliente;

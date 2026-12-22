@@ -5,6 +5,7 @@ import type { ClienteFuentes, FilaNegocioGlobal, FuentesNicho, ReporteNegocio, R
   DetallePaso,
   DiscardClipBody,
   EditClipBody,
+  InfoImagen,
   EnvField,
   CuentaDirecto,
   ResumenDirectos,
@@ -146,6 +147,14 @@ export const api = {
   getClips: (sessionId: string) => request<ClipView[]>(`/sessions/${sessionId}/clips`),
   clipVideoUrl: (sessionId: string, clipId: string) =>
     `${API_BASE}/sessions/${sessionId}/clips/${clipId}/video`,
+  infoImagen: (sessionId: string, clipId: string) =>
+    request<InfoImagen>(`/sessions/${sessionId}/clips/${clipId}/imagen`),
+  cuadroUrl: (sessionId: string, clipId: string, t: number) =>
+    `${API_BASE}/sessions/${sessionId}/clips/${clipId}/cuadro?t=${t.toFixed(2)}`,
+  cuadroNitido: (sessionId: string, clipId: string, t: number, r: { x: number; y: number; ancho: number }) =>
+    request<{ t: number }>(
+      `/sessions/${sessionId}/clips/${clipId}/cuadro-nitido?t=${t}&x=${r.x}&y=${r.y}&ancho=${r.ancho}`,
+    ),
   approveClip: (sessionId: string, clipId: string) =>
     request<ClipView>(`/sessions/${sessionId}/clips/${clipId}/approve`, { method: "POST" }),
   editClip: (sessionId: string, clipId: string, body: EditClipBody) =>

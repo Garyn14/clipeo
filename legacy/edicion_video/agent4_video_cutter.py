@@ -314,6 +314,13 @@ def _detect_video_info(video_path: Path) -> dict:
     return {"width": w, "height": h, "has_letterbox": has_letterbox, "bar_height": bar_height}
 
 
+# Video completo sobre su propio fondo difuminado: lo que se ve entre foto y foto si no hay caras claras (CLIP-144)
+_FONDO_BLUR = (
+    "split=2[_fbg][_ffg];[_fbg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+    "gblur=sigma=20[_fbg2];[_ffg]scale=1080:1920:force_original_aspect_ratio=decrease[_ffg2];"
+    "[_fbg2][_ffg2]overlay=(W-w)/2:(H-h)/2"
+)
+
 _FACECAM_ALTO_PCT = 0.4   # ~35-45% observado en la muestra real (Layout C)
 
 
@@ -442,8 +449,12 @@ def _build_vf(
     imagen_relleno_path: Path | None = None,
     encuadre_filtro: str | None = None,
     estilo_titulo: str = "caja",
+    costura: str | None = None,
 ) -> tuple[str, dict]:
     """
+    costura (CLIP-144): expresión de FFmpeg verdadera mientras hay una foto abajo; en esos segundos el título va en
+    la línea entre los dos paneles en vez de arriba.
+
     encuadre_filtro (CLIP-38, ver edicion_video/encuadre.py): crop 9:16 dinámico que sigue a las caras. Si viene
     (solo con fuente horizontal y sin split-screen), reemplaza el relleno y el texto va como en el Caso B.
 
@@ -734,6 +745,8 @@ def _build_vf(
 
     if duracion_texto is not None:
         params["duracion_texto_seg"] = duracion_texto
+    if costura and usa_encuadre and "box_h" in params:
+        filters = [filters[0], *_titulo_en_costura(filters[1:], params, costura, duracion_texto)]
 
     safe_cta = _sanitize_text(cta_texto) if cta_texto else ""
     if safe_cta:
@@ -758,6 +771,18 @@ def _build_vf(
     params["estilo_titulo"] = estilo_titulo
 
     return ",".join(filters), params
+
+
+def _titulo_en_costura(textos: list[str], params: dict, costura: str, duracion_texto: float | None) -> list[str]:
+    """CLIP-144: el título de siempre dos veces, alternadas: arriba, y centrado en la costura mientras hay foto."""
+    from edicion_video.partida import COSTURA_Y
+    baja    = COSTURA_Y - (params["y_box"] + params["box_h"] // 2)
+    limite  = f"lte(t,{duracion_texto:.1f})*" if duracion_texto is not None else ""
+    limpios = [f.split(":enable=")[0] for f in textos]
+    arriba  = [f"{f}:enable='{limite}not({costura})'" for f in limpios]
+    abajo   = [re.sub(r":y=(\d+)", lambda m: f":y={int(m.group(1)) + baja}", f) + f":enable='{limite}({costura})'"
+               for f in limpios]
+    return arriba + abajo
 
 
 def _load_word_timings(session_dir: Path, inicio_s: float, fin_s: float) -> list[dict]:
@@ -940,6 +965,7 @@ def _cut_clip(
     estilo_titulo: str = "caja",
     info: dict | None = None,
     marca: dict | None = None,
+    fotos: tuple[list[dict], Path] | None = None,
 ) -> bool:
     """
     Corta [inicio, fin] del video y ejecuta el estilo_texto pedido (decidido
@@ -961,13 +987,16 @@ def _cut_clip(
 
     marca (V3, ver edicion_video/marca.py): herramientas de marca de este clip. Se intenta primero; si algo falla, el
     clip sale con el título de siempre. Sin marca, los comandos son los mismos que antes.
+
+    fotos (CLIP-144): (fotos elegidas por el operador, carpeta temporal). Solo lo pasa _cut_clip_con_fotos, que repite
+    el corte sin ellas si algo falla; por eso aquí, con foto, no hay último intento sin texto.
     """
     inicio   = _normalize_timestamp(inicio)
     fin      = _normalize_timestamp(fin)
     if ajustar_inicio and video_path.exists():   # CLIP-41: no arrancar en un cuadro movido (es la miniatura)
-        from edicion_video.nitidez import desfase_inicio
-        desfase = desfase_inicio(video_path, _timestamp_to_seconds(inicio))
-        if desfase and _timestamp_to_seconds(fin) - _timestamp_to_seconds(inicio) > desfase + 5:
+        from edicion_video.nitidez import desfase_corte
+        desfase = desfase_corte(video_path, _timestamp_to_seconds(inicio), _timestamp_to_seconds(fin))
+        if desfase:
             inicio = _normalize_timestamp(_seconds_to_timestamp(_timestamp_to_seconds(inicio) + desfase))
             print(f"         Inicio  : primer cuadro movido → arranca {desfase}s después ({inicio})")
     duracion = _timestamp_to_seconds(fin) - _timestamp_to_seconds(inicio)
@@ -989,36 +1018,64 @@ def _cut_clip(
         estilo_estatico = "fijo"
     else:
         estilo_estatico = estilo_texto
+    fotos_abajo = bool(fotos) and has_letterbox and not layout_streaming
+    if fotos_abajo and layout == "imagen":
+        layout = "blur"   # la foto elegida reemplaza a la imagen de relleno
     imagen_relleno_path = _pick_imagen_relleno(mood) if layout == "imagen" else None
     encuadre_filtro = None
     partida_cuando  = None   # CLIP-138: tramos con pantalla partida (el título de marca va en la costura)
-    if has_letterbox and not layout_streaming and layout in ("blur", "pillarbox", "crop"):   # CLIP-38
+
+    def _encuadre() -> tuple[str | None, str | None]:
+        """(filtro que sigue a las caras o None, expresión de los tramos partidos o None)."""
         from edicion_video import encuadre, partida
         partida_res = partida.partir(
             video_path, _timestamp_to_seconds(inicio), duracion, source_width, source_height,
             canal=encuadre.canal_de_sesion(session_dir) if session_dir else None, franja_inferior=franja_inferior,
         )
         if partida_res:
-            encuadre_filtro, partida_cuando, _ = partida_res
             if info is not None:
                 info["pantalla_partida"] = True
-        else:
-            encuadre_filtro = encuadre.encuadrar(
-                video_path, _timestamp_to_seconds(inicio), duracion, source_width, source_height,
-                franja_inferior=franja_inferior, persona=persona,
-            )
+            return partida_res[0], partida_res[1]
+        return encuadre.encuadrar(
+            video_path, _timestamp_to_seconds(inicio), duracion, source_width, source_height,
+            franja_inferior=franja_inferior, persona=persona,
+        ), None
+
+    foto_plan = None
+    if fotos_abajo:   # CLIP-144
+        from edicion_video import imagen_abajo
+
+        def _sin_foto() -> str:
+            nonlocal encuadre_filtro, partida_cuando
+            encuadre_filtro, partida_cuando = _encuadre()
+            return encuadre_filtro or _FONDO_BLUR
+
+        foto_plan = imagen_abajo.preparar(
+            video_path, fotos[0], _timestamp_to_seconds(inicio), duracion, source_width, source_height,
+            _sin_foto, fotos[1], franja_inferior=franja_inferior, persona=persona,
+        )
+    if not foto_plan and has_letterbox and not layout_streaming and layout in ("blur", "pillarbox", "crop"):   # CLIP-38
+        encuadre_filtro, partida_cuando = _encuadre()
     if info is not None:   # CLIP-52: el control de calidad necesita cuánto amplió el encuadre
         from edicion_video.encuadre import escala as _escala
         info["escala_encuadre"] = max(info.get("escala_encuadre") or 0, _escala(encuadre_filtro) or 0) or None
+    foto_cuando = None
+    if foto_plan:
+        encuadre_filtro, foto_cuando, foto_archivos = foto_plan
+        partida_cuando = "+".join(x for x in (partida_cuando, foto_cuando) if x)
+        if info is not None:
+            info["imagen_abajo"] = True
     vf, params = _build_vf(
         linea1, linea2, font_rel, has_letterbox, bar_height, estilo_estatico,
         cta_texto=cta_texto, duracion_clip=duracion, layout=layout,
         layout_streaming=layout_streaming,
         source_width=source_width, source_height=source_height,
         imagen_relleno_path=imagen_relleno_path,
-        encuadre_filtro=encuadre_filtro, estilo_titulo=estilo_titulo,
+        encuadre_filtro=encuadre_filtro, estilo_titulo=estilo_titulo, costura=foto_cuando,
     )
     imagen_extra_inputs = [imagen_relleno_path] if params.get("imagen_activa") else []
+    if foto_plan:
+        imagen_extra_inputs = foto_archivos
 
     print(f"         Estilo  : {estilo_texto}" + (
         " → sin datos de palabra, respaldo 'fijo'" if (usa_animado and not vf_animado) else ""
@@ -1170,7 +1227,7 @@ def _cut_clip(
         )
         if con_animado:
             base = vf_animado if estilo_texto == "dinamico" else f"{base},{vf_animado}"
-        previos = imagen_extra_inputs if p.get("imagen_activa") and f"[1:v]" in base else []
+        previos = imagen_extra_inputs if (p.get("imagen_activa") or foto_plan) and "[1:v]" in base else []
         filtro, imagenes, hechas = mk.tramo(
             _con_zoom(base), plan, linea1, linea2, modo, dur, Path(tmp_marca.name), 1 + len(previos),
             barra=p.get("bar_height") or 0, apertura_s=_text_display_duration(linea1, linea2),
@@ -1212,17 +1269,38 @@ def _cut_clip(
     label_estatico = "sin texto" if estilo_estatico == "sin_texto" else "con subtítulo"
     attempts.append((label_estatico, _armar_intento(_con_zoom(vf), incluir_imagen=True)))
 
-    attempts.append(("sin subtítulo", _ffmpeg_cmd(
-        "[0:v]scale=1080:1920:force_original_aspect_ratio=decrease,"
-        "pad=1080:1920:(ow-iw)/2:(oh-ih)/2[outv]",
-        [],
-    )))
+    if not foto_plan:
+        attempts.append(("sin subtítulo", _ffmpeg_cmd(
+            "[0:v]scale=1080:1920:force_original_aspect_ratio=decrease,"
+            "pad=1080:1920:(ow-iw)/2:(oh-ih)/2[outv]",
+            [],
+        )))
 
     try:
         return _correr_intentos(attempts, info, aplicadas)
     finally:
         if tmp_marca:
             tmp_marca.cleanup()
+
+
+def _cut_clip_con_fotos(*args, imagenes: list[dict] | None = None, info: dict | None = None, **kwargs) -> bool:
+    """_cut_clip con las fotos que eligió el operador (CLIP-144). Si algo falla, el clip sale normal, sin foto."""
+    if imagenes:
+        prueba = dict(info or {})
+        try:
+            with tempfile.TemporaryDirectory(prefix="clipeo_foto_") as carpeta:
+                ok = _cut_clip(*args, info=prueba, fotos=(imagenes, Path(carpeta)), **kwargs)
+        except Exception as e:  # noqa: BLE001 — la foto nunca cuesta un clip
+            print(f"  ⚠️  Foto: {type(e).__name__}: {e}")
+            ok = False
+        if ok:
+            if info is not None:
+                info.update(prueba)
+            return True
+        print("  ⚠️  No se pudo poner la foto → corte sin foto")
+        if info is not None:
+            info["imagen_fallo"] = True
+    return _cut_clip(*args, info=info, **kwargs)
 
 
 def _duracion_video(video_path: Path) -> float | None:
@@ -1272,6 +1350,7 @@ def _cut_compilation(
     estilo_titulo: str = "caja",
     info: dict | None = None,
     marca: dict | None = None,
+    imagenes: list[dict] | None = None,
 ) -> bool:
     """
     MOTOR de compilación multi-segmento (Fase 11, solo el lado de Agente 4
@@ -1310,7 +1389,7 @@ def _cut_compilation(
             con_titulo = es_primero or bool(marca and marca["titulo"] and estilo_texto == "fijo")
             print(f"         Segmento {i + 1}/{len(segmentos)} : {seg.get('inicio')} → {seg.get('fin')}")
 
-            ok = _cut_clip(
+            ok = _cut_clip_con_fotos(
                 video_path, seg["inicio"], seg["fin"],
                 linea1 if con_titulo else "", linea2 if con_titulo else "",
                 seg_path, font_rel, has_letterbox, bar_height,
@@ -1322,7 +1401,7 @@ def _cut_compilation(
                 layout=layout, layout_streaming=layout_streaming,
                 franja_inferior=franja_inferior, persona=persona, ajustar_inicio=es_primero,
                 estilo_titulo=estilo_titulo, info=info,
-                marca=dict(marca, placa=marca["placa"] and es_ultimo) if marca else None,
+                marca=dict(marca, placa=marca["placa"] and es_ultimo) if marca else None, imagenes=imagenes,
             )
             if not ok:
                 print(f"  ❌ Falló el segmento {i + 1}/{len(segmentos)} de la compilación")
@@ -1405,6 +1484,18 @@ def cortar_item(
         print(f"         Placa   : omitida (el clip pasaría de {mk.DURACION_MAX_S:.0f} s)")
         marca = dict(marca, placa=False)
 
+    from edicion_video import imagen_abajo   # CLIP-144
+    pedidas, sin_foto = item.get("imagenes") or [], None
+    if pedidas and not imagen_abajo.activado():
+        sin_foto = "la herramienta está apagada en Configuración"
+    elif pedidas and (not vid_info["has_letterbox"] or item.get("layout_streaming")):
+        sin_foto = "por ahora solo va con video horizontal"
+    elif pedidas:
+        try:
+            pedidas = imagen_abajo.validar(pedidas)
+        except imagen_abajo.ImagenInvalidaError as e:
+            sin_foto = str(e)
+
     info: dict = {}
     comun = dict(
         session_dir=session_dir, mood=item.get("mood", "neutral"), estilo_texto=item.get("estilo_texto", "fijo"),
@@ -1412,13 +1503,15 @@ def cortar_item(
         cta_texto=item.get("cta_texto", ""), palabras_clave=item.get("palabras_clave", []),
         layout=item.get("layout", "pillarbox"), layout_streaming=item.get("layout_streaming"),
         franja_inferior=franja, persona=persona, estilo_titulo=estilo_titulo, info=info, marca=marca,
+        imagenes=None if sin_foto else pedidas,
     )
     cabecera = (linea1, linea2, clip_path, font_rel, vid_info["has_letterbox"], vid_info["bar_height"])
     if segmentos:
         ok = _cut_compilation(video_path, segmentos, *cabecera, **comun)
     else:
-        ok = _cut_clip(video_path, inicio, fin, *cabecera, momento_enfasis_seg=rango.get("momento_enfasis_seg"),
-                       efecto_sonido=item.get("efecto_sonido"), **comun)
+        ok = _cut_clip_con_fotos(video_path, inicio, fin, *cabecera,
+                                 momento_enfasis_seg=rango.get("momento_enfasis_seg"),
+                                 efecto_sonido=item.get("efecto_sonido"), **comun)
 
     if ok:
         print(f"  ✅ {clip_path.name} — {clip_path.stat().st_size // 1024} KB\n")
@@ -1442,10 +1535,16 @@ def cortar_item(
     if herramientas:
         meta["herramientas"] = herramientas
         meta["marca"] = marca["marca"]["id"]
+    if info.get("imagen_abajo"):   # para cruzarla con la audiencia y medir el paso 2 (el sistema propone)
+        meta["imagen_abajo"] = {"fotos": len(pedidas),
+                                "modo": "todo" if any(i["desde"] is None for i in pedidas) else "momento"}
     if ok:   # CLIP-51/52: control de calidad antes de la revisión (avisos, no descarta)
         meta["control_calidad"] = control_calidad.revisar(
             clip_path, duracion_esperada=duracion or None, escala_encuadre=info.get("escala_encuadre"),
             cola_s=mk.PLACA_S if "placa" in herramientas else 0.0)
+        if pedidas and (sin_foto or info.get("imagen_fallo") or not info.get("imagen_abajo")):
+            sin_foto = sin_foto or ("falló al armarla" if info.get("imagen_fallo") else "su momento no cae en el clip")
+            meta["control_calidad"].append({"codigo": "imagen_abajo", "detalle": f"salió sin la foto: {sin_foto}"})
         for h in meta["control_calidad"]:
             print(f"         ⚠ Calidad: {h['detalle']}")
     return ok, meta

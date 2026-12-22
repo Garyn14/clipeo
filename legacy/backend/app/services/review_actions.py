@@ -11,12 +11,16 @@ función con que corta el pipeline: un clip editado conserva su estilo.
 import json
 import logging
 import re
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
 from app.paths import PROJECT_ROOT, STREAM_DATA  # noqa: F401 — parcha sys.path antes de los imports de abajo
 from pipeline import _load_config, _guardar_evento_correccion, _guardar_evento_descarte
-from edicion_video.agent4_video_cutter import cortar_item, nicho_de_sesion, video_de_sesion
+from edicion_video import imagen_abajo
+from edicion_video.agent4_video_cutter import (
+    _detect_video_info, _duracion_video, cortar_item, nicho_de_sesion, video_de_sesion,
+)
 from core.utils import _timestamp_to_seconds
 from investigacion.comun import registrar_correccion, registrar_publicado
 
@@ -216,7 +220,8 @@ class EdicionInvalidaError(ValueError):
     pass
 
 
-def _clip_editado(clip: dict, l1: str, l2: str, inicio: str, fin: str, modo_titulo: str | None) -> dict:
+def _clip_editado(clip: dict, l1: str, l2: str, inicio: str, fin: str, modo_titulo: str | None,
+                  imagenes: list[dict] | None = None) -> dict:
     """La entrada del clip con los cambios del operador; el resto (mood, layout, persona, montaje…) se conserva. Si
     cambia el tramo, un montaje de varios tramos pasa a ser un corte simple y el momento de énfasis se corre con él."""
     if modo_titulo is not None and modo_titulo not in MODOS_TITULO:
@@ -225,6 +230,10 @@ def _clip_editado(clip: dict, l1: str, l2: str, inicio: str, fin: str, modo_titu
     nuevo["texto_linea1"], nuevo["texto_linea2"] = l1, l2
     if modo_titulo is not None:
         nuevo["estilo_texto"] = modo_titulo
+    if imagenes is not None:   # CLIP-144: None = no se tocó; [] = quitar las fotos
+        nuevo.pop("imagenes", None)
+        if imagenes:
+            nuevo["imagenes"] = imagenes
     rango = nuevo.setdefault("rango_original", {})
     antes_ini, antes_fin = rango.get("inicio") or "0:00", rango.get("fin") or "0:00"
     ini_s, fin_s = _timestamp_to_seconds(inicio), _timestamp_to_seconds(fin)
@@ -243,6 +252,7 @@ def edit_clip(
     session_id: str, clip_id: str, canal_id: str | None,
     texto_linea1: str | None, texto_linea2: str | None,
     inicio: str | None, fin: str | None, modo_titulo: str | None = None,
+    imagenes: list[dict] | None = None,
 ) -> dict:
     session_dir, entrada = _resolve(session_id, clip_id)
     contenido = _load_contenido(entrada["chunk_file"])
@@ -253,11 +263,12 @@ def edit_clip(
     l2 = texto_linea2 if texto_linea2 is not None else clip.get("texto_linea2", "")
     nuevo_inicio = inicio if inicio is not None else rango.get("inicio", "")
     nuevo_fin    = fin    if fin    is not None else rango.get("fin", "")
-    nuevo = _clip_editado(clip, l1, l2, nuevo_inicio, nuevo_fin, modo_titulo)
-
     video_path = video_de_sesion(session_dir)
     if not video_path:
         raise FileNotFoundError(f"No se encontró el video original en {session_dir}")
+    if imagenes:
+        imagenes = _imagenes_validas(imagenes, video_path)
+    nuevo = _clip_editado(clip, l1, l2, nuevo_inicio, nuevo_fin, modo_titulo, imagenes)
 
     # el archivo se re-corta y queda sin aprobar: sale de la cola hasta que se apruebe de nuevo
     _sacar_de_cola(session_dir, clip_id, "clip editado en la revisión (hay que volver a aprobarlo)")
@@ -288,6 +299,64 @@ def edit_clip(
 
     regenerate_contenido_final(session_dir)
     return load_clip_view(session_dir, entrada)
+
+
+# ── CLIP-144: foto abajo ─────────────────────────────────────────────────────────────────────────
+
+def _imagenes_validas(imagenes: list[dict], video_path: Path) -> list[dict]:
+    try:
+        return imagen_abajo.validar(imagenes, _duracion_video(video_path))
+    except imagen_abajo.ImagenInvalidaError as e:
+        raise EdicionInvalidaError(str(e)) from e
+
+
+def _video_del_clip(session_id: str, clip_id: str) -> tuple[Path, dict]:
+    """(video de la sesión, entrada del clip)."""
+    session_dir, entrada = _resolve(session_id, clip_id)
+    video_path = video_de_sesion(session_dir)
+    if not video_path:
+        raise FileNotFoundError("No se encontró el video original de la sesión")
+    return video_path, _load_contenido(entrada["chunk_file"])[entrada["pos"]]
+
+
+def tramos_del_clip(clip: dict, video_path: Path) -> list[list[float]]:
+    """[[desde, hasta]] del video que suenan en el clip, en orden, con el arranque real del corte (CLIP-41)."""
+    from edicion_video.nitidez import desfase_corte
+    rango = clip.get("rango_original") or {}
+    crudos = clip.get("segmentos") or [{"inicio": rango.get("inicio") or "0:00", "fin": rango.get("fin") or "0:00"}]
+    tramos = [[float(_timestamp_to_seconds(s["inicio"])), float(_timestamp_to_seconds(s["fin"]))] for s in crudos]
+    tramos[0][0] += desfase_corte(video_path, *tramos[0])
+    return tramos
+
+
+def info_imagen(session_id: str, clip_id: str) -> dict:
+    """Lo que necesita el editor de fotos: si se puede usar en este clip y cómo pasar del clip al video."""
+    video_path, clip = _video_del_clip(session_id, clip_id)
+    medidas = _detect_video_info(video_path)
+    motivo = None
+    if not imagen_abajo.activado():
+        motivo = "La foto abajo está apagada en Configuración → Herramientas de edición."
+    elif not medidas["has_letterbox"] or clip.get("layout_streaming"):
+        motivo = "Por ahora la foto abajo solo va con video horizontal."
+    return {"disponible": motivo is None, "motivo": motivo, "ancho": medidas["width"], "alto": medidas["height"],
+            "duracion_video": _duracion_video(video_path), "tramos": tramos_del_clip(clip, video_path),
+            "max_fotos": imagen_abajo.MAX_FOTOS, "proporcion": imagen_abajo.PROPORCION}
+
+
+def cuadro(session_id: str, clip_id: str, t: float) -> bytes:
+    """Un cuadro entero del video (JPG de hasta 1280 px de ancho) para elegir y recortar la foto."""
+    video_path, _ = _video_del_clip(session_id, clip_id)
+    with tempfile.TemporaryDirectory(prefix="clipeo_cuadro_") as carpeta:
+        return imagen_abajo.extraer(video_path, max(0.0, t), Path(carpeta) / "cuadro.jpg", ancho=1280).read_bytes()
+
+
+def cuadro_nitido(session_id: str, clip_id: str, t: float, x: float, y: float, ancho: float) -> float:
+    """El segundo más nítido alrededor de `t`, mirando solo lo que está dentro del recorte."""
+    video_path, _ = _video_del_clip(session_id, clip_id)
+    [foto] = _imagenes_validas([{"t": t, "recorte": {"x": x, "y": y, "ancho": ancho}}], video_path)
+    medidas = _detect_video_info(video_path)
+    return imagen_abajo.nitido_cerca(
+        video_path, foto["t"], imagen_abajo.caja(foto["recorte"], medidas["width"], medidas["height"]))
 
 
 def discard_clip(session_id: str, clip_id: str, canal_id: str | None, razon: str | None) -> None:
