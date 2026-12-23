@@ -38,9 +38,9 @@ BORDE = 0.022             # ancho del borde suave
 SIGMA = 10 / 1080
 
 
-def activado() -> bool:
-    from edicion_video.marca import _SI, _ajuste
-    return _ajuste("EDICION_LOGO_AJENO", "si") in _SI
+def activado(nicho: str | None = None) -> bool:
+    from edicion_video.marca import _SI, ajuste_de
+    return ajuste_de(nicho, "EDICION_LOGO_AJENO", "si") in _SI
 
 
 # ── Imagen ──────────────────────────────────────────────────
@@ -205,10 +205,10 @@ def filtro(logo: dict, ancho: int, alto: int) -> str:
 # ── Decisión ────────────────────────────────────────────────
 
 def plan(video_path, tramos: list[tuple[float, float]], duracion_s: float | None, ancho: int,
-         alto: int, carpeta: Path | None = None) -> tuple[str | None, str | None]:
+         alto: int, carpeta: Path | None = None, nicho: str | None = None) -> tuple[str | None, str | None]:
     """(filtro que va antes de todo o None, aviso para la revisión o None). Nunca cuesta un clip."""
     tramos = [t for t in tramos if t[1] > t[0]]
-    if not (activado() and tramos and duracion_s and ancho and alto):
+    if not (activado(nicho) and tramos and duracion_s and ancho and alto):
         return None, None
     try:
         import cv2  # noqa: F401

@@ -8,7 +8,7 @@ Decide qué herramientas lleva un clip y las dibuja como imágenes que FFmpeg su
 
 Una herramienta se usa solo si pasa tres filtros, en este orden:
   1. el nicho tiene una marca activa (config/marcas.yaml)
-  2. la herramienta está prendida (Configuración → Herramientas de edición; se relee del .env en cada clip)
+  2. la herramienta está prendida (Ajustes del cliente o, si no fija nada, Configuración general; se relee en cada clip)
   3. el clip la admite (p. ej. sin título si el clip va "sin texto"; sin placa si pasaría de 90 s)
 """
 
@@ -42,8 +42,8 @@ _PLACA_OPCIONES = ("no", "mitad", "todos")
 
 # ── Qué lleva el clip ─────────────────────────────────────────
 
-def _ajuste(clave: str, defecto: str) -> str:
-    """Interruptor del panel, releído en cada clip: legacy/.env gana sobre el de la raíz y, sin valor ahí, el entorno."""
+def _del_env(clave: str) -> str:
+    """El valor escrito en el .env (legacy/.env gana sobre el de la raíz), o ""."""
     from dotenv import dotenv_values
     for ruta in _ENVS:
         try:
@@ -52,7 +52,23 @@ def _ajuste(clave: str, defecto: str) -> str:
             valor = ""
         if valor:
             return valor.lower()
-    return (os.environ.get(clave) or "").strip().lower() or defecto
+    return ""
+
+
+def _ajuste(clave: str, defecto: str) -> str:
+    """Interruptor general del panel, releído en cada clip: el del .env y, sin valor ahí, el entorno."""
+    return _del_env(clave) or (os.environ.get(clave) or "").strip().lower() or defecto
+
+
+def clave_cliente(clave: str, nicho: str) -> str:
+    """CLIP-149: nombre en el .env del valor propio de un cliente (EDICION_LOGO_AJENO__tio_yolu)."""
+    return f"{clave}__{nicho}"
+
+
+def ajuste_de(nicho: str | None, clave: str, defecto: str) -> str:
+    """CLIP-149: el valor propio del cliente o, si no tiene, el general. El propio se lee solo del archivo: al quitarlo
+    en el panel deja de valer en el siguiente clip, aunque la corrida lo haya cargado en su entorno al arrancar."""
+    return (_del_env(clave_cliente(clave, nicho)) if nicho else "") or _ajuste(clave, defecto)
 
 
 def marca_del_nicho(nicho: str | None, ruta: Path | None = None) -> dict | None:
@@ -82,13 +98,13 @@ def plan_para(nicho: str | None, clave: str) -> dict | None:
     marca = marca_del_nicho(nicho)
     if not marca:
         return None
-    placa = _ajuste("EDICION_PLACA_FINAL", "no")
+    placa = ajuste_de(nicho, "EDICION_PLACA_FINAL", "no")
     if placa not in _PLACA_OPCIONES:
         placa = "no"
     plan = {
         "marca": marca,
-        "titulo": _ajuste("EDICION_TITULO_MARCA", "si") in _SI,
-        "marca_agua": _ajuste("EDICION_MARCA_AGUA", "si") in _SI,
+        "titulo": ajuste_de(nicho, "EDICION_TITULO_MARCA", "si") in _SI,
+        "marca_agua": ajuste_de(nicho, "EDICION_MARCA_AGUA", "si") in _SI,
         "placa": placa == "todos" or (placa == "mitad" and _mitad(clave)),
     }
     return plan if plan["titulo"] or plan["marca_agua"] or plan["placa"] else None

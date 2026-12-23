@@ -1,7 +1,6 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
-import type { EnvField } from "../api/types";
 import { useCliente, useClientes } from "../cliente";
 import { PageHeader } from "../components/ui";
 import { CUENTA_LABEL, EditorEjecucion, EditorHorarios, EditorTope, PLATAFORMAS, PLATAFORMA_UI } from "./Publicaciones";
@@ -11,19 +10,18 @@ import { CUENTA_LABEL, EditorEjecucion, EditorHorarios, EditorTope, PLATAFORMAS,
 /** Estas solo salen si la marca del cliente está activa (edicion_video/marca.py). */
 const DE_MARCA = ["EDICION_TITULO_MARCA", "EDICION_MARCA_AGUA", "EDICION_PLACA_FINAL"];
 
-function valorVisible(f: EnvField): string {
-  const opcion = f.opciones?.find((o) => o.valor === f.value) ?? f.opciones?.[0];
-  return opcion?.etiqueta ?? f.value;
-}
-
 export function AjustesCliente() {
   const queryClient = useQueryClient();
   const { nicho, ruta } = useCliente();
   const cliente = useClientes().find((c) => c.nicho === nicho);
   const resumen = useQuery({ queryKey: ["publicaciones-resumen"], queryFn: api.getResumenPublicaciones });
-  const env = useQuery({ queryKey: ["env"], queryFn: api.getEnvStatus });
+  const claveEdicion = ["edicion-cliente", nicho];
+  const edicion = useQuery({ queryKey: claveEdicion, queryFn: () => api.getEdicionCliente(nicho!), enabled: !!nicho });
+  const fijar = useMutation({
+    mutationFn: ({ key, valor }: { key: string; valor: string }) => api.fijarEdicionCliente(nicho!, key, valor),
+    onSuccess: (datos) => queryClient.setQueryData(claveEdicion, datos),
+  });
   const refrescar = () => queryClient.invalidateQueries({ queryKey: ["publicaciones-resumen"] });
-  const edicion = (env.data ?? []).filter((f) => f.seccion === "edicion");
   const marca = cliente?.marca;
 
   return (
@@ -96,18 +94,32 @@ export function AjustesCliente() {
       <fieldset className="config-seccion">
         <legend>Herramientas de edición</legend>
         <p className="config-seccion-desc">
-          Usa los valores generales. <Link to="/configuracion">Cambiarlos para todos</Link>
+          Vale para los próximos clips que se corten. <Link to="/configuracion">Cambiar el valor general</Link>
         </p>
-        <ul className="ajuste-lista">
-          {edicion.map((f) => (
-            <li key={f.key}>
-              <span>{f.label}</span>
-              <span className="hint">{DE_MARCA.includes(f.key) && !marca?.activa
-                  ? "No sale: este cliente no tiene la marca activa"
-                  : `${valorVisible(f)} · igual que general`}</span>
-            </li>
-          ))}
-        </ul>
+        {edicion.isError && <p className="error">{(edicion.error as Error).message}</p>}
+        {(edicion.data ?? []).map((h) => {
+          const sinMarca = DE_MARCA.includes(h.key) && !marca?.activa;
+          const general = h.opciones.find((o) => o.valor === h.general)?.etiqueta ?? h.general;
+          return (
+            <label key={h.key} className="ajuste-herramienta">
+              {h.label}
+              <select
+                value={h.propio}
+                disabled={sinMarca || fijar.isPending}
+                onChange={(e) => fijar.mutate({ key: h.key, valor: e.target.value })}
+              >
+                <option value="">Igual que general ({general})</option>
+                {h.opciones.map((o) => (
+                  <option key={o.valor} value={o.valor}>
+                    {o.etiqueta}
+                  </option>
+                ))}
+              </select>
+              <span className="hint">{sinMarca ? "No sale: este cliente no tiene la marca activa." : h.help}</span>
+            </label>
+          );
+        })}
+        {fijar.isError && <p className="error">{(fijar.error as Error).message}</p>}
       </fieldset>
 
       <fieldset className="config-seccion">

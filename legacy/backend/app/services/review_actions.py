@@ -332,10 +332,11 @@ def tramos_del_clip(clip: dict, video_path: Path) -> list[list[float]]:
 def info_imagen(session_id: str, clip_id: str) -> dict:
     """Lo que necesita el editor de fotos: si se puede usar en este clip y cómo pasar del clip al video."""
     video_path, clip = _video_del_clip(session_id, clip_id)
+    nicho = nicho_de_sesion(_resolve(session_id, clip_id)[0])
     medidas = _detect_video_info(video_path)
     motivo = None
-    if not imagen_abajo.activado():
-        motivo = "La foto abajo está apagada en Configuración → Herramientas de edición."
+    if not imagen_abajo.activado(nicho):
+        motivo = "La foto abajo está apagada: se enciende en Ajustes del cliente o en Configuración general."
     elif not medidas["has_letterbox"] or clip.get("layout_streaming"):
         motivo = "Por ahora la foto abajo solo va con video horizontal."
     return {"disponible": motivo is None, "motivo": motivo, "ancho": medidas["width"], "alto": medidas["height"],

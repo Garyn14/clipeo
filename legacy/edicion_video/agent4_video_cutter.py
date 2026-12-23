@@ -972,6 +972,7 @@ def _cut_clip(
     estilo_titulo: str = "caja",
     info: dict | None = None,
     marca: dict | None = None,
+    nicho: str | None = None,   # CLIP-149: herramientas propias del cliente
     fotos: tuple[list[dict], Path] | None = None,
     logo_filtro: str | None = None,
 ) -> bool:
@@ -1041,6 +1042,7 @@ def _cut_clip(
         partida_res = partida.partir(
             video_path, _timestamp_to_seconds(inicio), duracion, source_width, source_height,
             canal=encuadre.canal_de_sesion(session_dir) if session_dir else None, franja_inferior=franja_inferior,
+            nicho=nicho,
         )
         if partida_res:
             if info is not None:
@@ -1362,6 +1364,7 @@ def _cut_compilation(
     estilo_titulo: str = "caja",
     info: dict | None = None,
     marca: dict | None = None,
+    nicho: str | None = None,   # CLIP-149: herramientas propias del cliente
     imagenes: list[dict] | None = None,
     logo_filtro: str | None = None,
 ) -> bool:
@@ -1414,7 +1417,7 @@ def _cut_compilation(
                 layout=layout, layout_streaming=layout_streaming,
                 franja_inferior=franja_inferior, persona=persona, ajustar_inicio=es_primero,
                 estilo_titulo=estilo_titulo, info=info,
-                marca=dict(marca, placa=marca["placa"] and es_ultimo) if marca else None, imagenes=imagenes,
+                marca=dict(marca, placa=marca["placa"] and es_ultimo) if marca else None, imagenes=imagenes, nicho=nicho,
                 logo_filtro=logo_filtro,
             )
             if not ok:
@@ -1500,8 +1503,8 @@ def cortar_item(
 
     from edicion_video import imagen_abajo   # CLIP-144
     pedidas, sin_foto = item.get("imagenes") or [], None
-    if pedidas and not imagen_abajo.activado():
-        sin_foto = "la herramienta está apagada en Configuración"
+    if pedidas and not imagen_abajo.activado(nicho):
+        sin_foto = "la herramienta está apagada para este cliente"
     elif pedidas and (not vid_info["has_letterbox"] or item.get("layout_streaming")):
         sin_foto = "por ahora solo va con video horizontal"
     elif pedidas:
@@ -1515,8 +1518,9 @@ def cortar_item(
               for s in (segmentos or [{"inicio": inicio, "fin": fin}])]
     logo_filtro, aviso_logo = (
         logo_ajeno.plan(video_path, rangos, _duracion_video(video_path), vid_info["width"], vid_info["height"],
-                        carpeta=session_dir.parent.parent if session_dir.parent.name == "chunks" else session_dir)
-        if logo_ajeno.activado() and video_path.exists() else (None, None))
+                        carpeta=session_dir.parent.parent if session_dir.parent.name == "chunks" else session_dir,
+                        nicho=nicho)
+        if logo_ajeno.activado(nicho) and video_path.exists() else (None, None))
 
     info: dict = {}
     comun = dict(
@@ -1525,7 +1529,7 @@ def cortar_item(
         cta_texto=item.get("cta_texto", ""), palabras_clave=item.get("palabras_clave", []),
         layout=item.get("layout", "pillarbox"), layout_streaming=item.get("layout_streaming"),
         franja_inferior=franja, persona=persona, estilo_titulo=estilo_titulo, info=info, marca=marca,
-        imagenes=None if sin_foto else pedidas,
+        imagenes=None if sin_foto else pedidas, nicho=nicho,
     )
     cabecera = (linea1, linea2, clip_path, font_rel, vid_info["has_letterbox"], vid_info["bar_height"])
 

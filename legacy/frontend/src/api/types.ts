@@ -460,6 +460,16 @@ export interface PublicacionDetalle extends Publicacion {
   eventos: EventoPublicacion[];
 }
 
+/** CLIP-149: herramienta de edición de un cliente. propio "" = igual que general */
+export interface EdicionCliente {
+  key: string;
+  label: string;
+  help: string;
+  opciones: { valor: string; etiqueta: string }[];
+  general: string;
+  propio: string;
+}
+
 export interface EnvField {
   key: string;
   label: string;

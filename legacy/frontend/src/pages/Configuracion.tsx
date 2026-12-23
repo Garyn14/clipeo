@@ -7,7 +7,7 @@ import type { EnvField, PerfilClaude } from "../api/types";
 // CLIP-83: la página se ordena por secciones; lo que casi no se toca va plegado en "Avanzado".
 const SECCIONES: { id: string; titulo: string; descripcion: string }[] = [
   { id: "transcripcion", titulo: "Transcripción", descripcion: "Quién transcribe los videos: Colab (GPU del notebook) o Groq (API)." },
-  { id: "edicion", titulo: "Herramientas de edición", descripcion: "Valor general para todos los clientes. El título y la marca de agua solo salen en las cuentas con la marca activa (hoy, Vacilón). Aplica desde el siguiente corte; los ya cortados no cambian." },
+  { id: "edicion", titulo: "Herramientas de edición", descripcion: "Valor general: se usa en cada cliente que no tenga uno propio en Ajustes del cliente. El título y la marca de agua solo salen en las cuentas con la marca activa (hoy, Vacilón). Aplica desde el siguiente corte; los ya cortados no cambian." },
   { id: "ia", titulo: "IA (Claude)", descripcion: "Quién responde en los pasos de IA del pipeline." },
   { id: "tiktok", titulo: "Publicación · TikTok", descripcion: "App de TikTok for Developers para enviar borradores." },
   { id: "youtube", titulo: "Publicación · YouTube Shorts", descripcion: "Cliente OAuth de Google Cloud para subir Shorts." },

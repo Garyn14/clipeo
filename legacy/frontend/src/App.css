@@ -1684,6 +1684,12 @@ a.btn {
   border-top: 1px solid var(--border-subtle);
 }
 
+.ajuste-herramienta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
 .ajuste-color {
   width: 14px;
   height: 14px;

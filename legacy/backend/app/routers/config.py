@@ -19,6 +19,33 @@ def get_clientes():
     return clientes.listar()
 
 
+def _validar_cliente(nicho: str) -> None:
+    if nicho not in {c["nicho"] for c in clientes.listar()}:
+        raise HTTPException(404, f"No existe el cliente '{nicho}'.")
+
+
+class EdicionClienteBody(BaseModel):
+    key: str
+    valor: str = ""   # vacío = igual que general
+
+
+@router.get("/clientes/{nicho}/edicion")
+def get_edicion_cliente(nicho: str):
+    """CLIP-149: herramientas de edición del cliente, con su valor propio y el general."""
+    _validar_cliente(nicho)
+    return env_manager.edicion_del_cliente(nicho)
+
+
+@router.put("/clientes/{nicho}/edicion")
+def put_edicion_cliente(nicho: str, body: EdicionClienteBody):
+    _validar_cliente(nicho)
+    try:
+        env_manager.fijar_edicion_del_cliente(nicho, body.key, body.valor.strip())
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return env_manager.edicion_del_cliente(nicho)
+
+
 class EnvUpdateBody(BaseModel):
     values: dict[str, str]
 

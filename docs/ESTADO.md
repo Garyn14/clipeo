@@ -22,8 +22,10 @@
   - **CLIP-147 / CLIP-148 panel por cliente (2026-12-22):** el panel abre en una **portada** con un cuadro por cliente. Dentro
     (`/c/<nicho>/…`) todo sale filtrado y el menú permite cambiar de cliente; "Todos" conserva las direcciones de siempre y
     "Nueva corrida" pasó a `/nueva`. **Ajustes del cliente** (cuentas, horarios, tope, marca) queda aparte de **Configuración
-    general**. Nombre, orden y "en pausa": `legacy/config/clientes.yaml`. Es orden, no seguridad: sin contraseña. Falta, en
-    otros tickets: herramientas de edición por cliente y "Nuevo cliente". Propuesta: `docs/spikes/CLIP-106.md`.
+    general**. Nombre, orden y "en pausa": `legacy/config/clientes.yaml`. Es orden, no seguridad: sin contraseña.
+    **CLIP-149:** cada cliente puede fijar sus herramientas de edición (Ajustes del cliente); sin valor propio usa el
+    general. Se guarda en el `.env` como `EDICION_<HERRAMIENTA>__<nicho>`. Falta, en otro ticket: "Nuevo cliente".
+    Propuesta: `docs/spikes/CLIP-106.md`.
   - **CLIP-129 / CLIP-146 calidad de imagen (2026-12-22):** la mayor pérdida está en la fuente (directos de TikTok en 640×1280).
     CLIP-146 baja bien los verticales y sube la calidad del corte (CRF 20). Falta ver con un directo al aire si TikTok ofrece
     más calidad. Detalle: `docs/spikes/CLIP-129.md`.
