@@ -20,7 +20,7 @@
     Kick una vez por directo y se difumina en cada clip (`edicion_video/logo_ajeno.py`, interruptor *Difuminar logos
     ajenos*). **Sigue:** comparar cuántos clips nuevos de Fritz salen restringidos frente a los de antes.
   - **Radar de crecimiento (2026-12-22):** TikTok de Yolu pasó de 96 mil a 1,7 M de vistas; su YouTube sigue en mediana 80.
-    Cuatro experimentos **propuestos, sin OK todavía** (`docs/crecimiento/RADAR_2026-12-22.md`).
+    **E-01 en curso** (texto de Clipeo en un clip sí y uno no, TikTok · Yolu, hasta el 2027-01-06); E-02 a E-04 sin OK (`docs/crecimiento/RADAR_2026-12-22.md`).
   - **CLIP-147 / CLIP-148 panel por cliente (2026-12-22):** el panel abre en una **portada** con un cuadro por cliente. Dentro
     (`/c/<nicho>/…`) todo sale filtrado y el menú permite cambiar de cliente; "Todos" conserva las direcciones de siempre y
     "Nueva corrida" pasó a `/nueva`. **Ajustes del cliente** (cuentas, horarios, tope, marca) queda aparte de **Configuración
