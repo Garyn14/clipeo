@@ -1586,3 +1586,121 @@ a.btn {
   color: var(--warning);
   font-weight: 600;
 }
+
+/* ── CLIP-147: portada y cliente elegido ─────────── */
+
+.nav-cliente {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.nav-cliente select {
+  width: 100%;
+  min-width: 8.5rem;
+}
+
+.portada-clientes,
+.portada-generales {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.portada-generales {
+  margin-top: 1rem;
+}
+
+.portada-cliente,
+.portada-generales a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1rem 1.1rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.86rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.portada-generales a {
+  gap: 0.2rem;
+}
+
+.portada-generales strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.portada-cliente:hover,
+.portada-generales a:hover {
+  background: var(--bg-elevated-2);
+  border-color: var(--border-strong);
+}
+
+.portada-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.portada-cabecera h2 {
+  margin: 0;
+  margin-right: auto;
+  color: var(--text);
+}
+
+.portada-pendientes,
+.portada-cola {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.portada-cola {
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.portada-cola > span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.portada-error {
+  color: var(--danger);
+}
+
+.portada-vacia {
+  color: var(--warning);
+}
+
+/* ── CLIP-148: ajustes del cliente ───────────────── */
+
+.ajuste-cuenta + .ajuste-cuenta {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ajuste-color {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.ajuste-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ajuste-lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}

@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.paths import PROJECT_ROOT  # noqa: F401 — parcha sys.path a legacy/
-from app.services import config_scanner, env_manager
+from app.services import clientes, config_scanner, env_manager
 from ai_client import perfiles
 
 router = APIRouter(prefix="/config", tags=["config"])
@@ -11,6 +11,12 @@ router = APIRouter(prefix="/config", tags=["config"])
 @router.get("/canales")
 def get_canales():
     return config_scanner.list_canales()
+
+
+@router.get("/clientes")
+def get_clientes():
+    """CLIP-147: clientes de la portada, en orden, con su marca."""
+    return clientes.listar()
 
 
 class EnvUpdateBody(BaseModel):

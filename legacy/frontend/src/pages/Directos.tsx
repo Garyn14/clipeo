@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { CapturaDirecto, ClienteDirectos, CuentaDirecto, EstadoCaptura, ResumenDirectos } from "../api/types";
+import { useCliente } from "../cliente";
 import { PageHeader, Vacio } from "../components/ui";
 
 // CLIP-90 (épica L1): directos en vivo por cliente — cuentas vigiladas, lo que se graba ahora y capturas recientes.
@@ -42,13 +43,14 @@ function fecha(iso: string): string {
 
 export function Directos() {
   const queryClient = useQueryClient();
+  const { nicho } = useCliente();
   const query = useQuery({ queryKey: ["directos"], queryFn: api.getDirectos, refetchInterval: 15000 });
   const [elegido, setElegido] = useState<string | null>(null);
   const refrescar = () => queryClient.invalidateQueries({ queryKey: ["directos"] });
   const revisar = useMutation({ mutationFn: api.revisarDirectos, onSuccess: () => setTimeout(refrescar, 3000) });
 
   const datos = query.data;
-  const clientes = datos?.clientes ?? [];
+  const clientes = (datos?.clientes ?? []).filter((c) => !nicho || c.nicho === nicho);
   const actual = clientes.find((c) => c.nicho === elegido) ?? clientes[0];
   const enVivo = clientes.flatMap((c) => c.capturas.filter((cap) => cap.estado === "grabando").map((cap) => ({ c, cap })));
 
@@ -78,24 +80,26 @@ export function Directos() {
       )}
 
       {datos && clientes.length === 0 && (
-        <Vacio titulo="Todavía no hay clientes.">Los clientes aparecen aquí cuando tienen fuentes configuradas.</Vacio>
+        <Vacio titulo={nicho ? "Este cliente todavía no tiene fuentes." : "Todavía no hay clientes."}>Los clientes aparecen aquí cuando tienen fuentes configuradas.</Vacio>
       )}
 
       {actual && (
         <>
-          <nav className="tabs" aria-label="Clientes">
-            {clientes.map((c) => (
-              <button
-                key={c.nicho}
-                className={c.nicho === actual.nicho ? "activo" : ""}
-                onClick={() => setElegido(c.nicho)}
-                type="button"
-              >
-                {c.cliente}
-                <span className="tab-meta">{c.cuentas.length}</span>
-              </button>
-            ))}
-          </nav>
+          {!nicho && (
+            <nav className="tabs" aria-label="Clientes">
+              {clientes.map((c) => (
+                <button
+                  key={c.nicho}
+                  className={c.nicho === actual.nicho ? "activo" : ""}
+                  onClick={() => setElegido(c.nicho)}
+                  type="button"
+                >
+                  {c.cliente}
+                  <span className="tab-meta">{c.cuentas.length}</span>
+                </button>
+              ))}
+            </nav>
+          )}
           <Cliente cliente={actual} plataformas={datos!.plataformas} onCambio={refrescar} />
         </>
       )}
@@ -378,6 +382,7 @@ function NuevaCuenta({
 }
 
 function Captura({ cap }: { cap: CapturaDirecto }) {
+  const { ruta } = useCliente();
   const estado = ESTADO_CAPTURA[cap.estado] ?? { texto: cap.estado, clase: "pill-muted" };
   return (
     <li className="dv-captura">
@@ -397,7 +402,7 @@ function Captura({ cap }: { cap: CapturaDirecto }) {
               <span className="mono hint">{mb(t.bytes)}</span>
               {t.estado === "parcial" && <span className="hint">parcial</span>}
               {t.sesion ? (
-                <Link to={`/sesiones/${t.sesion}`}>ver sesión</Link>
+                <Link to={ruta(`/sesiones/${t.sesion}`)}>ver sesión</Link>
               ) : t.omitido ? (
                 <span className="hint">{t.omitido}</span>
               ) : (

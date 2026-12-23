@@ -2,11 +2,14 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api/client";
+import { useCliente, useClientes } from "../cliente";
 import { PageHeader } from "../components/ui";
 import type { RunLaunchBody } from "../api/types";
 
 export function NuevaCorrida() {
   const navigate = useNavigate();
+  const { nicho, ruta } = useCliente();
+  const nombre = useClientes().find((c) => c.nicho === nicho)?.nombre ?? nicho;
   const canalesQuery = useQuery({ queryKey: ["canales"], queryFn: api.getCanales });
 
   const [modo, setModo] = useState<RunLaunchBody["modo"]>("video");
@@ -18,9 +21,9 @@ export function NuevaCorrida() {
       api.launchRun({
         modo,
         url_o_path: urlOPath.trim(),
-        canal_id: canalId || undefined,
+        canal_id: nicho ?? (canalId || undefined),
       }),
-    onSuccess: ({ session_id }) => navigate(`/sesiones/${session_id}`),
+    onSuccess: ({ session_id }) => navigate(ruta(`/sesiones/${session_id}`)),
   });
 
   return (
@@ -28,7 +31,7 @@ export function NuevaCorrida() {
       <PageHeader
         seccion="Producción"
         titulo="Nueva corrida"
-        descripcion="Procesa un video suelto (enlace o archivo local). La transcripción va siempre por Colab."
+        descripcion={`Procesa un video suelto (enlace o archivo local)${nombre ? ` para ${nombre}` : ""}.`}
       />
 
       <form
@@ -56,17 +59,19 @@ export function NuevaCorrida() {
           />
         </label>
 
-        <label>
-          Canal / nicho
-          <select value={canalId} onChange={(e) => setCanalId(e.target.value)}>
-            <option value="">default</option>
-            {canalesQuery.data?.map((c) => (
-              <option key={c.canal_id} value={c.canal_id}>
-                {c.canal_id} — {c.descripcion || c.sistema}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!nicho && (
+          <label>
+            Canal / nicho
+            <select value={canalId} onChange={(e) => setCanalId(e.target.value)}>
+              <option value="">default</option>
+              {canalesQuery.data?.map((c) => (
+                <option key={c.canal_id} value={c.canal_id}>
+                  {c.canal_id} — {c.descripcion || c.sistema}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <button
           type="submit"

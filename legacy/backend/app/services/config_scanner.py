@@ -41,7 +41,10 @@ def list_canales() -> list[dict]:
             canal_id = f.stem
             if canal_id in vistos:
                 continue
-            meta = _safe_load(f).get("meta", {})
+            datos = _safe_load(f)
+            if not isinstance(datos, dict) or "meta" not in datos:
+                continue   # CLIP-147: marcas, clientes, exclusion… son ajustes, no canales
+            meta = datos["meta"] or {}
             resultado.append({
                 "canal_id": canal_id,
                 "descripcion": meta.get("descripcion", ""),

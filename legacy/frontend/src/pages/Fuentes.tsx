@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
+import { useCliente } from "../cliente";
 import { PageHeader } from "../components/ui";
 import { AdministrarFuentes } from "../components/AdministrarFuentes";
 import type { ClienteFuentes, FuentesNicho, ResumenEjecucion, VideoFuente } from "../api/types";
@@ -38,7 +39,9 @@ function haceCuanto(iso?: string | null): string {
 
 export function Fuentes() {
   const [clientes, setClientes] = useState<ClienteFuentes[]>([]);
-  const [nicho, setNicho] = useState("");
+  const { nicho: fijo } = useCliente();
+  const [elegido, setNicho] = useState("");
+  const nicho = fijo ?? elegido;
   const [datos, setDatos] = useState<FuentesNicho | null>(null);
   const [ventana, setVentana] = useState<Ventana>("dias");
   const [valor, setValor] = useState(1);
@@ -180,7 +183,7 @@ export function Fuentes() {
       />
 
       {/* Cliente */}
-      <div className="fu-clientes">
+      {!fijo && <div className="fu-clientes">
         {clientes.map((c) => (
           <button key={c.nicho} className={`fu-cliente ${c.nicho === nicho ? "activo" : ""}`} onClick={() => setNicho(c.nicho)}>
             <span className="fu-cliente-nombre">{c.cliente}</span>
@@ -189,7 +192,7 @@ export function Fuentes() {
           </button>
         ))}
         {clientes.length === 0 && <p className="hint">Ningún cliente tiene fuentes configuradas.</p>}
-      </div>
+      </div>}
 
       {aviso && <div className={`pub-alerta pub-alerta-${aviso.tipo}`}>{aviso.texto}</div>}
 

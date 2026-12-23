@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
+import { useCliente } from "../cliente";
 import { PageHeader } from "../components/ui";
 import type { FilaNegocioGlobal, GrupoNegocio, ReporteNegocio, ResumenConVariacion, SenalNegocio, VideoNegocio } from "../api/types";
 
@@ -295,14 +296,16 @@ function Detalle({ nicho }: { nicho: string }) {
 }
 
 export function Negocio() {
-  const { nicho } = useParams();
+  const { nicho: fijo } = useCliente();
+  const { nicho: param } = useParams();
+  const nicho = fijo ?? param;
   const navigate = useNavigate();
   return (
     <section className="ng">
       <PageHeader
         seccion="Resultados"
         titulo="Negocio"
-        descripcion={nicho ? <button type="button" onClick={() => navigate("/negocio")} className="btn-link">← Todos los clientes</button>
+        descripcion={fijo ? "Cómo van sus cuentas, mes a mes." : nicho ? <button type="button" onClick={() => navigate("/negocio")} className="btn-link">← Todos los clientes</button>
           : "Cómo van las cuentas de cada cliente, mes a mes. Entra a un cliente y pulsa Actualizar para leer sus cuentas."}
       />
       {nicho ? <Detalle nicho={nicho} /> : <Global />}
