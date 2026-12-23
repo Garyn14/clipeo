@@ -2,6 +2,7 @@ import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import "./App.css";
 import { useCliente, useClientes } from "./cliente";
 import { EstadoOperacion, useErroresPendientes } from "./components/ui";
+import { AjustesCliente } from "./pages/AjustesCliente";
 import { Configuracion } from "./pages/Configuracion";
 import { DetalleSesion } from "./pages/DetalleSesion";
 import { Directos } from "./pages/Directos";
@@ -83,8 +84,13 @@ function App() {
           </div>
           <div className="nav-grupo">
             <span className="nav-grupo-titulo">Ajustes</span>
+            {nicho && (
+              <NavLink to={ruta("/ajustes")} className={enlace}>
+                Ajustes del cliente
+              </NavLink>
+            )}
             <NavLink to="/configuracion" className={enlace}>
-              Configuración
+              Configuración general
             </NavLink>
           </div>
         </nav>
@@ -122,6 +128,7 @@ function App() {
             <Route path="publicaciones" element={<Publicaciones />} />
             <Route path="publicaciones/:plataforma" element={<Publicaciones />} />
             <Route path="negocio" element={<Negocio />} />
+            <Route path="ajustes" element={<AjustesCliente />} />
           </Route>
         </Routes>
       </main>

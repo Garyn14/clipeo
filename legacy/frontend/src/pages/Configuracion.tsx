@@ -7,7 +7,7 @@ import type { EnvField, PerfilClaude } from "../api/types";
 // CLIP-83: la página se ordena por secciones; lo que casi no se toca va plegado en "Avanzado".
 const SECCIONES: { id: string; titulo: string; descripcion: string }[] = [
   { id: "transcripcion", titulo: "Transcripción", descripcion: "Quién transcribe los videos: Colab (GPU del notebook) o Groq (API)." },
-  { id: "edicion", titulo: "Herramientas de edición", descripcion: "Qué llevan los clips nuevos de las cuentas con marca (hoy, Vacilón). Aplica desde el siguiente corte; los ya cortados no cambian." },
+  { id: "edicion", titulo: "Herramientas de edición", descripcion: "Valor general para todos los clientes. El título y la marca de agua solo salen en las cuentas con la marca activa (hoy, Vacilón). Aplica desde el siguiente corte; los ya cortados no cambian." },
   { id: "ia", titulo: "IA (Claude)", descripcion: "Quién responde en los pasos de IA del pipeline." },
   { id: "tiktok", titulo: "Publicación · TikTok", descripcion: "App de TikTok for Developers para enviar borradores." },
   { id: "youtube", titulo: "Publicación · YouTube Shorts", descripcion: "Cliente OAuth de Google Cloud para subir Shorts." },
@@ -76,8 +76,8 @@ export function Configuracion() {
     <section className="panel">
       <PageHeader
         seccion="Ajustes"
-        titulo="Configuración"
-        descripcion={<>Se guarda directo en <code>.env</code> y aplica desde la próxima corrida que lances, sin reiniciar el backend.</>}
+        titulo="Configuración general"
+        descripcion={<>Lo que comparten todos los clientes. Se guarda directo en <code>.env</code> y aplica desde la próxima corrida que lances, sin reiniciar el backend.</>}
       />
 
       <form onSubmit={handleSubmit} className="form-config">
