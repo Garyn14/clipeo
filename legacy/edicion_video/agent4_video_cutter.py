@@ -141,6 +141,13 @@ def _preset_x264() -> str:
     return os.environ.get("CORTE_PRESET", "").strip() or "veryfast"
 
 
+def _crf_x264() -> str:
+    """CLIP-146: calidad del corte (menor = mejor y más pesado). 20 en vez del 23 de fábrica: SSIM 0,9848 → 0,9890 en
+    un directo de Yolu y 0,9903 → 0,9924 en un video de Fritz, mismo tiempo y 40–50 % más de peso. CORTE_CRF lo cambia."""
+    valor = os.environ.get("CORTE_CRF", "").strip()
+    return valor if valor.isdigit() and 0 < int(valor) <= 51 else "20"
+
+
 def _pick_music_track(mood: str) -> Path | None:
     """
     Elige (al azar) una pista de edicion_video/assets/musica/<mood>/ para
@@ -1204,7 +1211,7 @@ def _cut_clip(
             "-t", str(base_s + cola_s if cola_s else duracion), "-v", "error",
             "-filter_complex", fc,
             *map_args,
-            "-c:v", "libx264", "-preset", _preset_x264(), "-c:a", "aac", "-y",
+            "-c:v", "libx264", "-preset", _preset_x264(), "-crf", _crf_x264(), "-c:a", "aac", "-y",
             str(output_path),
         ]
 

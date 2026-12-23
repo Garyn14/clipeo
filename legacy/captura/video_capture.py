@@ -264,9 +264,12 @@ def download_video(url: str, session_dir: Path, subpasos=None, on_metadata=None)
             "yt-dlp",
             # HLS (m3u8) primero: en YouTube los formatos https/DASH exigen PO Token
             # y cortan con 403 a los ~10 MB; HLS no. Fuentes sin HLS caen al resto.
-            "-f", ("bv[protocol^=m3u8][height<=1080]+ba[protocol^=m3u8]"
-                   "/bestvideo[ext=mp4][height<=1080]+bestaudio[ext=m4a]"
-                   "/best[ext=mp4][height<=1080]/best"),
+            "-f", ("bv[protocol^=m3u8]+ba[protocol^=m3u8]"
+                   "/bestvideo[ext=mp4]+bestaudio[ext=m4a]"
+                   "/best[ext=mp4]/best"),
+            # CLIP-146: el tope de 1080p va por el lado corto ("res"). Con [height<=1080] un vertical de
+            # 720x1280 o 1080x1920 quedaba fuera (su alto pasa de 1080) y se bajaba en 480x854.
+            "-S", "res:1080",
             "--concurrent-fragments", "4",
             "--merge-output-format", "mp4",
             "--no-playlist",

@@ -1,0 +1,36 @@
+# CLIP-129: dónde se pierde calidad de imagen (2026-12-22)
+
+**Conclusión:** la mayor pérdida está en el **video de entrada**, no en el corte. El clip siempre sale en 1080×1920, pero
+muchas veces agrandando una imagen más chica. Había además un error propio al bajar videos verticales (CLIP-146).
+
+## Por etapa
+
+| Etapa | Medido | Efecto |
+|---|---|---|
+| Directos de TikTok | 37 de 37 grabaciones en 640×1280, ~1 Mbps | Se agrandan cerca de 1,7 veces |
+| Videos horizontales | 64 en 1920×1080 | Un recorte vertical a pantalla completa usa ~607 px de ancho: se agranda ~1,8 veces |
+| Verticales de YouTube | `height<=1080` descartaba 720×1280 y 1080×1920 | Se bajaba 480×854. De 6 videos de baja resolución revisados, 1 tenía versión mejor; los otros 5 no |
+| Corte (x264 `veryfast`, CRF 23) | SSIM 0,985 (Yolu) y 0,990 (Fritz) contra el cuadro ya escalado | Pérdida chica |
+| TikTok publicado (4 clips) | Ofrece 1080p H.265 a 515–987 kbps y 540p H.264 a 347–663 kbps | Recomprime mucho |
+| YouTube publicado (2 clips) | Ofrece 1080p a 1,4–4,5 Mbps según el códec | Recomprime menos |
+
+## Cambios (CLIP-146)
+
+1. **Descarga:** el tope de 1080p va por el lado corto (`-S res:1080`). En dos verticales de prueba, la elección pasa de
+   480×854 a 720×1280 y a 1080×1920; en dos horizontales no cambia.
+2. **Corte:** CRF 20 (`CORTE_CRF` lo cambia).
+
+| Tramo de 6 s | CRF 23 (antes) | CRF 20 (ahora) | CRF 18 |
+|---|---|---|---|
+| Yolu, directo | 0,9848 · 5,5 Mbps · 8,3 s | 0,9890 · 8,0 Mbps · 8,9 s | 0,9911 · 10,4 Mbps · 13,1 s |
+| Fritz, 1080p | 0,9903 · 4,7 Mbps · 8,1 s | 0,9924 · 6,5 Mbps · 7,8 s | 0,9935 · 8,1 Mbps · 11,5 s |
+
+A simple vista, el cambio de CRF casi no se nota en el directo de Yolu; sirve sobre todo para entregar a las plataformas
+un archivo con menos pérdida antes de que lo recompriman. Ninguno de los dos cambios recupera detalle que la fuente no tiene.
+
+## Falta
+
+- **Directos:** `yt-dlp` eligió `hls-pull` en las 40 grabaciones con registro y lo trata como calidad original, pero no se
+  comprobó con un directo al aire si TikTok ofrece otra mayor (`yt-dlp -F` mientras está en vivo). Podría ser la mejora
+  más grande para Yolu.
+- Comparar a ojo el clip ya publicado y uno de una cuenta de referencia; aquí solo se leyeron los formatos ofrecidos.

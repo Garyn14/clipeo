@@ -443,3 +443,15 @@ def test_con_encuadre_no_se_suma_el_punch_in(monkeypatch, tmp_path):
     a4._cut_clip(tmp_path / "v.mp4", "00:00:20", "00:01:00", "a", "b", tmp_path / "c.mp4", "", True, 420,
                  layout="blur", source_width=1920, source_height=1080, momento_enfasis_seg=5.0)
     assert comandos and "1.0+" not in comandos[0]                         # sin la rampa del punch-in de la v1
+
+
+def test_crf_x264_20_por_defecto_y_configurable(monkeypatch):
+    """CLIP-146: calidad 20 por defecto; un valor inválido no rompe el corte."""
+    from edicion_video import agent4_video_cutter as a4
+    monkeypatch.delenv("CORTE_CRF", raising=False)
+    assert a4._crf_x264() == "20"
+    monkeypatch.setenv("CORTE_CRF", "18")
+    assert a4._crf_x264() == "18"
+    for malo in ("0", "99", "alta"):
+        monkeypatch.setenv("CORTE_CRF", malo)
+        assert a4._crf_x264() == "20"
