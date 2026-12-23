@@ -338,6 +338,26 @@ def update_env(updates: dict[str, str]) -> None:
         set_key(str(ENV_PATH), key, value.strip(), quote_mode="never")
 
 
+def edicion_del_cliente(nicho: str) -> list[dict]:
+    """CLIP-149: cada herramienta de edición con el valor general y el propio del cliente ("" = igual que general)."""
+    from edicion_video.marca import clave_cliente
+    valores = dotenv_values(str(ENV_PATH)) if ENV_PATH.exists() else {}
+    return [{"key": f["key"], "label": f["label"], "help": f["help"], "opciones": f["opciones"],
+             "general": (valores.get(f["key"]) or "").strip() or f["opciones"][0]["valor"],
+             "propio": (valores.get(clave_cliente(f["key"], nicho)) or "").strip()}
+            for f in ENV_FIELDS if f["seccion"] == "edicion"]
+
+
+def fijar_edicion_del_cliente(nicho: str, key: str, valor: str) -> None:
+    from edicion_video.marca import clave_cliente
+    campo = next((f for f in ENV_FIELDS if f["key"] == key and f["seccion"] == "edicion"), None)
+    if not campo:
+        raise ValueError(f"«{key}» no es una herramienta de edición")
+    if valor and valor not in [o["valor"] for o in campo["opciones"]]:
+        raise ValueError(f"{campo['label']}: «{valor}» no es válido")
+    escribir_clave_interna(clave_cliente(key, nicho), valor)
+
+
 def escribir_clave_interna(key: str, value: str) -> None:
     """Escribe una clave que la app gestiona por su cuenta y no se edita como campo (p. ej. AI_CLI_PERFIL, CLIP-83)."""
     if not ENV_PATH.exists():

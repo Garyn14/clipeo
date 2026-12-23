@@ -1,6 +1,7 @@
 import type { ClienteFuentes, FilaNegocioGlobal, FuentesNicho, ReporteNegocio, ResultadoLink, ResumenEjecucion, TipoFuente, VistaPreviaCanal,
   Canal,
   ClientePanel,
+  EdicionCliente,
   ClipView,
   CuentaPublicacion,
   DetallePaso,
@@ -93,6 +94,12 @@ export const api = {
   getCanales: () => request<Canal[]>("/config/canales"),
   getClientes: () => request<ClientePanel[]>("/config/clientes"),
 
+  getEdicionCliente: (nicho: string) => request<EdicionCliente[]>(`/config/clientes/${encodeURIComponent(nicho)}/edicion`),
+  fijarEdicionCliente: (nicho: string, key: string, valor: string) =>
+    request<EdicionCliente[]>(`/config/clientes/${encodeURIComponent(nicho)}/edicion`, {
+      method: "PUT",
+      body: JSON.stringify({ key, valor }),
+    }),
   getEnvStatus: () => request<EnvField[]>("/config/env"),
   updateEnv: (values: Record<string, string>) =>
     request<EnvField[]>("/config/env", { method: "PUT", body: JSON.stringify({ values }) }),

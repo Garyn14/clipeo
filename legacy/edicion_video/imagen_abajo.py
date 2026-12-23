@@ -39,9 +39,9 @@ class ImagenInvalidaError(ValueError):
     pass
 
 
-def activado() -> bool:
-    from edicion_video.marca import _SI, _ajuste
-    return _ajuste("EDICION_IMAGEN_ABAJO", "si") in _SI
+def activado(nicho: str | None = None) -> bool:
+    from edicion_video.marca import _SI, ajuste_de
+    return ajuste_de(nicho, "EDICION_IMAGEN_ABAJO", "si") in _SI
 
 
 # ── Datos (puro) ────────────────────────────────────────────

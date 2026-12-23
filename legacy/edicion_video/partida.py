@@ -50,9 +50,9 @@ class Tramo:
     abajo: tuple | None = None
 
 
-def activado() -> bool:
-    from edicion_video.marca import _SI, _ajuste
-    return _ajuste("EDICION_PANTALLA_PARTIDA", "si") in _SI
+def activado(nicho: str | None = None) -> bool:
+    from edicion_video.marca import _SI, ajuste_de
+    return ajuste_de(nicho, "EDICION_PANTALLA_PARTIDA", "si") in _SI
 
 
 # ── Plantillas de montaje por canal ─────────────────────────
@@ -294,9 +294,10 @@ def cortes_de_toma(video_path, inicio_s: float, duracion_s: float) -> list[float
 
 
 def partir(video_path, inicio_s: float, duracion_s: float, ancho: int, alto: int,
-           canal: str | None = None, franja_inferior: float = 0.0) -> tuple[str, str, list[Tramo]] | None:
+           canal: str | None = None, franja_inferior: float = 0.0,
+           nicho: str | None = None) -> tuple[str, str, list[Tramo]] | None:
     """(filtro, expresión de los tramos partidos, plan) o None (apagada, fuente vertical o no conviene)."""
-    if not activado() or not ancho or not alto or ancho <= alto:
+    if not activado(nicho) or not ancho or not alto or ancho <= alto:
         return None
     from edicion_video import encuadre
     try:
