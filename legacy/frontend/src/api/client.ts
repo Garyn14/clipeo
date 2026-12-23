@@ -1,5 +1,6 @@
 import type { ClienteFuentes, FilaNegocioGlobal, FuentesNicho, ReporteNegocio, ResultadoLink, ResumenEjecucion, TipoFuente, VistaPreviaCanal,
   Canal,
+  ClientePanel,
   ClipView,
   CuentaPublicacion,
   DetallePaso,
@@ -90,6 +91,7 @@ export const api = {
     }),
 
   getCanales: () => request<Canal[]>("/config/canales"),
+  getClientes: () => request<ClientePanel[]>("/config/clientes"),
 
   getEnvStatus: () => request<EnvField[]>("/config/env"),
   updateEnv: (values: Record<string, string>) =>

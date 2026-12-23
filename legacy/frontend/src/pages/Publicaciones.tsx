@@ -3,11 +3,12 @@ import { useState } from "react";
 import { Link, Navigate, NavLink, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { ClienteFuentes, EstadoPublicacion, Plataforma, Publicacion, ResumenNicho } from "../api/types";
+import { useCliente } from "../cliente";
 import { PageHeader, Vacio } from "../components/ui";
 import { formatearFecha } from "../pasos";
 
 /** Lo que cambia de una plataforma a otra en la pantalla. */
-const PLATAFORMA_UI: Record<
+export const PLATAFORMA_UI: Record<
   Plataforma,
   {
     nombre: string;
@@ -48,7 +49,7 @@ const PLATAFORMA_UI: Record<
   },
 };
 
-const PLATAFORMAS = Object.keys(PLATAFORMA_UI) as Plataforma[];
+export const PLATAFORMAS = Object.keys(PLATAFORMA_UI) as Plataforma[];
 
 function estadoLabel(plataforma: Plataforma, estado: EstadoPublicacion, remoto = false): string {
   const base = estado === "en_bandeja" ? PLATAFORMA_UI[plataforma].entregado : ESTADO_LABEL[estado];
@@ -67,7 +68,7 @@ const ESTADO_LABEL: Record<EstadoPublicacion, string> = {
   cancelado: "Cancelado",
 };
 
-const CUENTA_LABEL: Record<string, string> = {
+export const CUENTA_LABEL: Record<string, string> = {
   conectada: "Conectada",
   pausada: "Pausada",
   requiere_reconexion: "Requiere reconexión",
@@ -151,24 +152,6 @@ interface ClientePublicacion {
   plataformas: Partial<Record<Plataforma, ResumenNicho>>;
 }
 
-const CLAVE_ULTIMO = "publicaciones.ultimoCliente";
-
-function leerUltimo(): string {
-  try {
-    return localStorage.getItem(CLAVE_ULTIMO) ?? "";
-  } catch {
-    return "";
-  }
-}
-
-function guardarUltimo(nicho: string): void {
-  try {
-    localStorage.setItem(CLAVE_ULTIMO, nicho);
-  } catch {
-    /* sin almacenamiento: no se recuerda, no pasa nada */
-  }
-}
-
 function agruparClientes(nichos: ResumenNicho[], conFuentes: ClienteFuentes[]): ClientePublicacion[] {
   const mapa = new Map<string, ClientePublicacion>();
   for (const n of nichos) {
@@ -183,7 +166,10 @@ function agruparClientes(nichos: ResumenNicho[], conFuentes: ClienteFuentes[]): 
 }
 
 export function Publicaciones() {
-  const { nicho: nichoParam, plataforma: plataformaParam } = useParams();
+  const { nicho: fijo } = useCliente();
+  const { nicho: nichoRuta, plataforma: plataformaParam } = useParams();
+  const nichoParam = fijo ?? nichoRuta;
+  const camino = (n: string, p: string) => (fijo ? `/c/${encodeURIComponent(n)}/publicaciones/${p}` : `/publicaciones/${n}/${p}`);
   const [searchParams, setSearchParams] = useSearchParams();
   const conexion = searchParams.get("conexion");
 
@@ -196,23 +182,15 @@ export function Publicaciones() {
 
   // Enlaces viejos (/publicaciones/tiktok, /publicaciones/youtube) → vista de todos los clientes
   if (nichoParam && (PLATAFORMAS as string[]).includes(nichoParam)) {
-    return <Navigate to={`/publicaciones?vista=todos${conexion ? `&${searchParams}` : ""}`} replace />;
+    return <Navigate to={`/publicaciones${conexion ? `?${searchParams}` : ""}`} replace />;
   }
-  if (nichoParam && !plataformaParam) return <Navigate to={`/publicaciones/${nichoParam}/tiktok`} replace />;
-
-  const ultimo = leerUltimo();
-  const verTodos = searchParams.get("vista") === "todos";
-  if (!nichoParam && ultimo && !verTodos && !conexion) {
-    return <Navigate to={`/publicaciones/${ultimo}/tiktok`} replace />;
-  }
+  if (nichoParam && !plataformaParam) return <Navigate to={camino(nichoParam, "tiktok")} replace />;
 
   const clientes = agruparClientes(resumenQuery.data?.nichos ?? [], fuentesQuery.data ?? []);
   const actual = nichoParam ? clientes.find((c) => c.nicho === nichoParam) : undefined;
   const plataforma: Plataforma =
     plataformaParam === "youtube" || plataformaParam === "facebook" ? plataformaParam : "tiktok";
   const minutos = Math.round((resumenQuery.data?.intervalo_s ?? 600) / 60);
-
-  if (nichoParam && nichoParam !== ultimo) guardarUltimo(nichoParam);
 
   return (
     <section className="panel">
@@ -226,23 +204,25 @@ export function Publicaciones() {
         }
       />
 
-      <nav className="tabs" aria-label="Clientes">
-        <Link to="/publicaciones?vista=todos" className={!nichoParam ? "activo" : ""} onClick={() => guardarUltimo("")}>
-          Todos
-        </Link>
-        {clientes.map((c) => (
-          <Link
-            key={c.nicho}
-            to={`/publicaciones/${c.nicho}/${plataforma}`}
-            className={c.nicho === nichoParam ? "activo" : ""}
-          >
-            {c.cliente}
-            <span className="tab-meta">
-              {PLATAFORMAS.reduce((n, p) => n + (c.plataformas[p]?.conteos.en_cola ?? 0), 0)}
-            </span>
+      {!fijo && (
+        <nav className="tabs" aria-label="Clientes">
+          <Link to="/publicaciones" className={!nichoParam ? "activo" : ""}>
+            Todos
           </Link>
-        ))}
-      </nav>
+          {clientes.map((c) => (
+            <Link
+              key={c.nicho}
+              to={`/publicaciones/${c.nicho}/${plataforma}`}
+              className={c.nicho === nichoParam ? "activo" : ""}
+            >
+              {c.cliente}
+              <span className="tab-meta">
+                {PLATAFORMAS.reduce((n, p) => n + (c.plataformas[p]?.conteos.en_cola ?? 0), 0)}
+              </span>
+            </Link>
+          ))}
+        </nav>
+      )}
 
       {conexion === "elegir_pagina" && searchParams.get("clave") && (
         <ElegirPagina clave={searchParams.get("clave")!} onListo={() => setSearchParams({})} />
@@ -270,7 +250,7 @@ export function Publicaciones() {
             {PLATAFORMAS.map((p) => (
               <NavLink
                 key={p}
-                to={`/publicaciones/${nichoParam}/${p}`}
+                to={camino(nichoParam, p)}
                 className={({ isActive }) => (isActive ? "activo" : "")}
               >
                 {PLATAFORMA_UI[p].nombre}
@@ -516,7 +496,7 @@ function NichoPublicacion({ resumen }: { resumen: ResumenNicho }) {
 /** CLIP-95/100: horarios de publicación de esta cuenta (cliente + plataforma). Las 24 horas son elegibles. */
 const HORAS_DEL_DIA = Array.from({ length: 24 }, (_, h) => h);
 
-function EditorHorarios({
+export function EditorHorarios({
   cuentaId,
   horarios,
   onGuardado,
@@ -596,7 +576,7 @@ function EditorHorarios({
 
 /** CLIP-108: quién publica la cuenta. Migración progresiva: cuenta por cuenta, y vuelve a local con un clic.
  *  La confirmación va dentro de la página (el navegador integrado bloquea window.confirm). */
-function EditorEjecucion({
+export function EditorEjecucion({
   cuentaId,
   ejecucion,
   onGuardado,
@@ -645,7 +625,7 @@ function EditorEjecucion({
 }
 
 /** CLIP-102: tope opcional de envíos por día (hora de Lima). Vacío = sin tope: un clip por horario marcado. */
-function EditorTope({
+export function EditorTope({
   cuentaId,
   maxPorDia,
   onGuardado,
@@ -890,6 +870,7 @@ function CajaTexto({ texto }: { texto: string }) {
 }
 
 function ColaTabla({ pubs, onChanged }: { pubs: Publicacion[]; onChanged: () => void }) {
+  const { ruta } = useCliente();
   const [verVideo, setVerVideo] = useState<number | null>(null);
   const [verTexto, setVerTexto] = useState<number | null>(null);
   const mover = useMutation({
@@ -929,7 +910,7 @@ function ColaTabla({ pubs, onChanged }: { pubs: Publicacion[]; onChanged: () => 
               <td>
                 <div>{p.titulo ?? p.clip_id}</div>
                 <div className="hint">
-                  <Link to={`/sesiones/${p.session_id}/revision`}>{p.session_id}</Link> · {p.clip_id} ·{" "}
+                  <Link to={ruta(`/sesiones/${p.session_id}/revision`)}>{p.session_id}</Link> · {p.clip_id} ·{" "}
                   <button className="btn-link" onClick={() => setVerVideo(verVideo === p.id ? null : p.id)}>
                     {verVideo === p.id ? "ocultar video" : "ver video"}
                   </button>{" "}

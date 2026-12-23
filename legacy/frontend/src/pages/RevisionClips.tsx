@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { FotosClip } from "../components/FotosClip";
+import { useCliente } from "../cliente";
 import { PageHeader } from "../components/ui";
 import type { ClipView, ImagenClip, ModoTitulo } from "../api/types";
 import { TIPO_MOMENTO_LABEL } from "../pasos";
@@ -11,6 +12,7 @@ export function RevisionClips() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { ruta } = useCliente();
 
   const sessionQuery = useQuery({
     queryKey: ["session", sessionId],
@@ -29,7 +31,7 @@ export function RevisionClips() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["session", sessionId] });
       queryClient.invalidateQueries({ queryKey: ["sessions"] });
-      navigate(`/sesiones/${sessionId}`);
+      navigate(ruta(`/sesiones/${sessionId}`));
     },
   });
 
@@ -48,7 +50,7 @@ export function RevisionClips() {
   return (
     <section className="panel">
       <p className="migas">
-        <Link to={`/sesiones/${sessionId}`}>← Detalle de la sesión</Link>
+        <Link to={ruta(`/sesiones/${sessionId}`)}>← Detalle de la sesión</Link>
       </p>
       <PageHeader seccion="Producción · revisión" titulo="Revisión de clips" descripcion={<span className="mono">{sessionId}</span>} />
 
@@ -105,6 +107,7 @@ function ClipCard({
   canalId: string | undefined;
   onChanged: () => void;
 }) {
+  const { ruta } = useCliente();
   const [editando, setEditando] = useState(false);
   const [l1, setL1] = useState(clip.texto_linea1);
   const [l2, setL2] = useState(clip.texto_linea2);
@@ -196,7 +199,7 @@ function ClipCard({
           {clip.parecidos!.map((p) => (
             <div key={`${p.session_id}/${p.clip_id}`}>
               Parecido a{" "}
-              <Link to={`/sesiones/${p.session_id}/revision`}>«{p.titulo}»</Link>{" "}
+              <Link to={ruta(`/sesiones/${p.session_id}/revision`)}>«{p.titulo}»</Link>{" "}
               <span className="hint">
                 (aprobado el {new Date(p.fecha).toLocaleDateString("es-PE")} · {Math.round(p.similitud * 100)} %)
               </span>

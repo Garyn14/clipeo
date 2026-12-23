@@ -19,6 +19,11 @@
     y 10 llevan el logo de PRISM Live de la grabación. El operador eligió **difuminarlo**. Desarrollado: se detecta PRISM y
     Kick una vez por directo y se difumina en cada clip (`edicion_video/logo_ajeno.py`, interruptor *Difuminar logos
     ajenos*). **Sigue:** comparar cuántos clips nuevos de Fritz salen restringidos frente a los de antes.
+  - **CLIP-147 / CLIP-148 panel por cliente (2026-12-22):** el panel abre en una **portada** con un cuadro por cliente. Dentro
+    (`/c/<nicho>/…`) todo sale filtrado y el menú permite cambiar de cliente; "Todos" conserva las direcciones de siempre y
+    "Nueva corrida" pasó a `/nueva`. **Ajustes del cliente** (cuentas, horarios, tope, marca) queda aparte de **Configuración
+    general**. Nombre, orden y "en pausa": `legacy/config/clientes.yaml`. Es orden, no seguridad: sin contraseña. Falta, en
+    otros tickets: herramientas de edición por cliente y "Nuevo cliente". Propuesta: `docs/spikes/CLIP-106.md`.
   - **CLIP-129 / CLIP-146 calidad de imagen (2026-12-22):** la mayor pérdida está en la fuente (directos de TikTok en 640×1280).
     CLIP-146 baja bien los verticales y sube la calidad del corte (CRF 20). Falta ver con un directo al aire si TikTok ofrece
     más calidad. Detalle: `docs/spikes/CLIP-129.md`.
@@ -193,7 +198,7 @@
     curso), **CLIP-112** (alertas sobre `clipeo-dlq`, `sin_confirmar`, guía de operación, corte cuenta por cuenta).
   - **Ojo:** la rama de trabajo local tiene datos de uso sin commitear (`legacy/investigacion/*`,
     `legacy/contexto/eventos/*`): son del operador; solo se suben en un PR de datos cuando él lo pide.
-  - **Stand by:** CLIP-106, CLIP-75, CLIP-22, CLIP-16/17, re-medir Fritz; prospecto de zapatillas (cliente 4).
+  - **Stand by:** CLIP-75, CLIP-22, CLIP-16/17, re-medir Fritz; prospecto de zapatillas (cliente 4).
 
 - **Al 2026-12-06** — Publicación delegada (publicar con la PC apagada), etapa 1 lista.
   - **CLIP-107 · duración de cada candidato en Fuentes** (PR #71): Finalizada.

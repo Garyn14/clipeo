@@ -1,0 +1,6 @@
+# CLIP-147: clientes que aparecen en la portada del panel, en este orden.
+# Un nicho con fuentes que no esté aquí también aparece, al final. en_pausa solo cambia la etiqueta: no apaga nada.
+clientes:
+  tio_yolu:        {nombre: Tío Yolu}
+  zapatillas_peru: {nombre: Tío Fritz}
+  franco_vidal:    {nombre: Franco Vidal, en_pausa: true}

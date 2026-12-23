@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
+import { useCliente } from "../cliente";
 import { PageHeader } from "../components/ui";
 
 const ESTADO_LABEL: Record<string, string> = {
@@ -11,6 +12,7 @@ const ESTADO_LABEL: Record<string, string> = {
 
 export function EstadoCorrida() {
   const { runId } = useParams<{ runId: string }>();
+  const { ruta } = useCliente();
 
   const runQuery = useQuery({
     queryKey: ["run", runId],
@@ -35,7 +37,7 @@ export function EstadoCorrida() {
 
       {run.session_id ? (
         <p>
-          Sesión: <Link to={`/sesiones/${run.session_id}`}>{run.session_id}</Link>
+          Sesión: <Link to={ruta(`/sesiones/${run.session_id}`)}>{run.session_id}</Link>
         </p>
       ) : (
         <p className="hint">Todavía no se detectó el directorio de sesión en stream_data/...</p>

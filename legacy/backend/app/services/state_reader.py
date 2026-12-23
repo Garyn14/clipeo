@@ -119,6 +119,11 @@ def _lead_time_s(estado: dict, pasos: dict, chunks: dict) -> int | None:
     return max(0, int((fin - inicio).total_seconds()))
 
 
+def _cliente(session_dir: Path, estado: dict) -> str:
+    """Nicho de la sesión. Una captura de directo no tiene pipeline_estado.json: su nicho está en la captura (CLIP-147)."""
+    return estado.get("config") or (_read_json(session_dir / "captura_estado.json") or {}).get("nicho") or ""
+
+
 def _session_summary(session_dir: Path, activas: dict[str, str]) -> dict:
     estado          = _read_json(session_dir / "pipeline_estado.json") or {}
     contenido_final = _read_json(session_dir / "contenido_final.json")
@@ -153,7 +158,7 @@ def _session_summary(session_dir: Path, activas: dict[str, str]) -> dict:
     return {
         "session_id":            session_dir.name,
         "url":                   estado.get("url", ""),
-        "config":                estado.get("config", ""),
+        "config":                _cliente(session_dir, estado),
         "modo":                  estado.get("modo", ""),
         "creado":                estado.get("creado"),
         "video":                 estado.get("video"),

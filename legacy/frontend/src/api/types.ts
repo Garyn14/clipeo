@@ -4,6 +4,14 @@ export interface Canal {
   sistema: "v1" | "v1-ecosistema" | "v2";
 }
 
+/** CLIP-147: cliente de la portada, con su marca */
+export interface ClientePanel {
+  nicho: string;
+  nombre: string;
+  en_pausa: boolean;
+  marca: { nombre: string; distintivo: string; color: string; activa: boolean } | null;
+}
+
 // ── Pasos (círculos) ────────────────────────────────────────
 
 export type NombrePasoSesion = "descarga" | "plan" | "revision" | "fin";

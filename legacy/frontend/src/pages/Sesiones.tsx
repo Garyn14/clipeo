@@ -2,12 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
+import { useCliente } from "../cliente";
 import { PageHeader } from "../components/ui";
 import type { EstadoSesion, SessionSummary } from "../api/types";
 import { ESTADO_SESION_LABEL, PASO_LABEL, formatearDuracion, formatearFecha } from "../pasos";
 
+const SIN_CLIENTE = "_sin";
+
 export function Sesiones() {
   const navigate = useNavigate();
+  const { nicho, ruta } = useCliente();
   const [texto, setTexto] = useState("");
   const [estado, setEstado] = useState<EstadoSesion | "">("");
   const [config, setConfig] = useState("");
@@ -20,7 +24,10 @@ export function Sesiones() {
     refetchInterval: 5000,
   });
 
-  const sesiones = useMemo(() => sessionsQuery.data ?? [], [sessionsQuery.data]);
+  const sesiones = useMemo(
+    () => (sessionsQuery.data ?? []).filter((s) => !nicho || s.config === nicho),
+    [sessionsQuery.data, nicho],
+  );
   const configs = useMemo(
     () => [...new Set(sesiones.map((s) => s.config).filter(Boolean))].sort(),
     [sesiones],
@@ -32,7 +39,7 @@ export function Sesiones() {
       (!texto ||
         `${s.session_id} ${s.url} ${s.video?.titulo ?? ""}`.toLowerCase().includes(texto.toLowerCase())) &&
       (!estado || s.estado === estado) &&
-      (!config || s.config === config) &&
+      (!config || (config === SIN_CLIENTE ? !s.config : s.config === config)) &&
       (!desde || (fecha && fecha >= desde)) &&
       (!hasta || (fecha && fecha <= hasta))
     );
@@ -70,17 +77,20 @@ export function Sesiones() {
             ))}
           </select>
         </label>
-        <label>
-          Canal
-          <select value={config} onChange={(e) => setConfig(e.target.value)}>
-            <option value="">Todos</option>
-            {configs.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!nicho && (
+          <label>
+            Canal
+            <select value={config} onChange={(e) => setConfig(e.target.value)}>
+              <option value="">Todos</option>
+              {configs.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+              <option value={SIN_CLIENTE}>Sin cliente</option>
+            </select>
+          </label>
+        )}
         <label>
           Desde
           <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
@@ -117,9 +127,9 @@ export function Sesiones() {
             </thead>
             <tbody>
               {filtradas.map((s) => (
-                <tr key={s.session_id} onClick={() => navigate(`/sesiones/${s.session_id}`)}>
+                <tr key={s.session_id} onClick={() => navigate(ruta(`/sesiones/${s.session_id}`))}>
                   <td>
-                    <Link to={`/sesiones/${s.session_id}`} onClick={(e) => e.stopPropagation()}>
+                    <Link to={ruta(`/sesiones/${s.session_id}`)} onClick={(e) => e.stopPropagation()}>
                       {s.session_id}
                     </Link>
                     {s.video?.titulo && (

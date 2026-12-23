@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
+import { useCliente } from "../cliente";
 import { PageHeader } from "../components/ui";
 import type { NombrePaso, NombrePasoSesion } from "../api/types";
 import { CirculoPaso } from "../components/CirculoPaso";
@@ -16,6 +17,7 @@ interface Seleccion {
 export function DetalleSesion() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
+  const { ruta } = useCliente();
   const queryClient = useQueryClient();
   const [seleccion, setSeleccion] = useState<Seleccion | null>(null);
 
@@ -62,7 +64,7 @@ export function DetalleSesion() {
   const abrir = (chunk: string | null, paso: NombrePaso) => {
     // Revisión en espera → directo a la revisión de clips (el "click al círculo y apruebo")
     if (paso === "revision" && s.pasos.revision.estado === "esperando") {
-      navigate(`/sesiones/${s.session_id}/revision`);
+      navigate(ruta(`/sesiones/${s.session_id}/revision`));
       return;
     }
     setSeleccion({ chunk, paso });
@@ -75,7 +77,7 @@ export function DetalleSesion() {
   return (
     <section className="panel">
       <p className="migas">
-        <Link to="/sesiones">← Sesiones</Link>
+        <Link to={ruta("/sesiones")}>← Sesiones</Link>
       </p>
       {s.video?.titulo ? (
         <header className="cabecera-video">
@@ -139,7 +141,7 @@ export function DetalleSesion() {
           </button>
         )}
         {(s.pasos.revision.estado === "esperando" || s.pasos.revision.estado === "ok") && (
-          <Link className="btn btn-secondary" to={`/sesiones/${s.session_id}/revision`}>
+          <Link className="btn btn-secondary" to={ruta(`/sesiones/${s.session_id}/revision`)}>
             Revisar clips
           </Link>
         )}

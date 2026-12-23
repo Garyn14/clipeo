@@ -72,8 +72,14 @@ export function EstadoOperacion() {
   );
 }
 
-/** Cantidad de pasos en error, para el contador del menú. */
-export function useErroresPendientes(): number {
-  const q = useQuery({ queryKey: ["estado"], queryFn: () => api.getEstado(), refetchInterval: 60000 });
-  return q.data?.errores ?? 0;
+/** Cantidad de pasos en error, para el contador del menú: del cliente elegido o de todos. */
+export function useErroresPendientes(nicho: string | null): number {
+  const todos = useQuery({ queryKey: ["estado"], queryFn: () => api.getEstado(), refetchInterval: 60000 });
+  const propios = useQuery({
+    queryKey: ["errores", "", "", nicho],
+    queryFn: () => api.getErrores({ config: nicho! }),
+    enabled: !!nicho,
+    refetchInterval: 60000,
+  });
+  return (nicho ? propios.data?.length : todos.data?.errores) ?? 0;
 }

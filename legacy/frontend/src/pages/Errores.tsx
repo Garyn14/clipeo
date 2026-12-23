@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
+import { useCliente } from "../cliente";
 import { PageHeader } from "../components/ui";
 import type { ErrorFila, ReintentoLoteResultado } from "../api/types";
 import { PASO_LABEL, formatearFecha } from "../pasos";
@@ -10,16 +11,18 @@ const claveFila = (f: ErrorFila) => `${f.session_id}|${f.chunk ?? "_"}|${f.paso}
 
 export function Errores() {
   const queryClient = useQueryClient();
+  const { nicho, ruta } = useCliente();
   const [paso, setPaso] = useState("");
   const [tipo, setTipo] = useState<"" | "si" | "no">("");
   const [seleccion, setSeleccion] = useState<Set<string>>(new Set());
   const [resultado, setResultado] = useState<ReintentoLoteResultado[] | null>(null);
 
   const erroresQuery = useQuery({
-    queryKey: ["errores", paso, tipo],
+    queryKey: ["errores", paso, tipo, nicho],
     queryFn: () =>
       api.getErrores({
         paso: paso || undefined,
+        config: nicho ?? undefined,
         reintentable: tipo === "" ? undefined : tipo === "si",
       }),
     refetchInterval: 10000,
@@ -60,7 +63,7 @@ export function Errores() {
       <PageHeader
         seccion="Producción"
         titulo="Errores"
-        descripcion="Pasos que quedaron en error en cualquier sesión. Los reintentables (límite de uso de Claude, Colab caído, red) ya agotaron sus reintentos automáticos; los demás necesitan corregir la causa antes."
+        descripcion="Pasos que quedaron en error. Los reintentables (límite de uso de Claude, Colab caído, red) ya agotaron sus reintentos automáticos; los demás necesitan corregir la causa antes."
       />
 
       <div className="filtros">
@@ -138,7 +141,7 @@ export function Errores() {
                     />
                   </td>
                   <td>
-                    <Link to={`/sesiones/${f.session_id}`}>{f.session_id}</Link>
+                    <Link to={ruta(`/sesiones/${f.session_id}`)}>{f.session_id}</Link>
                   </td>
                   <td>
                     {PASO_LABEL[f.paso]}
