@@ -1,6 +1,8 @@
 import type { ClienteFuentes, FilaNegocioGlobal, FuentesNicho, ReporteNegocio, ResultadoLink, ResumenEjecucion, TipoFuente, VistaPreviaCanal,
   Canal,
+  AltaCliente,
   ClientePanel,
+  NuevoClienteBody,
   EdicionCliente,
   ClipView,
   CuentaPublicacion,
@@ -93,6 +95,13 @@ export const api = {
 
   getCanales: () => request<Canal[]>("/config/canales"),
   getClientes: () => request<ClientePanel[]>("/config/clientes"),
+  crearCliente: (body: NuevoClienteBody) =>
+    request<ClientePanel>("/config/clientes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  getAltaCliente: (nicho: string) => request<AltaCliente>(`/config/clientes/${encodeURIComponent(nicho)}/alta`),
 
   getEdicionCliente: (nicho: string) => request<EdicionCliente[]>(`/config/clientes/${encodeURIComponent(nicho)}/edicion`),
   fijarEdicionCliente: (nicho: string, key: string, valor: string) =>

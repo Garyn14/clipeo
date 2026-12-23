@@ -12,6 +12,23 @@ export interface ClientePanel {
   marca: { nombre: string; distintivo: string; color: string; activa: boolean } | null;
 }
 
+/** CLIP-152: datos del formulario "Nuevo cliente" */
+export interface NuevoClienteBody {
+  nombre: string;
+  descripcion: string;
+  venta: string;
+  palabras_clave: string[];
+  reglas: string;
+  tiktok: string;
+}
+
+/** CLIP-152: lo que falta para completar el alta */
+export interface AltaCliente {
+  canales: number;
+  perfil_basico: boolean;
+  memoria: boolean;
+}
+
 // ── Pasos (círculos) ────────────────────────────────────────
 
 export type NombrePasoSesion = "descarga" | "plan" | "revision" | "fin";

@@ -12,6 +12,9 @@
 3. **Dónde se publica:** cuentas de TikTok/YouTube (Franco: solo TikTok al inicio).
 4. **Fuentes:** dónde está el material (las consigue el operador).
 
+> **Desde CLIP-152 el alta empieza en el panel:** portada → **Nuevo cliente**. Crea un perfil básico y los archivos de los
+> pasos 2, 3, 4 y 11 para completarlos. Al escribir el perfil propio (paso 2), quitar `perfil_basico` del nicho.
+
 ## Pasos
 
 | # | Paso | Quién | Archivos / dónde | Tiempo (Franco) |

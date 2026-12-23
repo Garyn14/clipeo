@@ -11,6 +11,7 @@ import { Fuentes } from "./pages/Fuentes";
 import { Negocio } from "./pages/Negocio";
 import { EstadoCorrida } from "./pages/EstadoCorrida";
 import { NuevaCorrida } from "./pages/NuevaCorrida";
+import { NuevoCliente } from "./pages/NuevoCliente";
 import { Portada } from "./pages/Portada";
 import { Publicaciones } from "./pages/Publicaciones";
 import { RevisionClips } from "./pages/RevisionClips";
@@ -102,6 +103,7 @@ function App() {
       <main className="contenido" key={nicho ?? "todos"}>
         <Routes>
           <Route path="/" element={<Portada />} />
+          <Route path="/clientes/nuevo" element={<NuevoCliente />} />
           <Route path="/nueva" element={<NuevaCorrida />} />
           <Route path="/runs/:runId" element={<EstadoCorrida />} />
           <Route path="/fuentes" element={<Fuentes />} />

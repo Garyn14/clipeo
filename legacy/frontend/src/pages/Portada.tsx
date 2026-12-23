@@ -46,6 +46,10 @@ export function Portada() {
         })}
       </div>
       <div className="portada-generales">
+        <Link to="/clientes/nuevo">
+          <strong>Nuevo cliente</strong>
+          <span>Crea su perfil para empezar a procesar sus videos</span>
+        </Link>
         <Link to="/sesiones">
           <strong>Todos los clientes</strong>
           <span>Las mismas pantallas, sin filtrar</span>
