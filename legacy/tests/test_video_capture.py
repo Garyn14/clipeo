@@ -204,3 +204,32 @@ def test_download_video_sin_subpasos_funciona(monkeypatch, tmp_path):
     monkeypatch.setattr(vc.subprocess, "run", _fake_run_meta(stdout=json.dumps(META)))
 
     assert vc.download_video("https://y/abc", tmp_path)["titulo"] == "Zapatillas top"
+
+
+def _elegir(formatos):
+    """El formato de video que elige yt-dlp de verdad con las opciones de download_video."""
+    import inspect
+    import re
+
+    yt_dlp = pytest.importorskip("yt_dlp")
+    fuente = inspect.getsource(vc.download_video)
+    selector = "".join(re.findall(r'"([^"]*)"', re.search(r'"-f", \((.*?)\),', fuente, re.S).group(1)))
+    orden = re.search(r'"-S", "([^"]+)"', fuente).group(1)
+    audio = {"format_id": "a", "url": "http://x/a", "ext": "mp4", "protocol": "m3u8_native", "vcodec": "none", "acodec": "aac"}
+    videos = [{"format_id": f"{w}x{h}", "url": f"http://x/{w}", "ext": "mp4", "protocol": "m3u8_native",
+               "vcodec": "avc1", "acodec": "none", "width": w, "height": h} for w, h in formatos]
+    with yt_dlp.YoutubeDL({"quiet": True, "simulate": True, "format": selector, "format_sort": [orden]}) as y:
+        info = y.process_ie_result({"id": "x", "title": "x", "extractor": "x", "extractor_key": "X",
+                                    "formats": [audio, *videos]}, download=False)
+    return info["requested_formats"][0]["format_id"]
+
+
+@pytest.mark.parametrize("formatos, esperado", [
+    ([(480, 854), (720, 1280)], "720x1280"),                       # el caso real: bajaba 480x854
+    ([(480, 854), (1080, 1920), (2160, 3840)], "1080x1920"),       # vertical: tope 1080p
+    ([(854, 480), (1920, 1080), (3840, 2160)], "1920x1080"),       # horizontal: igual que antes
+    ([(360, 640)], "360x640"),
+])
+def test_descarga_limita_por_el_lado_corto(formatos, esperado):
+    """CLIP-146: 1080p es el lado corto, también en los videos verticales."""
+    assert _elegir(formatos) == esperado
