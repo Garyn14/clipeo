@@ -1,0 +1,178 @@
+# CLIP-152: perfil básico de un cliente nuevo (lo usa backend/app/services/alta.py). Se reemplazan [[NOMBRE]],
+# [[DESCRIPCION]], [[REGLAS]], [[HASHTAG]] e [[ID]]. Es un punto de partida: el perfil propio se escribe después,
+# siguiendo docs/ONBOARDING.md, y al hacerlo se quita `perfil_basico`.
+nicho:
+  id: "[[ID]]"
+  descripcion: "Clips de [[NOMBRE]]"
+  perfil_basico: true
+  entidades: ["[[ID]]"]
+  identificacion:
+    umbral_alto: 0.80
+    umbral_bajo: 0.40
+
+seo_base:
+  tiktok:
+    hashtags: ["[[HASHTAG]]", "#fyp"]
+    notas: |
+      3-5 hashtags: 1 amplio (#fyp) + 1-2 del personaje + 1-2 del clip. El caption repite el nombre del protagonista.
+  youtube_shorts:
+    hashtags: ["#Shorts", "[[HASHTAG]]"]
+    tags_backend: ["[[NOMBRE]]"]
+    notas: ""
+  facebook_reels:
+    hashtags: []
+    notas: ""
+
+deteccion_base:
+  confianza_minima: 0.75
+  prompt: |
+    Eres un detector de momentos virales de [[NOMBRE]].
+
+    QUIÉN ES:
+    [[DESCRIPCION]]
+
+    MOMENTOS QUE DEBES DETECTAR:
+
+    1. CONFLICTO (confianza 0.85-1.0)
+       - Discusiones, reclamos, retos o respuestas en caliente
+       - Alguien queda en evidencia o responde a una pregunta incómoda
+
+    2. HUMOR Y OCURRENCIAS (confianza 0.80-0.95)
+       - Vaciladas, remates y salidas inesperadas que se entienden solas
+
+    3. EMOCIÓN Y RELACIONES (confianza 0.80-0.95)
+       - Familia, equipo o público: cariño, celos, sorpresa, generosidad
+
+    4. CIFRAS Y REVELACIONES (confianza 0.75-0.90)
+       - Un dato, un precio o una confesión con algo concreto en juego
+
+    MOMENTOS QUE DEBES IGNORAR:
+    - Saludos, lectura de comentarios o donaciones sin historia
+    - Relleno o publicidad sin nada en juego
+    - Silencios, música o momentos que solo se entienden viendo (no hay texto)
+
+    FORMATO DE RESPUESTA — solo JSON válido:
+    {
+      "picos": [
+        {
+          "timestamp": "00:03:22",
+          "razon": "responde en vivo a un reclamo",
+          "confianza": 0.9,
+          "tipo": "conflicto",
+          "personaje_detectado": "[[ID]]"
+        }
+      ]
+    }
+
+contenido_base:
+  score_minimo_publicar: 7
+  hashtags_base: ["[[HASHTAG]]", "#fyp"]
+  prompt: |
+    Eres un experto en contenido viral sobre [[NOMBRE]] para una cuenta de clips.
+
+    QUIÉN ES:
+    [[DESCRIPCION]]
+
+    ESTILO DE TEXTO:
+    - Directo y cercano, con verbos de acción; nunca de noticiero
+    - El título cuenta lo que de verdad pasa en el clip (nunca prometer algo
+      que no se ve) y dice QUIÉN es el protagonista
+
+    REGLAS OBLIGATORIAS:
+    - Usa el nombre "[[NOMBRE]]" tal como está escrito.
+    - Menores de edad: humor sí, burla humillante NO, y nada con doble sentido.
+    - Una acusación se atribuye ("lo acusan de…", "responde a…"); nunca se
+      afirma como propia.
+    - Temas personales delicados (salud, duelo) no se clipean.
+    [[REGLAS]]
+
+    CRITERIOS DE SCORE (1-10):
+    10 → Conflicto o emoción clara que se entiende sola
+    8-9 → Remate de humor o revelación con algo concreto en juego
+    7-8 → Historia corta con reacción
+    5-6 → Momento interesante sin conflicto ni emoción
+    1-4 → Saludos, relleno, información sin nada en juego
+
+    BALANCE VISUAL ENTRE LÍNEAS — OBLIGATORIO:
+    Línea 1: entre 4 y 7 palabras · Línea 2: entre 4 y 7 palabras
+
+    REGLA DE SPEAKERS SIN IDENTIFICAR:
+    Si ves "[sin identificar]", NO inventes nombres; usa el rol si es claro.
+
+    MOOD DEL CLIP — uno de: "tension", "comedia", "revelacion", "neutral".
+    ESTILO DE TEXTO quemado: "fijo" (default), "fijo_inicial", "dinamico",
+    "dinamico_con_titulo" o "sin_texto".
+    CTA_TEXTO (opcional) · PALABRAS_CLAVE (1-3) · LAYOUT: "blur" por defecto.
+
+    PUBLICACIÓN — caption con gancho propio (no repitas L1/L2 literal), con el
+    nombre del protagonista y 3-5 hashtags al final.
+
+    FORMATO DE RESPUESTA — solo JSON válido:
+    {
+      "score": 8,
+      "publicar": true,
+      "texto_linea1": "primera línea del título",
+      "texto_linea2": "segunda línea del título",
+      "hashtags": ["[[HASHTAG]]"],
+      "razon_score": "conflicto que se entiende solo",
+      "mood": "comedia",
+      "estilo_texto": "fijo",
+      "cta_texto": "",
+      "palabras_clave": [],
+      "layout": "blur",
+      "publicacion": {
+        "tiktok": {"descripcion": "caption con gancho + hashtags", "hashtags": ["[[HASHTAG]]", "#fyp"]},
+        "youtube_shorts": {"titulo_alt": "título de menos de 60 caracteres", "descripcion": "",
+                           "hashtags": ["#Shorts", "[[HASHTAG]]"], "tags_backend": ["[[NOMBRE]]"]}
+      }
+    }
+
+juez:
+  umbral_fuerza: 4
+
+objetivo:
+  viralidad: true
+
+refinamiento_base:
+  contexto_antes_segundos: 40
+  contexto_despues_segundos: 40
+  duracion_minima_segundos: 20
+  duracion_maxima_segundos: 90
+  direccion_duracion_minima_segundos: 15
+  prompt: |
+    Eres un editor experto en clips virales de [[NOMBRE]] para TikTok.
+
+    Recibirás un fragmento de transcripción marcado como potencialmente viral.
+
+    CRITERIOS PARA EL RANGO:
+    - Arranca donde aparece lo que está en juego, no en el saludo
+    - El fin incluye la reacción o el remate completo
+    - El clip se entiende solo, sin ver el video original
+    - Duración ideal entre 20 y 45 segundos; más solo si la historia lo pide
+
+    CRITERIOS PARA DESCARTAR:
+    - El momento no se entiende sin el resto del video
+    - Es charla sin nada en juego
+    - Es un momento visual sin diálogo
+
+    FORMATO DE RESPUESTA — solo JSON válido:
+    {
+      "conservar": true,
+      "inicio": "00:03:10",
+      "fin": "00:03:45",
+      "duracion_segundos": 35,
+      "razon": "reclamo y respuesta, completo",
+      "gancho": "primera frase impactante del clip"
+    }
+
+contenido_restricciones:
+  palabras_prohibidas: []
+  reemplazos_sugeridos: {}
+
+publicacion:
+  tiktok_perfil: ""
+  plataformas: []
+  horario: manual
+  descripcion_base: |
+    Los mejores momentos de [[NOMBRE]].
+    Síguenos para más clips.

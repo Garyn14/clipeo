@@ -23,6 +23,9 @@ export function AjustesCliente() {
   });
   const refrescar = () => queryClient.invalidateQueries({ queryKey: ["publicaciones-resumen"] });
   const marca = cliente?.marca;
+  const alta = useQuery({ queryKey: ["alta-cliente", nicho], queryFn: () => api.getAltaCliente(nicho!), enabled: !!nicho && !!cliente });
+  const sinCuentas = resumen.data && !resumen.data.nichos.some((n) => n.nicho === nicho && n.cuenta);
+  const faltaAlgo = alta.data && (!alta.data.canales || alta.data.perfil_basico || !alta.data.memoria || sinCuentas);
 
   return (
     <section className="panel form-config">
@@ -31,6 +34,37 @@ export function AjustesCliente() {
         titulo={cliente?.nombre ?? nicho}
         descripcion="Solo afecta a este cliente. Lo que comparten todos está en Configuración general."
       />
+
+      {alta.data && faltaAlgo && (
+        <fieldset className="config-seccion">
+          <legend>Para completar el alta</legend>
+          <ul className="ajuste-lista">
+            {!alta.data.canales && (
+              <li>
+                <span>
+                <Link to={ruta("/fuentes")}>Agregar sus canales</Link>, para encontrar videos. También puedes{" "}
+                <Link to={ruta("/nueva")}>procesar un video suelto</Link>.
+                </span>
+              </li>
+            )}
+            {sinCuentas && (
+              <li>
+                <span>
+                <Link to={ruta("/publicaciones")}>Conectar sus cuentas</Link>, para poder publicar.
+                </span>
+              </li>
+            )}
+            {(alta.data.perfil_basico || !alta.data.memoria) && (
+              <li>
+                <span>
+                Pedirle a Claude que {alta.data.perfil_basico ? "complete su perfil y " : ""}estudie qué clips le funcionan. Mientras
+                tanto, los clips se eligen con criterios generales.
+                </span>
+              </li>
+            )}
+          </ul>
+        </fieldset>
+      )}
 
       <fieldset className="config-seccion">
         <legend>Cuentas y horarios</legend>

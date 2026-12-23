@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.paths import PROJECT_ROOT  # noqa: F401 — parcha sys.path a legacy/
-from app.services import clientes, config_scanner, env_manager
+from app.services import alta, clientes, config_scanner, env_manager
 from ai_client import perfiles
 
 router = APIRouter(prefix="/config", tags=["config"])
@@ -22,6 +22,31 @@ def get_clientes():
 def _validar_cliente(nicho: str) -> None:
     if nicho not in {c["nicho"] for c in clientes.listar()}:
         raise HTTPException(404, f"No existe el cliente '{nicho}'.")
+
+
+class NuevoClienteBody(BaseModel):
+    nombre: str
+    descripcion: str
+    venta: str = ""                  # qué vende; vacío = solo viralidad
+    palabras_clave: list[str] = []
+    reglas: str = ""                 # una por línea
+    tiktok: str = ""
+
+
+@router.post("/clientes", status_code=201)
+def post_cliente(body: NuevoClienteBody):
+    """CLIP-152: crea los archivos de un cliente nuevo. No agrega canales, directos ni cuentas."""
+    try:
+        return alta.crear(**body.model_dump())
+    except alta.AltaError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.get("/clientes/{nicho}/alta")
+def get_alta_cliente(nicho: str):
+    """CLIP-152: qué falta para completar el alta."""
+    _validar_cliente(nicho)
+    return alta.pendientes(nicho)
 
 
 class EdicionClienteBody(BaseModel):

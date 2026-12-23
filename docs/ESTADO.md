@@ -21,6 +21,8 @@
     ajenos*). **Sigue:** comparar cuántos clips nuevos de Fritz salen restringidos frente a los de antes.
   - **Radar de crecimiento (2026-12-22):** TikTok de Yolu pasó de 96 mil a 1,7 M de vistas; su YouTube sigue en mediana 80.
     **E-01 en stand by** (texto de Clipeo en TikTok · Yolu, CLIP-150); E-02 a E-04 sin OK (`docs/crecimiento/RADAR_2026-12-22.md`).
+  - **CLIP-152 "Nuevo cliente" (2026-12-22):** formulario en la portada que crea perfil básico, entidad, cuentas y fuentes
+    desde `legacy/contexto/plantillas/nicho.yaml`. No activa nada; Ajustes del cliente lista lo que falta.
   - **CLIP-151 identificar clips de TikTok (2026-12-22):** el enlace automático lee todo el perfil y, si varios borradores
     duran lo mismo, reconoce el clip por la portada. A ciegas: Yolu 69 de 69, Fritz 76; ninguno equivocado.
   - **CLIP-147 / CLIP-148 panel por cliente (2026-12-22):** el panel abre en una **portada** con un cuadro por cliente. Dentro
