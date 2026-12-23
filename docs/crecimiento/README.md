@@ -8,6 +8,7 @@ propias, y lleva el seguimiento comercial. Reglas y autorización permanente: `C
 | Archivo | Qué es |
 |---|---|
 | [`DIAGNOSTICO_2026-12.md`](DIAGNOSTICO_2026-12.md) | Primer diagnóstico de las 9 cuentas: cifras, perfiles, monetización y oportunidades priorizadas. |
+| [`RADAR_2026-12-22.md`](RADAR_2026-12-22.md) | Radar de Yolu y Fritz: qué cambió desde el diagnóstico y experimentos propuestos. |
 | [`AUDITORIA_2026-12.md`](AUDITORIA_2026-12.md) | Auditoría de configuración y perfiles de Tío Fritz y Tío Yolu en las 3 plataformas (solo lectura). |
 | [`MARCA.md`](MARCA.md) | Identidad de marca: el servicio del operador y las páginas de cada cliente (nombres, bio, tono, fotos). |
 | [`PERFILES.md`](PERFILES.md) | Lista de control de un perfil completo por plataforma y estado de cada cuenta. |
