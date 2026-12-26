@@ -7,7 +7,7 @@ entidad:
   handles:
     tiktok: "@emprende.con.yolu"
     tiktok_tienda: "@yolu.1"          # Yolu.Originals (2026-12-02)
-  actualizado: "2026-12-02"           # búsqueda web: sin noticias nuevas en prensa desde mayo 2026 (Farfán)
+  actualizado: "2026-12-26"           # con el operador (CLIP-154); búsqueda web del 2026-12-02: sin noticias nuevas en prensa desde mayo 2026 (Farfán)
 
 lore:
   descripcion: |
@@ -15,15 +15,16 @@ lore:
     Zapatillas" (Yolu Originals), Huánuco (Jirón Bolívar 517). Empezó
     vendiendo ambulante en Gamarra a los 17 años; hoy abastece a 1,800
     tiendas en todo el Perú, dice vender 3,000-4,000 pares diarios, se
-    proclama el #1 de Perú. Rival histórico de Tío Fritz — ambos
-    disputan el título de "el número 1". Esposa: Luciana Luyo/Antonela
+    proclama el #1 de Perú ("el número 1" es su frase de siempre; Fritz
+    le disputa el título, pero en los directos grabados no lo nombra).
+    Fama de buena gente: regalan y donan. Tienen dos perros golden. Esposa: Luciana Luyo/Antonela
     Lluyo Fernández ("Tía Yolu"). Hijo: Matías (Matiwasi).
 
   personajes_universo:
     - nombre: "Tía Yolu (Luciana Luyo Fernández)"
       rol: "esposa de Tío Yolu, personaje propio con escándalos virales"
     - nombre: "Matiwasi (Matías)"
-      rol: "hijo del Tío Yolu — personaje cómico recurrente del canal, protagonista de gags de torpeza (choca camionetas, etc.), cuenta propia @elmatiwasi1. Asociado al tema 'Hijo del Tío Yolu'."
+      rol: "hijo del Tío Yolu — personaje cómico recurrente del canal, protagonista de gags de torpeza (choca camionetas, etc.); lo vacilan por las sumas y los datos básicos y por su incursión como cantante. Cuenta propia @elmatiwasi1. Asociado al tema 'Hijo del Tío Yolu'."
       relevancia: "según investigación externa (ver yolu_investigacion_clips_2026-07-29.md), es probablemente el generador de contenido viral más frecuente del canal (~25-30% de los clips relevados) — priorizar su detección."
     - nombre: "Jorgito Muñoz"
       rol: "camarógrafo del canal, personaje secundario muy conocido, personaje-meme recurrente en comentarios"
@@ -35,7 +36,17 @@ lore:
       rol: "político real (gobernador de La Libertad, fundador de la Universidad César Vallejo, varias veces candidato presidencial) — visitante recurrente de la tienda"
       relevancia: "contenido recurrente de Acuña probándose/mostrando zapatillas de lujo junto a Yolu y Matiwasi, con tono de humor — mismo tipo de cruce político-viral que Franco Vidal en streamers_peru, ver contexto/entidades/franco_vidal.yaml"
 
+    - nombre: "King Kong"
+      rol: "apodo de un trabajador de la tienda; secundario"
+
   polémicas:
+    - titulo: "Robos de trabajadores (el último, 'el Piurano', 2026)"
+      descripcion: |
+        Varios trabajadores le robaron; el último, uno de confianza al que
+        llaman "el Piurano", por miles de soles. Fue despedido y el caso
+        legal sigue en proceso.
+      tipo: "caso legal abierto — sin nombre completo y sin darlo por condenado"
+
     - titulo: "Zapatillas de Jefferson Farfán no entregadas (mayo 2026)"
       descripcion: |
         Durante un evento público en Huánuco, Farfán vio a un joven con

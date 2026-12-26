@@ -5,7 +5,7 @@
 # Muestra leída (top 20 / fondo 8, con transcripción en Colab): investigacion/tio_yolu/muestra.jsonl.
 # Pendiente de aprobación del operador.
 
-actualizado: 2026-12-02
+actualizado: 2026-12-26
 metodo: >
   616 videos de 11 cuentas del universo Yolu (oficiales: Tía Yolu mediana 550.250 vistas, Matiwasi 141.100,
   @yolu.1 656, @emprendeyolu 3.104; 7 cuentas de clips de fans, medianas 8.000–86.000). Se compara el top contra el
@@ -27,6 +27,36 @@ hallazgos:
     regla: >
       Los chistes y la picardía sobre el Tío Yolu (el "cachudo", "jabón Popeye") y las canciones exageradas de la
       Tía Yolu rinden (223 K, 24x; 884 K, 54x). La picardía es sobre los adultos, nunca sobre Matiwasi.
+  - id: idea_central
+    regla: >
+      Contexto del operador (2026-12-26): Yolu es "el número 1" y ayuda a todos, pero en su propia tienda lo vacilan,
+      le roban y le dicen cachudo. Principales: Yolu, Tía Yolu, Matiwasi y Jorgito. El momento vale más cuando toca
+      esa contradicción y hay respuesta o reacción.
+  - id: regla_bromas_fijas
+    regla: >
+      La audiencia ya conoce estas bromas: Yolu cachudo, la Tía Yolu con Jorgito o el entrenador, Yolu con otra.
+      Sirven con un giro, una pregunta incómoda o una defensa; repetir "cachudo" sin nada nuevo está gastado. Las
+      infidelidades son broma: nunca se cuentan como hecho ni se añaden si el clip no las dice.
+  - id: regla_matiwasi_cuentas_y_canto
+    regla: >
+      Matiwasi enredado con una suma, un horario o un dato básico, o contando la historia a su manera ("de 8 a 8 son 16
+      horas", Egipto con Pablo) es tipo matiwasi y SÍ hay algo en juego: el público calcula, corrige y discute en
+      comentarios. No hace falta que alguien gane ni que haya remate: basta el enredo o la seguridad con que lo dice.
+      Igual cuando canta. Si recita datos correctos sin enredo ni reacción, no alcanza. Es menor: el título se ríe de
+      la situación y puede citar su frase, nunca de su inteligencia.
+  - id: regla_trabajadores_y_robo
+    regla: >
+      Las historias de trabajadores rinden en la cuenta propia (TikTok, mediana 6.081 vistas): el trabajador piurano
+      que traía un palito para todo 65.100, el vacío que dejó el que le robó 57.500, le ofrece un carro 17.300. El robo
+      se cuenta desde la confianza rota, como "el Piurano" o "su trabajador", sin nombre completo ni darlo por
+      condenado (caso en proceso).
+  - id: regla_dudas_y_donaciones
+    regla: >
+      Le dudan la originalidad, el almacén vacío y la importación: vale cuando él responde, siempre atribuido ("le
+      dicen que…"), nunca afirmado. También tienen fama de buenos: regalar o donar vale si hay una persona y una
+      necesidad concretas, no el reparto de promociones. Los dos perros
+      golden suman si pasa algo con ellos: llenar de besos a su perro y contar lo que cuesta el veterinario hizo 160.500
+      vistas a los 2 días; compararlo con el personal, sin historia, 97.
   - id: duracion
     regla: >
       En las cuentas de fans: 15–25 s mediana 1,14x (54 % sobre lo normal) y más de 60 s 1,85x (62 %); 40–60 s es la
@@ -51,26 +81,29 @@ tipos_que_funcionan:
       Tía Yolu, Tío Yolu y Matiwasi en un momento de cariño, orgullo, pelea en broma o emoción que se nota; la pareja
       (celos, olvidos, reclamos). Rinde más cuando la emoción es real y se entiende sin contexto.
     ejemplos:
+      - {titulo: "Tío Yolu llena de besos a su perro y revela lo que cuesta el veterinario 😂", vistas: 160500, outlier: 26.4, cuenta: nandoclips08}
       - {titulo: "Mi pequeña es mi reina 🥹💔", vistas: 1600000, outlier: 170.3, cuenta: satorugojo.clips}
       - {titulo: "La Tía Yolu le dice al sobrino que la zapatilla se queda 🥹❤️", vistas: 914500, outlier: 17.2, cuenta: clips_yoluu}
       - {titulo: "El tío Yolu se olvidó del aniversario de 15 años 🥺", vistas: 1300000, outlier: 13.3, cuenta: yoluclips19}
       - {titulo: "A YOLU SE LE OLVIDÓ SU ANIVERSARIO PERO ASÍ LO AMA ❤️", vistas: 755400, outlier: 17.6, cuenta: satorugojo.clips}
   - tipo: matiwasi
     descripcion: >
-      Matiwasi canta, hace una ocurrencia, corrige o deja hablando solo a un adulto, o aparece en algo de la familia
+      Matiwasi canta, se enreda con una cuenta o un dato, hace una ocurrencia, corrige o deja hablando solo a un adulto, o aparece en algo de la familia
       (el gimnasio, la escuela). Menor de edad: humor sí, burla humillante NO.
     ejemplos:
       - {titulo: "¿Le gustaría ver a Matiwasi cantar?", vistas: 1400000, outlier: 48.4, cuenta: full_showyolu}
       - {titulo: "Llega matiwasi del colegio y le hace llorar al tío yolu 💔🤣", vistas: 479900, outlier: 38.2, cuenta: babynathsclips1}
+      - {titulo: "Matiwasi llega y no quiere saludar a su público", vistas: 130600, outlier: 21.5, cuenta: nandoclips08}
       - {titulo: "Sinónimo de disciplina 👏 (Matiwasi)", vistas: 187000, outlier: 19.9, cuenta: satorugojo.clips}
       - {titulo: "El Tío Yolu llama a Matiwasi para ir al gimnasio", vistas: 255300, outlier: 15.7, cuenta: gatitoclips1.0}
   - tipo: humor_picaro
     descripcion: >
       Chistes y doble sentido sobre el Tío Yolu ("cachudo", "jabón Popeye", "torocojo"), canciones exageradas de la
-      Tía Yolu, preguntas absurdas ("¿por qué Yolu se llama Yolu?"). La picardía es sobre los adultos.
+      Tía Yolu, insinuaciones en broma y cómo se defiende, preguntas absurdas ("¿por qué Yolu se llama Yolu?"). La picardía es sobre los adultos.
     ejemplos:
       - {titulo: "La Tía Yolu canta «loco loco de amor» 😂", vistas: 884000, outlier: 54.4, cuenta: gatitoclips1.0}
       - {titulo: "Al tío Yolu le dicen jabón Popeye xd", vistas: 223200, outlier: 23.8, cuenta: satorugojo.clips}
+      - {titulo: "Al Tío Yolu le dicen «sábana vieja» y explica por qué 😂", vistas: 60800, outlier: 10.0, cuenta: nandoclips08}
       - {titulo: "¿Por qué Yolu se llama Yolu?", vistas: 223400, outlier: 13.8, cuenta: gatitoclips1.0}
       - {titulo: "Al tío Yolu le dicen torocojo xd", vistas: 139600, outlier: 14.9, cuenta: satorugojo.clips}
   - tipo: retos_y_premios
@@ -81,22 +114,25 @@ tipos_que_funcionan:
       - {titulo: "Se pasó de frío King Kong: 100 soles si hace reír 😂", vistas: 291000, outlier: 31.0, cuenta: satorugojo.clips}
   - tipo: clientes_y_tienda
     descripcion: >
-      Un cliente o una vendedora con gracia o con historia (de qué provincia viene, una compra grande, un reclamo);
-      el arco de Dana ("la mejor vendedora", "el coronel"). No la venta del día a día sin nada en juego.
+      Un cliente o un trabajador con gracia o con historia (de qué provincia viene, una compra grande, un reclamo, una
+      costumbre rara, un premio o una vacilada del jefe); Dana es secundaria. No la venta del día a día sin nada en juego.
     ejemplos:
       - {titulo: "Señorita de la provincia de Yata en la tienda del Tío Yolu", vistas: 265700, outlier: 16.4, cuenta: gatitoclips1.0}
+      - {titulo: "Tío Yolu cuenta del trabajador piurano que traía un palito para todo 😂", vistas: 65100, outlier: 10.7, cuenta: nandoclips08}
       - {titulo: "Deja bien Danita 👀", vistas: 135900, outlier: 14.5, cuenta: satorugojo.clips}
       - {titulo: "El Tío Yolu y las billeteras: «el DNI blanco es más bonito» xd", vistas: 144300, outlier: 15.4, cuenta: satorugojo.clips}
   - tipo: evento_fuerte
     descripcion: >
-      Algo que pasó de verdad (emergencia, accidente, extorsión en vivo). Muy viral pero sensible: se cuenta sin
+      Algo que pasó de verdad (emergencia, accidente, extorsión en vivo, el robo de un trabajador). Muy viral pero sensible: se cuenta sin
       sensacionalismo ni burla, y lo de salud de la familia no se clipea si no hay una historia pública.
     ejemplos:
+      - {titulo: "Tío Yolu cuenta el vacío que dejó el muchacho que lo robó", vistas: 57500, outlier: 9.5, cuenta: nandoclips08}
       - {titulo: "🚨 Emergencia: piden ir a la clínica (Familia Yolu)", vistas: 1900000, outlier: 65.6, cuenta: full_showyolu}
   - tipo: rivalidad_y_numero_1
     descripcion: >
-      Yolu dice ser el número 1, da cifras de ventas o stock, o lanza indirectas al Tío Fritz. Hipótesis (pocos casos
-      en la muestra); en la cuenta de Fritz la indirecta a Yolu rindió 41,8x.
+      Yolu dice ser el número 1 y alguien lo pone a prueba, lo contradice o lo remata con humor; la frase sola o la
+      cifra sola no bastan. No es el gancho principal: en 38 transcripciones no se nombra a Fritz y en la cuenta propia
+      rindió poco (n=2, mediana 1.563). En la cuenta de Fritz la indirecta a Yolu rindió 41,8x.
     ejemplos:
       - {titulo: "El tío Fritz manda indirecta a Yolu — La número uno es Dios", vistas: 83200, outlier: 41.8, cuenta: nandoclips93}
 
@@ -116,4 +152,4 @@ lo_que_no_funciona:
 notas:
   - Las cuentas de clips mezclan nichos (hermanos Paleta, el Ratón, Sideral); el universo se asigna por el contenido.
   - "La cuenta oficial de la Tía Yolu (mediana 550 K) es la más vista del universo: lo de la familia es el centro."
-  - "Pendiente: validar con los primeros clips publicados de la cuenta del cliente (todavía no existe)."
+  - "Cuenta propia @nandoclips08 medida el 2026-12-25, clips con 3 días o más: TikTok n=26, mediana 6.081."
