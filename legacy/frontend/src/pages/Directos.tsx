@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { CapturaDirecto, ClienteDirectos, CuentaDirecto, EstadoCaptura, ResumenDirectos } from "../api/types";
 import { useCliente } from "../cliente";
+import { GrabacionNube } from "../components/GrabacionNube";
 import { PageHeader, Vacio } from "../components/ui";
 
 // CLIP-90 (épica L1): directos en vivo por cliente — cuentas vigiladas, lo que se graba ahora y capturas recientes.
@@ -70,6 +71,7 @@ export function Directos() {
       {query.isLoading && <p className="hint">Cargando...</p>}
       {query.isError && <p className="error">{(query.error as Error).message}</p>}
       {datos && <Vigilante datos={datos} />}
+      {datos?.nube && <GrabacionNube nube={datos.nube} onCambio={refrescar} />}
 
       {enVivo.length > 0 && (
         <div className="dv-envivo">
@@ -100,7 +102,7 @@ export function Directos() {
               ))}
             </nav>
           )}
-          <Cliente cliente={actual} plataformas={datos!.plataformas} onCambio={refrescar} />
+          <Cliente cliente={actual} plataformas={datos!.plataformas} enNube={datos!.nube?.activas ?? []} onCambio={refrescar} />
         </>
       )}
     </section>
@@ -169,10 +171,12 @@ function CapturaEnVivo({ cliente, cap, onCambio }: { cliente: string; cap: Captu
 function Cliente({
   cliente,
   plataformas,
+  enNube,
   onCambio,
 }: {
   cliente: ClienteDirectos;
   plataformas: ResumenDirectos["plataformas"];
+  enNube: string[];
   onCambio: () => void;
 }) {
   return (
@@ -198,7 +202,13 @@ function Cliente({
               </thead>
               <tbody>
                 {cliente.cuentas.map((c) => (
-                  <FilaCuenta key={`${c.plataforma}/${c.usuario}`} nicho={cliente.nicho} cuenta={c} onCambio={onCambio} />
+                  <FilaCuenta
+                    key={`${c.plataforma}/${c.usuario}`}
+                    nicho={cliente.nicho}
+                    cuenta={c}
+                    enNube={enNube.includes(`${c.plataforma}:${c.usuario}`)}
+                    onCambio={onCambio}
+                  />
                 ))}
               </tbody>
             </table>
@@ -214,7 +224,7 @@ function Cliente({
         ) : (
           <ul className="dv-capturas">
             {cliente.capturas.map((cap) => (
-              <Captura key={cap.carpeta} cap={cap} />
+              <Captura key={cap.carpeta} cap={cap} onCambio={onCambio} />
             ))}
           </ul>
         )}
@@ -223,8 +233,9 @@ function Cliente({
   );
 }
 
-function EstadoCuenta({ cuenta }: { cuenta: CuentaDirecto }) {
+function EstadoCuenta({ cuenta, enNube }: { cuenta: CuentaDirecto; enNube: boolean }) {
   if (cuenta.grabando) return <span className="pill pill-vivo">grabando · {duracion(cuenta.grabando.inicio)}</span>;
+  if (enNube) return <span className="pill pill-vivo">grabando en la nube</span>;
   if (cuenta.detenida_desde)
     return (
       <span className="dv-estado" title="Detuviste la grabación: no se vuelve a grabar hasta que termine este live (máx. 12 h). «Grabar ahora» la retoma.">
@@ -243,7 +254,17 @@ function EstadoCuenta({ cuenta }: { cuenta: CuentaDirecto }) {
   );
 }
 
-function FilaCuenta({ nicho, cuenta, onCambio }: { nicho: string; cuenta: CuentaDirecto; onCambio: () => void }) {
+function FilaCuenta({
+  nicho,
+  cuenta,
+  enNube,
+  onCambio,
+}: {
+  nicho: string;
+  cuenta: CuentaDirecto;
+  enNube: boolean;
+  onCambio: () => void;
+}) {
   const [quitarConfirmar, setQuitarConfirmar] = useState(false);
   const cambiar = useMutation({
     mutationFn: (cambios: { activo?: boolean; procesar?: boolean }) =>
@@ -265,7 +286,7 @@ function FilaCuenta({ nicho, cuenta, onCambio }: { nicho: string; cuenta: Cuenta
           <div className="hint">{cuenta.plataforma === "tiktok" ? "TikTok Live" : cuenta.plataforma}</div>
         </td>
         <td>
-          <EstadoCuenta cuenta={cuenta} />
+          <EstadoCuenta cuenta={cuenta} enNube={enNube} />
         </td>
         <td className="num">{cuenta.trozo_min} min</td>
         <td>
@@ -381,19 +402,28 @@ function NuevaCuenta({
   );
 }
 
-function Captura({ cap }: { cap: CapturaDirecto }) {
+function Captura({ cap, onCambio }: { cap: CapturaDirecto; onCambio: () => void }) {
   const { ruta } = useCliente();
+  const procesar = useMutation({ mutationFn: () => api.procesarCaptura(cap.carpeta), onSuccess: onCambio });
+  const sinPedir = cap.origen === "nube" && !cap.proceso_pedido;   // CLIP-156
   const estado = ESTADO_CAPTURA[cap.estado] ?? { texto: cap.estado, clase: "pill-muted" };
   return (
     <li className="dv-captura">
       <div className="dv-captura-cabecera">
         <span className={`pill ${estado.clase}`}>{estado.texto}</span>
         <strong>@{cap.usuario}</strong>
+        {cap.origen === "nube" && <span className="pill pill-muted">grabado en la nube</span>}
         <span className="mono hint">
           {fecha(cap.inicio)} · {duracion(cap.inicio, cap.fin)}
         </span>
         {cap.motivo && cap.estado !== "grabando" && <span className="hint">— {cap.motivo}</span>}
+        {sinPedir && cap.trozos.length > 0 && (
+          <button className="btn btn-primary btn-chico" onClick={() => procesar.mutate()} disabled={procesar.isPending}>
+            Procesar
+          </button>
+        )}
       </div>
+      {procesar.isError && <p className="error">{(procesar.error as Error).message}</p>}
       {cap.trozos.length > 0 && (
         <ol className="dv-trozos">
           {cap.trozos.map((t) => (
@@ -406,7 +436,7 @@ function Captura({ cap }: { cap: CapturaDirecto }) {
               ) : t.omitido ? (
                 <span className="hint">{t.omitido}</span>
               ) : (
-                <span className="hint">en espera del pipeline</span>
+                <span className="hint">{sinPedir ? "sin procesar" : "en espera del pipeline"}</span>
               )}
             </li>
           ))}

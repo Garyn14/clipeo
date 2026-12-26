@@ -165,11 +165,12 @@ class EjecutorAws:
         self._apps[plataforma] = huella
 
 
-def sincronizar_directos(objetivos: list[dict], cliente=None) -> int:
+def sincronizar_directos(objetivos: list[dict], cliente=None, config: dict | None = None) -> int:
     """CLIP-118: manda a AWS las cuentas de directo activas que vigila clipeo-vigia; el envío también es el latido de
     "PC encendida" (mientras llegue, la nube no avisa: el vigilante de la PC graba solo). Devuelve cuántas quedaron.
-    Lanza RemotoNoDisponible si AWS no responde."""
-    r = EjecutorAws(cliente)._llamar("directos", objetivos=objetivos)
+    Lanza RemotoNoDisponible si AWS no responde. CLIP-156: `config` = modo y límites de la grabación en la nube."""
+    extra = {"config": config} if config else {}
+    r = EjecutorAws(cliente)._llamar("directos", objetivos=objetivos, **extra)
     if not r.get("ok"):
         raise RemotoNoDisponible(r.get("mensaje") or "el servicio remoto rechazó los objetivos")
     return int(r.get("objetivos") or 0)

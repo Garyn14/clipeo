@@ -12,7 +12,7 @@ Parameters:
     Description: Politica que limita todo rol de Clipeo (permissions boundary).
   VigiaIntervalo:
     Type: String
-    Default: 30 minutes
+    Default: 5 minutes
     Description: Cada cuanto revisa clipeo-vigia si los objetivos de Directos estan en vivo (CLIP-118). Ej. "10 minutes".
 
 Globals:
@@ -137,6 +137,9 @@ Resources:
               - Effect: Allow
                 Action: [s3:PutObject, s3:GetObject, s3:DeleteObject]
                 Resource: !Sub ${Videos.Arn}/videos/*
+              - Effect: Allow   # CLIP-156: la PC descarga y borra los directos grabados en la nube
+                Action: [s3:GetObject, s3:DeleteObject]
+                Resource: !Sub ${Videos.Arn}/directos/*
               - Effect: Allow
                 Action: s3:ListBucket
                 Resource: !GetAtt Videos.Arn
@@ -259,12 +262,56 @@ Resources:
               - Effect: Allow
                 Action: ssm:PutParameter
                 Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/directos/estado
+              - Effect: Allow   # CLIP-156: turno y limites de la grabacion en la nube
+                Action: [dynamodb:GetItem, dynamodb:BatchGetItem, dynamodb:UpdateItem]
+                Resource: !GetAtt Encargos.Arn
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:clipeo-grabador
               - Effect: Allow
                 Action: sns:Publish
                 Resource: !Ref Alertas
               - Effect: Allow
                 Action: [logs:CreateLogStream, logs:PutLogEvents]
                 Resource: !Sub arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/clipeo-vigia:*
+
+  GrabadorRol:   # CLIP-156
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: clipeo-grabador-rol
+      PermissionsBoundary: !Sub arn:aws:iam::${AWS::AccountId}:policy/${Boundary}
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: clipeo-grabador
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/clipeo/directos/objetivos
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:BatchGetItem, dynamodb:UpdateItem]
+                Resource: !GetAtt Encargos.Arn
+              - Effect: Allow
+                Action: [s3:PutObject, s3:GetObject]
+                Resource: !Sub ${Videos.Arn}/directos/*
+              - Effect: Allow   # para que un estado que no existe responda 404 y no 403
+                Action: s3:ListBucket
+                Resource: !GetAtt Videos.Arn
+              - Effect: Allow   # lanza la parte siguiente
+                Action: lambda:InvokeFunction
+                Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:clipeo-grabador
+              - Effect: Allow
+                Action: sns:Publish
+                Resource: !Ref Alertas
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/clipeo-grabador:*
 
   # ── Funciones ──
 
@@ -286,6 +333,46 @@ Resources:
       LogGroupName: /aws/lambda/clipeo-vigia
       RetentionInDays: 14
 
+  GrabadorLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/clipeo-grabador
+      RetentionInDays: 14
+
+  Grabador:   # CLIP-156: graba directos con la PC apagada, en partes de ~14 min que se relevan solas
+    Type: AWS::Serverless::Function
+    DependsOn: GrabadorLogs
+    Properties:
+      FunctionName: clipeo-grabador
+      CodeUri: .build_vigia/
+      Handler: clipeo_nube.grabador.handler
+      Role: !GetAtt GrabadorRol.Arn
+      MemorySize: 384
+      Timeout: 900
+      RecursiveLoop: Allow   # se relanza a si misma a proposito; la frenan los limites, PARTES_MAX y "Solo PC"
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0   # si falla, el turno vence y el vigia vuelve a grabar
+        MaximumEventAgeInSeconds: 120
+      Environment:
+        Variables:
+          CLIPEO_GRABADOR: clipeo-grabador
+
+  AlarmaGrabador:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: clipeo-grabador-errores
+      AlarmDescription: La Lambda clipeo-grabador fallo; puede faltar un tramo de un directo (el vigia lo retoma).
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: clipeo-grabador}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alertas]
+
   Vigia:   # CLIP-118: aviso por correo cuando un objetivo de Directos entra en vivo
     Type: AWS::Serverless::Function
     DependsOn: VigiaLogs
@@ -299,7 +386,8 @@ Resources:
       Environment:
         Variables:
           CLIPEO_VIGIA_INTERVALO: !Ref VigiaIntervalo
-          CLIPEO_VIGIA_LATIDO_MIN: "25"
+          CLIPEO_VIGIA_LATIDO_MIN: "7"   # la PC manda su latido cada 2 min (CLIP-156)
+          CLIPEO_GRABADOR: clipeo-grabador
 
   VigiaHorario:
     Type: AWS::Scheduler::Schedule

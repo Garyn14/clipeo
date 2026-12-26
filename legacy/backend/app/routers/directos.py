@@ -10,7 +10,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.directos import vigilante
+from app.directos import nube, vigilante
 from app.paths import STREAM_DATA
 from captura import directos, tipos_directo
 from investigacion.negocio import nombre_cliente
@@ -29,6 +29,8 @@ def _cliente(nicho: str, chequeos: dict) -> dict:
                         "detenida_desde": pausas.get(clave)})   # CLIP-92
     capturas = directos.capturas(STREAM_DATA, nicho)[:CAPTURAS_POR_CLIENTE]
     for cap in capturas:
+        if cap.get("origen") == "nube":   # CLIP-156
+            cap["proceso_pedido"] = nube.proceso_pedido(cap["carpeta"])
         marcas = vigilante.procesados(cap["carpeta"])   # CLIP-89: sesión del pipeline de cada trozo
         for t in cap.get("trozos") or []:
             t["sesion"] = (marcas.get(t["id"]) or {}).get("sesion")
@@ -44,6 +46,7 @@ def resumen():
     return {
         "plataformas": [t.describir() for t in tipos_directo.REGISTRO.values()],
         "vigilante": vigilante.estado(),
+        "nube": nube.estado(),
         "clientes": [_cliente(n, chequeos) for n in directos.clientes()],
     }
 
@@ -112,6 +115,34 @@ def grabar(nicho: str, plataforma: str, usuario: str):
         raise _error(e)
     directos.quitar_pausa(STREAM_DATA, nicho, plataforma, usuario)   # CLIP-92: el operador decide grabar de nuevo
     return {"pid": vigilante.lanzar_grabador(nicho, cuenta, verificar=False)}
+
+
+class ConfigNube(BaseModel):
+    modo: str | None = None
+    dia_h: float | None = None
+    mes_h: float | None = None
+    total_h: float | None = None
+    total_gb: float | None = None
+
+
+@router.put("/nube")
+def configurar_nube(body: ConfigNube):
+    """CLIP-156: quién graba (auto | pc | nube) y los límites de la nube."""
+    try:
+        return nube.guardar_configuracion(body.model_dump())
+    except ValueError as e:
+        raise _error(e)
+
+
+@router.post("/capturas/{carpeta}/procesar")
+def procesar(carpeta: str):
+    """CLIP-156: manda al pipeline un directo que grabó la nube."""
+    try:
+        nube.pedir_proceso(carpeta)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+    vigilante.procesar_en_segundo_plano()
+    return {"ok": True}
 
 
 @router.post("/capturas/{carpeta}/detener")

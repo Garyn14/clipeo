@@ -1,0 +1,342 @@
+"""
+nube.py — CLIP-156: la mitad de la PC de la grabación de directos en AWS.
+
+- **Quién graba** (`DIRECTOS_GRABAR_EN`): `auto` (la PC si está prendida; si no, la nube), `pc` o `nube`.
+- **Latido** cada LATIDO_S: le dice a AWS que la PC está prendida, qué cuentas vigilar y con qué límites.
+- **Descarga:** los directos que grabó la nube se bajan a `<stream_data>/_nube/<captura>/`, se unen (captura/unir_flv.py)
+  y quedan como cualquier captura, con `origen: "nube"`. Recién cuando la carpeta final está completa y comprobada se
+  borra la copia de AWS. No se procesan solos: el operador elige cuáles desde el panel (`procesar.flag`).
+
+Va en dos hilos propios: una descarga larga no puede frenar el latido (AWS creería que la PC se apagó) ni la vigilancia.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import threading
+import traceback
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import requests
+
+from app.paths import STREAM_DATA
+from captura import directos, unir_flv
+
+LATIDO_S = 120
+CONSULTA_S = 600          # listar S3 cuesta: basta con mirar cada 10 min
+CARPETA_TEMPORAL = "_nube"
+FLAG_PROCESAR = "procesar.flag"
+MODOS = ("auto", "pc", "nube")
+# clave en .env, valor por defecto, máximo
+LIMITES = {"dia_h": ("DIRECTOS_NUBE_DIA_H", 2.0, 24.0), "mes_h": ("DIRECTOS_NUBE_MES_H", 20.0, 744.0),
+           "total_h": ("DIRECTOS_NUBE_TOTAL_H", 150.0, 744.0), "total_gb": ("DIRECTOS_NUBE_TOTAL_GB", 80.0, 1000.0)}
+
+_detener = threading.Event()
+_despertar = threading.Event()   # adelanta el latido cuando cambia la configuración
+_hilos: list[threading.Thread] = []
+_candado_descarga = threading.Lock()
+_estado: dict = {"consultado": None, "error": None, "capturas": [], "activas": [], "consumo": None,
+                 "descargando": None, "errores": {}}
+
+
+class NubeError(RuntimeError):
+    """No se pudo dejar el directo completo en la PC; la copia de AWS sigue ahí y se reintenta."""
+
+
+# ── Configuración ────────────────────────────────────────────
+
+def _opcion(clave: str, defecto: str = "") -> str:
+    from app.publicacion.simulado import _opcion as opcion
+    return opcion(clave, defecto)
+
+
+def disponible() -> bool:
+    """La PC tiene la conexión con AWS (la misma condición del aviso de directos, CLIP-118)."""
+    por_defecto = "1" if _opcion("PUBLICACION_REMOTO") == "aws" else "0"
+    return _opcion("DIRECTOS_AVISO_NUBE", por_defecto) == "1"
+
+
+def configuracion() -> dict:
+    modo = _opcion("DIRECTOS_GRABAR_EN", "auto")
+    salida = {"modo": modo if modo in MODOS else "auto"}
+    for nombre, (clave, defecto, maximo) in LIMITES.items():
+        try:
+            salida[nombre] = min(max(float(_opcion(clave, str(defecto)).replace(",", ".")), 0.0), maximo)
+        except ValueError:
+            salida[nombre] = defecto
+    return salida
+
+
+def guardar_configuracion(cambios: dict) -> dict:
+    from app.services import env_manager
+
+    valores = {}
+    if cambios.get("modo") is not None:
+        if cambios["modo"] not in MODOS:
+            raise ValueError("Elige Automático, Solo PC o Solo nube")
+        valores["DIRECTOS_GRABAR_EN"] = cambios["modo"]
+    for nombre, (clave, _, maximo) in LIMITES.items():
+        if cambios.get(nombre) is None:
+            continue
+        numero = float(cambios[nombre])
+        if not 0 <= numero <= maximo:
+            raise ValueError(f"El límite va de 0 a {maximo:g}")
+        valores[clave] = f"{numero:g}"
+    for clave, valor in valores.items():
+        env_manager.escribir_clave_interna(clave, valor)
+    _despertar.set()
+    return configuracion()
+
+
+# ── Latido y consulta ────────────────────────────────────────
+
+def _llamar(accion: str, **datos) -> dict:
+    from app.publicacion import remoto_aws
+    return remoto_aws.EjecutorAws()._llamar(accion, **datos)
+
+
+def latido() -> int:
+    from app.publicacion import remoto_aws
+    objetivos = [{"nicho": nicho, "plataforma": c["plataforma"], "usuario": c["usuario"]}
+                 for nicho, c in directos.cuentas_activas()]
+    return remoto_aws.sincronizar_directos(objetivos, config=configuracion())
+
+
+def consultar() -> dict:
+    r = _llamar("directos_nube")
+    if not r.get("ok"):   # AWS todavía sin desplegar CLIP-156
+        raise NubeError(r.get("mensaje") or "la nube no respondió")
+    _estado.update(consultado=datetime.now().isoformat(timespec="seconds"), error=None,
+                   capturas=r.get("capturas") or [], activas=r.get("activas") or [], consumo=r.get("consumo"))
+    return r
+
+
+def graba_la_pc(plataforma: str, usuario: str) -> bool:
+    """¿Le toca a esta PC grabar esta cuenta, que está en vivo? Ante la duda, sí: es mejor repetir que perder."""
+    modo = configuracion()["modo"]
+    if modo == "pc" or not disponible():
+        return True
+    if modo == "nube":
+        return False
+    try:   # si la nube empezó antes de prender la PC, termina ella
+        r = _llamar("directos_nube", capturas=False)
+        return f"{plataforma}:{usuario}" not in (r.get("activas") or [])
+    except Exception as e:  # noqa: BLE001
+        print(f"[NUBE] no se pudo preguntar quién graba ({type(e).__name__}): graba la PC", flush=True)
+        return True
+
+
+def estado() -> dict:
+    """Para el panel: sin red, lo último que se supo."""
+    return {"disponible": disponible(), **configuracion(),
+            **{k: _estado[k] for k in ("consultado", "error", "activas", "consumo", "descargando")},
+            "pendientes": [{"captura": c["captura"], "nicho": c.get("nicho"), "usuario": c.get("usuario"),
+                            "estado": c.get("estado"), "error": _estado["errores"].get(c["captura"])}
+                           for c in _estado["capturas"]]}
+
+
+# ── Descarga ─────────────────────────────────────────────────
+
+def _bajar(archivo: dict, destino: Path) -> None:
+    """Baja un pedazo; si ya está completo (se cortó la vez anterior), no lo repite."""
+    if destino.exists() and destino.stat().st_size == archivo["bytes"]:
+        return
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    parcial = destino.with_suffix(".bajando")
+    with requests.get(archivo["url"], stream=True, timeout=(15, 120)) as r:
+        if r.status_code != 200:
+            raise NubeError(f"la descarga respondió HTTP {r.status_code}")
+        with open(parcial, "wb") as f:
+            for bloque in r.iter_content(1 << 20):
+                f.write(bloque)
+    if parcial.stat().st_size != archivo["bytes"]:
+        raise NubeError("la descarga llegó incompleta")
+    os.replace(parcial, destino)
+
+
+def _juntar_tomas(carpeta: Path, archivos: list[dict]) -> list[Path]:
+    """Los pedazos de cada toma, en orden, forman un solo FLV."""
+    grupos: dict[str, list[dict]] = {}
+    for a in sorted(archivos, key=lambda x: x["nombre"]):
+        grupos.setdefault(a["nombre"].split("/")[0], []).append(a)
+    tomas = []
+    for nombre, pedazos in sorted(grupos.items()):
+        ruta = carpeta / f"{nombre}.flv"
+        with open(ruta, "wb") as salida:
+            for p in pedazos:
+                with open(carpeta / "pedazos" / p["nombre"], "rb") as f:
+                    shutil.copyfileobj(f, salida, 1 << 20)
+        tomas.append(ruta)
+    return tomas
+
+
+def _a_mp4(flv: Path, mp4: Path) -> None:
+    r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(flv), "-c", "copy", "-movflags", "+faststart",
+                        str(mp4)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0 or not mp4.exists():
+        raise NubeError(f"ffmpeg no pudo convertir {flv.name}: {(r.stderr or '').strip()[-200:]}")
+
+
+def _duracion(ruta: Path) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(ruta)],
+                       capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        return 0.0
+
+
+def _hora_local(iso: str | None) -> datetime:
+    """AWS trabaja en UTC; las capturas de la PC van en hora local y sin zona."""
+    return datetime.fromisoformat(iso).astimezone().replace(tzinfo=None) if iso else datetime.now()
+
+
+def _trozo_min(nicho: str, plataforma: str, usuario: str) -> int:
+    cuenta = next((c for c in directos.leer(nicho)["cuentas"]
+                   if (c.get("plataforma"), c.get("usuario")) == (plataforma, usuario)), {})
+    return int(cuenta.get("trozo_min") or directos.TROZO_MIN_DEFECTO)
+
+
+def traer(cap: dict) -> bool:
+    """Deja en la PC un directo grabado en la nube y borra la copia de AWS. True si quedó una captura nueva."""
+    nombre = cap["captura"]
+    if Path(nombre).name != nombre or not nombre.startswith(directos.PREFIJO):
+        raise NubeError("nombre de captura inválido")
+    final = STREAM_DATA / nombre
+    temporal = STREAM_DATA / CARPETA_TEMPORAL / nombre
+    if final.exists():
+        guardado = directos.leer_json(final / directos.ARCHIVO_ESTADO) or {}
+        if guardado.get("origen") != "nube":
+            raise NubeError("ya hay otra captura con ese nombre en la PC")
+        _borrar_en_aws(nombre)   # quedó completa la vez anterior y solo faltó borrar
+        shutil.rmtree(temporal, ignore_errors=True)
+        return False
+    archivos = _llamar("directo_archivos", captura=nombre).get("archivos") or []
+    if not archivos:   # se cortó antes de guardar nada: no hay video que perder
+        _borrar_en_aws(nombre)
+        return False
+    total = sum(a["bytes"] for a in archivos)
+    if shutil.disk_usage(STREAM_DATA).free < total * 5:   # pedazos + tomas + FLV + MP4, con holgura
+        raise NubeError("no hay espacio en el disco para unir el directo")
+    for a in archivos:
+        if _detener.is_set():
+            return False
+        _bajar(a, temporal / "pedazos" / a["nombre"])
+
+    armado = temporal / "armado"
+    shutil.rmtree(armado, ignore_errors=True)
+    armado.mkdir(parents=True)
+    trozo_min = _trozo_min(cap["nicho"], cap["plataforma"], cap["usuario"])
+    trozos = unir_flv.unir(_juntar_tomas(temporal, archivos), armado, trozo_min * 60_000)
+    if not trozos:
+        raise NubeError("los archivos de la nube no tienen video que se pueda leer")
+    inicio, lista = _hora_local(cap.get("inicio")), []
+    for i, t in enumerate(trozos, 1):
+        mp4 = armado / f"trozo_{i:03d}.mp4"
+        _a_mp4(t["ruta"], mp4)
+        esperado = (t["fin_ms"] - t["inicio_ms"]) / 1000
+        if abs(_duracion(mp4) - esperado) > max(3.0, esperado * 0.02):
+            raise NubeError(f"{mp4.name} quedó con una duración distinta de la esperada")
+        t["ruta"].unlink()
+        lista.append({"id": mp4.stem, "archivo": mp4.name,
+                      "inicio": (inicio + timedelta(milliseconds=t["inicio_ms"])).isoformat(timespec="seconds"),
+                      "fin": (inicio + timedelta(milliseconds=t["fin_ms"])).isoformat(timespec="seconds"),
+                      "bytes": mp4.stat().st_size, "estado": "listo", "sesion": None})
+    directos.escribir_json(armado / directos.ARCHIVO_ESTADO, {
+        "nicho": cap["nicho"], "plataforma": cap["plataforma"], "usuario": cap["usuario"],
+        "url": f"https://www.tiktok.com/@{cap['usuario']}/live", "pid": None, "origen": "nube",
+        "estado": "terminado" if cap.get("estado") == "terminado" else "error", "motivo": cap.get("motivo") or "",
+        "inicio": inicio.isoformat(timespec="seconds"),
+        "fin": _hora_local(cap["fin"]).isoformat(timespec="seconds") if cap.get("fin") else lista[-1]["fin"],
+        "trozo_min": trozo_min, "trozos": lista})
+    os.replace(armado, final)   # aparece completa o no aparece
+    _borrar_en_aws(nombre)
+    shutil.rmtree(temporal, ignore_errors=True)
+    print(f"[NUBE] {nombre}: {len(lista)} trozo(s) descargados", flush=True)
+    return True
+
+
+def _borrar_en_aws(nombre: str) -> None:
+    r = _llamar("directo_borrar", captura=nombre)
+    if not r.get("ok"):
+        raise NubeError(r.get("mensaje") or "AWS no borró la copia")
+
+
+def traer_pendientes() -> int:
+    """Baja todo lo que ya terminó. Un directo con problemas no frena a los demás."""
+    if not _candado_descarga.acquire(blocking=False):
+        return 0
+    nuevos = 0
+    try:
+        for cap in list(_estado["capturas"]):
+            if cap.get("estado") == "grabando" or _detener.is_set():
+                continue
+            nombre = cap["captura"]
+            _estado["descargando"] = nombre
+            try:
+                nuevos += traer(cap)
+                _estado["errores"].pop(nombre, None)
+                _estado["capturas"] = [c for c in _estado["capturas"] if c["captura"] != nombre]
+            except Exception as e:  # noqa: BLE001
+                if not isinstance(e, NubeError):
+                    traceback.print_exc()
+                _estado["errores"][nombre] = str(e) if isinstance(e, NubeError) else type(e).__name__
+        return nuevos
+    finally:
+        _estado["descargando"] = None
+        _candado_descarga.release()
+
+
+# ── Procesar a pedido ────────────────────────────────────────
+
+def pedir_proceso(carpeta: str) -> None:
+    ruta = STREAM_DATA / Path(carpeta).name
+    if (directos.leer_json(ruta / directos.ARCHIVO_ESTADO) or {}).get("origen") != "nube":
+        raise ValueError("Esa captura no vino de la nube")
+    (ruta / FLAG_PROCESAR).write_text(datetime.now().isoformat(timespec="seconds"), encoding="utf-8")
+
+
+def proceso_pedido(carpeta: str) -> bool:
+    return (STREAM_DATA / carpeta / FLAG_PROCESAR).exists()
+
+
+# ── Hilos ────────────────────────────────────────────────────
+
+def _bucle_latido() -> None:
+    while not _detener.is_set():
+        if disponible():
+            try:
+                latido()
+            except Exception as e:  # noqa: BLE001 — sin red: se reintenta en la vuelta siguiente
+                print(f"[NUBE] latido: {type(e).__name__}", flush=True)
+        _despertar.wait(LATIDO_S)
+        _despertar.clear()
+
+
+def _bucle_descarga() -> None:
+    while not _detener.is_set():
+        if disponible():
+            try:
+                consultar()
+                traer_pendientes()
+            except Exception as e:  # noqa: BLE001
+                _estado["error"] = str(e) or type(e).__name__
+        _detener.wait(CONSULTA_S)
+
+
+def iniciar() -> None:
+    if any(h.is_alive() for h in _hilos):
+        return
+    _detener.clear()
+    _hilos[:] = [threading.Thread(target=_bucle_latido, name="nube-latido", daemon=True),
+                 threading.Thread(target=_bucle_descarga, name="nube-descarga", daemon=True)]
+    for h in _hilos:
+        h.start()
+
+
+def detener() -> None:
+    _detener.set()
+    _despertar.set()

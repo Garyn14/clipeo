@@ -89,20 +89,43 @@ Scheduler que ejecutó `clipeo-publicador` (cuenta ficticia sin token → `devol
 
 ## Aviso de directos (CLIP-118)
 
-`clipeo-vigia` revisa cada **30 min** (parámetro `VigiaIntervalo` del template, p. ej.
-`sam deploy --parameter-overrides VigiaIntervalo="10 minutes"`) si las cuentas activas de Directos están en vivo
+`clipeo-vigia` revisa cada **5 min** (parámetro `VigiaIntervalo` del template; 30 min hasta CLIP-156) si las cuentas activas de Directos están en vivo
 (api-live de TikTok con `curl_cffi`, paquete propio `.build_vigia/`) y, cuando una **pasa** a estar en vivo, manda un
 correo por `clipeo-alertas` para que el operador prenda la PC.
 
 - **Objetivos:** el vigilante de la PC los manda en cada vuelta (acción `directos` de `clipeo-api` →
-  `/clipeo/directos/objetivos`); ese envío es también el **latido**: si llegó hace menos de 25 min, la PC está prendida
+  `/clipeo/directos/objetivos`); ese envío es también el **latido**: si llegó hace menos de 7 min, la PC está prendida
   y su vigilante graba solo, así que la nube no avisa. `DIRECTOS_AVISO_NUBE=0` lo apaga en la PC (por defecto,
   encendido con `PUBLICACION_REMOTO=aws`).
 - **Estado:** `/clipeo/directos/estado` (último resultado concluyente por cuenta): un correo por directo; un resultado
   no concluyente nunca cuenta como "terminó".
-- **Costo:** 1.440 invocaciones de ~2 s × 256 MB al mes (≈ 720 GB-s) + 4.320 llamadas de la PC a `clipeo-api`: dentro
+- **Costo:** 8.640 invocaciones de ~10 s × 256 MB al mes (≈ 22.000 GB-s) + ~27.000 llamadas de la PC a `clipeo-api`: dentro
   de la capa gratuita permanente de Lambda, Scheduler, SNS (correo) y SSM estándar.
 - **Apagar sin borrar:** `aws scheduler update-schedule` del horario `clipeo/clipeo-vigia` con `--state DISABLED`.
+
+## Grabación de directos en la nube (CLIP-156)
+
+Con la PC apagada, `clipeo-vigia` lanza **`clipeo-grabador`**, que copia el FLV del directo de TikTok a
+`s3://clipeo-videos-<cuenta>/directos/<captura>/`. Al prender la PC, el panel lo descarga, lo une y lo borra de S3.
+
+- **Quién graba** (panel → Directos): *Automático* (la PC si manda su latido, cada 2 min; si no, la nube), *Solo PC* o
+  *Solo nube*. Si la PC se prende a mitad de un directo que graba la nube, termina la nube. Una PC sin actualizar no
+  manda configuración y entonces la nube **no** graba: solo avisa.
+- **Partes:** una Lambda dura 15 min; antes de acabar lanza la siguiente y se solapan 12 s. Guarda un pedazo cada 2 min:
+  si muere, se pierde como mucho ese pedazo, y el vigía retoma cuando vence el turno (4 min). `RecursiveLoop: Allow` es
+  a propósito (AWS corta las cadenas de ~16 llamadas); la frenan los límites, `PARTES_MAX` y "Solo PC" (en ≤ 1 min).
+- **Turno:** ítem `directo:<plataforma>:<usuario>` de `clipeo-encargos`. Impide grabar dos veces la misma cuenta.
+- **Límites** (panel; por defecto 2 h al día y 20 h al mes por cuenta, 150 h y 80 GB al mes en total): ítems `cuota:...`,
+  con el día de Lima. Al llegar, para y avisa por correo.
+- **Unión** (`legacy/captura/unir_flv.py`): sin recodificar. Corta el solape por la hora de cada cuadro; si el streamer se
+  reconecta, pega a continuación sin descartar nada. La copia de S3 se borra solo cuando la captura está completa en la
+  PC y se comprobó su duración. Lo de la nube **no se procesa solo**: botón *Procesar* en Capturas recientes.
+- **Costo:** 384 MB × 1 h = 1.350 GB-s; con el tope de 150 h, unos 202.500 GB-s al mes, la mitad de los 400.000 gratuitos
+  (compartidos con el otro proyecto). S3 no es gratis siempre: ~US$0,023 por GB al mes mientras el video espera y unos
+  centavos en operaciones; la descarga a la PC es gratis hasta 100 GB al mes (por eso el tope de 80 GB).
+- **Apagar:** *Solo PC* en el panel, o `update-schedule` del vigía con `--state DISABLED`.
+- **Orden al desplegar:** primero la PC con CLIP-156 (reiniciar `levantar`) y después `sam deploy`: el vigía nuevo espera un
+  latido cada 2 min, y la versión anterior lo mandaba cada 10 (habría correos de más).
 
 ## Credencial de la PC (`clipeo-pc`)
 

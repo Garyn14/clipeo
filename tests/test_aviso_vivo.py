@@ -194,7 +194,7 @@ def test_vigilante_sincroniza_segun_la_opcion(monkeypatch):
     monkeypatch.setattr(vigilante.directos, "cuentas_activas",
                         lambda: [("tio_yolu", {"plataforma": "tiktok", "usuario": "elmatiwasi1", "activo": True})])
     enviados = []
-    monkeypatch.setattr(remoto_aws, "sincronizar_directos", lambda objetivos: enviados.append(objetivos) or 1)
+    monkeypatch.setattr(remoto_aws, "sincronizar_directos", lambda objetivos, config=None: enviados.append(objetivos) or 1)
 
     monkeypatch.setenv("DIRECTOS_AVISO_NUBE", "0")
     assert vigilante.sincronizar_nube() is None and enviados == []
@@ -203,7 +203,7 @@ def test_vigilante_sincroniza_segun_la_opcion(monkeypatch):
     assert vigilante.sincronizar_nube() == "aviso en la nube: 1 cuenta(s) vigiladas"
     assert enviados == [[YOLU]]
 
-    def sin_red(objetivos):
+    def sin_red(objetivos, config=None):
         raise RemotoNoDisponible("AWS no respondió (ConnectionError)")
     monkeypatch.setattr(remoto_aws, "sincronizar_directos", sin_red)
     assert "sin conexión" in vigilante.sincronizar_nube()

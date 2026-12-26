@@ -8,6 +8,7 @@ En cada vuelta (al arrancar y cada DIRECTOS_INTERVALO_S, por defecto 600 s):
 2. (CLIP-89) Procesa los trozos listos de cada captura: lanza el pipeline con la configuración del cliente, una sesión
    por trozo, y lo anota en el estado de la captura para no procesarlo dos veces.
 3. (CLIP-118) Manda a AWS las cuentas activas (clipeo-vigia avisa por correo si una entra en vivo con la PC apagada).
+   CLIP-156: la grabación en la nube va en sus propios hilos (app/directos/nube.py).
 
 DIRECTOS_MOTOR=0 lo apaga (tests, o si el operador no quiere vigilar).
 """
@@ -22,6 +23,7 @@ import traceback
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from app.directos import nube
 from app.paths import PROJECT_ROOT, STREAM_DATA
 from captura import directos, tipos_directo
 
@@ -78,8 +80,11 @@ def revisar_cuenta(nicho: str, cuenta: dict) -> str:
     pausa = _pausa_vigente(nicho, plataforma, usuario, en_vivo)
     if pausa:
         detalle += " · detenida por ti: se retoma cuando termine este live"
+    toca = en_vivo is True and not pausa and nube.graba_la_pc(plataforma, usuario)   # CLIP-156
+    if en_vivo is True and not pausa and not toca:
+        detalle += " · la graba la nube"
     directos.anotar_chequeo(STREAM_DATA, nicho, plataforma, usuario, en_vivo, detalle)
-    if en_vivo is True and not pausa:
+    if toca:
         pid = lanzar_grabador(nicho, cuenta)
         return f"@{usuario}: en vivo, grabando (pid {pid})"
     return f"@{usuario}: {detalle}"
@@ -144,17 +149,11 @@ def sincronizar_nube() -> str | None:
     así la nube solo avisa por correo cuando la PC está apagada. DIRECTOS_AVISO_NUBE=1/0 (por defecto, encendido si
     PUBLICACION_REMOTO=aws, que es cuando la PC tiene la credencial de AWS)."""
     from app.publicacion.remoto import RemotoNoDisponible
-    from app.publicacion.simulado import _opcion
 
-    por_defecto = "1" if _opcion("PUBLICACION_REMOTO") == "aws" else "0"
-    if _opcion("DIRECTOS_AVISO_NUBE", por_defecto) != "1":
+    if not nube.disponible():
         return None
-    from app.publicacion import remoto_aws
-
-    objetivos = [{"nicho": nicho, "plataforma": c["plataforma"], "usuario": c["usuario"]}
-                 for nicho, c in directos.cuentas_activas()]
     try:
-        n = remoto_aws.sincronizar_directos(objetivos)
+        n = nube.latido()
     except RemotoNoDisponible as e:
         return f"aviso en la nube: sin conexión ({e})"
     return f"aviso en la nube: {n} cuenta(s) vigiladas"
@@ -190,7 +189,12 @@ def procesar_trozos() -> list[str]:
     partes = []
     for cap in sorted(directos.capturas(STREAM_DATA), key=lambda e: e.get("inicio") or ""):
         nicho, carpeta = cap.get("nicho"), cap["carpeta"]
-        if not nicho or not _procesar_activado(nicho, cap.get("plataforma"), cap.get("usuario")):
+        if not nicho:
+            continue
+        if cap.get("origen") == "nube":   # CLIP-156: solo si el operador lo pidió desde el panel
+            if not nube.proceso_pedido(carpeta):
+                continue
+        elif not _procesar_activado(nicho, cap.get("plataforma"), cap.get("usuario")):
             continue
         marcas = procesados(carpeta)
         for trozo in cap.get("trozos") or []:
@@ -220,6 +224,14 @@ def revisar_en_segundo_plano() -> None:
     threading.Thread(target=tick, name="directos-revision", daemon=True).start()
 
 
+def procesar_en_segundo_plano() -> None:
+    """CLIP-156: tras "Procesar", sin esperar la vuelta siguiente. Con el candado de la vuelta: nunca dos a la vez."""
+    def correr():
+        with _candado:
+            procesar_trozos()
+    threading.Thread(target=correr, name="directos-procesar", daemon=True).start()
+
+
 def _bucle() -> None:
     while not _detener.is_set():
         try:
@@ -236,10 +248,12 @@ def iniciar() -> None:
     _detener.clear()
     _hilo = threading.Thread(target=_bucle, name="vigilante-directos", daemon=True)
     _hilo.start()
+    nube.iniciar()
 
 
 def detener() -> None:
     _detener.set()
+    nube.detener()
 
 
 def ruta_captura(carpeta: str) -> Path:

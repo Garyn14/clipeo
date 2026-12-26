@@ -11,8 +11,12 @@ no tiene URL pública. Implementa el contrato de app/publicacion/remoto.py:
   {"accion": "app", "plataforma", "datos": {...}}      → {"ok"}  (CLIP-110: secretos de la app a SSM)
   {"accion": "salud"}                                 → {"ok", "dlq": n}  (CLIP-112: disparos fallidos en clipeo-dlq)
   {"accion": "directos", "objetivos": [{nicho, plataforma, usuario}]}  → {"ok", "objetivos": n}
+      (CLIP-118: cuentas que vigila clipeo-vigia; cada envío es también el latido de "PC encendida".
+       CLIP-156: "config" opcional con el modo y los límites de la grabación en la nube)
+  {"accion": "directos_nube", "capturas": true}                   → {"ok", "capturas", "activas", "consumo"}  (CLIP-156)
+  {"accion": "directo_archivos", "captura"}           → {"ok", "archivos": [{nombre, bytes, url}]}  (GET firmado, 1 h)
+  {"accion": "directo_borrar", "captura"}             → {"ok", "borrados": n}  (la PC ya lo tiene completo)
   {"accion": "alerta", "asunto", "texto"}             → {"ok"}  (CLIP-120: aviso de la PC por clipeo-alertas)
-      (CLIP-118: cuentas que vigila clipeo-vigia; cada envío es también el latido de "PC encendida")
 
 Nunca se registra el evento recibido: puede traer tokens.
 """
@@ -20,6 +24,7 @@ Nunca se registra el evento recibido: puede traer tokens.
 from datetime import datetime, timedelta, timezone
 
 from clipeo_nube import almacen as a
+from clipeo_nube import directos_nube as d
 
 PLATAFORMAS = ("facebook", "tiktok", "youtube")   # CLIP-110
 CAMPOS_TOKEN = ("open_id", "access_token", "access_vence", "refresh_token", "refresh_vence", "conexion")
@@ -50,7 +55,13 @@ def handler(evento, contexto=None):
     if accion == "alerta":
         return {"ok": alerta(evento.get("asunto"), evento.get("texto"))}
     if accion == "directos":
-        return directos(evento.get("objetivos") or [])
+        return directos(evento.get("objetivos") or [], evento.get("config"))
+    if accion == "directos_nube":
+        return directos_nube(evento.get("capturas", True))
+    if accion == "directo_archivos":
+        return {"ok": True, "archivos": d.archivos(evento["captura"])}
+    if accion == "directo_borrar":
+        return directo_borrar(evento["captura"])
     return {"ok": False, "error": "accion_desconocida", "mensaje": f"acción no soportada: {accion}"}
 
 
@@ -173,7 +184,7 @@ def app(plataforma: str, datos: dict) -> dict:
     return {"ok": True}
 
 
-def directos(objetivos: list[dict]) -> dict:
+def directos(objetivos: list[dict], config: dict | None = None) -> dict:
     """CLIP-118: guarda las cuentas de directo activas que vigila clipeo-vigia y la hora de este envío (latido:
     mientras la PC lo manda, su propio vigilante graba y la nube no avisa)."""
     limpios, vistos = [], set()
@@ -183,8 +194,31 @@ def directos(objetivos: list[dict]) -> dict:
             continue
         vistos.add((plataforma, usuario))
         limpios.append({"nicho": str(o.get("nicho") or ""), "plataforma": plataforma, "usuario": usuario})
-    a.guardar_json(a.PARAM_OBJETIVOS, {"objetivos": limpios, "latido": a.iso(a.ahora())})
+    datos = {"objetivos": limpios, "latido": a.iso(a.ahora())}
+    if config:   # CLIP-156
+        datos["config"] = d.configuracion({"config": config})
+    a.guardar_json(a.PARAM_OBJETIVOS, datos)
     return {"ok": True, "objetivos": len(limpios)}
+
+
+def directos_nube(con_capturas: bool = True) -> dict:
+    """CLIP-156: lo que la PC necesita saber: capturas guardadas, cuentas que se graban ahora y horas usadas.
+    `con_capturas=False` evita listar S3 (la PC solo pregunta quién graba)."""
+    objetivos = (a.leer_json(a.PARAM_OBJETIVOS) or {}).get("objetivos") or []
+    turnos = {it["id"]: it for it in a.leer_varios([d.clave_turno(o["plataforma"], o["usuario"]) for o in objetivos])}
+    activas = [f"{o['plataforma']}:{o['usuario']}" for o in objetivos
+               if d.turno_vigente(turnos.get(d.clave_turno(o["plataforma"], o["usuario"])))]
+    return {"ok": True, "capturas": d.capturas() if con_capturas else [], "activas": activas, "consumo": d.consumo(objetivos)}
+
+
+def directo_borrar(captura: str) -> dict:
+    """Nunca borra lo que se está grabando."""
+    estado = d.leer_estado(d.validar_captura(captura)) or {}
+    if estado.get("usuario"):
+        turno = a.leer(d.clave_turno(estado["plataforma"], estado["usuario"]))
+        if d.turno_vigente(turno) and turno.get("captura") == captura:
+            return {"ok": False, "error": "grabando", "mensaje": "ese directo todavía se está grabando"}
+    return {"ok": True, "borrados": d.borrar(captura)}
 
 
 def alerta(asunto: str | None, texto: str | None) -> bool:
