@@ -7,7 +7,10 @@
 # 2026-12-10 (CLIP-119, aprobado por el operador): ciclo Q5 con 53 clips publicados por Clipeo medidos (41 YouTube,
 # 12 TikTok, ≥ 3 días); evidencia en docs/calidad/APRENDIZAJE_2026-12-10.md. Experimentos a re-medir ~2026-12-31.
 
-actualizado: 2026-12-10
+# 2026-12-25 (CLIP-153, aportado por el operador): historias y bromas fijas de Fritz, y sus nombres. Va aquí porque el
+# juez lee esta memoria, pero no la ficha del personaje (contexto/entidades/fritz.yaml).
+
+actualizado: 2026-12-25
 estilo_titulo: contorno   # CLIP-119: título sin caja, con contorno (YouTube 5,0x vs caja 0,8x); lo lee el cortador
 metodo: >
   1.178 videos de 21 cuentas (creadores, cuentas de clips, medios y la cuenta propia @nandoclips93);
@@ -76,6 +79,26 @@ hallazgos:
       producto_y_precio (incluida la explicación de un producto con algo que lo distingue) es hoy lo que más rinde
       y puede pasar de 4; medios_y_polemica pasa a experimento.
 
+  - id: fritz_lujo_contra_tacaneria
+    regla: >
+      (2026-12-25, operador: conocimiento de la audiencia, todavía sin medir) El hilo de Fritz: gasta en lujos, pero
+      pelea cada sol. Bromas que su público ya conoce: el heladero de D'Onofrio al que le reclamó por centavos (todavía
+      lo molestan), la gaseosa con bizcocho que siempre invita a sus trabajadores, los sueldos bajos que le critican
+      (él responde que todos están en planilla), los vendedores chinos a los que hace renegar regateando y el Rolex
+      que le regateó al joyero Ariel en EE. UU., de donde casi lo botan. Un momento que TOCA una de estas bromas tiene
+      algo en juego aunque parezca del día a día: no es "ninguno". Va en el tipo que ya existe (regateo_y_picardia,
+      jefe_y_trabajadores o humor_picaro). Solo cuenta si se ve o se oye en el clip: no lo supongas ni pongas en el
+      título una historia que el clip no muestra. Mencionar un Rolex o un sueldo, sin contraste ni reacción, no basta.
+  - id: criticas_con_picardia
+    regla: >
+      (2026-12-25, operador) Las críticas por sueldos, trato al personal o calidad se usan con picardía, nunca como un
+      hecho afirmado. Sí: "Tío Fritz premia a su gente… con gaseosa y bizcocho 😂". No: "Tío Fritz explota a sus
+      trabajadores".
+  - id: rafael_es_charlatan
+    regla: >
+      (2026-12-25, operador) Rafael, Rafo, Charlatán y tío Charla son la MISMA persona: el jefe de tienda de Fritz.
+      No es un apodo de Fritz. En el título usa el nombre que se oiga en el clip.
+
 formula_titulo: >
   [Personaje] + [acción concreta] + [con quién / qué está en juego] + emoji o "XD".
   Ej: "El tío Fritz hace descuento a mamita que no tenía cómo pagar".
@@ -111,6 +134,8 @@ tipos_que_funcionan:
       El dueño con sus empleados (premia, pilla, exige) o una oferta de trabajo con sueldo. NO hace falta un
       conflicto fuerte: en la cuenta propia rinden la sorpresa, el premio, la exigencia concreta o la pillada
       (6 de 8 sobre lo normal). Basta con que se entienda la relación jefe–trabajador y qué pasa.
+      2026-12-22, TikTok: mediana 14.254 vistas (n=8, varios del mismo video) contra 884 de producto_y_precio (n=37).
+      Es una pista fuerte, no una regla; en YouTube, en cambio, rinde poco (0,2x, n=6).
     ejemplos:
       - {titulo: "El tío Fritz sorprende a Rafo por supervisar bien sus almacenes", vistas: 116200, outlier: 23.3, cuenta: nandoclips93, propia: true}
       - {titulo: "El jefe de tienda mete floro al tío Fritz", vistas: 49700, outlier: 10.0, cuenta: nandoclips93, propia: true}
