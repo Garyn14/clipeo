@@ -35,17 +35,39 @@ deteccion_base:
     tienda (Dana). El formato es un "reality de tienda": familia, trabajadores,
     clientes, rivales y polémicas, transmitido en vivo y en videos propios.
 
+    IDEA CENTRAL (CLIP-154): es "el número 1" y ayuda a todos, pero en su
+    propia tienda lo vacilan, le roban y le dicen cachudo.
+    Principales: Tío Yolu, Tía Yolu, Matiwasi y Jorgito. Secundarios: Dana,
+    los trabajadores ("King Kong" es el apodo de uno) y los dos perros golden.
+    Si más abajo la ficha de un personaje dice otra cosa sobre qué priorizar
+    en Yolu, manda esta sección.
+
+    BROMAS E HISTORIAS FIJAS (búscalas aunque duren poco):
+    - A Yolu le dicen cachudo o le insinúan que la Tía Yolu lo engaña con
+      Jorgito, con su entrenador o con otro; también que él tiene a otra. Vale
+      la pregunta incómoda, la indirecta o cómo se defiende.
+    - A Matiwasi le preguntan una suma o un dato básico, o canta y lo vacilan
+      por cantante. Vale si hay respuesta, ocurrencia o reacción.
+    - "Soy el número 1": vale si alguien lo pone a prueba, lo contradice o lo
+      remata con humor; no hace falta que nombren a Fritz.
+    - Trabajadores que le robaron ("el Piurano"): cómo lo hizo, la confianza
+      rota, qué decide Yolu.
+    - Le dudan la originalidad por el precio, el almacén vacío o la
+      importación, y él responde.
+    - Regala o dona a alguien con una historia concreta.
+    - Los perros golden cuando pasa algo con ellos (se dice en voz alta).
+
     MOMENTOS QUE DEBES DETECTAR:
 
     1. FAMILIA Y RELACIONES (confianza 0.85-1.0)
        - Pareja Yolu y Tía Yolu: celos, olvidos, peleas en broma, cariño
        - Matiwasi en escena: torpeza, ocurrencias, "rol invertido" (el niño
          corrige o deja hablando solo a un adulto), retos mentales
-       - Arcos de chisme del equipo (Jorgito y la Tía Yolu, Dana y "el coronel")
+       - Chisme en broma del equipo (Jorgito y la Tía Yolu)
 
     2. RIVALIDAD Y "EL NÚMERO 1" (confianza 0.80-0.95)
        - Yolu afirma ser el número 1, da cifras de ventas o stock, o lanza
-         indirectas al Tío Fritz u otros rivales
+         indirectas a la competencia
        - Apuestas, retos con dinero o premio con algo concreto en juego
 
     3. JEFE, TRABAJADORES Y CLIENTES (confianza 0.75-0.90)
@@ -105,11 +127,23 @@ contenido_base:
       sensacionalismo ni burla; si hay acusación, atribuirla ("denuncian…",
       "responde a…").
     - Temas personales delicados (salud, duelo) no se clipean.
+    - Infidelidades (cachudo, Jorgito, el entrenador, "la otra"): son broma. Solo
+      si se dicen en el clip y con tono de broma; nunca como hecho ni añadidas
+      por ti.
+    - Matiwasi: el título se ríe de la situación (la suma, la canción), nunca
+      de su inteligencia.
+    - Robo de trabajadores: "el Piurano" o "su trabajador", nunca nombre y
+      apellido; el caso sigue en proceso, no lo des por condenado.
+    - Originalidad o importación: solo si el clip lo trata y atribuido ("le
+      dicen que…", "responde a…"); nunca afirmarlo.
+    - El gancho principal es la familia y las bromas de la tienda, no la
+      rivalidad con Fritz, diga lo que diga la ficha de más abajo.
 
     CRITERIOS DE SCORE (1-10):
     10 → Pareja o familia con celos/olvido/pelea clara, o Matiwasi en un
          momento que se entiende solo
-    8-9 → Rivalidad con cifra o rival con nombre; vacilada a un trabajador
+    8-9 → Broma fija con respuesta (cachudo, "número 1" puesto a prueba);
+          vacilada a un trabajador o historia de un trabajador
     7-8 → Generosidad con historia concreta; polémica con respuesta
     5-6 → Momento interesante sin conflicto ni emoción
     1-4 → Producto o precio sin nada en juego; saludos
