@@ -12,10 +12,11 @@ lore:
     (AMIRI). Rival histórico de Tío Yolu — ambos
     dicen ser el número 1 del Perú. Tiene Porsche
     Panamera, se mueve en el segmento premium.
+    Hilo central (CLIP-153, operador 2026-12-25): gasta en lujos, pero pelea cada sol.
 
   personajes_universo:
     - nombre: "Rafael"
-      rol: "Jefe de tienda"
+      rol: "Jefe de tienda. También le dicen Rafo, Charlatán o tío Charla: es la MISMA persona, no es Fritz"
     - nombre: "Niño Viejo"
       rol: "streamer aliado, retó a Fritz a un partido de fútbol por S/100,000"
     - nombre: "Airita"
@@ -26,8 +27,10 @@ lore:
   vocabulario:
     - termino: "tecnología"
       significado: "palabra que Fritz usa hasta por gusto para describir cualquier
-                    característica de sus zapatillas — la comunidad lo molesta
-                    constantemente"
+                    característica de sus zapatillas, como si no supiera bien qué
+                    significa — la comunidad lo molesta constantemente"
+    - termino: "gaseosa con bizcocho"
+      significado: "lo que siempre invita a sus trabajadores; el público lo critica por tacaño"
     - termino: "Tío Triz"
       significado: "apodo por la marca de pegamento, referencia a publicaciones
                     donde sus zapatillas se despegaban"
@@ -36,7 +39,25 @@ deteccion_adicional:
   prompt: |
     CONTEXTO ESPECÍFICO DE FRITZ — RESULTADOS REALES 2026:
 
-    Tres patrones confirmados generan clips por encima de 200K vistas:
+    HILO CENTRAL — FRITZ GASTA EN LUJOS, PERO PELEA CADA SOL (operador, 2026-12-25).
+    Es lo que más le molesta y le divierte a su público. Marca el momento cuando ese
+    contraste SE VE O SE OYE en el video. Sus historias conocidas:
+    - EL HELADERO: le compró un helado a un heladero de D'Onofrio; le pidió unos S/2,50,
+      dijo que era muy caro y le pagó S/2. Fue hace tiempo y todavía lo molestan con eso.
+    - GASEOSA CON BIZCOCHO: es lo que siempre invita a sus trabajadores, y lo critican.
+    - SUELDOS Y TRATO: el público dice que paga poco, que exige demasiado y que compra
+      barato y vende caro. Él responde que todo su personal está en planilla. Interesa
+      el choque: el reclamo, la pillada o su defensa.
+    - CHINA: viaja a comprar y regatea tanto que hace renegar a los vendedores chinos.
+    - EL RELOJ: en EE. UU. le regateó un Rolex al joyero Ariel, casi lo botan, y llevaba
+      más cámaras que el propio joyero.
+    Busca también: regateo por montos chicos, alguien que le reclama por tacaño, el chat
+    que lo molesta con el helado o el bizcocho, o un lujo a la vista mientras ahorra.
+    NO lo marques si el contraste solo lo sabes tú por este contexto y no está en el clip.
+
+    RAFAEL = RAFO = CHARLATÁN = TÍO CHARLA: es una sola persona, el jefe de tienda.
+
+    Tres patrones generaron clips por encima de 200K vistas (hasta octubre de 2026):
 
     1. MEME "TECNOLOGÍA" — Fritz llama "tecnología" a cualquier
        característica de sus productos (zapatillas, casacas, pelotas).
@@ -51,6 +72,7 @@ deteccion_adicional:
        ("cómo justifica 100K en efectivo", "máquina contadora de
        billetes en pichanga de 100K"). Funciona porque apela a la
        duda constante de la audiencia sobre si "todo es limpio".
+       OJO: lo publicado en nov–dic 2026 rindió poco; hace falta algo nuevo y fuerte.
 
     3. CONFESIÓN/EXPOSICIÓN DEL "SHOW" — Fritz admite que parte de su
        imagen pública es actuada: pichangas y billetes de apuestas
@@ -71,7 +93,8 @@ deteccion_adicional:
       cerca de un momento de ostentación
     - Menciones del apodo "Tío Triz" o zapatillas que se despegan
     - Lord Denis + apuestas de fútbol
-    - Rafael en contexto de tienda / interacción con el jefe
+    - Rafael (Rafo, Charlatán, tío Charla) con Fritz: lo premia, lo pilla,
+      le exige o lo vacila
     - Soberbia verificable con cifra: "soy el número 1",
       "no tengo competencia", stock en números exactos
 
@@ -86,14 +109,13 @@ deteccion_adicional:
        Ejemplo real: contratar trabajadores en rehabilitación.
 
     5. RETO/GIVEAWAY CON PARTICIPACIÓN DEL PÚBLICO — Fritz anuncia un
-       desafío con premio (ej. dominadas a cambio de pelotas/dinero).
-       El gancho es la interacción y el premio anunciado, no hace
-       falta que el reto se resuelva dentro del mismo clip.
+       desafío con premio. El reto de dominadas está AGOTADO en la
+       cuenta: solo vale con algo nuevo (rival con nombre, cifra
+       grande o giro inesperado), no por el premio en sí.
 
     6. HUMOR AUTOCONSCIENTE — Fritz se burla de sí mismo o de su propio
        negocio con ironía (esfuerzo exagerado por no regalar algo,
-       comentario sobre sueldos bajos, frases tipo "graduado de la
-       universidad de la vida"). El humor viene de que él mismo lo
+       comentario sobre sueldos bajos, el bizcocho). El humor viene de que él mismo lo
        dice, no de que alguien más lo señale.
 
     SEÑALES ADICIONALES (menor prioridad, un solo caso confirmado c/u):
@@ -128,6 +150,14 @@ contenido_adicional:
     como falsa con vulnerabilidad real (amenazas, inicios
     humildes), no minimizar ni burlarse en el texto — dejar
     que el contraste hable solo, igual que con "tecnología".
+
+    PATRÓN LUJO CONTRA TACAÑERÍA (operador, 2026-12-25):
+    Es el hilo central: con picardía, Fritz como el que pelea cada sol
+    y la reacción del otro primero. Ej: "Tío Fritz premia a su gente…
+    con gaseosa y bizcocho 😂". Solo si se ve o se oye en el clip.
+    Las críticas por sueldos, trato o calidad son lo que DICE el público:
+    nunca las afirmes como un hecho ("explota a sus trabajadores", "paga
+    una miseria", "vende bambas"). Vacila la situación, no acuses.
 
     PATRÓN GENEROSIDAD (recurrente en selección manual):
     Tono cálido y directo, sin ironía — este patrón es lo
