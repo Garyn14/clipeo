@@ -144,6 +144,22 @@ def evaluar_caso(caso: dict, direccion: bool = False) -> dict:
     return resultado
 
 
+def _preparar_proceso(raiz: str | None) -> None:
+    if raiz:
+        from investigacion import comun
+        comun.RAIZ = Path(raiz)
+
+
+def evaluar_todos(casos: list[dict], direccion: bool = False, paralelo: int = 1, raiz: str | None = None) -> list[dict]:
+    """Los casos en orden. En paralelo van en procesos aparte: evaluar_caso cambia comun.RAIZ, que es global."""
+    if paralelo <= 1:
+        return [evaluar_caso(c, direccion=direccion) for c in casos]
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(paralelo, initializer=_preparar_proceso, initargs=(raiz,)) as ex:
+        return list(ex.map(functools.partial(evaluar_caso, direccion=direccion), casos))
+
+
 def resumir(resultados: list[dict]) -> dict:
     validos = [r for r in resultados if "error" not in r]
     tp = sum(1 for r in validos if r["esperado_publicar"] and r["obtenido_publicar"])
@@ -211,7 +227,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repeticiones", type=int, default=1, help="corridas por caso (mide la variación de la IA)")
     ap.add_argument("--direccion", action="store_true", help="aplicar la dirección editorial antes del juez (CLIP-31)")
     ap.add_argument("--no-guardar", action="store_true", help="no escribir el archivo de resultados")
+    ap.add_argument("--paralelo", type=int, default=1, help="casos a la vez (cada uno llama a la IA)")
+    ap.add_argument("--memoria", type=Path, default=None,
+                    help="carpeta con investigacion/<nicho>/ que verá el juez (default: legacy/ del repo)")
     args = ap.parse_args(argv)
+    raiz = str(args.memoria.resolve()) if args.memoria else None
+    _preparar_proceso(raiz)
 
     if args.proveedor:
         os.environ["AI_PROVIDER"] = args.proveedor
@@ -228,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
     for n in range(1, args.repeticiones + 1):
         print(f"[EVAL] Corrida {n}/{args.repeticiones} · {len(todos)} caso(s) de {args.nicho} · "
               f"proveedor: {os.environ['AI_PROVIDER']}")
-        resultados = [evaluar_caso(c, direccion=args.direccion) for c in todos]
+        resultados = evaluar_todos(todos, args.direccion, args.paralelo, raiz)
         resumen = resumir(resultados)
         _imprimir(resumen, resultados)
         corridas.append({"resultados": resultados, "resumen": resumen})

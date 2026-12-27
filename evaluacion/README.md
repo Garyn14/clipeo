@@ -17,6 +17,19 @@ Escribe dos archivos (solo texto, sin videos ni secretos); revisarlos y subirlos
 - **Correcciones del editor** → aprobado/editado = publicar, descartado = no publicar.
 - **Muestra medida** → `top` y `propia_top` = publicar, `fondo` = no publicar.
 
+### Grupo corto, con lo publicado (`tio_yolu`, CLIP-158)
+
+```bash
+python -m evaluacion.exportar_casos tio_yolu --selectos 12 --stream-data stream_data
+```
+
+- **Resultado claro en TikTok** (cerca de los 7 días): ≥ 2 veces la mediana = publicar; ≤ 0,5 = no publicar. Lo intermedio
+  no entra, ni los videos con menos de 200 vistas (TikTok no los repartió). Va en `<nicho>.audiencia.yaml`.
+- **Descartes con una razón sobre el momento** = no publicar. Repetido, mal cortado, mal título o sin razón no cuentan.
+- **12 aprobados sin medir**, repartidos en el tiempo: avisan si el juez empieza a rechazar de más.
+- **El repo es público:** se ocultan teléfonos, correos y los nombres de `data/evaluacion/ocultar.yaml` (`nombre: reemplazo`,
+  archivo local). Sin ese archivo no exporta. **Revisar siempre el resultado** antes de subirlo: la lista se llena a mano.
+
 ## 2. Evaluar
 
 ```bash
@@ -29,6 +42,10 @@ esperado. Resumen: acierto, precisión (de lo que publica, cuánto debía), reca
 matriz VP/FP/VN/FN y acierto de tipo. Guarda el detalle en `evaluacion/resultados/`.
 
 IA: `AI_PROVIDER` (por defecto `claude_cli`, sin API de pago); `--proveedor` lo cambia para una corrida.
+
+`--memoria <carpeta>` usa la memoria y las correcciones de otra carpeta (las de Yolu no están en el repo: `--memoria legacy`
+desde la carpeta de trabajo). `--paralelo N` evalúa N casos a la vez: solo con token de larga duración, porque la sesión
+normal de Claude Code puede romperse al renovarse en paralelo.
 
 ## 3. Cobertura del detector (A1 → A2)
 

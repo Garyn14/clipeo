@@ -1,0 +1,4890 @@
+- id: ti-corr-269
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_ugT27-nRt2I · clip_c001_01
+  clave_correccion: 20261202_propio_ugT27-nRt2I/clip_c001_01
+  video:
+    titulo: 'EL MATIWASI NO ME DEJA C4CHA4R CON LUCIANITA #yolu #tioyolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:00:01
+    fin: 00:00:29
+  pico:
+    tipo: humor_picaro
+    en_juego: La canción exagerada de la Tía Yolu y la reacción de los demás
+  hablantes:
+    SPEAKER_00:
+      nombre: Matiwasi
+      confianza: 0.8
+      estado: confirmado
+    SPEAKER_01:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[00:00] SPEAKER_01 [sin identificar]: "What''s your name?"
+
+    [00:01] SPEAKER_02 [sin identificar]: "Déjate creerte mi amor, que estoy loco por ti."
+
+    [00:06] SPEAKER_02 [sin identificar]: "¿Cómo dice?"
+
+    [00:07] SPEAKER_02 [sin identificar]: "Loco, loco de amor, loco, loco por ti."
+
+    [00:08] SPEAKER_01 [sin identificar]: "¿Dónde es la próxima presentación Matiwasi?"
+
+    [00:10] SPEAKER_01 [sin identificar]: "¿Dónde te vamos a encontrar?"
+
+    [00:11] SPEAKER_02 [sin identificar]: "Haciendo el amor, haciendo el amor, toda la noche."
+
+    [00:17] SPEAKER_02 [sin identificar]: "Junto los dos, junto los dos, toda la noche."
+
+    [00:18] SPEAKER_01 [sin identificar]: "El éxito del momento mi gente, que el gran Matiwasi se va a los conciertos."
+
+    [00:22] SPEAKER_01 [sin identificar]: "Súbelo a los escenarios, como el Matiwasi y su grupo Lástima."
+
+    [00:27] SPEAKER_02 [sin identificar]: "Quiera internacional."
+
+    [00:34] Matiwasi (Matiwasi): "Arriba y pescadito, me lo fríes mi solomón con pocas encochadas."
+
+    [00:37] SPEAKER_02 [sin identificar]: "Mi amorito, viste."
+
+    [00:38] Matiwasi (Matiwasi): "Fríeme un viste."
+
+    [00:39] Matiwasi (Matiwasi): "Ay diosito lindo, ya."
+
+    [00:42] Matiwasi (Matiwasi): "Fríeme un lomo fino."
+
+    [00:50] SPEAKER_01 [sin identificar]: "si no has comprado ni carne ni pollo no hay nada en la refri no hay nada
+    vamos a la otra pensión teo por allá nos tratan mejor teo vámonos por allá por donde por allá quieres llevarme
+    tu hijo como tu me tratas yo te trato, tu quieres que te de amor, dame amor no hay comida en la refri teo cuantas
+    mujeres en actividad tiene miguelito?"'
+  esperado:
+    publicar: true
+    tipo: humor_picaro
+  evidencia: aprobado por el editor
+- id: ti-corr-268
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_ugT27-nRt2I · clip_c001_02
+  clave_correccion: 20261202_propio_ugT27-nRt2I/clip_c001_02
+  video:
+    titulo: 'EL MATIWASI NO ME DEJA C4CHA4R CON LUCIANITA #yolu #tioyolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:00:49
+    fin: 00:02:19
+  pico:
+    tipo: familia_y_emocion
+    en_juego: La pareja pelea porque no hay comida en casa y amenazan con irse a otra pensión
+  hablantes:
+    SPEAKER_00:
+      nombre: Matiwasi
+      confianza: 0.8
+      estado: confirmado
+    SPEAKER_01:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[00:22] SPEAKER_01 [sin identificar]: "Súbelo a los escenarios, como el Matiwasi y su grupo Lástima."
+
+    [00:27] SPEAKER_02 [sin identificar]: "Quiera internacional."
+
+    [00:34] Matiwasi (Matiwasi): "Arriba y pescadito, me lo fríes mi solomón con pocas encochadas."
+
+    [00:37] SPEAKER_02 [sin identificar]: "Mi amorito, viste."
+
+    [00:38] Matiwasi (Matiwasi): "Fríeme un viste."
+
+    [00:39] Matiwasi (Matiwasi): "Ay diosito lindo, ya."
+
+    [00:42] Matiwasi (Matiwasi): "Fríeme un lomo fino."
+
+    [00:50] SPEAKER_01 [sin identificar]: "si no has comprado ni carne ni pollo no hay nada en la refri no hay nada
+    vamos a la otra pensión teo por allá nos tratan mejor teo vámonos por allá por donde por allá quieres llevarme
+    tu hijo como tu me tratas yo te trato, tu quieres que te de amor, dame amor no hay comida en la refri teo cuantas
+    mujeres en actividad tiene miguelito?"
+
+    [01:15] SPEAKER_02 [sin identificar]: "dos"
+
+    [01:16] SPEAKER_01 [sin identificar]: "¿Cómo estás Matiwazi?"
+
+    [01:16] SPEAKER_02 [sin identificar]: "El que le reclama, le dice, ese día quise bailar contigo pero tú te corriste,
+    no, no me corrí, es parte del show, le dice."
+
+    [01:24] Matiwasi (Matiwasi): "Allí le dice la Bibi, es parte del show."
+
+    [01:27] Matiwasi (Matiwasi): "Y la Bibi le cree muchachito."
+
+    [01:31] SPEAKER_01 [sin identificar]: "Qué malditos tenis Matiwazi."
+
+    [01:35] Matiwasi (Matiwasi): "¿Qué opción quieres que te diga?"
+
+    [01:38] Matiwasi (Matiwasi): "¿Te quiero comer carne?"
+
+    [01:40] Matiwasi (Matiwasi): "No hay carne."
+
+    [01:40] Matiwasi (Matiwasi): "¿Quiero pescado?"
+
+    [01:41] Matiwasi (Matiwasi): "No tiene pescado."
+
+    [01:42] Matiwasi (Matiwasi): "Tampoco hay pescado."
+
+    [01:43] Matiwasi (Matiwasi): "¿Qué quieres que te diga?"
+
+    [01:44] SPEAKER_01 [sin identificar]: "Un chaufasa."
+
+    [01:46] SPEAKER_01 [sin identificar]: "Un chaufita te yo lo... ¿Qué vas a comer tú?"
+
+    [01:48] SPEAKER_02 [sin identificar]: "Yo nada."
+
+    [01:49] SPEAKER_02 [sin identificar]: "No mientas."
+
+    [01:51] SPEAKER_02 [sin identificar]: "Solo jugo verde."
+
+    [01:52] Matiwasi (Matiwasi): "¿Eso vas a cenar?"
+
+    [01:53] SPEAKER_02 [sin identificar]: "Sí."
+
+    [01:54] Matiwasi (Matiwasi): "Un chaufito a mi gente, sí o no."
+
+    [01:55] Matiwasi (Matiwasi): "No mientas, mi amor."
+
+    [01:57] SPEAKER_02 [sin identificar]: "Tiene jugo verde más."
+
+    [01:58] Matiwasi (Matiwasi): "A mi chaufita se prepara."
+
+    [01:59] SPEAKER_02 [sin identificar]: "¿A tu qué le vas a preparar?"
+
+    [02:02] Matiwasi (Matiwasi): "Leche."
+
+    [02:02] SPEAKER_02 [sin identificar]: "Tostada."
+
+    [02:04] SPEAKER_02 [sin identificar]: "porque he quedado pan, hay pan duro."
+
+    [02:07] SPEAKER_02 [sin identificar]: "Mati Washi, vas a comer leche con tostada nomás."
+
+    [02:12] SPEAKER_02 [sin identificar]: "Un chaufita Mati Washi."
+
+    [02:15] SPEAKER_01 [sin identificar]: "Vas a comer solamente a falta de cocina en la casa."
+
+    [02:20] SPEAKER_01 [sin identificar]: "Le traen su pionón."
+
+    [02:22] Matiwasi (Matiwasi): "Que que en la esquina ofrenda a Ed Ponson."
+
+    [02:28] Matiwasi (Matiwasi): "Sí, yo me como."
+
+    [02:29] SPEAKER_02 [sin identificar]: "Amor, te traeré tu yoghurt, amor."
+
+    [02:32] SPEAKER_02 [sin identificar]: "¿Qué?"
+
+    [02:32] Matiwasi (Matiwasi): "¿Qué, papito?"
+
+    [02:33] SPEAKER_02 [sin identificar]: "Te traeré tu yoghurt."
+
+    [02:34] Matiwasi (Matiwasi): "Pero de hace un momento te voy a decir y no me paras bola."
+
+    [02:38] Matiwasi (Matiwasi): "Yo no estoy para rogar amor a nadie, mi amor."
+
+    [02:40] Matiwasi (Matiwasi): "Primero es mi hijo."
+
+    [02:41] Matiwasi (Matiwasi): "Yo no puedo rogar."
+
+    [02:42] SPEAKER_01 [sin identificar]: "Primero es mi hijo."
+
+    [02:43] SPEAKER_01 [sin identificar]: "Pero nadie dice a nadie, es lo contrario."
+
+    [02:45] Matiwasi (Matiwasi): "Amor, si me quedas en la... A ti, mi amor, a ti te quiero cenar."
+
+    [02:48] Matiwasi (Matiwasi): "¿Puede ser o no?"
+
+    [02:49] Matiwasi (Matiwasi): "¿Este lomito me lo puedo comer o no?"'
+  esperado:
+    publicar: false
+  evidencia: 'descartado por el editor: no clipeable'
+- id: ti-corr-262
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c001_06
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c001_06
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:28:45
+    fin: 00:29:21
+  pico:
+    tipo: humor_picaro
+    en_juego: una propuesta pícara y la reacción del compadre (celos) con la Tía Yolu como "tercera persona"
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.85
+      estado: confirmado
+    SPEAKER_02:
+      nombre: Tío Fritz
+      confianza: 0.45
+      estado: posible
+  transcripcion: '[28:15] SPEAKER_02 [sin identificar]: "Mira acá, mi compadre."
+
+    [28:16] SPEAKER_02 [sin identificar]: "A ver, a ver."
+
+    [28:18] SPEAKER_02 [sin identificar]: "Oh, ahí está, mira."
+
+    [28:20] SPEAKER_02 [sin identificar]: "Qué guapo, mi tío Yolu."
+
+    [28:22] SPEAKER_02 [sin identificar]: "A ver."
+
+    [28:23] SPEAKER_02 [sin identificar]: "Diario."
+
+    [28:24] SPEAKER_02 [sin identificar]: "Todos los días."
+
+    [28:25] SPEAKER_02 [sin identificar]: "Todos los días."
+
+    [28:26] SPEAKER_02 [sin identificar]: "Peso viene de casa."
+
+    [28:27] SPEAKER_02 [sin identificar]: "Obviamente, tío Yolu."
+
+    [28:29] SPEAKER_02 [sin identificar]: "¿Y cómo haces para estar ahí tirando todos los días ahí, metiéndole a
+    la rastrillada?"
+
+    [28:35] Tío Yolu: "Afeitador pesivo."
+
+    [28:36] SPEAKER_02 [sin identificar]: "Por eso, tío, ¿cómo haces, digo?"
+
+    [28:38] SPEAKER_02 [sin identificar]: "O sea, para que estés ahí."
+
+    [28:41] SPEAKER_02 [sin identificar]: "Díe, díe, díe, díe, díe."
+
+    [28:42] SPEAKER_02 [sin identificar]: "¿Quiere que te enseñe?"
+
+    [28:44] SPEAKER_02 [sin identificar]: "Sí, no sé."
+
+    [28:45] Tío Yolu: "Mira, comparito, ahorita estoy ocupado porque tenemos que despachar mercadería mayorista
+    y minorista."
+
+    [28:51] Tío Yolu: "Yo tengo tiempo dos de la mañana."
+
+    [28:53] Tío Yolu: "Vas a mi cuarto, me traes a tu flaquita."
+
+    [28:55] Tío Yolu: "Yo a tu flaquita lo depilo y tú vas aprendiendo ahí, para que vea que yo soy bueno."
+
+    [29:00] SPEAKER_02 [sin identificar]: "Pero así no es, tío yo... ¿O estás a poner celoso?"
+
+    [29:03] SPEAKER_02 [sin identificar]: "O sea, yo jamás soy celoso."
+
+    [29:04] Tío Yolu: "Escúchame compadre, si no hay confianza no hay nada."
+
+    [29:07] Tío Yolu: "Si no hay confianza... ¿Desconfías?"
+
+    [29:09] SPEAKER_02 [sin identificar]: "Pero cómo..."
+
+    [29:10] Tío Yolu: "No, te estoy preguntando."
+
+    [29:11] Tío Yolu: "Jamás, jamás."
+
+    [29:12] Tío Yolu: "Te estoy preguntando y tú... ¿Desconfías?"
+
+    [29:15] SPEAKER_02 [sin identificar]: "No, no desconfío."
+
+    [29:16] Tío Yolu: "Me lo das a tu flaquita, yo lo voy depilando y tú vas mirando."
+
+    [29:19] SPEAKER_02 [sin identificar]: "¿Y la tía Yolu?"
+
+    [29:21] SPEAKER_02 [sin identificar]: "¿Y la tía Yolu?"
+
+    [29:21] SPEAKER_02 [sin identificar]: "¿Qué va a decir?"
+
+    [29:22] Tío Yolu: "Pero no metas a tercera persona..."
+
+    [29:25] Tío Yolu: "Oh, oh, oh, háblalo, dice."
+
+    [29:27] Tío Yolu: "Háblalo, compadre, tú has sabido ya."
+
+    [29:28] SPEAKER_02 [sin identificar]: "Ah, eso."
+
+    [29:29] SPEAKER_02 [sin identificar]: "Habla, habla, dile."
+
+    [29:30] SPEAKER_02 [sin identificar]: "Hola, dile, hola, hola."
+
+    [29:32] SPEAKER_02 [sin identificar]: "Pero atrás, adelante, dice."
+
+    [29:34] ¿Por qué?
+
+    [29:34] SPEAKER_02 [sin identificar]: "¿Por qué serás así, Jorge?"
+
+    [29:36] SPEAKER_02 [sin identificar]: "Yo jamás soy celoso, sino que me preocupo también por..."
+
+    [29:39] Yo sí te lo llevo, yo sí te lo llevo.
+
+    [29:41] Tío Yolu: "Ah, no, él no confíense."
+
+    [29:43] SPEAKER_02 [sin identificar]: "Él sí no, ¿no?"
+
+    [29:43] SPEAKER_02 [sin identificar]: "No, él..."
+
+    [29:44] SPEAKER_02 [sin identificar]: "La gente me ha hecho que sea ruchín, ah."
+
+    [29:47] Tío Yolu: "Yo tengo mi esposa."
+
+    [29:48] Tío Yolu: "Sí, sí, sí."
+
+    [29:49] Tío Yolu: "Tengo mi hijo."
+
+    [29:50] Tío Yolu: "Si no hay confianza, no hay nada, compadre."'
+  esperado:
+    publicar: true
+    tipo: humor_picaro
+  evidencia: aprobado por el editor
+- id: ti-corr-261
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c002_01
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c002_01
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:30:45
+    fin: 00:31:14
+  pico:
+    tipo: clientes_y_tienda
+    en_juego: un regalo grande (un carro) para la esposa de un trabajador, y la confianza entre jefe y empleado
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.93
+      estado: confirmado
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[30:15] SPEAKER_02 [sin identificar]: "¡Ah!"
+
+    [30:16] SPEAKER_02 [sin identificar]: "¡Ah!"
+
+    [30:16] SPEAKER_02 [sin identificar]: "¡Son clases virtuales!"
+
+    [30:17] Tío Yolu: "¡Claro, pecopares!"
+
+    [30:19] SPEAKER_02 [sin identificar]: "¡Ah!"
+
+    [30:19] SPEAKER_02 [sin identificar]: "¡No me quieres perder mi tiempo de ir!"
+
+    [30:21] Tío Yolu: "¡No!"
+
+    [30:21] Tío Yolu: "Porque tu tiempo es oro."
+
+    [30:23] SPEAKER_02 [sin identificar]: "Sí, ese sí es cierto, te digo yo."
+
+    [30:24] SPEAKER_02 [sin identificar]: "Pero..."
+
+    [30:24] Tío Yolu: "Tú de manera virtual agarras tu celular."
+
+    [30:26] SPEAKER_02 [sin identificar]: "¿Ya?"
+
+    [30:27] Tío Yolu: "Hay una aplicación que se llama Wasack."
+
+    [30:30] Tío Yolu: "videollamada, pa, pones ahí, luego estás haciendo la chamba y tú mirándote, duda que tienes,
+    duda que me preguntes y también te puedo hacer el favor, yo soy bueno en mi carro"
+
+    [30:44] Tío Yolu: "¡Ah, le vas a ir a recoger!"
+
+    [30:45] Tío Yolu: "No, le voy a dar un carro."
+
+    [30:46] SPEAKER_02 [sin identificar]: "¡Ah, le vas a dar un carro!"
+
+    [30:47] Tío Yolu: "Claro, para que se movilice tu esposa."
+
+    [30:49] SPEAKER_02 [sin identificar]: "¿Pero qué carro le vas a darte, tío?"
+
+    [30:50] SPEAKER_02 [sin identificar]: "¿Ah?"
+
+    [30:50] Tío Yolu: "¿Qué carro le vas a dar?"
+
+    [30:51] Tío Yolu: "Ahí tengo un Hilux, que me he comprado recién."
+
+    [30:53] SPEAKER_02 [sin identificar]: "¡Eh, cole!"
+
+    [30:54] SPEAKER_02 [sin identificar]: "Tío, yo le te daré la mano."
+
+    [30:55] SPEAKER_02 [sin identificar]: "Muchas gracias, tío Yolo."
+
+    [30:56] SPEAKER_02 [sin identificar]: "A veces yo desconfío de usted."
+
+    [30:59] SPEAKER_02 [sin identificar]: "A veces, a veces."
+
+    [31:00] Tío Yolu: "No, pero si no hay confianza, retírate, hermano."
+
+    [31:02] Tío Yolu: "No, renuncie, renuncie."
+
+    [31:03] Tío Yolu: "Te doy la mano."
+
+    [31:04] Tío Yolu: "No, no, no, no."
+
+    [31:04] Tío Yolu: "No te puedo dar la mano, compadre, porque tú desconfías."
+
+    [31:07] SPEAKER_02 [sin identificar]: "No, no, no estoy desconfiando."
+
+    [31:08] Tío Yolu: "Si no hay confianza."
+
+    [31:09] SPEAKER_02 [sin identificar]: "Ahí te lo escribo."
+
+    [31:11] SPEAKER_02 [sin identificar]: "Pero hoy día, tío, porque él quiere aprenderlo más antes."
+
+    [31:13] Tío Yolu: "Hoy día no, compadre, hoy estoy ocupado, manito."
+
+    [31:14] SPEAKER_02 [sin identificar]: "Ve, tío."
+
+    [31:15] Tío Yolu: "Tengo una reunión con mi abogado y con el comandante."
+
+    [31:18] SPEAKER_02 [sin identificar]: "Ya."
+
+    [31:18] Tío Yolu: "A mí lo que pasa es que a mí me han robado, a mí me han robado."
+
+    [31:24] Tío Yolu: "Resulta que me están denunciando, hermano."
+
+    [31:26] Tío Yolu: "¿Por qué, tío?"
+
+    [31:27] Tío Yolu: "O sea, a mí me roban, a mí me denuncian."
+
+    [31:29] SPEAKER_02 [sin identificar]: "¿Eso es cierto?"
+
+    [31:31] Tío Yolu: "Mira, compadre."
+
+    [31:32] Tío Yolu: "Yo no sé."
+
+    [31:33] Tío Yolu: "Yo no sé lo que voy a decir me va a traer problemas judiciales."
+
+    [31:37] Tío Yolu: "Yo no sé con lo que yo voy a hablar ahorita me va a traer problemas judiciales, pero a veces
+    el chorizo tiene más derecho que el inocente, hermano."'
+  esperado:
+    publicar: true
+    tipo: familia_y_emocion
+  evidencia: aprobado por el editor
+- id: ti-corr-260
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c002_02
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c002_02
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:31:33
+    fin: 00:32:35
+  pico:
+    tipo: evento_fuerte
+    en_juego: un robo de un ex trabajador, una denuncia sin respuesta en 3 años y una confrontación pública en el
+      aeropuerto
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.93
+      estado: confirmado
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[31:03] Tío Yolu: "Te doy la mano."
+
+    [31:04] Tío Yolu: "No, no, no, no."
+
+    [31:04] Tío Yolu: "No te puedo dar la mano, compadre, porque tú desconfías."
+
+    [31:07] SPEAKER_02 [sin identificar]: "No, no, no estoy desconfiando."
+
+    [31:08] Tío Yolu: "Si no hay confianza."
+
+    [31:09] SPEAKER_02 [sin identificar]: "Ahí te lo escribo."
+
+    [31:11] SPEAKER_02 [sin identificar]: "Pero hoy día, tío, porque él quiere aprenderlo más antes."
+
+    [31:13] Tío Yolu: "Hoy día no, compadre, hoy estoy ocupado, manito."
+
+    [31:14] SPEAKER_02 [sin identificar]: "Ve, tío."
+
+    [31:15] Tío Yolu: "Tengo una reunión con mi abogado y con el comandante."
+
+    [31:18] SPEAKER_02 [sin identificar]: "Ya."
+
+    [31:18] Tío Yolu: "A mí lo que pasa es que a mí me han robado, a mí me han robado."
+
+    [31:24] Tío Yolu: "Resulta que me están denunciando, hermano."
+
+    [31:26] Tío Yolu: "¿Por qué, tío?"
+
+    [31:27] Tío Yolu: "O sea, a mí me roban, a mí me denuncian."
+
+    [31:29] SPEAKER_02 [sin identificar]: "¿Eso es cierto?"
+
+    [31:31] Tío Yolu: "Mira, compadre."
+
+    [31:32] Tío Yolu: "Yo no sé."
+
+    [31:33] Tío Yolu: "Yo no sé lo que voy a decir me va a traer problemas judiciales."
+
+    [31:37] Tío Yolu: "Yo no sé con lo que yo voy a hablar ahorita me va a traer problemas judiciales, pero a veces
+    el chorizo tiene más derecho que el inocente, hermano."
+
+    [31:50] Tío Yolu: "es en todo lado tío yo ya denunciaba a mi gente hace tres años a mi me han robado mi ex trabajador
+    ya le denuncié hace tres años hace tres años y hermano nada cero"
+
+    [32:06] SPEAKER_02 [sin identificar]: "¿Por qué, tío?"
+
+    [32:06] SPEAKER_02 [sin identificar]: "Lo que guardan silencio, no hablan, se callan, ¿qué pasa?"
+
+    [32:10] Tío Yolu: "Guardan silencio, pues me lo he encontrado en el aeropuerto, y después de tres años."
+
+    [32:15] Tío Yolu: "¿Luego de tres años?"
+
+    [32:16] Tío Yolu: "Sí, después de tres años me lo encontré en el aeropuerto."
+
+    [32:18] Tío Yolu: "Y la agarró, pues, mano."
+
+    [32:19] Tío Yolu: "¿Qué fue, compadre?"
+
+    [32:20] SPEAKER_02 [sin identificar]: "Mi no la verdad, su goma."
+
+    [32:22] Tío Yolu: "Y tuve que decir, pues, las cosas como son."
+
+    [32:24] Tío Yolu: "Y sus compañeros estaban ahí, hermano."
+
+    [32:26] Tío Yolu: "Y por ahí me grabaron un video y lo publicaron en las redes sociales."
+
+    [32:32] SPEAKER_02 [sin identificar]: "La verdad."
+
+    [32:33] SPEAKER_02 [sin identificar]: "Verguenza."
+
+    [32:34] SPEAKER_02 [sin identificar]: "Verguencia es robar, tío, yolo."
+
+    [32:36] Tío Yolu: "Ponte por acá, Jorgito, mientras mira acá."
+
+    [32:38] Tío Yolu: "Mira, gente, ¿cuánto compra, compadre?"
+
+    [32:39] Tío Yolu: "¿La zapatilla y el Balvin?"
+
+    [32:40] SPEAKER_02 [sin identificar]: "¡Oye, la J Balvin!"
+
+    [32:41] SPEAKER_02 [sin identificar]: "No te preocupes, hermano."
+
+    [32:42] Tío Yolu: "¿Dónde está la boletita?"
+
+    [32:43] SPEAKER_02 [sin identificar]: "Mira, tío, yolo."
+
+    [32:45] Tío Yolu: "A ver."
+
+    [32:47] Tío Yolu: "1.700 soles."
+
+    [32:49] Tío Yolu: "Es un cliente que está comprando zapatillas caras."
+
+    [32:50] Tío Yolu: "Puro VIP."
+
+    [32:51] Tío Yolu: "Mira, acá está 800."
+
+    [32:52] Tío Yolu: "Ahí está su precio."
+
+    [32:52] Tío Yolu: "Esta zapatilla te vale 800, 660, 910 y acá."
+
+    [32:59] Tío Yolu: "Por comprar cuatro pares, ¿qué le estás regalando, compadre?"
+
+    [33:02] SPEAKER_02 [sin identificar]: "original original original original original original original original
+    original original original original original original original original original original original original
+    original original original original original original original original original original original original
+    original"'
+  esperado:
+    publicar: true
+    tipo: evento_fuerte
+  evidencia: aprobado por el editor
+- id: ti-corr-259
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c002_03
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c002_03
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:34:55
+    fin: 00:35:24
+  pico:
+    tipo: rivalidad_y_numero_1
+    en_juego: desmentir en vivo la acusación de cajas vacías, sacrificando una caja y una devolución posible
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.93
+      estado: confirmado
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[34:26] Tío Yolu: "Es gracias a WANUCO, el 50% es de WANUCO y el 50% son ellos, mira."
+
+    [34:31] Tío Yolu: "Todos los días."
+
+    [34:32] SPEAKER_02 [sin identificar]: "Los compradores."
+
+    [34:33] Tío Yolu: "¿Pero qué dice el envidioso?"
+
+    [34:34] Tío Yolu: "¿Qué dice el hater?"
+
+    [34:36] SPEAKER_02 [sin identificar]: "Cajas vacías."
+
+    [34:36] Tío Yolu: "Son cajas vacías."
+
+    [34:37] Tío Yolu: "Envalando cajas vacías."
+
+    [34:39] Tío Yolu: "Ah, le gusta gastar fili."
+
+    [34:40] Tío Yolu: "Mira compadre, yo ahorita voy a perder dos soles."
+
+    [34:42] Tío Yolu: "Espera, espera, espera."
+
+    [34:43] Tío Yolu: "A ver, a ver, a ver."
+
+    [34:43] Tío Yolu: "Rompe, rompe esto, mano."
+
+    [34:45] Tío Yolu: "Rompe, rompe."
+
+    [34:45] Tío Yolu: "Yo estoy autorizando, sí."
+
+    [34:48] Tío Yolu: "Esto me cuesta caro, lo que voy a hacer me va a costar dos soles."
+
+    [34:51] SPEAKER_02 [sin identificar]: "Te va a doler tío, te va a doler."
+
+    [34:53] Tío Yolu: "Mira compadre, mira."
+
+    [34:54] Tío Yolu: "No."
+
+    [34:55] Tío Yolu: "Mira hermano."
+
+    [34:55] Tío Yolu: "¿Qué dice el enemigo?"
+
+    [34:58] Tío Yolu: "Que yo mando cajas vacías que hago la finta."
+
+    [35:00] Tío Yolu: "Cajas vacías."
+
+    [35:02] SPEAKER_02 [sin identificar]: "¿Ah?"
+
+    [35:02] SPEAKER_02 [sin identificar]: "Cajas vacías."
+
+    [35:03] Tío Yolu: "Y mira ve, mira cómo lo estoy malogrando la caja."
+
+    [35:05] Tío Yolu: "Oye, no."
+
+    [35:07] Tío Yolu: "Y no sé si el cliente me hace devolución."
+
+    [35:09] SPEAKER_02 [sin identificar]: "Ese es cierto."
+
+    [35:10] Tío Yolu: "Pero mira, ahí está la pelota."
+
+    [35:12] Tío Yolu: "Por la compra de dos zapatillas reclama tu pelota."
+
+    [35:15] Tío Yolu: "Mira, mira, muestra piscito."
+
+    [35:16] SPEAKER_02 [sin identificar]: "Esos son modelos 2027."
+
+    [35:17] SPEAKER_02 [sin identificar]: "¿Qué haces con modelos 2027?"
+
+    [35:19] Tío Yolu: "Te acuento entonces."
+
+    [35:20] Tío Yolu: "Ahora sí, envala."
+
+    [35:20] Tío Yolu: "Ahí está."
+
+    [35:22] Tío Yolu: "Ahí está su boleta."
+
+    [35:24] Tío Yolu: "Todo con boleta, compadre."
+
+    [35:26] SPEAKER_02 [sin identificar]: "Obviamente acá somos 100% legales."
+
+    [35:28] Tío Yolu: "Nosotras trabajamos con Olva."
+
+    [35:30] Tío Yolu: "No trabajamos con empresas clandestinas."
+
+    [35:33] Tío Yolu: "Olva no te recibe nada si no tiene boleta."
+
+    [35:36] SPEAKER_02 [sin identificar]: "Muy bien."
+
+    [35:38] SPEAKER_02 [sin identificar]: "Mira la gente."
+
+    [35:38] Tío Yolu: "Pero hay gente, Jorgito."
+
+    [35:40] Tío Yolu: "Ya."
+
+    [35:40] Tío Yolu: "Hay gente que nos tira hate."
+
+    [35:45] Tío Yolu: "Hay gente que nos tira la mala, pero yo soy inteligente."
+
+    [35:51] Tío Yolu: "¿Qué hago discutiendo con la gente de ponerme boca a boca?"
+
+    [35:53] Tío Yolu: "Yo soy gallina, compadre."'
+  esperado:
+    publicar: true
+    tipo: rivalidad_y_numero_1
+  evidencia: aprobado por el editor
+- id: ti-corr-254
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c002_08
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c002_08
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:58:39
+    fin: 00:59:40
+  pico:
+    tipo: humor_picaro
+    en_juego: el chiste del doctor y la próstata a costa de un trabajador adulto
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.93
+      estado: confirmado
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[58:14] SPEAKER_02 [sin identificar]: "Dale, dale."
+
+    [58:24] Tío Yolu: "Es normal trabajar con."
+
+    [58:27] SPEAKER_02 [sin identificar]: "Contigo."
+
+    [58:28] SPEAKER_02 [sin identificar]: "No, no rosquetes."
+
+    [58:30] SPEAKER_02 [sin identificar]: "A él le dicen harina viejo."
+
+    [58:32] SPEAKER_02 [sin identificar]: "¿Tú sabías que Quincón ha hecho la prueba del harino?"
+
+    [58:35] SPEAKER_02 [sin identificar]: "No, no te oía."
+
+    [58:36] SPEAKER_02 [sin identificar]: "Ay, claro, tú has hecho la prueba del harino, no."
+
+    [58:39] SPEAKER_02 [sin identificar]: "60 años, salió un pretzel."
+
+    [58:41] Tío Yolu: "No, dice que va a King Kong, pe, va a King Kong."
+
+    [58:44] Tío Yolu: "Va a King Kong al doctor."
+
+    [58:45] Tío Yolu: "Doctor, doctor, doctor."
+
+    [58:47] Tío Yolu: "¿Qué pasa, hijo?"
+
+    [58:49] SPEAKER_02 [sin identificar]: "Doctor, ya."
+
+    [58:50] SPEAKER_02 [sin identificar]: "¿Cuánto tienes?"
+
+    [58:52] Tío Yolu: "32, ¿no?"
+
+    [58:52] Tío Yolu: "32 años."
+
+    [58:53] Tío Yolu: "O sea, que pasaron los 30, ya."
+
+    [58:55] Tío Yolu: "La próstata."
+
+    [58:56] Tío Yolu: "Yo, doctor, tengo un problema al orinar."
+
+    [58:58] Tío Yolu: "Me duele."
+
+    [58:59] Tío Yolu: "Ah, no, problema."
+
+    [59:02] Tío Yolu: "Hay que hacer la prueba, la prueba de la próstata."
+
+    [59:04] Tío Yolu: "¿Cómo es la prueba de la próstata?"
+
+    [59:05] SPEAKER_02 [sin identificar]: "Uy, tío, a ver, a ver."
+
+    [59:06] Tío Yolu: "Y el doctor, pues, hermano, ya a King Kong no hay problema."
+
+    [59:08] Tío Yolu: "Sí, doctor, rápido, porque yo trabajo en YOLO, mi jefe ahorita está en campaña."
+
+    [59:13] Tío Yolu: "Ya, bajá tu pantalón, hijito, y... Le haces la prueba de la próstata."
+
+    [59:17] Tío Yolu: "Oye, hice la prueba."
+
+    [59:18] Tío Yolu: "A King Kong."
+
+    [59:19] Tío Yolu: "A King Kong."
+
+    [59:20] Tío Yolu: "Pa, pa, pa, lo hace la chamba, ¿no?"
+
+    [59:22] Tío Yolu: "Ahí, ahí, ahí."
+
+    [59:23] Tío Yolu: "Tu todavía no tienes."
+
+    [59:24] Tío Yolu: "Ah, ya, doctor, ya va acá."
+
+    [59:25] Tío Yolu: "Estoy bien, estoy bien."
+
+    [59:26] Tío Yolu: "King Kong viene a YOLO, chambea, fe."
+
+    [59:28] SPEAKER_02 [sin identificar]: "¿Ya?"
+
+    [59:29] Tío Yolu: "Tío YOLO, tío YOLO, ¿cómo está tío YOLO?"
+
+    [59:32] Tío Yolu: "Y viene un doctor a mi tienda."
+
+    [59:33] Tío Yolu: "Viene el doctor."
+
+    [59:34] Tío Yolu: "Viene el doctor a mi tienda y me busca."
+
+    [59:36] Tío Yolu: "Señor Yolo, señor Yolo."
+
+    [59:38] Tío Yolu: "¿Dónde está King Kong?"
+
+    [59:40] Tío Yolu: "¿Qué ha pasado, doctor?"
+
+    [59:40] Tío Yolu: "¿Dónde está King Kong?"
+
+    [59:42] Tío Yolu: "¿Qué ha pasado, doctor?"
+
+    [59:44] Tío Yolu: "Llámala a King Kong."
+
+    [59:45] Tío Yolu: "King Kong baja abajo a un doctor."
+
+    [59:46] Tío Yolu: "¿Y King Kong?"
+
+    [59:48] Tío Yolu: "Baja triste."
+
+    [59:49] Tío Yolu: "Triste."
+
+    [59:49] Tío Yolu: "Ya tengo próstata."
+
+    [59:53] Tío Yolu: "Ya tengo próstata."
+
+    [59:54] Tío Yolu: "King Kong baja."
+
+    [59:55] Tío Yolu: "Y el doctor dice, oh King Kong, me he olvidado mi árbol adentro."'
+  esperado:
+    publicar: true
+    tipo: humor_picaro
+  evidencia: aprobado por el editor
+- id: ti-corr-253
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c003_01
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_01
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 01:00:20
+    fin: 01:00:59
+  pico:
+    tipo: humor_picaro
+    en_juego: chiste picante sobre un trabajador piurano, sin historia detrás
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.82
+      estado: confirmado
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[60:02] Tío Yolu (host): "Viene a Diskin Kong con el anillo."
+
+    [60:05] Tío Yolu (host): "Ve acá, viste, vamos."
+
+    [60:07] Tío Yolu (host): "Trululú."
+
+    [60:09] Tío Yolu (host): "Dice que, dice que Yosick un día, temá."
+
+    [60:12] SPEAKER_02 [sin identificar]: "Ay, ya, a ver, vamos."
+
+    [60:14] Tío Yolu (host): "Este muchacho es piurano, pe."
+
+    [60:15] SPEAKER_02 [sin identificar]: "Ah, también es piurano."
+
+    [60:16] Tío Yolu (host): "Este es piurano, dice a Yosick."
+
+    [60:17] SPEAKER_02 [sin identificar]: "No te vas a escapar, papá."
+
+    [60:18] Tío Yolu (host): "Este muchacho es piurano."
+
+    [60:19] SPEAKER_02 [sin identificar]: "Ah, piurano."
+
+    [60:20] Tío Yolu (host): "Y él cuando vino a trabajar a Yolu."
+
+    [60:22] SPEAKER_02 [sin identificar]: "Ah, Yolu."
+
+    [60:23] Tío Yolu (host): "Trajo una corondita, pe."
+
+    [60:26] Tío Yolu (host): "Puta que... ¡Yara!"
+
+    [60:27] SPEAKER_02 [sin identificar]: "¿Qué raro?"
+
+    [60:29] Tío Yolu (host): "¿O tú dónde eres?"
+
+    [60:30] SPEAKER_02 [sin identificar]: "De peura baja, tío."
+
+    [60:31] SPEAKER_02 [sin identificar]: "¿De peura, tío?"
+
+    [60:33] Tío Yolu (host): "De peura baja."
+
+    [60:34] Tío Yolu (host): "Y su corón, tío."
+
+    [60:34] Tío Yolu (host): "Había una, traía una corón de un palito, así, un palito, así, ¿no?"
+
+    [60:38] Tío Yolu (host): "Yara, tío."
+
+    [60:39] Tío Yolu (host): "Y no lo soltaba, tío."
+
+    [60:40] Tío Yolu (host): "¡Ah, ya!"
+
+    [60:41] Tío Yolu (host): "Para todos los andados, un palito es un palito, tío, ¿no?"
+
+    [60:43] Tío Yolu (host): "Un alargadito."
+
+    [60:44] Tío Yolu (host): "Puta que... ¡Oyara, cabros!"
+
+    [60:46] Tío Yolu (host): "Este muchacho, ¿qué tiene?"
+
+    [60:47] Tío Yolu (host): "Un día lo... Lo... Lo observas."
+
+    [60:51] Tío Yolu (host): "Lo saco y lo voto, tío, en su palito."
+
+    [60:55] SPEAKER_02 [sin identificar]: "Taza sabe ese día, te digo."
+
+    [60:56] SPEAKER_02 [sin identificar]: "Taza sabe ese día."
+
+    [60:58] Tío Yolu (host): "¿Qué es esto, señor Iola?"
+
+    [60:59] Tío Yolu (host): "¿Por qué lo botas?"
+
+    [61:00] Tío Yolu (host): "Lo que pasa..."
+
+    [61:01] SPEAKER_02 [sin identificar]: "Allá."
+
+    [61:02] Tío Yolu (host): "Allá en piura."
+
+    [61:03] SPEAKER_02 [sin identificar]: "En piura."
+
+    [61:04] Tío Yolu (host): "Tú sabes, aquí la hacen así o no, como un masajito."
+
+    [61:06] Tío Yolu (host): "A ver, a ver."
+
+    [61:07] Tío Yolu (host): "Este es el palo y le hacen un masajito acá, en su columna."
+
+    [61:09] SPEAKER_02 [sin identificar]: "En su lomito, en su lomito."
+
+    [61:10] Tío Yolu (host): "En su lomito, así."
+
+    [61:11] Tío Yolu (host): "Allá, a ver."
+
+    [61:12] Tío Yolu (host): "Hace así."
+
+    [61:12] Tío Yolu (host): "Y..."
+
+    [61:14] SPEAKER_02 [sin identificar]: "Allá."
+
+    [61:15] Tío Yolu (host): "¡Claro, pe!"
+
+    [61:16] Tío Yolu (host): "Y después, cuando él se vino a Guánuco... Ah, se trajo de recuerdo."
+
+    [61:19] Tío Yolu (host): "Ya, ya."
+
+    [61:21] Tío Yolu (host): "Y la burrita se queda así."
+
+    [61:27] SPEAKER_02 [sin identificar]: "está llorando, está recordando, está llorando hermano tranquilo es cosas
+    que pasan en la vida tranquilo y acá es mi causa, ¿sabes de dónde eso no?"'
+  esperado:
+    publicar: true
+    tipo: ninguno
+  evidencia: aprobado por el editor
+- id: ti-corr-252
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c003_02
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_02
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 01:03:55
+    fin: 01:04:15
+  pico:
+    tipo: humor_picaro
+    en_juego: apodo pícaro del Tío Yolu
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.82
+      estado: confirmado
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[63:29] SPEAKER_02 [sin identificar]: "colaborarme con esas notas por favor dímelo mi estimado
+    como estamos estamos activos y hoy hoy yo estoy activo mi compadre papi pásame el acuario femano estamos pasan
+    desde dos litros setecientos ciento diez y doce de guaraná te oyo lo estábamos con más pero había un chistoso
+    que hacía chistes medio monse que si su nombre porque por respeto no quincón"
+
+    [63:55] Tío Yolu (host): "al tío yo le dicen sabana vieja porque me dicen sabana vieja porque da vergüenza en
+    la cama 1 a 0 1 a 0 al tío yo le dicen sabana vieja sabana vieja porque da vergüenza en la cama"
+
+    [64:15] Tío Yolu (host): "¿Sabes como le dicen acá en mi causa a King Kong o no?"
+
+    [64:17] SPEAKER_02 [sin identificar]: "¿Como le dicen tío Yolu?"
+
+    [64:18] Tío Yolu (host): "¿A mi causa a King Kong sabes como le dicen o no?"
+
+    [64:21] Tío Yolu (host): "¿Zapatilla sin pasadero?"
+
+    [64:23] Tío Yolu (host): "¿Por qué tío Yolu?"
+
+    [64:25] Tío Yolu (host): "Si es inteligente sabe, zapatilla sin pasadero y ape mano."
+
+    [64:29] Tío Yolu (host): "No es para inteligente."
+
+    [64:30] SPEAKER_02 [sin identificar]: "Me entendí, porque dice vampiro ciego."
+
+    [64:34] SPEAKER_02 [sin identificar]: "¿Vampiro enano le dice?"
+
+    [64:35] Tío Yolu (host): "¡Vampiro enano!"
+
+    [64:36] Tío Yolu (host): "¡Vampiro ciego!"
+
+    [64:41] Tío Yolu (host): "Ya cuide, ese cuide, ese cuide."'
+  esperado:
+    publicar: true
+    tipo: humor_picaro
+  evidencia: aprobado por el editor
+- id: ti-corr-251
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c003_04
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_04
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 01:05:35
+    fin: 01:06:10
+  pico:
+    tipo: rivalidad_y_numero_1
+    en_juego: cifra de seguidores y el título de número uno tras la baja de su cuenta anterior
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.82
+      estado: confirmado
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[65:06] Tío Yolu (host): "Ahí está."
+
+    [65:07] SPEAKER_02 [sin identificar]: "A ver."
+
+    [65:13] Tío Yolu (host): "ese es mi gente, mi seguidores son inteligentes compadre sabe que los seguidores de
+    dios lo son por inteligentes y también aprovecha acá en comentar a toda la gente que esta siguiendo este TikTok
+    porque este es un TikTok nuevo mi gente que recién le he creado hace 6 días y gracias a gracias antes de la
+    semana ya vamos como 50 mil seguidores"
+
+    [65:33] Tío Yolu (host): "Gracias a Dios hermano, tiempo rico."
+
+    [65:34] Tío Yolu (host): "Gracias mi gente hermosa, linda."
+
+    [65:35] Tío Yolu (host): "Son cincuenta mil hermano."
+
+    [65:36] SPEAKER_02 [sin identificar]: "Son cincuenta mil."
+
+    [65:37] Tío Yolu (host): "Mi anterior cuenta pues nos han bajado, ahí tenía pues setecientos mil."
+
+    [65:40] Tío Yolu (host): "Esta esta cuenta tengo eh cuarenta mil ¿no?"
+
+    [65:42] Tío Yolu (host): "¿Cuánto tengo en esta cuenta chamo?"
+
+    [65:44] SPEAKER_02 [sin identificar]: "Secenta y cinco mil."
+
+    [65:45] Tío Yolu (host): "No, no mientas."
+
+    [65:46] Tío Yolu (host): "Sí, a ver."
+
+    [65:47] SPEAKER_02 [sin identificar]: "Sí, yo lo."
+
+    [65:48] SPEAKER_02 [sin identificar]: "No, no."
+
+    [65:50] Tío Yolu (host): "Tengo cuarenta creo."
+
+    [65:51] Tío Yolu (host): "A ver, a ver, a ver."
+
+    [65:52] Tío Yolu (host): "Cuarenta."
+
+    [65:54] SPEAKER_02 [sin identificar]: "No creo."
+
+    [65:55] SPEAKER_02 [sin identificar]: "No cuenta."
+
+    [65:55] SPEAKER_02 [sin identificar]: "Cincuenta mil."
+
+    [65:56] SPEAKER_02 [sin identificar]: "Cincuenta mil."
+
+    [65:57] SPEAKER_02 [sin identificar]: "Ah, sí."
+
+    [66:00] SPEAKER_02 [sin identificar]: "a la parada del señor."
+
+    [66:01] Tío Yolu (host): "Mostrá cómo yo me arrodillo ante mi gente."
+
+    [66:04] SPEAKER_02 [sin identificar]: "A la parada del señor."
+
+    [66:06] SPEAKER_02 [sin identificar]: "Ahí está."
+
+    [66:06] Tío Yolu (host): "Son cincuenta mil, ¿Mano?"
+
+    [66:07] Tío Yolu (host): "Antes de cinco días, ¿Quién hace esa nota?"
+
+    [66:09] SPEAKER_02 [sin identificar]: "Nadie."
+
+    [66:10] SPEAKER_02 [sin identificar]: "La número uno, la número one de todo el Perú, ahí está."
+
+    [66:14] SPEAKER_02 [sin identificar]: "Hoy vamos a bautizar a estos"
+
+    [66:22] SPEAKER_02 [sin identificar]: "¡Dios mío, perdona mis errores!"
+
+    [66:27] SPEAKER_02 [sin identificar]: "¡Dios fue mi hijo malo!"
+
+    [66:28] SPEAKER_02 [sin identificar]: "¡Eso te vi!"
+
+    [66:30] Tío Yolu (host): "Vamos a ver un video papi."
+
+    [66:33] Tío Yolu (host): "Mi pobre viejecita."
+
+    [66:36] Tío Yolu (host): "Dale, mi chamo, cuando tú quieras como quieras y donde quieras."
+
+    [66:39] Tío Yolu (host): "Tío Yolu."
+
+    [66:40] Tío Yolu (host): "Dime, mi chamito."'
+  esperado:
+    publicar: true
+    tipo: rivalidad_y_numero_1
+  evidencia: aprobado por el editor
+- id: ti-corr-249
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c003_06
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_06
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 01:07:19
+    fin: 01:08:48
+  pico:
+    tipo: humor_picaro
+    en_juego: la suegra y la mamá escuchan la llamada y el trabajador queda expuesto, con sueldo recortado de remate
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.82
+      estado: confirmado
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[66:49] SPEAKER_02 [sin identificar]: "¿Ah?"
+
+    [66:50] SPEAKER_02 [sin identificar]: "¿No pides permiso entonces, Yolu?"
+
+    [66:51] SPEAKER_02 [sin identificar]: "¿Ah?"
+
+    [66:52] Tío Yolu (host): "¿No pides permiso?"
+
+    [66:54] Tío Yolu (host): "No, yo no pido permiso."
+
+    [66:55] Tío Yolu (host): "Permiso, permiso, ¿para dónde?"
+
+    [66:56] Tío Yolu (host): "También ni salgo, compadre."
+
+    [66:58] SPEAKER_02 [sin identificar]: "¿Hoy día podemos ir o no, tío Yolu?"
+
+    [66:59] SPEAKER_02 [sin identificar]: "¿A dónde, a dónde?"
+
+    [67:00] SPEAKER_02 [sin identificar]: "A un caragoque."
+
+    [67:02] Tío Yolu (host): "No, compadre, yo no estoy para perder."
+
+    [67:03] Tío Yolu (host): "Mi tía tengo 31 años."
+
+    [67:04] Tío Yolu (host): "Háblame de billete."
+
+    [67:06] Tío Yolu (host): "Si me vas a llevar al karaoke a hacer negocio, tío Yolo, que hay un caucita que quiere
+    invertir, quiere... ¡Vamos!"
+
+    [67:12] SPEAKER_02 [sin identificar]: "Tengo dos caucitas."
+
+    [67:13] Tío Yolu (host): "Ya, ¿qué pasó?"
+
+    [67:14] SPEAKER_02 [sin identificar]: "Dos caucitas para invertir ahí."
+
+    [67:16] Tío Yolu (host): "Dos caucitas... ¡Ah, no, no, no!"
+
+    [67:19] Tío Yolu (host): "Es como que un día me llama King Kong, pe."
+
+    [67:20] SPEAKER_02 [sin identificar]: "¡Ay, ya!"
+
+    [67:21] SPEAKER_02 [sin identificar]: "Ahí está."
+
+    [67:22] SPEAKER_02 [sin identificar]: "Ahí está ese tema interesante."
+
+    [67:23] Tío Yolu (host): "¿Qué?"
+
+    [67:23] Tío Yolu (host): "¿King Kong me llama, pe?"
+
+    [67:24] Tío Yolu (host): "Ya sé."
+
+    [67:25] SPEAKER_02 [sin identificar]: "¿A King Kong te llama?"
+
+    [67:26] Tío Yolu (host): "Era sábado."
+
+    [67:27] Tío Yolu (host): "¿Sábado?"
+
+    [67:28] Tío Yolu (host): "¿No?"
+
+    [67:29] Tío Yolu (host): "¿Era sábado?"
+
+    [67:29] Tío Yolu (host): "Era sábado, pe."
+
+    [67:31] SPEAKER_02 [sin identificar]: "¿Ya?"
+
+    [67:31] Tío Yolu (host): "Plan de 11 de la noche."
+
+    [67:32] Tío Yolu (host): "¿Qué?"
+
+    [67:33] SPEAKER_02 [sin identificar]: "Sí ya está descansando ya."
+
+    [67:35] Tío Yolu (host): "Claro, pe."
+
+    [67:36] Tío Yolu (host): "11 de la noche, me llama y yo estoy cenando con mi hijo, pe."
+
+    [67:39] Tío Yolu (host): "Con mi hijo y con mi esposa."
+
+    [67:40] Tío Yolu (host): "Claro."
+
+    [67:40] Tío Yolu (host): "Y con mi suegra, pe."
+
+    [67:41] SPEAKER_02 [sin identificar]: "Claro."
+
+    [67:42] Tío Yolu (host): "Mi suegra ahí."
+
+    [67:43] Tío Yolu (host): "Mi mamá también estaba ahí en la sala de mi casa, ¿no?"
+
+    [67:45] Tío Yolu (host): "¿Ya?"
+
+    [67:46] Tío Yolu (host): "Sábado, pe."
+
+    [67:47] SPEAKER_02 [sin identificar]: "Claro, pe, familiar."
+
+    [67:48] Tío Yolu (host): "11 de la noche, pa, hasta que el teléfono suena, pe, King Kong."
+
+    [67:52] Tío Yolu (host): "este tema de trabajo comparto estresado lo cuelgo no lo contesto ilusión contéstalo
+    de repente debe ser algo me dice emergencia emergencia tal vez el jinijito tal vez está enfermado necesita el
+    carro porque yo a veces le presto tengo ahí una camioneta si si si si no la has liberado tengo otra camioneta
+    a veces le presto a ti y a veces le presto a él no?"
+
+    [68:13] Tío Yolu (host): "tal vez necesita mañana domingo pasear con su familia y necesita que le preste la
+    otra camioneta no?"
+
+    [68:19] SPEAKER_02 [sin identificar]: "claro el vehículo primero"
+
+    [68:21] Tío Yolu (host): "Contéstalo, me dice Luciana."
+
+    [68:23] Tío Yolu (host): "Lo contesto, pues."
+
+    [68:24] Tío Yolu (host): "Pon altavoz, me dice."
+
+    [68:26] Tío Yolu (host): "Y ahora acabo de salir, ¿no?"
+
+    [68:27] Tío Yolu (host): "Pongo altavoz."
+
+    [68:28] Tío Yolu (host): "Tío Yolu, ¿puedes hablar?"
+
+    [68:30] Tío Yolu (host): "Y Luciana me dice."
+
+    [68:33] SPEAKER_02 [sin identificar]: "Vele que sí."
+
+    [68:34] Tío Yolu (host): "Sí, King Kong, ¿qué ha pasado?"
+
+    [68:36] Tío Yolu (host): "Tío Yolu, tengo dos culos."
+
+    [68:38] Tío Yolu (host): "Ah, tienes que ir al doctor, pe King Kong, eso no es bueno."
+
+    [68:42] Tío Yolu (host): "Oye, está en altavoz, está mi suegra, está mi mamá."
+
+    [68:46] Tío Yolu (host): "Quincón, ya estás con la tía Yolu y ya me había ensartado toda la yuca en el escenario,
+    escucho."
+
+    [68:52] Tío Yolu (host): "Es por eso que Quincón le han bajado su sueldo, hermano."
+
+    [68:54] SPEAKER_02 [sin identificar]: "Ese es cierto."
+
+    [68:54] SPEAKER_02 [sin identificar]: "Sí, le han bajado su sueldo."
+
+    [68:57] SPEAKER_02 [sin identificar]: "mira la gente como llega mira ahí esta la gente como llega de seis en
+    seis de ocho en ocho a ver dos, cuatro, ocho pares y por acá están dos pelotas nomás dos pelotas nomás le están
+    dando por ocho pares ah no ahí están dos más ya dale compadre dale dale pensé que está escondiéndote dale mi
+    coparito bueno dice dale mi coparito"'
+  esperado:
+    publicar: false
+  evidencia: 'descartado por el editor: No entiendo'
+- id: ti-corr-246
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c003_09
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_09
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 01:16:59
+    fin: 01:18:28
+  pico:
+    tipo: clientes_y_tienda
+    en_juego: un trabajador pide que su jefe le firme el reconocimiento de un hijo extramatrimonial
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.82
+      estado: confirmado
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[76:30] SPEAKER_02 [sin identificar]: "Recibamos uno."
+
+    [76:32] Tío Yolu (host): "¿Cómo uno?"
+
+    [76:33] SPEAKER_02 [sin identificar]: "O sea, vamos un día nada más."
+
+    [76:34] Tío Yolu (host): "Si, ayer hemos transmitido en el gimnasio."
+
+    [76:36] SPEAKER_02 [sin identificar]: "Pues eso, pero son días seguidos, pe."
+
+    [76:38] Tío Yolu (host): "¿Ah?"
+
+    [76:39] SPEAKER_02 [sin identificar]: "Días seguidos."
+
+    [76:40] SPEAKER_02 [sin identificar]: "O sea, días seguidos no."
+
+    [76:41] SPEAKER_02 [sin identificar]: "Un día sí, un día no."
+
+    [76:42] SPEAKER_02 [sin identificar]: "Un día sí, un día no."
+
+    [76:43] Tío Yolu (host): "Va a ser imposible, pe."
+
+    [76:45] Tío Yolu (host): "Va a ser imposible porque yo tengo que estar conectado, mano."
+
+    [76:48] Tío Yolu (host): "La gente tiene que ver lo que yo hago día a día."
+
+    [76:50] Tío Yolu (host): "Si no transmito, la gente va a pensar que yo estoy mirando películas."
+
+    [76:52] Tío Yolu (host): "Si yo no transmito, la gente va a pensar, ah, el tío Yolu está ahí, fabricando el
+    hermanito de Mati."
+
+    [76:58] Tío Yolu (host): "Dale, mi compadre."
+
+    [76:58] SPEAKER_02 [sin identificar]: "Tío Yolu, te puedo dar un consejo, no, tío Yolu?"
+
+    [77:00] Tío Yolu (host): "Dime, papito lindo."
+
+    [77:01] Tío Yolu (host): "Claro, cómo no."
+
+    [77:02] SPEAKER_02 [sin identificar]: "Tío Yolu, voy a ser papá por tercera vez."
+
+    [77:04] Tío Yolu (host): "¿Vas a ser papá por tercera vez?"
+
+    [77:05] Tío Yolu (host): "Sí."
+
+    [77:05] Tío Yolu (host): "¿Un hijo?"
+
+    [77:06] Tío Yolu (host): "¿Un hijo es una bendición, hijo?"
+
+    [77:08] SPEAKER_02 [sin identificar]: "Sí, pero no es con mi señora, tío Yolu."
+
+    [77:11] SPEAKER_02 [sin identificar]: "¿Ah?"
+
+    [77:11] SPEAKER_02 [sin identificar]: "No es con mi señora."
+
+    [77:12] SPEAKER_02 [sin identificar]: "Te daría la mano, pero no es con mi señora, tío Yolu."
+
+    [77:14] Tío Yolu (host): "Vas a tener un tercer hijo y no es con tu señora."
+
+    [77:17] SPEAKER_02 [sin identificar]: "no te puedo decir el nombre pero la catedral hay uno mano si o sea una
+    catedral"
+
+    [77:30] Tío Yolu (host): "Un hijo es bendición cuando tú tienes con tu esposa tu parejo."
+
+    [77:33] Tío Yolu (host): "Claro."
+
+    [77:34] Tío Yolu (host): "Y si vas a tener hijo en otro lado, hermano, no soy quién para juzgarte."
+
+    [77:37] Tío Yolu (host): "La gente no te puede juzgar, yo no te puedo juzgar, hermano."
+
+    [77:41] Tío Yolu (host): "Yo sé."
+
+    [77:41] Tío Yolu (host): "Solamente me queda decirte, hazte responsable, pe."
+
+    [77:44] SPEAKER_02 [sin identificar]: "Pero tú y yo, pero ayúdame, pero es que no lo puedo firmar."
+
+    [77:47] SPEAKER_02 [sin identificar]: "No lo puedo firmar."
+
+    [77:48] Tío Yolu (host): "¿Por qué no lo puedes firmar?"
+
+    [77:49] Tío Yolu (host): "Agarras un lapicero y vas a la reunión y lo firmas, hermano."
+
+    [77:51] SPEAKER_02 [sin identificar]: "No, pero tú puedes hacerme ese favor, ¿no, tío?"
+
+    [77:53] SPEAKER_02 [sin identificar]: "¿Ah?"
+
+    [77:53] SPEAKER_02 [sin identificar]: "Puedes hacerme ese favor."
+
+    [77:54] SPEAKER_02 [sin identificar]: "¿Ah, quieres que yo lo firme?"
+
+    [77:55] SPEAKER_02 [sin identificar]: "Sí, tío."
+
+    [77:56] Tío Yolu (host): "¿Acaso yo le he fabricado?"
+
+    [77:57] SPEAKER_02 [sin identificar]: "No pe, pero como patas, pe, te oyo, ya."
+
+    [78:00] SPEAKER_02 [sin identificar]: "Normal."
+
+    [78:01] SPEAKER_02 [sin identificar]: "Ah, como patas."
+
+    [78:02] SPEAKER_02 [sin identificar]: "Yo lo firmo."
+
+    [78:02] SPEAKER_02 [sin identificar]: "Sí, sí, sí, yo normal chambeo acá, ya te paso, ya pe, unas fichas, ya,
+    normal."
+
+    [78:07] SPEAKER_02 [sin identificar]: "Se puede o no, te oyo, lo."
+
+    [78:11] SPEAKER_02 [sin identificar]: "Ya pe, te oyo, no me puedes, no me puedes apoyar, mira, llevamos, ¿Cuántos
+    años llevamos?"
+
+    [78:15] Tío Yolu (host): "Él, él, él hace favor a Geno."
+
+    [78:17] Tío Yolu (host): "Él, él, él, él."
+
+    [78:19] Tío Yolu (host): "Él es el terrible."
+
+    [78:20] SPEAKER_02 [sin identificar]: "Hermano, ¿Pero me puedes hacer un favor?"
+
+    [78:22] SPEAKER_02 [sin identificar]: "¿Puedes firmar un hijo genano?"
+
+    [78:23] SPEAKER_02 [sin identificar]: "¿Puedes firmármelo?"
+
+    [78:25] Tío Yolu (host): "Ya ves?"
+
+    [78:25] Tío Yolu (host): "Este es mi causa."
+
+    [78:28] Tío Yolu (host): "Este es mi causa, dice sí a todo."
+
+    [78:29] Tío Yolu (host): "Sí."
+
+    [78:31] SPEAKER_02 [sin identificar]: "Vamos a mi casa."
+
+    [78:33] Tío Yolu (host): "Vamos, te dice."
+
+    [78:34] SPEAKER_02 [sin identificar]: "Vamos, papá."
+
+    [78:35] Tío Yolu (host): "¿Para quién es el saludo, hija?"
+
+    [78:39] Tío Yolu (host): "Familia [apellido] en Chirinos."
+
+    [78:43] SPEAKER_00 [sin identificar]: "¿Familia [apellido]?"
+
+    [78:44] SPEAKER_00 [sin identificar]: "¿Estás loca tú?"
+
+    [78:45] SPEAKER_00 [sin identificar]: "Familia [apellido]."
+
+    [78:46] Tío Yolu (host): "Habla, hija."
+
+    [78:47] Tío Yolu (host): "Familia [apellido]."
+
+    [78:48] SPEAKER_00 [sin identificar]: "Familia [apellido] en Chirinos."
+
+    [78:50] Tío Yolu (host): "[apellido], hija."
+
+    [78:51] Tío Yolu (host): "En Chirinos."
+
+    [78:52] Tío Yolu (host): "Dale."
+
+    [78:53] Tío Yolu (host): "¿El cliente de dónde es?"
+
+    [78:54] Tío Yolu (host): "¡De Jaén!"
+
+    [78:55] Tío Yolu (host): "¡De Jaén!"
+
+    [78:57] SPEAKER_02 [sin identificar]: "Tu familia."
+
+    [78:58] SPEAKER_02 [sin identificar]: "La Familia [apellido]."'
+  esperado:
+    publicar: true
+    tipo: humor_picaro
+  evidencia: aprobado por el editor
+- id: ti-corr-244
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c003_11
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_11
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 01:24:38
+    fin: 01:25:10
+  pico:
+    tipo: humor_picaro
+    en_juego: vacile al trabajador insinuando una relación con su esposa, con un tema salarial de fondo
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.82
+      estado: confirmado
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[84:10] SPEAKER_02 [sin identificar]: "Que va a decir la gente?"
+
+    [84:13] Tío Yolu (host): "Para tu hijito, para tu hijito."
+
+    [84:17] Tío Yolu (host): "Como se llama tu hijito?"
+
+    [84:18] Tío Yolu (host): "Tu le has puesto Jordi a tu hijo, no?"
+
+    [84:21] SPEAKER_02 [sin identificar]: "Es el nombre de conversación del tío."
+
+    [84:22] Tío Yolu (host): "Jordi."
+
+    [84:23] SPEAKER_02 [sin identificar]: "Jordi."
+
+    [84:24] Tío Yolu (host): "Para que ese muchacho va a ser un exitoso."
+
+    [84:27] SPEAKER_02 [sin identificar]: "El otro segundo nombre es Kennedy."
+
+    [84:29] Tío Yolu (host): "O sea, igual que yo."
+
+    [84:30] SPEAKER_02 [sin identificar]: "Sí."
+
+    [84:31] Tío Yolu (host): "Y su apellido es Picon."
+
+    [84:32] Tío Yolu (host): "No, no, no."
+
+    [84:33] Tío Yolu (host): "No va a ser mi hijo así."
+
+    [84:35] SPEAKER_02 [sin identificar]: "Cocha su madre."
+
+    [84:36] Tío Yolu (host): "Te parece, te parece."
+
+    [84:38] Tío Yolu (host): "Oye, pero tú, tú eres Crespo, don."
+
+    [84:41] SPEAKER_02 [sin identificar]: "Sí, pues yo."
+
+    [84:42] Tío Yolu (host): "Y tu hijo es así como yo, trinchudo, don."
+
+    [84:44] SPEAKER_02 [sin identificar]: "No sé por qué, creo que adectado."
+
+    [84:46] SPEAKER_02 [sin identificar]: "Es que un día mi señor."
+
+    [84:47] Tío Yolu (host): "Creo que tu esposa me envidia, don."
+
+    [84:49] Tío Yolu (host): "Sí."
+
+    [84:49] Tío Yolu (host): "Y ha salido a mí, sí o no."
+
+    [84:50] SPEAKER_02 [sin identificar]: "No, una vez, una vez vino, me dijo que iba a venir a conversar con usted,
+    que usted le había llamado porque era un tema importante, dice, de la chamba."
+
+    [84:57] Tío Yolu (host): "No, yo tengo una linda amistad con tu esposa."
+
+    [84:59] SPEAKER_02 [sin identificar]: "Sí, sí, yo me acuerdo."
+
+    [85:00] Tío Yolu (host): "Imagínate qué tan amigos somos que a veces cuando ellas hace tarde se queda a dormir
+    en mi cama."
+
+    [85:04] Tío Yolu (host): "Pero tranquilo que dormimos volteado volteado."
+
+    [85:10] Tío Yolu (host): "Ah, ya."
+
+    [85:11] Tío Yolu (host): "O tú."
+
+    [85:13] Tío Yolu (host): "No, no, no, yo no digo."
+
+    [85:15] Tío Yolu (host): "¿Cómo dices?"
+
+    [85:16] Tío Yolu (host): "No creo."
+
+    [85:18] SPEAKER_02 [sin identificar]: "No, pero ella me dijo que iba a venir a conversar con ustedes sobre el
+    tema salarial."
+
+    [85:22] Tío Yolu (host): "Lo que tú piensas."
+
+    [85:24] Tío Yolu (host): "Atraes lo que tú hablas, la boca tiene poder."
+
+    [85:27] Tío Yolu (host): "El poder más grande del ser humano es la mente."
+
+    [85:29] Tío Yolu (host): "Lo que tú piensas, atraes."
+
+    [85:31] Tío Yolu (host): "Y lo que tú dices se cumple."
+
+    [85:33] Tío Yolu (host): "Porque la palabra tiene poder."
+
+    [85:36] SPEAKER_02 [sin identificar]: "Ahí está, claro que sí."
+
+    [85:37] SPEAKER_02 [sin identificar]: "Y la pregunta es... Tio Yolu, tengo un pequeño regalo."'
+  esperado:
+    publicar: true
+    tipo: humor_picaro
+  evidencia: aprobado por el editor
+- id: ti-corr-243
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c003_12
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_12
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 01:28:35
+    fin: 01:28:55
+  pico:
+    tipo: humor_picaro
+    en_juego: apodo y vacile a un trabajador
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.82
+      estado: confirmado
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[88:06] SPEAKER_00 [sin identificar]: "3, 2, 1, pa."
+
+    [88:07] Tío Yolu (host): "¿Estamos en una transmisión en vivo, Jorgito?"
+
+    [88:10] Tío Yolu (host): "Pa, claro, pete activo, pecado."
+
+    [88:13] Tío Yolu (host): "Mano, tengo 31 años, duermo 4 horas."
+
+    [88:16] Tío Yolu (host): "¿Tú cuántos años tienes?"
+
+    [88:18] SPEAKER_00 [sin identificar]: "24."
+
+    [88:18] Tío Yolu (host): "Ya, pecado, o sea, eres... mira, tú eres... tú eres 10 años menor que yo."
+
+    [88:23] SPEAKER_02 [sin identificar]: "No, 7 años menor que yo."
+
+    [88:25] Tío Yolu (host): "Tú debes estar con todas las pilas, mano."
+
+    [88:26] Tío Yolu (host): "¿Por qué estás ahí medio..."
+
+    [88:29] Tío Yolu (host): "Pogla, pogla, hermano."
+
+    [88:30] SPEAKER_02 [sin identificar]: "A ver, machito, embriza."
+
+    [88:32] Tío Yolu (host): "Ah, presione su huevito."
+
+    [88:33] Tío Yolu (host): "Ah, vamos a galarle su huevita."
+
+    [88:34] Tío Yolu (host): "Ah, su huevita."
+
+    [88:35] Tío Yolu (host): "¿Y a King Kong?"
+
+    [88:37] Tío Yolu (host): "No, de King Kong yo se le agarro con tres manos."
+
+    [88:40] SPEAKER_02 [sin identificar]: "A King Kong le dice serenazgo."
+
+    [88:43] Tío Yolu (host): "¿Por qué le dice serenazgo a King Kong?"
+
+    [88:44] Tío Yolu (host): "Anda con su cachiporra."
+
+    [88:45] Tío Yolu (host): "¿Con su qué?"
+
+    [88:46] Tío Yolu (host): "¿Qué es cachiporra?"
+
+    [88:53] Tío Yolu (host): "Ese se llama Barra."
+
+    [88:54] SPEAKER_00 [sin identificar]: "Macán, Macán."
+
+    [88:55] Tío Yolu (host): "Macán, Macán es el cantante."
+
+    [88:58] SPEAKER_02 [sin identificar]: "Oye, Macán."
+
+    [89:03] SPEAKER_02 [sin identificar]: "Dímelo."
+
+    [89:03] Tío Yolu (host): "Otra vez... Dale, mi caucita."
+
+    [89:05] Tío Yolu (host): "Vamos a bulla."
+
+    [89:06] Tío Yolu (host): "O sea, embala, pero no hagas bulla porque estoy hablando."
+
+    [89:09] Tío Yolu (host): "Hola, hola, hola."
+
+    [89:12] Tío Yolu (host): "Ah, pues no almorcé, causa."
+
+    [89:15] Tío Yolu (host): "En honor a la verdad."
+
+    [89:17] Tío Yolu (host): "No he almorzado."
+
+    [89:18] Tío Yolu (host): "Mira qué horas son, son seis de la tarde."
+
+    [89:22] SPEAKER_02 [sin identificar]: "No, a veces no tengo hambre."
+
+    [89:24] SPEAKER_02 [sin identificar]: "No, pero no va a ser el partido, no quise el partido."'
+  esperado:
+    publicar: false
+  evidencia: 'descartado por el editor: no clipeable'
+- id: ti-corr-242
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261202_propio_OmlpAZnxxOw · clip_c004_01
+  clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c004_01
+  video:
+    titulo: 'MI TRABAJADORA ESTA BIEN RICA!!! #yolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 01:34:58
+    fin: 01:35:25
+  pico:
+    tipo: humor_picaro
+    en_juego: Chisme de celos entre trabajadores del equipo
+  hablantes:
+    SPEAKER_00:
+      nombre: Tío Yolu
+      confianza: 0.75
+      estado: posible
+    SPEAKER_01:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[94:31] SPEAKER_00 [sin identificar]: "Pásame ese punta de acero, mi estimado."
+
+    [94:34] SPEAKER_00 [sin identificar]: "Mira esta locura, compadre."
+
+    [94:37] SPEAKER_01 [sin identificar]: "Tractor en la casa."
+
+    [94:38] SPEAKER_01 [sin identificar]: "Justo para mi carrera."
+
+    [94:39] SPEAKER_01 [sin identificar]: "Tractor."
+
+    [94:39] SPEAKER_00 [sin identificar]: "Mira cómo suena, Jorgito."
+
+    [94:42] SPEAKER_00 [sin identificar]: "¿Hijita linda?"
+
+    [94:43] SPEAKER_01 [sin identificar]: "Si me cae el ladrillo, ahí."
+
+    [94:45] SPEAKER_00 [sin identificar]: "Acá todos tenemos un talento, hijita."
+
+    [94:46] SPEAKER_00 [sin identificar]: "¿Podrías cantarme una cancioncita?"
+
+    [94:48] SPEAKER_01 [sin identificar]: "Ven acá, hijita, ven, ven."
+
+    [94:50] SPEAKER_00 [sin identificar]: "Una chiquita, pigil."
+
+    [94:52] SPEAKER_01 [sin identificar]: "Una chiquita, ven, por favor, hijita, ven."
+
+    [94:54] SPEAKER_00 [sin identificar]: "Ya, ya, no te preocupes, hijita."
+
+    [94:56] SPEAKER_00 [sin identificar]: "Ya no se acuerdan las letras."
+
+    [94:58] SPEAKER_00 [sin identificar]: "Mira, Jose, cómo los abría los ojos, Jose."
+
+    [95:00] SPEAKER_00 [sin identificar]: "Ahí está el Jose."
+
+    [95:01] SPEAKER_00 [sin identificar]: "¡Picaflor, mi causa!"
+
+    [95:03] SPEAKER_00 [sin identificar]: "Está enamorado de la china y también de el esteo."
+
+    [95:05] SPEAKER_00 [sin identificar]: "Ese muchacho no cambia."
+
+    [95:06] SPEAKER_01 [sin identificar]: "La china es china, no va saltando."
+
+    [95:08] SPEAKER_00 [sin identificar]: "Ya."
+
+    [95:08] SPEAKER_00 [sin identificar]: "Tú estás celoso."
+
+    [95:09] SPEAKER_00 [sin identificar]: "Tú estás celoso."
+
+    [95:12] SPEAKER_00 [sin identificar]: "Estás celoso, mi causa."
+
+    [95:13] SPEAKER_01 [sin identificar]: "¿Por qué lo provoques tú?"
+
+    [95:16] SPEAKER_00 [sin identificar]: "El atorabaños."
+
+    [95:19] SPEAKER_01 [sin identificar]: "Oye, oye, ¿serio?"
+
+    [95:21] SPEAKER_00 [sin identificar]: "Ya, ya, un ratito es el chiste."
+
+    [95:23] SPEAKER_01 [sin identificar]: "No está mal pedir el quinto baño."
+
+    [95:25] SPEAKER_00 [sin identificar]: "Así que ese muchacho ya se va de avance, ¿no?"
+
+    [95:27] SPEAKER_01 [sin identificar]: "Oye, ¿he ido por ahí?"
+
+    [95:28] SPEAKER_00 [sin identificar]: "Punta de acero, Jorgito."
+
+    [95:30] SPEAKER_00 [sin identificar]: "Pucas problemas, hay un zapatillón, no más punta de acero."
+
+    [95:33] SPEAKER_00 [sin identificar]: "Te recita hasta cinco toneladas."
+
+    [95:35] SPEAKER_00 [sin identificar]: "Ya, ya."
+
+    [95:35] SPEAKER_00 [sin identificar]: "No lo digo yo, te vine con certificación incluida."
+
+    [95:37] SPEAKER_00 [sin identificar]: "En la parte interna."
+
+    [95:39] SPEAKER_01 [sin identificar]: "Yo yo lo te he llamado este..."
+
+    [95:48] El tío, el tío.
+
+    [95:50] SPEAKER_00 [sin identificar]: "A ver, a ver."
+
+    [95:52] SPEAKER_00 [sin identificar]: "Dime la primera letra, nada más."
+
+    [95:55] SPEAKER_01 [sin identificar]: "Mi nombre, mi nombre."'
+  esperado:
+    publicar: false
+  evidencia: 'descartado por el editor: no clipeable'
+- id: ti-corr-236
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_tiayolu_20261204_193358_c001 · clip_c001_04
+  clave_correccion: directo_tio_yolu_tiayolu_20261204_193358_c001/clip_c001_04
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:04:18
+    fin: 00:05:19
+  pico:
+    tipo: humor_picaro
+    en_juego: la sospecha de que el jefe tiene intenciones con la esposa de Jorgito, quien no sabe si confiar
+  transcripcion: '[03:48] SPEAKER_01: "¿Cómo está?"
+
+    [03:50] SPEAKER_00: "Valora tu mamá."
+
+    [03:52] SPEAKER_00: "Hola, sobrinita."
+
+    [03:54] SPEAKER_00: "¿De qué parte de Perú nos visitan?"
+
+    [03:56] SPEAKER_00: "Guaitía, la selva."
+
+    [03:58] SPEAKER_00: "¿Te están atendiendo, señorita?"
+
+    [04:00] SPEAKER_00: "¿Todo bien con usted?"
+
+    [04:01] SPEAKER_00: "¿Qué te parece la atención de Yolu?"
+
+    [04:04] SPEAKER_00: "¿Está soltera, casada, viuda usted?"
+
+    [04:08] SPEAKER_00: "Está viuda."
+
+    [04:09] SPEAKER_00: "¿De qué ha muerto su esposo?"
+
+    [04:11] SPEAKER_00: "Ah, tomando Viagra."
+
+    [04:12] SPEAKER_00: "¡Uy, caramba!"
+
+    [04:13] SPEAKER_01: "¡Ve, Teodoro!"
+
+    [04:13] SPEAKER_01: "Teodoro está que le he hecho a ojo."
+
+    [04:15] SPEAKER_01: "Eso es al bailar."
+
+    [04:20] SPEAKER_01: "¡Jorgito!"
+
+    [04:23] SPEAKER_01: "¡Dímelo, Teodoro!"
+
+    [04:24] SPEAKER_01: "¡Nueve!"
+
+    [04:24] SPEAKER_01: "¡Pelota gratis!"
+
+    [04:25] SPEAKER_01: "¡Nueve cinco, ciento cinco y nueve Guaraná!"
+
+    [04:28] SPEAKER_00: "Te quiero mucho, hijo."
+
+    [04:29] SPEAKER_01: "Yo también, Teodoro."
+
+    [04:30] SPEAKER_00: "Te quiero como un hijo."
+
+    [04:32] SPEAKER_00: "Te quiero como un hijo, hijo."
+
+    [04:34] SPEAKER_00: "Imagínate tanto te quiero a ti que quiero que a tu esposa lo traigas a vivir a mi casa."
+
+    [04:39] SPEAKER_01: "Ve."
+
+    [04:40] SPEAKER_01: "Y solamente a mi esposo y yo también."
+
+    [04:41] SPEAKER_00: "No, solamente a tu esposo."
+
+    [04:43] SPEAKER_00: "Mi departamento es chico, me voy a comprar un departamento chico, pero tú sabes que yo
+    te quiero, te estimo y te respeto."
+
+    [04:48] SPEAKER_01: "Claro, eso sí es cierto."
+
+    [04:49] SPEAKER_00: "Yo te quiero porque a veces tu esposa se siente sola en su casa, ¿sí o no?"
+
+    [04:54] SPEAKER_01: "Sí, eso sí es cierto."
+
+    [04:54] SPEAKER_00: "Que venga a mi departamento, le doy la llave."
+
+    [04:57] SPEAKER_00: "Aparte del asiberado, sabes que me compró otra camioneta."
+
+    [04:59] SPEAKER_01: "Claro, claro, la meche, la meche."
+
+    [05:00] SPEAKER_00: "Sí, lo podría prestar mi otra camioneta."
+
+    [05:03] SPEAKER_00: "¿Pero yo lo puedo manejar?"
+
+    [05:04] SPEAKER_00: "No, para tu pareja, dijo."
+
+    [05:05] SPEAKER_01: "Ah, pues solamente ella."
+
+    [05:06] SPEAKER_01: "¿Te confías en mí?"
+
+    [05:07] SPEAKER_01: "No, no, no, jamás."
+
+    [05:08] SPEAKER_00: "¿Tengo cara de quitar mujer?"
+
+    [05:10] SPEAKER_00: "No, jamás."
+
+    [05:10] SPEAKER_00: "¿Tengo cara de infiel?"
+
+    [05:11] SPEAKER_00: "No, no he dicho eso, tío Yolo."
+
+    [05:12] SPEAKER_00: "¿Cara de qué tengo?"
+
+    [05:13] SPEAKER_01: "De ser un buen jefe."
+
+    [05:15] SPEAKER_01: "Ya pues, hijo, entonces... Te quiero mucho, tío Yolo."
+
+    [05:17] SPEAKER_01: "Gracias por pensar en ella como si fuera yo."
+
+    [05:22] SPEAKER_00: "Muy bien, tío."
+
+    [05:24] SPEAKER_00: "Tenemos ropa."
+
+    [05:25] SPEAKER_00: "Tenemos ropa, tío."
+
+    [05:26] SPEAKER_00: "A noventa y nueve."
+
+    [05:26] SPEAKER_00: "Ay, ay, ay."
+
+    [05:28] SPEAKER_00: "Papito, ¿quién te?"
+
+    [05:29] SPEAKER_00: "Papi, los mejores precios."
+
+    [05:30] SPEAKER_00: "Pero me está mintiendo, seguridad, me está mintiendo."
+
+    [05:32] SPEAKER_00: "Papi, los mejores precios."
+
+    [05:33] SPEAKER_01: "En la número uno."
+
+    [05:35] SPEAKER_00: "Papi, los mejores precios."
+
+    [05:36] SPEAKER_01: "En la número uno."
+
+    [05:37] SPEAKER_01: "Y te hablo con pruebas, hermano."
+
+    [05:39] SPEAKER_00: "Ahí está."
+
+    [05:39] SPEAKER_00: "Llévate cualquiera."
+
+    [05:40] SPEAKER_00: "Casaca, esta casaca te vale doscientos cincuenta en otro lado."
+
+    [05:43] SPEAKER_00: "Ese es cierto."
+
+    [05:44] SPEAKER_00: "En Yolu te vale noventa y nueve."
+
+    [05:45] SPEAKER_01: "Ay, ya es."
+
+    [05:46] SPEAKER_00: "Este busito te vale trescientos so en otro lado."
+
+    [05:48] SPEAKER_00: "Para el frío, para el frío."
+
+    [05:49] SPEAKER_00: "En Yolu noventa y nueve, original."'
+  esperado:
+    publicar: true
+    tipo: humor_picaro
+  evidencia: aprobado por el editor
+- id: ti-corr-226
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261205_propio_9RN3Ze0-0d8 · clip_c002_02
+  clave_correccion: 20261205_propio_9RN3Ze0-0d8/clip_c002_02
+  video:
+    titulo: 'LA CHER4 DE LA TIA YOLU QUIERE IR AL SOTANO FULL 4NUEL #yolu #tioyolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:32:52
+    fin: 00:33:38
+  pico:
+    tipo: matiwasi
+    en_juego: Matiwasi no quiere saludar al público y habla de lo que le dijo a su mamá
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_03:
+      nombre: Tía Yolu
+      confianza: 0.8
+      estado: confirmado
+    SPEAKER_04:
+      nombre: Jorgito
+      confianza: 0.45
+      estado: posible
+    SPEAKER_05:
+      nombre: Tío Yolu
+      confianza: 0.9
+      estado: confirmado
+  transcripcion: '[32:27] Tía Yolu: "Y recuerda que en esta campaña el amigo de lo ajeno es lo que más abunda."
+
+    [32:32] Tía Yolu: "Por ello, por favor, te pido que puedas realizar previamente"
+
+    [32:36] Tía Yolu: "una video llamada para que estés segura que te estás comunicando a la número uno en el Perú."
+
+    [32:44] SPEAKER_04 [sin identificar]: "Ahí está, porque el amigo del mal vivir, ese nunca te va a contestar."
+
+    [32:48] Tía Yolu: "Y en fiestas es lo que más abunda."
+
+    [32:51] SPEAKER_04 [sin identificar]: "Es peor todavía."
+
+    [32:52] SPEAKER_04 [sin identificar]: "Ahí está, llegó el Matiwashi."
+
+    [32:59] Tía Yolu: "Mi amor."
+
+    [32:59] Tía Yolu: "Siempre venía bien cambiadito."
+
+    [33:02] SPEAKER_04 [sin identificar]: "Ahí está el Matiwashi."
+
+    [33:05] SPEAKER_04 [sin identificar]: "¿Cómo se vale esa música, tía Yolu?"
+
+    [33:08] SPEAKER_04 [sin identificar]: "Mi cumpa."
+
+    [33:09] Tío Yolu: "Jorgito."
+
+    [33:10] SPEAKER_02 [sin identificar]: "Ahí está, tía Yolu."
+
+    [33:12] SPEAKER_02 [sin identificar]: "Matiwasi."
+
+    [33:13] SPEAKER_04 [sin identificar]: "Matiwasi, saluda a tu público, matiwasi, a tu gente."
+
+    [33:16] SPEAKER_02 [sin identificar]: "¿Por qué?"
+
+    [33:17] SPEAKER_02 [sin identificar]: "No, pero yo les de su mamá."
+
+    [33:34] SPEAKER_02 [sin identificar]: "Yo le dije a su mamá, hijo, que venga por la tarde."
+
+    [33:44] SPEAKER_04 [sin identificar]: "Déjame quererte, mi amor."
+
+    [33:49] SPEAKER_04 [sin identificar]: "Estoy loco por ti."
+
+    [33:49] SPEAKER_04 [sin identificar]: "Ahí está."
+
+    [33:50] SPEAKER_04 [sin identificar]: "Muy bien."
+
+    [33:53] SPEAKER_04 [sin identificar]: "Bien, mi gente."
+
+    [33:54] SPEAKER_04 [sin identificar]: "Estamos aquí activos, como todos los días, dentro de la casa de las zapatillas."
+
+    [33:59] SPEAKER_04 [sin identificar]: "Este serrucho dice que cante Matiguasi."
+
+    [34:04] SPEAKER_04 [sin identificar]: "Dale, tío Diolo."
+
+    [34:05] Tío Yolu: "Tío Diolo, grabamos un videito, hija."
+
+    [34:07] Tío Yolu: "Dímelo, mi chamo."
+
+    [34:08] SPEAKER_04 [sin identificar]: "Tu audio, tío Diolo."'
+  esperado:
+    publicar: true
+    tipo: matiwasi
+  evidencia: aprobado por el editor
+- id: ti-corr-225
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261205_propio_9RN3Ze0-0d8 · clip_c002_03
+  clave_correccion: 20261205_propio_9RN3Ze0-0d8/clip_c002_03
+  video:
+    titulo: 'LA CHER4 DE LA TIA YOLU QUIERE IR AL SOTANO FULL 4NUEL #yolu #tioyolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:34:16
+    fin: 00:34:33
+  pico:
+    tipo: familia_y_emocion
+    en_juego: Yolu suplicando a su hija para grabar el video, con halagos exagerados
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_03:
+      nombre: Tía Yolu
+      confianza: 0.8
+      estado: confirmado
+    SPEAKER_04:
+      nombre: Jorgito
+      confianza: 0.45
+      estado: posible
+    SPEAKER_05:
+      nombre: Tío Yolu
+      confianza: 0.9
+      estado: confirmado
+  transcripcion: '[33:49] SPEAKER_04 [sin identificar]: "Estoy loco por ti."
+
+    [33:49] SPEAKER_04 [sin identificar]: "Ahí está."
+
+    [33:50] SPEAKER_04 [sin identificar]: "Muy bien."
+
+    [33:53] SPEAKER_04 [sin identificar]: "Bien, mi gente."
+
+    [33:54] SPEAKER_04 [sin identificar]: "Estamos aquí activos, como todos los días, dentro de la casa de las zapatillas."
+
+    [33:59] SPEAKER_04 [sin identificar]: "Este serrucho dice que cante Matiguasi."
+
+    [34:04] SPEAKER_04 [sin identificar]: "Dale, tío Diolo."
+
+    [34:05] Tío Yolu: "Tío Diolo, grabamos un videito, hija."
+
+    [34:07] Tío Yolu: "Dímelo, mi chamo."
+
+    [34:08] SPEAKER_04 [sin identificar]: "Tu audio, tío Diolo."
+
+    [34:10] SPEAKER_04 [sin identificar]: "Tu audio, tu audio."
+
+    [34:12] SPEAKER_04 [sin identificar]: "6-6-2-5-3 y 21 de Guaraná."
+
+    [34:14] Tío Yolu: "Me dejás bien, mi chamo."
+
+    [34:15] SPEAKER_04 [sin identificar]: "Claro, pues, tío Diolo."
+
+    [34:17] SPEAKER_04 [sin identificar]: "Vamos."
+
+    [34:17] SPEAKER_04 [sin identificar]: "Y eso es que... Y eso es que mis patas rimas me enseñan."
+
+    [34:19] Tío Yolu: "Hijita, ponte el audio."
+
+    [34:20] Tío Yolu: "Vamos a ver un videito, pijita linda, por favor."
+
+    [34:22] Tío Yolu: "¿Podemos?"
+
+    [34:24] Tío Yolu: "Te quiero mucho, hijo."
+
+    [34:24] Tío Yolu: "Eres el amor de mi vida."
+
+    [34:26] Tío Yolu: "Papi, hijita, ponte el audio, por favor."
+
+    [34:31] Tío Yolu: "Un videito no más, pesija."
+
+    [34:35] Tío Yolu: "Vamos tía Yolu, vamos mi chamo Prueba mi micrófono hijo Hola, hola, hola, hola, hola, hola,
+    hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola,
+    hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola,
+    hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola, hola,
+    hola, hola, hola, hola, hola, hola, hola, hola, hola"'
+  esperado:
+    publicar: false
+  evidencia: 'descartado por el editor: No clipeable'
+- id: ti-corr-224
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261205_propio_9RN3Ze0-0d8 · clip_c002_04
+  clave_correccion: 20261205_propio_9RN3Ze0-0d8/clip_c002_04
+  video:
+    titulo: 'LA CHER4 DE LA TIA YOLU QUIERE IR AL SOTANO FULL 4NUEL #yolu #tioyolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:36:26
+    fin: 00:36:48
+  pico:
+    tipo: familia_y_emocion
+    en_juego: 'Qué enamoró a la Tía Yolu de su esposo: la respuesta sincera es ''la zapatilla'''
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_03:
+      nombre: Tía Yolu
+      confianza: 0.8
+      estado: confirmado
+    SPEAKER_04:
+      nombre: Jorgito
+      confianza: 0.45
+      estado: posible
+    SPEAKER_05:
+      nombre: Tío Yolu
+      confianza: 0.9
+      estado: confirmado
+  transcripcion: '[36:00] Tío Yolu: "El mejor arquitecto."
+
+    [36:02] Tío Yolu: "junto a su pareja, como se llama el amor de su vida"
+
+    [36:08] SPEAKER_02 [sin identificar]: "3, 2, 1."
+
+    [36:12] Tío Yolu: "Dale, dale, dices tú, dices tú mejor."
+
+    [36:14] SPEAKER_02 [sin identificar]: "Tú."
+
+    [36:14] SPEAKER_02 [sin identificar]: "Tú?"
+
+    [36:14] SPEAKER_02 [sin identificar]: "Yo."
+
+    [36:14] Tío Yolu: "Dice, dice."
+
+    [36:14] Tía Yolu: "3, 2, 1, va."
+
+    [36:15] Tía Yolu: "Así nos encontramos hoy jueves en la casa y quiero mostrarte el hermoso modelo que me acompaña
+    el día de hoy."
+
+    [36:22] Tía Yolu: "La Speed 3.0 que lo tengo desde la talla 36 hacia la talla 39.5."
+
+    [36:26] Tío Yolu: "Lucianista, ya tú muy deportiva andas últimamente tía y yo."
+
+    [36:30] Tía Yolu: "Desde lunes a sábado así andamos."
+
+    [36:31] Tío Yolu: "Mira acá, es por elegante, ah."
+
+    [36:33] Tía Yolu: "Pacherito."
+
+    [36:34] Tío Yolu: "¿Te gusta o no?"
+
+    [36:35] Tía Yolu: "Me encanta."
+
+    [36:36] Tío Yolu: "¿Qué es lo que más te ha enamorado de mí, tía Yoli?"
+
+    [36:38] Tía Yolu: "La zapatilla."
+
+    [36:39] Tío Yolu: "La zapatilla, oígame."
+
+    [36:41] Tío Yolu: "Lo bueno que es sincera, mi esposa."
+
+    [36:43] Tío Yolu: "160 luquitas al por mayor."
+
+    [36:46] Tío Yolu: "Una marca norteamericana, modelo, es por elegante."
+
+    [36:49] Tía Yolu: "Una pregunta."
+
+    [36:49] Tía Yolu: "Dime, tía Yoli."
+
+    [36:50] Tía Yolu: "Si viene, por ejemplo, el pátac compras para él y para su pareja, ¿qué le das?"
+
+    [36:55] Tío Yolu: "Una pelotita, tío."
+
+    [36:55] Tío Yolu: "Una pelotita."
+
+    [36:56] Tío Yolu: "Pásame la pelota, mi compadre."
+
+    [36:58] Tío Yolu: "Pásame una pelotita."
+
+    [36:59] Tío Yolu: "Pásame, PSOE."
+
+    [37:01] Tío Yolu: "Por la compra de dos zapatillas, del precio que sea, del género que sea, reclama tu pelota
+    totalmente gran."
+
+    [37:07] SPEAKER_04 [sin identificar]: "Y somos YOLO, la familia."
+
+    [37:09] SPEAKER_02 [sin identificar]: "YOLO, YOLO."
+
+    [37:11] Tío Yolu: "Ahí está."
+
+    [37:13] Tío Yolu: "Sí, Rocky."
+
+    [37:15] Tío Yolu: "Dale, papá lindo."
+
+    [37:16] Tío Yolu: "¿O quieres otro?"
+
+    [37:17] Tío Yolu: "¿Está bien?"'
+  esperado:
+    publicar: true
+    tipo: familia_y_emocion
+  evidencia: aprobado por el editor
+- id: ti-corr-223
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261205_propio_9RN3Ze0-0d8 · clip_c002_05
+  clave_correccion: 20261205_propio_9RN3Ze0-0d8/clip_c002_05
+  video:
+    titulo: 'LA CHER4 DE LA TIA YOLU QUIERE IR AL SOTANO FULL 4NUEL #yolu #tioyolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:43:30
+    fin: 00:43:48
+  pico:
+    tipo: rivalidad_y_numero_1
+    en_juego: 'Credibilidad de la tienda: demostrar que sí hay stock frente a quienes dicen que está vacía'
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_03:
+      nombre: Tía Yolu
+      confianza: 0.8
+      estado: confirmado
+    SPEAKER_04:
+      nombre: Jorgito
+      confianza: 0.45
+      estado: posible
+    SPEAKER_05:
+      nombre: Tío Yolu
+      confianza: 0.9
+      estado: confirmado
+  transcripcion: '[43:02] Tío Yolu: "A todas las personas que quieran emprender,"
+
+    [43:05] Tío Yolu: "con zapatillas originales, yo no es tu mejor opción hermano."
+
+    [43:07] SPEAKER_04 [sin identificar]: "Más Nike Tio Yolu."
+
+    [43:08] Tío Yolu: "Dale una chiquita, una chiquita más."
+
+    [43:10] SPEAKER_04 [sin identificar]: "Ahí está."
+
+    [43:10] Tío Yolu: "Una chiquita compare, para que la gente vea."
+
+    [43:13] SPEAKER_04 [sin identificar]: "Tio Yolu, eres más guapo en persona dicen."
+
+    [43:15] Tío Yolu: "Está bien hijito, solamente te pido que es una chiquita al almacén."
+
+    [43:18] Tío Yolu: "Sí."
+
+    [43:19] Tío Yolu: "Claro, pero una chiquita dale."
+
+    [43:21] Tío Yolu: "Ahí está."
+
+    [43:22] Tío Yolu: "¿Y qué fue?"
+
+    [43:23] Tío Yolu: "¿Te salió rojito o qué?"
+
+    [43:24] SPEAKER_04 [sin identificar]: "No Tio Yolu."
+
+    [43:25] Tío Yolu: "Muy bien hijito lindo."
+
+    [43:26] SPEAKER_04 [sin identificar]: "Dale."
+
+    [43:27] Tío Yolu: "Ven por acá."
+
+    [43:29] Tío Yolu: "A un metro, siempre a un metro, hijo."
+
+    [43:30] Tío Yolu: "Y enfocando los almacenes."
+
+    [43:33] Tío Yolu: "Hay personas que dicen que nosotros no tenemos tallas."
+
+    [43:36] Tío Yolu: "Ven por acá, hijito, vamos hasta el fondo."
+
+    [43:38] Tío Yolu: "Por favor."
+
+    [43:39] SPEAKER_04 [sin identificar]: "A ver, tío Iolo."
+
+    [43:40] Tío Yolu: "Hay personas que dicen que nosotros no tenemos tallas, que nuestros almacenes están vacíos."
+
+    [43:45] Tío Yolu: "Jorgito, súbele un poquito."
+
+    [43:46] SPEAKER_04 [sin identificar]: "Ah, estoy bien, tío Iolo."
+
+    [43:51] Tío Yolu: "¡Ay!"
+
+    [43:51] Tío Yolu: "¡Ay!"
+
+    [43:52] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:53] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:53] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:54] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:54] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:54] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:55] Tío Yolu: "¡Ay!"
+
+    [43:56] Tío Yolu: "¡Ay!"
+
+    [43:56] Tío Yolu: "¡Ay!"
+
+    [43:56] Tío Yolu: "¡Ay!"
+
+    [43:57] Tío Yolu: "¡Ay!"
+
+    [43:57] Tío Yolu: "¡Ay!"
+
+    [43:57] Tío Yolu: "¡Ay!"
+
+    [43:57] Tío Yolu: "¡Ay!"
+
+    [43:57] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:57] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:58] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:58] Tío Yolu: "¡Ay!"
+
+    [43:58] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:59] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:59] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:59] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:59] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [43:59] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:00] Tío Yolu: "¡Ay!"
+
+    [44:00] Tío Yolu: "¡Ay!"
+
+    [44:01] Tío Yolu: "¡Ay!"
+
+    [44:01] Tío Yolu: "¡Ay!"
+
+    [44:01] Tío Yolu: "¡Ay!"
+
+    [44:01] Tío Yolu: "¡Ay!"
+
+    [44:02] Tío Yolu: "¡Ay!"
+
+    [44:02] Tío Yolu: "¡Ay!"
+
+    [44:02] Tío Yolu: "¡Ay!"
+
+    [44:02] Tío Yolu: "¡Ay!"
+
+    [44:02] Tío Yolu: "¡Ay!"
+
+    [44:03] Tío Yolu: "¡Ay!"
+
+    [44:03] Tío Yolu: "¡Ay!"
+
+    [44:03] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:04] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:04] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:04] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:04] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:04] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:04] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:05] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:05] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:05] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:05] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:05] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:05] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:06] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:06] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:06] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:06] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:06] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:06] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:06] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:07] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:07] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:07] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:07] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:07] SPEAKER_04 [sin identificar]: "¡Ay!"
+
+    [44:08] Tío Yolu: "¡Ay!"
+
+    [44:08] Tío Yolu: "¡Ay!"
+
+    [44:08] Tío Yolu: "¡Ay!"
+
+    [44:08] Tío Yolu: "¡Ay!"
+
+    [44:08] Tío Yolu: "¡Ay!"
+
+    [44:09] Tío Yolu: "¡Ay!"
+
+    [44:09] Tío Yolu: "¡Ay!"
+
+    [44:09] Tío Yolu: "¡Ay!"
+
+    [44:09] Tío Yolu: "¡Ay!"
+
+    [44:09] Tío Yolu: "¡Ay!"
+
+    [44:10] Tío Yolu: "¡Ay"'
+  esperado:
+    publicar: true
+    tipo: rivalidad_y_numero_1
+  evidencia: aprobado por el editor
+- id: ti-corr-222
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261205_propio_9RN3Ze0-0d8 · clip_c002_06
+  clave_correccion: 20261205_propio_9RN3Ze0-0d8/clip_c002_06
+  video:
+    titulo: 'LA CHER4 DE LA TIA YOLU QUIERE IR AL SOTANO FULL 4NUEL #yolu #tioyolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:45:05
+    fin: 00:45:30
+  pico:
+    tipo: rivalidad_y_numero_1
+    en_juego: Cifra de stock (25 mil pares por piso) y autenticidad de la mercadería
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_03:
+      nombre: Tía Yolu
+      confianza: 0.8
+      estado: confirmado
+    SPEAKER_04:
+      nombre: Jorgito
+      confianza: 0.45
+      estado: posible
+    SPEAKER_05:
+      nombre: Tío Yolu
+      confianza: 0.9
+      estado: confirmado
+  transcripcion: '[44:36] Tío Yolu: "Mira Jorge, la cantidad de pelotas."
+
+    [44:38] Tío Yolu: "¡Puro mayorista!"
+
+    [44:39] Tío Yolu: "Que la gente compra por mayor de."
+
+    [44:41] Tío Yolu: "Es así."
+
+    [44:42] Tío Yolu: "Mira, ahí está la nueva Jorge."
+
+    [44:44] SPEAKER_04 [sin identificar]: "Compañera, ¿qué pasa compañera?"
+
+    [44:46] SPEAKER_04 [sin identificar]: "No llega."
+
+    [44:48] SPEAKER_04 [sin identificar]: "¿Te ayudo?"
+
+    [44:48] SPEAKER_04 [sin identificar]: "¿Te ayudo?"
+
+    [44:49] SPEAKER_04 [sin identificar]: "Ahí está ya."
+
+    [44:53] Tío Yolu: "No me alcanzas hijita, por ahí hay escaleritas."
+
+    [44:58] Tío Yolu: "Dale, dale, dale."
+
+    [44:59] SPEAKER_04 [sin identificar]: "Gracias Tio Yolo, muy bien."
+
+    [45:01] Tío Yolu: "Son personales nuevos que... Que están acá."
+
+    [45:03] Tío Yolu: "Es un señal, pez hijo."
+
+    [45:04] SPEAKER_04 [sin identificar]: "Claro, pez Tio Yolo."
+
+    [45:05] Tío Yolu: "Deja de estar tú fastidiando a los..."
+
+    [45:08] Tío Yolu: "No me estás espantando, Jorgito."
+
+    [45:09] SPEAKER_04 [sin identificar]: "No, Tio Yolo, yo te dije que ya me amabaste el negocio."
+
+    [45:12] SPEAKER_04 [sin identificar]: "Yo estaba haciendo mi propia entrevista personal para que la gente..."
+
+    [45:15] SPEAKER_04 [sin identificar]: "Las señoritas..."
+
+    [45:17] Tío Yolu: "las señoritas que quieran postular a la empresa 25 mil pares mira jorge 25 mil pares 25 mil
+    pares por piso por piso por piso por piso que quieran emprender con zapatillas originales tío yolo quiere emprender"
+
+    [45:39] Tío Yolu: "con zapatillas y ya papi pide tu catálogo contactate con los asesores de ventas eso sí tenga
+    mucho cuidado porque hay gente que se está haciendo pasar realizar una videollamada es muy importante importante
+    porque nosotros estamos ya tres semanitas de navidad a tres semanas de"
+
+    [45:58] Tío Yolu: "¿Cuatro semanas que se acaba el año, Jorgito?"
+
+    [46:00] SPEAKER_04 [sin identificar]: "Cierto, tío, le estamos a nada."'
+  esperado:
+    publicar: true
+    tipo: rivalidad_y_numero_1
+  evidencia: aprobado por el editor
+- id: ti-corr-220
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261205_propio_9RN3Ze0-0d8 · clip_c002_08
+  clave_correccion: 20261205_propio_9RN3Ze0-0d8/clip_c002_08
+  video:
+    titulo: 'LA CHER4 DE LA TIA YOLU QUIERE IR AL SOTANO FULL 4NUEL #yolu #tioyolu #fritzsport'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:51:59
+    fin: 00:53:05
+  pico:
+    tipo: evento_fuerte
+    en_juego: Promesa de no subir precios y el costo de proteger los contenedores tras un asalto previo
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_03:
+      nombre: Tía Yolu
+      confianza: 0.8
+      estado: confirmado
+    SPEAKER_04:
+      nombre: Jorgito
+      confianza: 0.45
+      estado: posible
+    SPEAKER_05:
+      nombre: Tío Yolu
+      confianza: 0.9
+      estado: confirmado
+  transcripcion: '[51:30] Tío Yolu: "Tu familia siembra, papi."
+
+    [51:33] Tío Yolu: "Ah, siembra otra cosa."
+
+    [51:33] Tío Yolu: "¿Qué siembra tu familia?"
+
+    [51:34] Tío Yolu: "¿Hierba?"
+
+    [51:36] Tío Yolu: "¿Qué clase de hierba?"
+
+    [51:38] Tío Yolu: "Medicinal."
+
+    [51:39] SPEAKER_04 [sin identificar]: "Muñá, este."
+
+    [51:43] Tío Yolu: "Que, ¿subió la papa?"
+
+    [51:44] Tío Yolu: "No."
+
+    [51:44] SPEAKER_04 [sin identificar]: "No, sí, se ha subido la papa."
+
+    [51:47] SPEAKER_04 [sin identificar]: "El limón ha subido."
+
+    [51:49] SPEAKER_04 [sin identificar]: "La papa también, mano."
+
+    [51:50] Tío Yolu: "No ha subido la papa."
+
+    [51:51] Tío Yolu: "¿Cómo sabes tú?"
+
+    [51:52] SPEAKER_04 [sin identificar]: "Porque ayer me quería comer una salchipapi."
+
+    [51:54] SPEAKER_04 [sin identificar]: "Estaba caro, ya no estaba 10, estaba 12."
+
+    [51:59] Tío Yolu: "¿Cuál es otro comentario de la gente, papá?"
+
+    [52:02] SPEAKER_04 [sin identificar]: "Tío Yodolu, así como suben los precios afuera de tu tienda, adentro también,
+    dice."
+
+    [52:07] Tío Yolu: "¿Cómo adentro, hijito?"
+
+    [52:08] Tío Yolu: "Habla bien, pronuncia bien."
+
+    [52:09] SPEAKER_04 [sin identificar]: "O sea, así como los precios suben afuera de tu tienda, es afuera, ¿dentro
+    de tu tienda también van a subir los precios?"
+
+    [52:16] Tío Yolu: "Yo sé lo que me quieres preguntar, pero no estás..."
+
+    [52:20] SPEAKER_04 [sin identificar]: "No mal entendido."
+
+    [52:21] Tío Yolu: "Vamos, genera bien tu pregunta."
+
+    [52:24] SPEAKER_04 [sin identificar]: "Tío Yodolu,"
+
+    [52:25] SPEAKER_04 [sin identificar]: "Las cosas están subiendo, en tu tienda también van a subir?"
+
+    [52:28] SPEAKER_04 [sin identificar]: "Jamás."
+
+    [52:29] SPEAKER_04 [sin identificar]: "Ahí está."
+
+    [52:30] Tío Yolu: "Jamás, hermano, jamás."
+
+    [52:32] Tío Yolu: "El fle te ha subido."
+
+    [52:33] SPEAKER_04 [sin identificar]: "Sí, cierto."
+
+    [52:34] Tío Yolu: "El fle te ha subido, mi gente."
+
+    [52:35] Tío Yolu: "Antes yo, por contenedor del Callao, hasta Huánuco, con seguridad, con seguro, por contenedor
+    yo pago 10.000 soles."
+
+    [52:44] Tío Yolu: "¡Uy!"
+
+    [52:44] Tío Yolu: "10.000 soles."
+
+    [52:45] Tío Yolu: "¡10K!"
+
+    [52:46] Tío Yolu: "Claro."
+
+    [52:47] Tío Yolu: "Normalmente te cobran 4.000, 5.000."
+
+    [52:48] Tío Yolu: "Claro, eso sí."
+
+    [52:50] Tío Yolu: "Peso cuando viene calato."
+
+    [52:52] SPEAKER_04 [sin identificar]: "¡Calato!"
+
+    [52:53] Tío Yolu: "Cuando tú vienes con seguridad, vienes con una camioneta, con cuatro policías, con cuatro
+    seguridades, con fierro largo, te cobran, hermano, te cobran."
+
+    [53:02] Tío Yolu: "No te cobran cien soplos."
+
+    [53:04] Tío Yolu: "Son un viaje de diez horas, hermano."
+
+    [53:07] Tío Yolu: "Nosotros venimos seguros porque ya en algún momento nos han asaltado un contenedor."
+
+    [53:11] Tío Yolu: "Una vez a la vez paté el burro, dos veces y ya no hay aprecio."
+
+    [53:14] SPEAKER_04 [sin identificar]: "Muy cierto, tío, muy cierto."
+
+    [53:15] Tío Yolu: "A ver, ponle esto a otra pregunta."
+
+    [53:16] Tío Yolu: "Hijo, léeme."
+
+    [53:17] Tío Yolu: "¿Cómo debo ni negar?"
+
+    [53:18] Tío Yolu: "¿O qué?"
+
+    [53:19] Tío Yolu: "¿Estás cuenta?"
+
+    [53:20] Tío Yolu: "Y después me niegas."
+
+    [53:21] Tío Yolu: "No, que es porque delatro eres mentiroso."
+
+    [53:25] Tío Yolu: "Te das cuenta de, esa chamba ya hemos hablado cada rato, hijo."
+
+    [53:29] SPEAKER_04 [sin identificar]: "No, sí."
+
+    [53:29] Tío Yolu: "¿Sí o no, mano?"
+
+    [53:31] Tío Yolu: "La ha quitado la chamba, la ha quitado la flaca, no entiendo, hermano."
+
+    [53:33] SPEAKER_04 [sin identificar]: "Te voy a mostrar un cliente ayer que me dices déjame hablar."'
+  esperado:
+    publicar: true
+    tipo: evento_fuerte
+  evidencia: aprobado por el editor
+- id: ti-corr-218
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261206_propio_Wgu3m1RbO-s · clip_c001_01
+  clave_correccion: 20261206_propio_Wgu3m1RbO-s/clip_c001_01
+  video:
+    titulo: 'TRABAJDOR DEL TIO FRITZSPORT VIENE A PEDIRME CHAMBA #yolu #Tioyolu'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:00:07
+    fin: 00:00:40
+  pico:
+    tipo: clientes_y_tienda
+    en_juego: un postulante a trabajar en la tienda que llega a último minuto y debe justificarse
+  hablantes:
+    SPEAKER_00:
+      nombre: Tío Yolu
+      confianza: 0.93
+      estado: confirmado
+    SPEAKER_01:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_03:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[00:01] SPEAKER_01 [sin identificar]: "¿Para qué está la postura?"
+
+    [00:02] Tío Yolu (host): "Ya, así vamos a conversar."
+
+    [00:03] Tío Yolu (host): "¿Entonces de qué parte...?"
+
+    [00:04] Tío Yolu (host): "A ver."
+
+    [00:05] SPEAKER_03 [sin identificar]: "Exactamente de... de pizza."
+
+    [00:07] Tío Yolu (host): "¿Y quién te llamó para las 11 de la noche?"
+
+    [00:09] Tío Yolu (host): "Que deja tu cd."
+
+    [00:10] SPEAKER_03 [sin identificar]: "No, me dijeron, atienda hasta las 11."
+
+    [00:12] SPEAKER_03 [sin identificar]: "Uno me dijo, atienda hasta las 11."
+
+    [00:14] SPEAKER_03 [sin identificar]: "Hasta las 11."
+
+    [00:16] Tío Yolu (host): "¿Qué hora es exactamente?"
+
+    [00:17] Tío Yolu (host): "Mi reloj es 10 y 50."
+
+    [00:18] SPEAKER_01 [sin identificar]: "¡10 y 53!"
+
+    [00:20] Tío Yolu (host): "Y yo... Y de que venías 10 minutos te encontraba cerrado, ¿eh?"
+
+    [00:25] SPEAKER_01 [sin identificar]: "Por eso yo calculé mi hora."
+
+    [00:26] SPEAKER_03 [sin identificar]: "Por eso volví aquí."
+
+    [00:27] Tío Yolu (host): "Ah, calculó su hora."
+
+    [00:28] Tío Yolu (host): "¿Y por qué no has venido a las nueve, a las diez de la noche?"
+
+    [00:31] SPEAKER_03 [sin identificar]: "Porque estaba en esa."
+
+    [00:33] Tío Yolu (host): "¿Haciendo tu currículo?"
+
+    [00:35] Tío Yolu (host): "Sí."
+
+    [00:35] Tío Yolu (host): "¿Qué tiempo te ha demorado haciendo tu currículo?"
+
+    [00:37] SPEAKER_03 [sin identificar]: "No, cinco minutos, pero se ve ahí con mi familia y ya se me demoró un
+    poco."
+
+    [00:41] Tío Yolu (host): "¿Cenaste?"
+
+    [00:41] Tío Yolu (host): "¿Qué cenaste?"
+
+    [00:42] SPEAKER_03 [sin identificar]: "Vine cenando ya."
+
+    [00:43] SPEAKER_03 [sin identificar]: "Tenía arroz con chaufa."
+
+    [00:46] Tío Yolu (host): "¿Arroz chaufa?"
+
+    [00:47] Tío Yolu (host): "Sí."
+
+    [00:47] Tío Yolu (host): "¿Para qué área postulas?"
+
+    [00:50] SPEAKER_03 [sin identificar]: "Yo quiero entrar primero como almacenero."
+
+    [00:54] SPEAKER_03 [sin identificar]: "Luego como jefe."
+
+    [00:54] SPEAKER_03 [sin identificar]: "Y luego pasar como atención al cliente."
+
+    [00:56] Tío Yolu (host): "¿Qué quieres que te entre?"
+
+    [00:59] Tío Yolu (host): "¿Quieres entrar, no?"
+
+    [01:00] SPEAKER_03 [sin identificar]: "Como almacenero."
+
+    [01:01] Tío Yolu (host): "¿Qué quieres que te entre?"
+
+    [01:05] Tío Yolu (host): "¿Quieres entrar a la empresa?"
+
+    [01:06] SPEAKER_03 [sin identificar]: "Claro, a eso me refiero."
+
+    [01:07] SPEAKER_01 [sin identificar]: "¿Cuántos años tiene el mano?"
+
+    [01:08] SPEAKER_01 [sin identificar]: "Primero que como almacenero, después como jefe."
+
+    [01:10] Tío Yolu (host): "¿22 años?"'
+  esperado:
+    publicar: true
+    tipo: clientes_y_tienda
+  evidencia: aprobado por el editor
+- id: ti-corr-210
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_elmatiwasi1_20261209_230854_c001 · clip_c001_03
+  clave_correccion: directo_tio_yolu_elmatiwasi1_20261209_230854_c001/clip_c001_03
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:18:10
+    fin: 00:18:28
+  pico:
+    tipo: rivalidad_y_numero_1
+    en_juego: El título de número uno y la indirecta a quienes sí hablan mal de otros
+  transcripcion: '[17:40] SPEAKER_00: "Estamos a dos semanas y media, finaliza el año y la gente está comprando
+    sus zapatillas para navidad, para que emprenda, para su hijo, regalos y acá estamos siendo responsables con
+    los clientes que están confiando en nosotros."
+
+    [17:55] SPEAKER_00: "Somos Yolu, una empresa guanuqueña, por eso decimos, somos creadores de esta frase, somos
+    creadores de este lema, que desde un departamento estamos haciendo historia, estamos haciendo zapatear, estamos
+    haciendo temblar, una."
+
+    [18:10] SPEAKER_00: "Nación."
+
+    [18:10] SPEAKER_00: "Con mucho respeto, mirá, no nos metemos con nadie, no tenemos la necesidad de hablar mal
+    de alguna persona, de alguna empresa, para poder recién vender nuestro producto."
+
+    [18:19] SPEAKER_00: "Somos originales en lo que hacemos, por eso decimos, somos lo que somos puristas."
+
+    [18:23] SPEAKER_00: "Calidad."
+
+    [18:24] SPEAKER_00: "Somos la número uno en"
+
+    [18:25] SPEAKER_00: "¿En el Perú?"
+
+    [18:25] SPEAKER_00: "No lo digo yo, lo dice acá el ASTO."
+
+    [18:27] SPEAKER_02: "Lo dicen las estadísticas."
+
+    [18:28] SPEAKER_00: "Están mis hijos, están mis hijos."
+
+    [18:29] SPEAKER_00: "Están con sueño, están con sueño mi bebé."
+
+    [18:35] SPEAKER_00: "Estamos chambeando, hijo."
+
+    [18:39] SPEAKER_02: "Eso es cierto, tío."
+
+    [18:39] SPEAKER_00: "Estamos chambeando."
+
+    [18:40] SPEAKER_02: "Así se trabaja todos los días."
+
+    [18:41] SPEAKER_00: "¿Por qué te quieres que te lo ponga, que te lo ponga, papá?"
+
+    [18:43] SPEAKER_02: "No, tío, yo le he dormido."
+
+    [18:44] SPEAKER_00: "Quiero que te concentres tú en la transmisión, hijo."
+
+    [18:47] SPEAKER_00: "Dale, papá."
+
+    [18:50] SPEAKER_00: "El Jose."
+
+    [18:54] SPEAKER_00: "Oye, estás mecho con ellos y ellos no te hablan."
+
+    [18:58] SPEAKER_00: "Hola, Dilo."'
+  esperado:
+    publicar: true
+    tipo: rivalidad_y_numero_1
+  evidencia: aprobado por el editor
+- id: ti-corr-196
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261210_propio_eNvl_O5RVQc · clip_c002_04
+  clave_correccion: 20261210_propio_eNvl_O5RVQc/clip_c002_04
+  video:
+    titulo: 'MI TRABAJADORA ESTA RICA Y LUCIANA SE PONE CELOSA #yolu #tioyolu #fritzsport #matiwasi'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 00:46:48
+    fin: 00:47:21
+  pico:
+    tipo: humor_picaro
+    en_juego: el chisme de infidelidad de un trabajador delante de la cámara
+  hablantes:
+    SPEAKER_00:
+      nombre: Tío Yolu
+      confianza: 0.9
+      estado: confirmado
+    SPEAKER_01:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_02:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_03:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_04:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_05:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+  transcripcion: '[46:18] SPEAKER_03 [sin identificar]: "Ahora sí, tío, yo tampoco, tampoco, sí."
+
+    [46:20] SPEAKER_03 [sin identificar]: "¿Qué es lo que está pasando ahí, tío?"
+
+    [46:21] SPEAKER_03 [sin identificar]: "¿Por qué tanto desorden?"
+
+    [46:23] Tío Yolu: "Estamos en campaña, hermano."
+
+    [46:25] Tío Yolu: "Y mira, están comprando por mayor, ¿ah?"
+
+    [46:26] SPEAKER_03 [sin identificar]: "¿Por mayor?"
+
+    [46:27] Tío Yolu: "Mira, mira, están comprando por mayor."
+
+    [46:28] SPEAKER_03 [sin identificar]: "¿Para qué parte del Perú te llevas, compañero?"
+
+    [46:29] Tío Yolu: "¿Para qué parte del Perú, mi estimado?"
+
+    [46:31] SPEAKER_01 [sin identificar]: "La gente del Callao."
+
+    [46:32] SPEAKER_03 [sin identificar]: "A ver, a ver, a ver, ¿para dónde, para dónde?"
+
+    [46:34] SPEAKER_01 [sin identificar]: "La gente del Callao."
+
+    [46:34] SPEAKER_03 [sin identificar]: "Te con tu madre levantás, hijo."
+
+    [46:38] SPEAKER_03 [sin identificar]: "¿Cuántas pelotas tiene la gente de acá?"
+
+    [46:42] Tío Yolu: "No hay nada, cada vez está achicando, hijo."
+
+    [46:45] Tío Yolu: "¿Por qué?"
+
+    [46:45] SPEAKER_03 [sin identificar]: "Está haciendo ejercicio."
+
+    [46:47] Tío Yolu: "Está cansado."
+
+    [46:48] Tío Yolu: "Ahí está, el mejor, el único."
+
+    [46:51] SPEAKER_03 [sin identificar]: "El original."
+
+    [46:52] Tío Yolu: "El más guapo de Yolu."
+
+    [46:53] SPEAKER_03 [sin identificar]: "Claro."
+
+    [46:55] SPEAKER_03 [sin identificar]: "Es que ya se asusta al verte, tío."
+
+    [46:58] SPEAKER_03 [sin identificar]: "Ya se esconde de por sí."
+
+    [46:59] Tío Yolu: "King Kong, el único, el original que le engaña a su mujer en Yolu."
+
+    [47:04] SPEAKER_03 [sin identificar]: "Es cierto, ¿no?"
+
+    [47:05] Tío Yolu: "Y su mujer piensa que él es fiel."
+
+    [47:06] SPEAKER_02 [sin identificar]: "[nombre] con la [nombre], con la [nombre]."
+
+    [47:08] SPEAKER_02 [sin identificar]: "¿Y qué más?"
+
+    [47:10] SPEAKER_02 [sin identificar]: "Miércoles."
+
+    [47:12] SPEAKER_03 [sin identificar]: "O sea, estás recorriendo el camión de Jorge."
+
+    [47:15] Tío Yolu: "¿Por qué tienes miedo a tu suegro?"
+
+    [47:16] SPEAKER_03 [sin identificar]: "No, yo le tengo respeto."
+
+    [47:18] Tío Yolu: "Ah, no es miedo, es respeto."
+
+    [47:21] Tío Yolu: "¿Cómo se llama tu suegro?"
+
+    [47:21] Tío Yolu: "Tú dile ahí."
+
+    [47:23] SPEAKER_02 [sin identificar]: "Saludo, mi suegro."
+
+    [47:24] Tío Yolu: "¿Cómo se llama su nombre, pe?"
+
+    [47:25] SPEAKER_02 [sin identificar]: "Su nombre."
+
+    [47:26] Tío Yolu: "Su nombre... De tu suegro, ¿cómo se llama?"
+
+    [47:28] SPEAKER_02 [sin identificar]: "Yo le digo [nombre], no Mape."
+
+    [47:29] SPEAKER_02 [sin identificar]: "Ah, sí."
+
+    [47:30] Tío Yolu: "Ah, si es una falta de respeto sin nombre."
+
+    [47:32] SPEAKER_02 [sin identificar]: "Te votan, mano."
+
+    [47:32] Tío Yolu: "[nombre], ¿cómo se llama tu suegro?"
+
+    [47:42] SPEAKER_03 [sin identificar]: "En la cama de un hospital estoy postrado Tengo cáncer de amor, poquito
+    a poco me estoy muriendo"'
+  esperado:
+    publicar: false
+  evidencia: 'descartado por el editor: no clipeable'
+- id: ti-corr-190
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · 20261210_propio_eNvl_O5RVQc · clip_c003_02
+  clave_correccion: 20261210_propio_eNvl_O5RVQc/clip_c003_02
+  video:
+    titulo: 'MI TRABAJADORA ESTA RICA Y LUCIANA SE PONE CELOSA #yolu #tioyolu #fritzsport #matiwasi'
+    canal: 'TIO YOLU '
+  candidato:
+    inicio: 01:00:31
+    fin: 01:01:39
+  pico:
+    tipo: rivalidad_y_numero_1
+    en_juego: El título de 'número 1' y la autenticidad de las zapatillas, con el cliente confirmándolo en vivo
+  hablantes:
+    SPEAKER_00:
+      nombre: null
+      confianza: 0.0
+      estado: desconocido
+    SPEAKER_01:
+      nombre: Tío Yolu
+      confianza: 0.93
+      estado: confirmado
+  transcripcion: '[60:01] Tío Yolu: "Imagínate que tan inteligente soy que yo sé lo que estás pensando."
+
+    [60:06] Tío Yolu: "¿Qué estoy pensando?"
+
+    [60:07] Tío Yolu: "Hoy vas a comprar Viagra."
+
+    [60:08] SPEAKER_00 [sin identificar]: "De ley."
+
+    [60:09] SPEAKER_00 [sin identificar]: "Ya net ya sabes."
+
+    [60:11] SPEAKER_00 [sin identificar]: "Dos de cien."
+
+    [60:12] SPEAKER_00 [sin identificar]: "Si el chiste es más interno ya."
+
+    [60:19] SPEAKER_00 [sin identificar]: "¿Qué tal si me pasaba algo?"
+
+    [60:27] SPEAKER_00 [sin identificar]: "Vamos en tres, tres, dos, uno, va."
+
+    [60:31] Tío Yolu: "Happy verde tuyo, happy verde tuyo."
+
+    [60:34] Tío Yolu: "Quiero mandar un saludo especial para mi sobrino, [nombre], que está comprando su rarecita,
+    ¿verdad?"
+
+    [60:43] SPEAKER_00 [sin identificar]: "Ay, ay, ay, tío Yolu."
+
+    [60:44] Tío Yolu: "Tú sabes que los últimos modelitos 100% original, ¿dónde lo consigues?"
+
+    [60:50] SPEAKER_00 [sin identificar]: "En la número 1, en la number 1."
+
+    [60:51] SPEAKER_00 [sin identificar]: "¿En dónde lo consigues?"
+
+    [60:52] Tío Yolu: "En la número 1, tío Yolu."
+
+    [60:54] Tío Yolu: "Y acá mi sobrino quiere una firma."
+
+    [60:56] SPEAKER_00 [sin identificar]: "El sillón, la firma, la cajita."
+
+    [60:57] Tío Yolu: "Claro, para que vea que compró Yolu."
+
+    [61:00] Tío Yolu: "tú sabes por qué la Y, por qué tío yolo por qué, cual es mi nombre Jordi, Jordi, tú sabes
+    por qué la P, por qué, cuál es mi apellido, picón, picón, y tú sabes por qué la A, de Andrade tío yolo, Andrade,
+    y tú sabes por qué la Raya, no sé, tuve un pasado, ahí está, para, para quién tío yolo, para quién, para Lian,
+    para Lian, Lian, Estéfano, yaiyai, Estéfano,"
+
+    [61:26] Tío Yolu: "Con mucho cariño para ti sobrino, éxitos y muchas beniciones."
+
+    [61:29] Tío Yolu: "Estas zapatillas están compradas por tus papitos."
+
+    [61:31] Tío Yolu: "¿Quién es hijita linda?"
+
+    [61:32] Tío Yolu: "Su papito."
+
+    [61:33] Tío Yolu: "¿Y su mamá?"
+
+    [61:37] Tío Yolu: "Los dos."
+
+    [61:38] SPEAKER_00 [sin identificar]: "Ahí está."
+
+    [61:41] Tío Yolu: "¿Qué tal ha comprado su tío?"
+
+    [61:43] SPEAKER_00 [sin identificar]: "¿Y su papá de otro país?"
+
+    [61:52] Tío Yolu: "¡Mira la llave mía!"
+
+    [61:54] Tío Yolu: "¿Se presta por la coche?"
+
+    [61:58] SPEAKER_00 [sin identificar]: "Por eso iba a comprar, yo no voy a comprar, yo tengo miedo ¿Qué tal la
+    economía?"
+
+    [62:01] Tío Yolu: "¿Qué compré?"
+
+    [62:03] SPEAKER_00 [sin identificar]: "La... ¡Ay ya!"
+
+    [62:07] Tío Yolu: "¡José Zón!"
+
+    [62:08] Tío Yolu: "5 semanas, ya tu esposa ya está embarazada ¿5 semanas, no?"'
+  esperado:
+    publicar: true
+    tipo: rivalidad_y_numero_1
+  evidencia: aprobado por el editor
+- id: ti-corr-183
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_tioyolula1_20261210_170936_c001 · clip_c001_06
+  clave_correccion: directo_tio_yolu_tioyolula1_20261210_170936_c001/clip_c001_06
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:16:17
+    fin: 00:17:29
+  pico:
+    tipo: rivalidad_y_numero_1
+    en_juego: mostrar fortaleza como 'la number one' frente al enemigo mientras tiene un conflicto
+  transcripcion: '[15:57] SPEAKER_01: "Yo le entiendo, usted es muy bueno, por eso está acá."
+
+    [16:00] SPEAKER_01: "Como están madrecitas buenas, pase mamitas lindas, bienvenidos a la tienda número uno,
+    donde acá mis sobrinas van a conseguir zapatillas de 80, 90, 100 soles."
+
+    [16:12] SPEAKER_00: "Hola Nicol, ¿cómo estás?"
+
+    [16:13] SPEAKER_00: "Nicolita."
+
+    [16:14] SPEAKER_00: "Nicola."
+
+    [16:16] SPEAKER_01: "Amigo, parito, vamos."
+
+    [16:17] SPEAKER_00: "¿Cómo está Yanet?"
+
+    [16:18] SPEAKER_01: "¿La Yanet?"
+
+    [16:19] SPEAKER_01: "Ha venido a verme, tío Yolu."
+
+    [16:20] SPEAKER_01: "Está Yanet."
+
+    [16:21] SPEAKER_00: "Ha venido a verme."
+
+    [16:22] SPEAKER_00: "Yanet, tranquilo, hija."
+
+    [16:23] SPEAKER_00: "Voy a subir más tarde."
+
+    [16:24] SPEAKER_01: "¿No me has saludado tú, hijita?"
+
+    [16:26] SPEAKER_01: "La más guapa de Yolu."
+
+    [16:28] SPEAKER_01: "No me has saludado."
+
+    [16:30] SPEAKER_01: "Ay, corjito."
+
+    [16:32] SPEAKER_00: "Ay, ya."
+
+    [16:33] SPEAKER_00: "Es que usted dejále."
+
+    [16:33] SPEAKER_00: "Es que estoy trabajando hoy día."
+
+    [16:41] SPEAKER_00: "No, es de dentro."
+
+    [16:42] SPEAKER_01: "¡Claro!"
+
+    [16:43] SPEAKER_01: "¿Dónde está?"
+
+    [16:44] SPEAKER_01: "Papi, colabórame acá."
+
+    [16:47] SPEAKER_01: "Ha comprado una pelotita y quiere que se lo firme, dice."
+
+    [16:50] SPEAKER_01: "Por favor, tráeme la pelota para firmártelo."
+
+    [16:53] SPEAKER_01: "Por favor."
+
+    [16:53] SPEAKER_01: "Ahí anda con la sobrinita."
+
+    [16:54] SPEAKER_00: "¡Vamos!"
+
+    [16:55] SPEAKER_00: "La firme gratis, ¿sabes?"
+
+    [16:57] SPEAKER_01: "Por si acaso que nosotros firmamos pelota."
+
+    [16:59] SPEAKER_01: "Mi hijo firma pelota."
+
+    [17:01] SPEAKER_01: "Yo firmo pelotas, Luciana firma pelotas, gratis."
+
+    [17:05] SPEAKER_01: "Es un autógrafo, hermano, la gente viene a comprar... Es lo mínimo que puedas hacer por
+    nosotros colaboradores, es la gente que viene a comprar todos los días."
+
+    [17:10] SPEAKER_01: "¿Por qué?"
+
+    [17:11] SPEAKER_01: "Dime por qué."
+
+    [17:12] SPEAKER_00: "Porque somos la número uno, ahí está, ahí está, cálmate, cariño."
+
+    [17:16] SPEAKER_00: "No hay que dejar que el enemigo nos vea así molestos, rendidos, hay que ser fuertes."
+
+    [17:20] SPEAKER_00: "La número uno, la number one."
+
+    [17:22] SPEAKER_01: "Eso has dicho algo muy cierto."
+
+    [17:27] SPEAKER_01: "Oye, me queda doliendo."
+
+    [17:28] SPEAKER_01: "Oye, tú eres fuerte."
+
+    [17:30] SPEAKER_00: "Ah, este no, de este lado sí."
+
+    [17:32] SPEAKER_01: "¿Fuerte?"
+
+    [17:32] SPEAKER_00: "De este sí, de este sí."
+
+    [17:34] SPEAKER_00: "A ver."
+
+    [17:36] SPEAKER_01: "Es un muer."
+
+    [17:38] SPEAKER_01: "¿Es un muer?"
+
+    [17:39] SPEAKER_00: "De acá sí no, de acá sí me duele."
+
+    [17:41] SPEAKER_01: "Fuerte, ¿no?"
+
+    [17:42] SPEAKER_01: "Oye, tú, tú."
+
+    [17:42] SPEAKER_01: "¿Fuerte o no?"
+
+    [17:43] SPEAKER_01: "A ver, a ver, a ver."
+
+    [17:47] SPEAKER_01: "Así, pues acá, psico."
+
+    [17:50] SPEAKER_01: "Oye, fuerte, ¿no?"
+
+    [17:51] SPEAKER_01: "Oye, ¿qué comes tú?"
+
+    [17:53] SPEAKER_00: "A la camila."
+
+    [17:57] SPEAKER_00: "¡Ahí está mi gente!"'
+  esperado:
+    publicar: false
+  evidencia: 'descartado por el editor: no clipeable'
+- id: ti-corr-170
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_somos.la.1_20261212_091631_c003 · clip_c001_03
+  clave_correccion: directo_tio_yolu_somos.la.1_20261212_091631_c003/clip_c001_03
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:10:21
+    fin: 00:10:38
+  pico:
+    tipo: matiwasi
+    en_juego: Los refranes cambiados y quién acierta con la frase
+  transcripcion: '[09:52] SPEAKER_03: "Pero juro que dime, cuéntame algo que vas a saber."
+
+    [09:54] SPEAKER_03: "Dímelo."
+
+    [09:54] SPEAKER_03: "¿Hoy dónde vas a estar?"
+
+    [09:55] SPEAKER_03: "¿En la tienda o no?"
+
+    [09:56] SPEAKER_02: "En la tienda."
+
+    [09:56] SPEAKER_02: "Entonces, tenés que trabajar, Matiwasi."
+
+    [09:58] SPEAKER_02: "El enemigo no nos tiene que ver derrotados, Matiwasi."
+
+    [10:01] SPEAKER_02: "Nosotros tenemos que estar de pie."
+
+    [10:02] SPEAKER_02: "Tenemos que estar fuertes."
+
+    [10:04] SPEAKER_02: "Fuertes como un árbol, como el ruble, Matiwasi."
+
+    [10:06] SPEAKER_03: "Eso me gusta, Jodito."
+
+    [10:07] SPEAKER_03: "Eso me gusta."
+
+    [10:09] SPEAKER_02: "Es así, Matiwasi."
+
+    [10:11] SPEAKER_02: "Es como así."
+
+    [10:11] SPEAKER_02: "Ojos que no ven."
+
+    [10:12] SPEAKER_01: "Oiga, camarón que se duerme."
+
+    [10:19] SPEAKER_02: "No, Matiwasi."
+
+    [10:21] SPEAKER_02: "Ojos que no ven."
+
+    [10:22] SPEAKER_03: "Corazones que no sirven."
+
+    [10:24] SPEAKER_02: "Ahí está, Matiwasi."
+
+    [10:25] SPEAKER_02: "Es cierto, corazones que no sirven."
+
+    [10:28] SPEAKER_02: "A Camarón dormido."
+
+    [10:29] SPEAKER_03: "Le agarran desprevenido."
+
+    [10:31] SPEAKER_02: "Ahí está, le agarran desprevenido, Matiwasi."
+
+    [10:34] SPEAKER_02: "Si el río suena... Es porque se baja el huaico."
+
+    [10:38] SPEAKER_03: "Exacto."
+
+    [10:38] SPEAKER_02: "Ahí está, Matiwasi."
+
+    [10:40] SPEAKER_03: "Si pide hambre."
+
+    [10:41] SPEAKER_03: "¿Ah?"
+
+    [10:43] SPEAKER_03: "Si pide hambre."
+
+    [10:43] SPEAKER_03: "¿Quién pide?"
+
+    [10:44] SPEAKER_03: "¿Cómo así?"
+
+    [10:55] SPEAKER_01: "Tú lo has conocido a Piurano."
+
+    [10:57] SPEAKER_01: "Yo le he puesto esa apelativa al muchacho."
+
+    [11:00] SPEAKER_01: "Porque es de Piura."
+
+    [11:02] SPEAKER_01: "Era tu amigo, jugaba pelota."
+
+    [11:06] SPEAKER_01: "A veces los sábados íbamos a jugar pelota con él personal."'
+  esperado:
+    publicar: true
+    tipo: matiwasi
+  evidencia: aprobado por el editor
+- id: ti-corr-155
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_somos.la.1_20261212_091631_c002 · clip_c001_03
+  clave_correccion: directo_tio_yolu_somos.la.1_20261212_091631_c002/clip_c001_03
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:17:32
+    fin: 00:18:49
+  pico:
+    tipo: evento_fuerte
+    en_juego: Un trabajador de confianza lo traicionó y el robo está en proceso judicial
+  transcripcion: '[17:05] SPEAKER_00: "¿Pero qué fue?"
+
+    [17:09] SPEAKER_00: "¿Qué te dijo?"
+
+    [17:13] SPEAKER_01: "Eskeita."
+
+    [17:14] SPEAKER_00: "Puro skater."
+
+    [17:17] SPEAKER_00: "Esta chambera del delincuente perigual, del piurano, ¿no?"
+
+    [17:35] SPEAKER_00: "su intención de ese muchacho era robar desde el primer momento"
+
+    [17:41] SPEAKER_00: "Tú agarra la batuta, pero putas que ya Causa, lo bueno que yo estoy acá y estoy mirando
+    toda la nota."
+
+    [17:48] SPEAKER_01: "Por eso ayer nuestro personal preguntó si podía venir hoy día, no."
+
+    [17:52] SPEAKER_00: "¿Quién?"
+
+    [17:53] SPEAKER_00: "Ah ya, o sí, o lo llamamos Causa, ese muchacho de camiseta."
+
+    [17:57] SPEAKER_01: "Porque ayer preguntó y dijo si desean para venir para hoy día, y dijeron que no."
+
+    [18:05] SPEAKER_01: "Pero llámalo, sería mejor que lo llames."
+
+    [18:08] SPEAKER_00: "Pero ahorita podemos defendernos como está la tienda."
+
+    [18:13] SPEAKER_00: "Claro, pero si ya tú ves que a las 11 o 12 la gente ya comienza a llegar, ya pides apoyo."
+
+    [18:21] SPEAKER_00: "Prioridad siempre serán los clientes, meta tu cabeza eso."
+
+    [18:24] SPEAKER_00: "Prioridad siempre los clientes."
+
+    [18:27] SPEAKER_01: "Ahí está."
+
+    [18:28] SPEAKER_01: "Vamos a seguir."
+
+    [18:29] SPEAKER_00: "Ajá."
+
+    [18:29] SPEAKER_00: "El muchacho, la persona que me ha robado, tenía una función acá importante de acomodar
+    las zapatillas."
+
+    [18:35] SPEAKER_00: "Ahora dejó un vacío, un hueco."
+
+    [18:37] SPEAKER_00: "Porque acá todo está bien controlado."
+
+    [18:39] SPEAKER_00: "¿Qué personal?"
+
+    [18:40] SPEAKER_00: "¿A qué personal sabe qué hacer?"
+
+    [18:43] SPEAKER_00: "Y cuando ya un personal sale, ya dejó un vacío."
+
+    [18:47] SPEAKER_00: "Ahora ese trabajo, ¿quién lo toma?"
+
+    [18:49] SPEAKER_00: "¿Quién lo toma?"
+
+    [18:50] SPEAKER_00: "Acá sí estoy bien, ¿no, hijo?"
+
+    [18:52] SPEAKER_01: "Sí, sí, sí."
+
+    [18:52] SPEAKER_01: "Ahí está bien."
+
+    [18:54] SPEAKER_01: "Por eso es que la gente de ese no puede verlo."
+
+    [18:57] SPEAKER_01: "La gente..."
+
+    [19:01] SPEAKER_01: "No, el de allá sí."
+
+    [19:03] SPEAKER_01: "Dime hijo."
+
+    [19:04] SPEAKER_01: "Ese sí es."
+
+    [19:06] SPEAKER_01: "Ahí está tío, yo lo hice."
+
+    [19:08] SPEAKER_01: "Dale papá."
+
+    [19:08] SPEAKER_01: "¿Qué trabajo realizaba ese?"
+
+    [19:11] SPEAKER_00: "La gente, y cholo, te daré la plata pues."
+
+    [19:14] SPEAKER_00: "¿Cuánto necesitas?"
+
+    [19:15] SPEAKER_03: "Tú dime."'
+  esperado:
+    publicar: true
+    tipo: evento_fuerte
+  evidencia: aprobado por el editor
+- id: ti-corr-153
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_somos.la.1_20261212_091631_c002 · clip_c001_05
+  clave_correccion: directo_tio_yolu_somos.la.1_20261212_091631_c002/clip_c001_05
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:24:16
+    fin: 00:25:13
+  pico:
+    tipo: evento_fuerte
+    en_juego: 'La justicia en el caso del robo: el ladrón sale libre y la deuda se pagaría en años'
+  transcripcion: '[23:47] SPEAKER_00: "Dile, ¿por qué lo hizo hace rato?"
+
+    [23:52] SPEAKER_00: "¿Que no te abres la puerta o qué?"
+
+    [24:01] SPEAKER_00: "Fíjate si está a ver."
+
+    [24:03] SPEAKER_00: "Por favor, apóyame con eso."
+
+    [24:05] SPEAKER_00: "Dime, hijo, ¿qué me decías?"
+
+    [24:07] SPEAKER_01: "Tio Yolu, fuerzas, dice."
+
+    [24:08] SPEAKER_01: "Tio Yolu, cambia de abogado para que no le dejen en libertad, dice."
+
+    [24:13] SPEAKER_01: "Tio Yolu, ¿cómo estás haciendo todo este tema?"
+
+    [24:16] SPEAKER_00: "Lo que pasa es que el abogado que tengo es bueno."
+
+    [24:20] SPEAKER_00: "Y también me asesoré."
+
+    [24:23] SPEAKER_00: "con otro abogado lo que pasa es que el muchacho está aceptando que ha robado y cuando tú
+    aceptas tu culpabilidad te bajan un poquito tu condena y como el señor solamente ha robado él solo no hay banda
+    porque cuando hay tres a cuatro pero ya es banda y cuando es banda si tiende a... acredita, acredita tiende
+    a presión preventiva pero como el señor está aceptando que ha robado y es solo está aceptando que ha robado"
+
+    [24:53] SPEAKER_00: "Y solamente él ha robado, la pena es menos."
+
+    [24:56] SPEAKER_00: "Es cuatro años para abajo."
+
+    [24:59] SPEAKER_00: "Y si es cuatro años para abajo, no amerita previsión de su libertad."
+
+    [25:06] SPEAKER_00: "Conclusión, el muchacho queda libre."
+
+    [25:08] SPEAKER_00: "Y la plata que me ha robado, me va a pagar."
+
+    [25:10] SPEAKER_00: "Pero no en su totalidad, me pagará en cuatro o cinco años."
+
+    [25:13] SPEAKER_00: "Pero lo que más impotencia tengo es que en un par de horas sale en libertad."
+
+    [25:22] SPEAKER_00: "porque yo no estoy en el poder judicial porque todo la denuncia que está haciendo es mi
+    esposo y yo tengo que estar acá para ese hermano trabajando hay que trabajar tío, la gente nos visita y ahí
+    está, la ley es la ley tío la ley es la ley"
+
+    [25:38] SPEAKER_00: "Papi, acá la gente te ha reconocido, ¿ah?"
+
+    [25:41] SPEAKER_00: "Una chiquita te pide ahí, un vallenatico."'
+  esperado:
+    publicar: true
+    tipo: evento_fuerte
+  evidencia: aprobado por el editor
+- id: ti-corr-149
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_somos.la.1_20261212_091631_c001 · clip_c001_01
+  clave_correccion: directo_tio_yolu_somos.la.1_20261212_091631_c001/clip_c001_01
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:00:31
+    fin: 00:02:01
+  pico:
+    tipo: evento_fuerte
+    en_juego: Un robo de más de 100 mil soles por parte de un trabajador de confianza
+  transcripcion: '[00:16] SPEAKER_02: "como algo delicado, donde se ponía el dinero, cuando Luciano estaba contando
+    los fajos del dinero, él estaba ahí."
+
+    [00:24] SPEAKER_02: "Él estaba ahí, se ganaba el pase donde guardaba el dinero, cuánto había en el dinero, dónde
+    ponía el dinero,"
+
+    [00:32] SPEAKER_02: "Y el muchachito aprovechaba que todo el personal estaba ocupado, entraba al cuarto y en
+    menos de un segundo, agarraba fajo de 10.000 soles y suah, se metía acá y acá y salía como nada."
+
+    [00:45] SPEAKER_02: "Y salía como si nada hubiese pasado."
+
+    [00:48] SPEAKER_02: "Hablaba con el jefe de tienda, un favorcito, dame permiso para ir a comprar un agua."
+
+    [00:52] SPEAKER_02: "El muchacho salía a comprar un agua y ese billete pues... ¿Dónde?"
+
+    [00:56] SPEAKER_03: "No, no sabemos dónde está el paradero."
+
+    [00:58] SPEAKER_03: "La gente pregunta, tío, yo lo inmediatamente acá."
+
+    [01:01] SPEAKER_03: "¿Sabrás cuál fue el motivo por qué él hizo eso?"
+
+    [01:05] SPEAKER_02: "Hermano, el motivo, no lo sé, en su declaración, en su declaración dice que todo el dinero
+    que ha robado, porque el señor acepta que haya robado, cuando nosotros"
+
+    [01:21] SPEAKER_02: "Nos damos con la sorpresa de que está robando, vimos las cámaras, lo llevamos en flagancia
+    a la comisaría."
+
+    [01:27] SPEAKER_03: "Ese mismo rato te oí el lujo."
+
+    [01:28] SPEAKER_02: "Le llamamos en flagancia."
+
+    [01:29] SPEAKER_02: "Delante de todo y todos sus compañeros."
+
+    [01:32] SPEAKER_02: "Delante de todo y todos sus compañeros llamamos a la policía, llegó el Polcar de policía
+    y frente a todos sus compañeros le metemos al Polcar, le llevamos a la comisaría y ahí da su declaración."
+
+    [01:44] SPEAKER_02: "Yo doy, Luciana, mi esposa es quien pone la denuncia y da toda su declaración."
+
+    [01:49] SPEAKER_02: "Y cuando ya mostramos los videos, cuando ya mostramos los videos, ya no pueden negar."
+
+    [01:54] SPEAKER_02: "Yo le digo, mira, has robado esta plata."
+
+    [01:57] SPEAKER_02: "Sí, esa plata que has robado, ¿dónde está?"
+
+    [01:59] SPEAKER_02: "Le mandaba todo a mi hermano."
+
+    [02:02] SPEAKER_02: "Él tiene una hermana que estudia fuera."
+
+    [02:04] SPEAKER_02: "Y toda la plata que ha robado, toda la plata que me ha robado a la empresa de Yolú, le
+    mandaba a su hermana  y que estudia fuera."
+
+    [02:13] SPEAKER_02: "Toda la declaración, ahí está el muchacho en la comisaría acá en Giron Constitución."
+
+    [02:18] SPEAKER_02: "Acá hay una comisaría."
+
+    [02:19] SPEAKER_03: "El Parque Amarillo es acosado."
+
+    [02:20] SPEAKER_03: "El Parque Amarillo."
+
+    [02:22] SPEAKER_03: "Es de Constitución y adaptado, tío Yolú."
+
+    [02:23] SPEAKER_02: "El señor acepta haber robado."
+
+    [02:26] SPEAKER_02: "Acepta haber robado."
+
+    [02:28] SPEAKER_02: "Y toda la plata que ha robado la ha mandado a Piura."'
+  esperado:
+    publicar: true
+    tipo: evento_fuerte
+  evidencia: aprobado por el editor
+- id: ti-corr-147
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_somos.la.1_20261212_091631_c001 · clip_c001_03
+  clave_correccion: directo_tio_yolu_somos.la.1_20261212_091631_c001/clip_c001_03
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:09:03
+    fin: 00:09:49
+  pico:
+    tipo: evento_fuerte
+    en_juego: Que el acusado salga en libertad y devuelva la plata en 2 a 5 años
+  transcripcion: '[08:41] SPEAKER_02: "Dime, papá."
+
+    [08:42] SPEAKER_02: "Ya, vamos."
+
+    [08:43] SPEAKER_02: "Hay que grabar un videito afuera, papá."
+
+    [08:45] SPEAKER_05: "Muy bien."
+
+    [08:46] SPEAKER_03: "La gente sigue preguntando, tío."
+
+    [08:48] SPEAKER_03: "La gente pregunta cómo te dices, cuenta."
+
+    [08:51] SPEAKER_02: "Revisando las cámaras."
+
+    [08:53] SPEAKER_02: "Revisando las cámaras."
+
+    [08:54] SPEAKER_02: "Papi, vamos."
+
+    [08:55] SPEAKER_02: "¡Henry!"
+
+    [08:59] SPEAKER_02: "Papi, dile que traigo un fonito, necesito hacer apertura de tienda."
+
+    [09:04] SPEAKER_02: "Por favor."
+
+    [09:05] SPEAKER_02: "¿Y sabes lo que más cólera me da, hermano?"
+
+    [09:09] SPEAKER_02: "que este muchacho o cualquier persona puede robar uno o dos millones de soles, cuando es
+    una sola persona que roba ya no es banda, cuando hay dos o tres es banda, y cuando es banda si acredite el delito
+    y es cárcel, pero cuando es una persona que ha robado, una persona que ha robado y está confesando, porque el
+    muchacho confiesa si ha robado, el muchacho su pena es de cuatro años para abajo, y como es su primera vez sale
+    en libertad,"
+
+    [09:36] SPEAKER_03: "Imagínate."
+
+    [09:36] SPEAKER_03: "Miren."
+
+    [09:36] SPEAKER_03: "¿Cómo está la justicia?"
+
+    [09:37] SPEAKER_03: "Te oído el un."
+
+    [09:38] SPEAKER_02: "¿Quiénes creen esa ley?"
+
+    [09:39] SPEAKER_02: "Todos los angelitos del congreso."
+
+    [09:41] SPEAKER_02: "¿Quiénes han creado toda esa ley?"
+
+    [09:43] SPEAKER_02: "Todos los angelitos que están en el congreso."
+
+    [09:45] SPEAKER_02: "Crean esa ley."
+
+    [09:47] SPEAKER_03: "Ese es cierto, tío."
+
+    [09:48] SPEAKER_02: "Vamos papito lindo fuera."
+
+    [09:50] SPEAKER_02: "Ponla la ponla la agendita ahí para el papito lindo."
+
+    [09:52] SPEAKER_02: "A ver."
+
+    [09:52] SPEAKER_03: "Acá."
+
+    [09:55] SPEAKER_02: "Ya abrimos, ya abrimos, ya abrimos."
+
+    [09:57] SPEAKER_02: "Dale, dale, dale."
+
+    [09:58] SPEAKER_02: "Ponle por acá."
+
+    [09:59] SPEAKER_02: "Dale, Jorge."
+
+    [10:01] SPEAKER_03: "Está saliendo solcito, el solcito,"
+
+    [10:08] SPEAKER_03: "3, 2, 1, va."
+
+    [10:09] SPEAKER_02: "Buenos días, mi gente."
+
+    [10:10] SPEAKER_02: "Sábado, sábado 12 de diciembre y abrimos."
+
+    [10:12] SPEAKER_02: "Pase mamita linda, pase, pase."
+
+    [10:13] SPEAKER_02: "Buena, buena."
+
+    [10:14] SPEAKER_02: "Pase papi, pase, pase, pase."
+
+    [10:16] SPEAKER_02: "Pase papi y abrimos la tienda, buena."
+
+    [10:18] SPEAKER_02: "Cambio de tallita, cambio de modelo."'
+  esperado:
+    publicar: true
+    tipo: evento_fuerte
+  evidencia: aprobado por el editor
+- id: ti-corr-144
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_somos.la.1_20261212_091631_c001 · clip_c001_06
+  clave_correccion: directo_tio_yolu_somos.la.1_20261212_091631_c001/clip_c001_06
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:17:53
+    fin: 00:18:35
+  pico:
+    tipo: familia_y_emocion
+    en_juego: Mostrar fortaleza y emoción real ante el público
+  transcripcion: '[17:34] SPEAKER_02: "El cliente no entra adentro, pero que si no está en exhibición no está para
+    venta."
+
+    [17:38] SPEAKER_02: "Buenas, buenas, buenas, buenas."
+
+    [17:40] SPEAKER_03: "Muy bien mi gente, ¿qué podemos hacer?"
+
+    [17:42] SPEAKER_03: "Este es lo que nos tocó por confiar."
+
+    [17:44] SPEAKER_03: "¿Te están atendiendo hermanito?"
+
+    [17:47] SPEAKER_02: "Dale papá, dale, dale."
+
+    [17:49] SPEAKER_03: "Dale tío yo, dale, muy bien."
+
+    [17:51] SPEAKER_02: "Cualquiera de acá está 99, cualquiera de acá está 199."
+
+    [17:55] SPEAKER_02: "estamos con la liquidación Jorge estamos acá, buenas tardes madre lo bueno es que esta
+    haciendo solcito estamos aquí Jorge estamos aquí hay mucha gente que piensa que estoy escondido o que esta de
+    miedo estoy con miedo ayer he votado unas lagrimas y si he votado unas lagrimas y he llorado con mi esposa no
+    es que sea maricón solamente que"
+
+    [18:22] SPEAKER_02: "Hasta el momento es 118 mil soles."
+
+    [18:25] SPEAKER_02: "Hasta el momento."
+
+    [18:26] SPEAKER_02: "Hasta donde se sabe."
+
+    [18:27] SPEAKER_02: "Hasta el momento."
+
+    [18:28] SPEAKER_02: "Hay investigaciones por hacer mal."
+
+    [18:30] SPEAKER_02: "Lo que pasa es que ver la cámara toma su tiempo, hermano."
+
+    [18:33] SPEAKER_02: "Ver la cámara toma su tiempo."
+
+    [18:39] SPEAKER_02: "Pase mamita, disculpe."
+
+    [18:40] SPEAKER_03: "Ahí está."
+
+    [18:41] SPEAKER_02: "¿Cómo estás, sobrino?"
+
+    [18:41] SPEAKER_02: "¿Vienes a hacer deporte?"
+
+    [18:43] SPEAKER_02: "Bueno, bueno."
+
+    [18:43] SPEAKER_02: "Hola mamita, ¿cómo estás?"
+
+    [18:44] SPEAKER_02: "El deporte es bueno."
+
+    [18:45] SPEAKER_02: "El deporte es bueno."
+
+    [18:47] SPEAKER_03: "Muy bien."
+
+    [18:48] SPEAKER_02: "Lo que más cólera me da es que el muchacho hoy sale en libertad."
+
+    [18:52] SPEAKER_03: "¿Es cierto?"
+
+    [18:53] SPEAKER_02: "Porque sale en libertad."
+
+    [18:55] SPEAKER_03: "Porque una ley le ampara."
+
+    [18:55] SPEAKER_02: "Porque está aceptando que ha robado, está aceptando que ha robado."
+
+    [19:01] SPEAKER_02: "Y como la pena es de cinco para abajo, como no hay banda, como él está aceptando que él
+    solo ha robado, no hay banda."'
+  esperado:
+    publicar: true
+    tipo: familia_y_emocion
+  evidencia: aprobado por el editor
+- id: ti-corr-133
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_tiayolu_20261213_124246_c002 · clip_c001_03
+  clave_correccion: directo_tio_yolu_tiayolu_20261213_124246_c002/clip_c001_03
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:27:49
+    fin: 00:28:07
+  pico:
+    tipo: clientes_y_tienda
+    en_juego: Una madre fiel de Cerro de Pasco recibe un panetón de regalo
+  transcripcion: '[27:19] SPEAKER_01: "La limpieza del orden es nuestro segundo nombre."
+
+    [27:22] SPEAKER_01: "Siempre paramos limpiando el... ¿Cuándo habrán convocatoria para trabajo?"
+
+    [27:26] SPEAKER_01: "Ya avisaron, mi gente."
+
+    [27:27] SPEAKER_01: "¿Cuándo habremos convocatoria para trabajo?"
+
+    [27:29] SPEAKER_01: "Yo les voy a avisar cuándo va a haber convocatoria para trabajo."
+
+    [27:32] SPEAKER_01: "Obviamente que sí."
+
+    [27:33] SPEAKER_01: "Mínimo un panetón para ti."
+
+    [27:35] SPEAKER_01: "Obviamente, ahí está."
+
+    [27:36] SPEAKER_01: "Madrecita, ¿de qué parte del Perú no visita, madrecita?"
+
+    [27:40] SPEAKER_01: "La gente de Cero de Pasco, que es tierra de machos y no de muchos."
+
+    [27:43] SPEAKER_01: "Ahí está, madrecita, su panetoncito, como tiene que ser."
+
+    [27:46] SPEAKER_01: "Gracias a usted por siempre venir con nosotros."
+
+    [27:48] SPEAKER_01: "Gracias, madre."
+
+    [27:49] SPEAKER_02: "No corra, madre, sí se va a caer."
+
+    [27:51] SPEAKER_01: "Saca tu cabeza, hijo."
+
+    [27:57] SPEAKER_01: "Muy bien."
+
+    [27:59] SPEAKER_01: "¡Oh!"
+
+    [27:59] SPEAKER_01: "¡Traca!"
+
+    [28:03] SPEAKER_01: "¿Cómo es posible?"
+
+    [28:04] SPEAKER_01: "Esto es suceso."
+
+    [28:05] SPEAKER_00: "Papi, mételo en una tomita de apoyo ahí."
+
+    [28:06] SPEAKER_00: "Claro, tío."
+
+    [28:07] SPEAKER_01: "¡Ah, sí!"
+
+    [28:08] SPEAKER_01: "Tirolu, soy de Cajamarca."
+
+    [28:10] SPEAKER_00: "Quiero... Quiero ir a tu tienda."
+
+    [28:13] SPEAKER_00: "¿Sí o no?"
+
+    [28:15] SPEAKER_00: "Eso que lo hacen así, por así, no más causa."
+
+    [28:17] SPEAKER_01: "Hola, madre."
+
+    [28:19] SPEAKER_00: "Hola, madre."
+
+    [28:20] SPEAKER_00: "¿Cómo estás?"
+
+    [28:20] SPEAKER_00: "Pase, mamita."
+
+    [28:21] SPEAKER_00: "Pase, pase, pase."
+
+    [28:22] SPEAKER_00: "¡Goleri!"
+
+    [28:24] SPEAKER_01: "Gracias, papi."
+
+    [28:25] SPEAKER_01: "Saludos para mi querido..."
+
+    [28:28] SPEAKER_01: "de Tabaloso, la gente de Tabaloso, tío."
+
+    [28:30] SPEAKER_00: "¿Cómo está papi?"
+
+    [28:31] SPEAKER_00: "Gracias, gracias, gracias."
+
+    [28:33] SPEAKER_00: "Gracias mamita."
+
+    [28:34] SPEAKER_00: "Gracias guapita."
+
+    [28:35] SPEAKER_00: "Pase mamita linda, pase, bienvenido."
+
+    [28:37] SPEAKER_01: "Gracias, gracias, bienvenido."'
+  esperado:
+    publicar: false
+  evidencia: 'descartado por el editor: no clipeable'
+- id: ti-corr-126
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_yordy.picn_20261214_153034_c001 · clip_c001_05
+  clave_correccion: directo_tio_yolu_yordy.picn_20261214_153034_c001/clip_c001_05
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:22:57
+    fin: 00:23:22
+  pico:
+    tipo: rivalidad_y_numero_1
+    en_juego: Demostrar que no está vacío y que su stock es de verdad el más grande
+  transcripcion: '[22:28] SPEAKER_02: "La oferta de zapatía de 99, ¿sigue disponible o no para pasar por mis pares?"
+
+    [22:33] SPEAKER_02: "¡Cinco pares!"
+
+    [22:34] SPEAKER_02: "¿Estás hasta fin de mes?"
+
+    [22:36] SPEAKER_02: "¿Estás hasta fin de mes a agotar de TikTok?"
+
+    [22:38] SPEAKER_02: "Contáctate con el número, ingresa a este perfil de TikTok."
+
+    [22:42] SPEAKER_02: "Ahí está el número, el único número autorizado."
+
+    [22:45] SPEAKER_02: "Que te pasen las fotitos de las zapatías que tienen."
+
+    [22:47] SPEAKER_02: "Me gustaría mostrarles, pero no se puede."
+
+    [22:51] SPEAKER_02: "porque la plataforma donde yo transmito no me lo permite."
+
+    [22:54] SPEAKER_01: "Vamos, mijo."
+
+    [22:55] SPEAKER_01: "Es que nos vamos a los almacenes."
+
+    [22:56] SPEAKER_01: "A ver cómo está."
+
+    [22:58] SPEAKER_01: "La gente dice que está vacío para vergüenza."
+
+    [23:01] SPEAKER_02: "No puedo mostrar mucho almacén, muchas zapatillas, hijo."
+
+    [23:04] SPEAKER_02: "No puedo mostrar, hijito."
+
+    [23:07] SPEAKER_02: "Pero acá un poquito, un poquito muéstrale, una chiquita vamos a ver, una chiquita."
+
+    [23:10] SPEAKER_02: "Ahí está, colapsando."
+
+    [23:11] SPEAKER_02: "Vamos subiendo, vamos subiendo, hijo."
+
+    [23:12] SPEAKER_01: "Siete pisos de almacén."
+
+    [23:13] SPEAKER_02: "Vamos subiendo."
+
+    [23:14] SPEAKER_02: "Ya no hay espacio para poner tanta mercadería, tío, ¿o no?"
+
+    [23:17] SPEAKER_02: "Sí, hijito lindo, estamos hasta en la grada, estamos poniendo zapatillas porque nos falta
+    un poquito de espacio, pero este es momentáneo."
+
+    [23:22] SPEAKER_02: "Este es momentáneo."
+
+    [23:23] SPEAKER_02: "Este es momentáneo, mi gentita linda."
+
+    [23:24] SPEAKER_02: "Ahorita lo acomodas."
+
+    [23:25] SPEAKER_02: "Sí."
+
+    [23:26] SPEAKER_02: "Este es momentáneo."
+
+    [23:27] SPEAKER_01: "Aquí también está colapsando."
+
+    [23:29] SPEAKER_02: "Sí, hermano, estamos un poquito, un poquito estoqueados, Jorge, estamos un poquito estoqueados."
+
+    [23:35] SPEAKER_02: "Nos va a llegar más, te oí, Olu?"
+
+    [23:37] SPEAKER_02: "Sí, compadre, obviamente."
+
+    [23:39] SPEAKER_02: "Obviamente que va a llegar más mercadería."
+
+    [23:42] SPEAKER_02: "Obviamente que sí."
+
+    [23:44] SPEAKER_02: "Mi compadre, ¿te puedo dejar un ratito al mando?"
+
+    [23:48] SPEAKER_02: "Sí, mientras voy al baño a orinar, vaya contándole un chiste a la gente."'
+  esperado:
+    publicar: true
+    tipo: rivalidad_y_numero_1
+  evidencia: aprobado por el editor
+- id: ti-corr-125
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_yordy.picn_20261214_153034_c001 · clip_c001_06
+  clave_correccion: directo_tio_yolu_yordy.picn_20261214_153034_c001/clip_c001_06
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:26:54
+    fin: 00:27:15
+  pico:
+    tipo: humor_picaro
+    en_juego: Demostrar a la gente que sus dientes y su salud son naturales
+  transcripcion: '[26:26] SPEAKER_02: "Tenemos un personal."
+
+    [26:28] SPEAKER_02: "Solamente, bueno, en total tenemos tres."
+
+    [26:31] SPEAKER_02: "Dos personales le hemos cambiado de turno."
+
+    [26:33] SPEAKER_02: "Sí, en la mañanita."
+
+    [26:34] SPEAKER_02: "Pero ya estamos avanzando, papá."
+
+    [26:36] SPEAKER_02: "Estamos avanzando."
+
+    [26:37] SPEAKER_02: "Un mosquito me ha picado fuerte."
+
+    [26:38] SPEAKER_01: "Sí, sí, sí."
+
+    [26:39] SPEAKER_01: "Estaba fuerte."
+
+    [26:41] SPEAKER_01: "A ver, vamos a leer los comentarios de la gente."
+
+    [26:44] SPEAKER_02: "¿De cuántos pares hacen envíos a provincia?"
+
+    [26:48] SPEAKER_02: "A partir desde el primer par, el tío Yolu está serio."
+
+    [26:54] SPEAKER_02: "Acerca, Tijo, para que la gente vea mis dientes."
+
+    [26:57] SPEAKER_01: "A ver, hay esos dientes, Tío Yolu."
+
+    [27:00] SPEAKER_01: "Luminous white."
+
+    [27:01] SPEAKER_01: "Original."
+
+    [27:02] SPEAKER_01: "100% original."
+
+    [27:03] SPEAKER_02: "Nada de carillas."
+
+    [27:04] SPEAKER_02: "Todo es original, compadre."
+
+    [27:09] SPEAKER_02: "Puro Caliguar, ma."
+
+    [27:10] SPEAKER_02: "Puro Caliguar, ma."
+
+    [27:12] SPEAKER_02: "Nada de pichicata."
+
+    [27:13] SPEAKER_02: "Acá todo es original, mano."
+
+    [27:15] SPEAKER_02: "No tengo ninguna operación."
+
+    [27:17] SPEAKER_02: "No tengo ninguna enfermedad."
+
+    [27:19] SPEAKER_02: "Gracias a Dios."
+
+    [27:20] SPEAKER_02: "No padezco de ningún mal."
+
+    [27:22] SPEAKER_02: "Ese gracias a Dios."
+
+    [27:23] SPEAKER_02: "Soy un hombre sano."
+
+    [27:26] SPEAKER_02: "¿Cuánto?"
+
+    [27:27] SPEAKER_02: "El envío a Lima, mamacita linda, para Lima y para cualquier parte del Perú, el envío, por
+    un par de zapatillas te cobramos 10 solsitos."
+
+    [27:36] SPEAKER_02: "Nada más, el segundo par ya pagas 5, pero te lo mandamos contra entrega, allá lo pagas
+    mamacita, 10 solsitos es mucho, no hay problema, lo pagas contra entrega, no hay problema con eso."'
+  esperado:
+    publicar: false
+  evidencia: 'descartado por el editor: No clipeable'
+- id: ti-corr-123
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_yordy.picn_20261215_182056_c003 · clip_c001_01
+  clave_correccion: directo_tio_yolu_yordy.picn_20261215_182056_c003/clip_c001_01
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:00:33
+    fin: 00:00:59
+  pico:
+    tipo: humor_picaro
+    en_juego: La picardía sobre Yolu como pareja, con la esposa como cómplice del chiste
+  transcripcion: '[00:03] Ahí está, ahí está
+
+    [00:04] Salta amorcito
+
+    [00:10] Cualquier baile
+
+    [00:10] ¿Baile?
+
+    [00:12] Sí, baila, ensaya, dale
+
+    [00:14] Dale, baile
+
+    [00:18] No más, baile
+
+    [00:19] No más, señor, ya
+
+    [00:20] ¡Ah!
+
+    [00:25] Sobre, hermano
+
+    [00:27] Six-Seven, Six-Seven, Six-Seven, Six-Seven
+
+    [00:31] Ahí está grabando ahí
+
+    [00:33] Con tío Yolu quieres casarte
+
+    [00:37] Con tío Yolu no puede ser
+
+    [00:40] Porque tío Yolu sabe tener
+
+    [00:42] Pero tienes que salir tú pues a mí
+
+    [00:43] Yo todos los días grabo video con mi esposa
+
+    [00:46] Hola mamita
+
+    [00:47] Si con Zapatero quieres casarte
+
+    [00:52] Con tío Yolu no puede ser
+
+    [00:54] Porque tío Yolu sabe tener
+
+    [00:56] clava que clava
+
+    [00:59] ya te oyó Lu
+
+    [01:01] loco pero que maldito
+
+    [01:05] cito panda
+
+    [01:06] esa casa acá está como raro
+
+    [01:12] está como extraño
+
+    [01:13] ya
+
+    [01:18] algo más que desee que haga por usted
+
+    [01:21] que baile
+
+    [01:23] es un tiktok
+
+    [01:23] contigo solo no
+
+    [01:25] Claro.
+
+    [01:26] Contigo, tiene que ser.
+
+    [01:27] De una de one La ley la ley Cliente que entra cliente que sale con sus zapatillas Hola papi estamos
+    Hola amigo estamos Ella es tu nieto mi enamorada'
+  esperado:
+    publicar: false
+  evidencia: 'descartado por el editor: no clipeable'
+- id: ti-corr-110
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_yordy.picn_20261215_182056_c002 · clip_c001_12
+  clave_correccion: directo_tio_yolu_yordy.picn_20261215_182056_c002/clip_c001_12
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:20:09
+    fin: 00:20:36
+  pico:
+    tipo: familia_y_emocion
+    en_juego: el cariño del padre con sus hijos, sin libreto
+  transcripcion: '[19:39] Ella lo puede hacer
+
+    [19:41] Tomate y pa'' mejor
+
+    [19:43] Puedes
+
+    [19:44] Eres la mejor hija
+
+    [19:47] Te quiero mucho
+
+    [19:48] También más
+
+    [19:53] Lo que pasa es que estoy cambiando tallita
+
+    [19:55] Porque tú sabes que los niños
+
+    [19:57] A veces dicen
+
+    [19:59] Mira, pero esto no vas a llevarte
+
+    [20:00] A ver, ya si te llevan la 27 acá
+
+    [20:02] Acá ya llevan la 26
+
+    [20:04] Bien, papá
+
+    [20:05] Coge papito, entra papá
+
+    [20:09] Joseph
+
+    [20:11] Te quiero mucho hijo
+
+    [20:14] Dame la mano papá
+
+    [20:16] Te quiero mucho
+
+    [20:18] Te quiero mucho
+
+    [20:19] A mi esposa
+
+    [20:30] Mi amorcito, ¿cómo estás?
+
+    [20:32] Sí, ¿cómo estás mi amor?
+
+    [20:34] Te amo mucho hijita
+
+    [20:35] No.
+
+    [20:37] José Son, yo te quiero mucho, hijo.
+
+    [20:40] ¿Estás bien o no?
+
+    [20:41] Sí, va.
+
+    [20:43] Ya, vamos.
+
+    [20:45] Llévame.
+
+    [20:47] Está trabajando mi esposa.
+
+    [20:49] Hola, [nombre] de España.
+
+    [20:50] Joder, tío.
+
+    [20:53] Está trabajando mi esposa.
+
+    [20:54] Está trabajando.
+
+    [20:55] Aquí todos trabajamos, ¿eh?
+
+    [20:57] No, pero me gustaría más ver a los niños con un cartón que lo van a poder utilizar.
+
+    [21:02] La vida se me ha ido mostrando.
+
+    [21:03] La dejaste ya.
+
+    [21:04] ¿Te la llevaste?
+
+    [21:06] Está trabajando la tía Yolu'
+  esperado:
+    publicar: false
+  evidencia: 'descartado por el editor: no real'
+- id: ti-corr-104
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_yordy.picn_20261214_194406_c002 · clip_c001_02
+  clave_correccion: directo_tio_yolu_yordy.picn_20261214_194406_c002/clip_c001_02
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:05:18
+    fin: 00:05:44
+  pico:
+    tipo: evento_fuerte
+    en_juego: Cómo la familia sigue trabajando tras un hecho grave reciente (sin detalles en el texto). Tratar sin
+      sensacionalismo
+  transcripcion: '[04:51] SPEAKER_02: "Dale."
+
+    [04:51] SPEAKER_02: "¿Está aprobada mi crono?"
+
+    [04:55] SPEAKER_03: "Ya está aprobada, está aprobada eso."
+
+    [04:58] SPEAKER_04: "Yo inicio, yo inicio."
+
+    [05:01] SPEAKER_03: "Y así iniciamos hoy lunes."
+
+    [05:03] SPEAKER_03: "Espera, espera, espera, ¿qué fue, qué fue?"
+
+    [05:05] SPEAKER_04: "¿Te caíste, sí o no?"
+
+    [05:06] SPEAKER_04: "No, me he empujado."
+
+    [05:07] SPEAKER_03: "Se cayó, se cayó."
+
+    [05:13] SPEAKER_03: "Hoy lunes así iniciamos la semana abateciendo y distribuyendo a todo el Perú."
+
+    [05:18] SPEAKER_03: "Como siempre, ya estamos un poquito mejor pese al acontecimiento que nos ha pasado hace
+    dos días."
+
+    [05:24] SPEAKER_03: "Ya volteamos la página y adelante."
+
+    [05:27] SPEAKER_04: "Nosotros no podemos parar."
+
+    [05:29] SPEAKER_04: "Dios aquí está con nosotros."
+
+    [05:31] SPEAKER_04: "Seguimos trabajando."
+
+    [05:32] SPEAKER_03: "Lucianita, perdón que te corte."
+
+    [05:33] SPEAKER_03: "Dios a veces da."
+
+    [05:36] SPEAKER_03: "sus peores batallas a sus mejores guerreros."
+
+    [05:39] SPEAKER_03: "¿Así es la frase o me equivoco?"
+
+    [05:41] SPEAKER_03: "Y yo soy un guerrero, tú eres una guerrera, tía Yolu."
+
+    [05:43] SPEAKER_04: "Ahí estamos."
+
+    [05:44] SPEAKER_04: "Y estamos a diez."
+
+    [05:45] SPEAKER_03: "¿Cuánto dedo tú ves acá, tía Yolu?"
+
+    [05:47] SPEAKER_04: "Diez."
+
+    [05:47] SPEAKER_03: "A diez días de Navidad."
+
+    [05:49] SPEAKER_03: "¿Y zapatillas de niños tenemos o no?"
+
+    [05:51] SPEAKER_04: "Claro que sí, Yolo."
+
+    [05:52] SPEAKER_03: "Eso lo tenemos bien aquí en mente."
+
+    [05:55] SPEAKER_03: "Si quieren zapatillas de niño en Jordan, exclusivas o económicas, Yolo es tu mejor opción."
+
+    [06:01] SPEAKER_03: "Visita la tienda."
+
+    [06:02] SPEAKER_03: "Si no puedes visitar la tienda, hacemos envíos."
+
+    [06:05] SPEAKER_04: "Que se comunican en las redes sociales."
+
+    [06:06] SPEAKER_03: "Al único número autorizado."
+
+    [06:08] SPEAKER_03: "Eso sí, mi gente, es muy importante realizar una videollamada."
+
+    [06:14] SPEAKER_03: "¡Ahí está!"'
+  esperado:
+    publicar: true
+    tipo: ninguno
+  evidencia: aprobado por el editor
+- id: ti-corr-085
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_yordy.picn_20261214_220552_c001 · clip_c001_06
+  clave_correccion: directo_tio_yolu_yordy.picn_20261214_220552_c001/clip_c001_06
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:19:03
+    fin: 00:20:09
+  pico:
+    tipo: rivalidad_y_numero_1
+    en_juego: Su título de «número uno» respaldado con años de trayectoria y alcance nacional.
+  transcripcion: '[18:41] SPEAKER_00: "Le vas a provincia, dice la gente."
+
+    [18:45] SPEAKER_01: "Papi, ve avanzando, si no... porque hay clientes."
+
+    [18:48] SPEAKER_01: "¿Dónde está la solachón?"
+
+    [18:52] SPEAKER_01: "Ve avanzando, lija."
+
+    [18:54] SPEAKER_01: "Ahí, ahí, ahí."
+
+    [18:56] SPEAKER_00: "La gente yurimaguas... Richard, es para que bajes."
+
+    [18:58] SPEAKER_00: "Mira cómo la solachón es... una mosca."
+
+    [19:01] SPEAKER_00: "¿Tienes Lima, por favor?"
+
+    [19:05] SPEAKER_00: "Dice la gente."
+
+    [19:07] SPEAKER_01: "No, solamente tenemos en Huánuco."
+
+    [19:10] SPEAKER_00: "Lambayeque, la gente de Lambayeque en Facebook también."
+
+    [19:16] SPEAKER_01: "Poco a poco, ¿no?"
+
+    [19:19] SPEAKER_01: "Sede en Lima, no, mi compadre."
+
+    [19:20] SPEAKER_01: "La gente pide en la capital, Yoyolu."
+
+    [19:23] SPEAKER_01: "Un poquito lejos, papi, porque está que me queman."
+
+    [19:25] SPEAKER_01: "Dime mi casita."
+
+    [19:26] SPEAKER_01: "La gente pide una sede en Lima, te digo."
+
+    [19:28] SPEAKER_01: "No, solamente tenemos una tienda en el departamento de Guano."
+
+    [19:31] SPEAKER_01: "Y desde aquí"
+
+    [19:33] SPEAKER_01: "despachamos mercadería a todo el Perú."
+
+    [19:35] SPEAKER_01: "Somos una empresa que está más de nueve años, más de perdón, más de diez años en el mercado,
+    en el mercado, en el mundo de las zapatías."
+
+    [19:45] SPEAKER_01: "Hoy en día pues abastecemos a muchas tiendas en el Perú con distintas marcas."
+
+    [19:51] SPEAKER_01: "Las mejores marcas que existen en el mundo de zapatías"
+
+    [19:56] SPEAKER_00: "Todo eso lo consiguen en Yolu."
+
+    [19:58] SPEAKER_00: "La número uno en Yolu."
+
+    [20:00] SPEAKER_01: "La número uno, mi compadre."
+
+    [20:02] SPEAKER_01: "La gente es Juanjuy."
+
+    [20:02] SPEAKER_00: "Hay clientes, hay clientes."
+
+    [20:05] SPEAKER_00: "Sigue habiendo clientes todavía."
+
+    [20:07] SPEAKER_01: "El único, el original."
+
+    [20:08] SPEAKER_01: "Y aún si hay clientes todavía en Yolu."
+
+    [20:10] SPEAKER_01: "Dime hijo."
+
+    [20:15] SPEAKER_01: "Hola madrecita, ¿cómo está mamita?"
+
+    [20:17] SPEAKER_01: "La le, la leche."
+
+    [20:20] SPEAKER_01: "¿De dónde es usted?"
+
+    [20:21] SPEAKER_01: "De Pachitea."
+
+    [20:21] SPEAKER_01: "Bájame un panetóncito."
+
+    [20:22] SPEAKER_01: "La gente de Pachitea."
+
+    [20:24] SPEAKER_03: "¿Pachitea, Panao?"
+
+    [20:25] SPEAKER_03: "Sí, Chagia."
+
+    [20:26] SPEAKER_01: "¿Chagia?"
+
+    [20:27] SPEAKER_01: "Chagia."
+
+    [20:28] SPEAKER_01: "Ahí está."
+
+    [20:28] SPEAKER_01: "Acá está hija, acá está [nombre]."
+
+    [20:31] SPEAKER_01: "Ahí está."
+
+    [20:31] SPEAKER_01: "Un pequeñito presente para usted, madrecita."
+
+    [20:33] SPEAKER_01: "Muchas gracias."
+
+    [20:34] SPEAKER_01: "A usted, mami."
+
+    [20:34] SPEAKER_03: "Yo soy su almirante."
+
+    [20:35] SPEAKER_01: "El mejor panetón yolo."
+
+    [20:37] Yo también.
+
+    [20:38] SPEAKER_01: "Oh, gracias, sobrinito lindo."'
+  esperado:
+    publicar: true
+    tipo: rivalidad_y_numero_1
+  evidencia: aprobado por el editor
+- id: ti-corr-061
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_yordy.picn_20261215_131858_c002 · clip_c001_04
+  clave_correccion: directo_tio_yolu_yordy.picn_20261215_131858_c002/clip_c001_04
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:02:07
+    fin: 00:02:32
+  pico:
+    tipo: clientes_y_tienda
+    en_juego: el cliente «pelotero» sube a héroe del barrio en broma
+  transcripcion: '[01:37] SPEAKER_02: "¿Para qué le preguntamos?"
+
+    [01:40] SPEAKER_02: "Era para decir pelota, concha su madre."
+
+    [01:44] SPEAKER_02: "Ven papá, ven acá tú."
+
+    [01:45] SPEAKER_02: "Papi, ¿está libre?"
+
+    [01:46] SPEAKER_03: "una zapatía de hombro dale y ahora cabros el sabe fincha arriba alianza siéntate acá hermano
+    arriba alianza mis antenistas de pitel no están detectando al enemigo yo voy a pagar dile yo voy a pagar de
+    mi plata da mi sobrino tata ahí"
+
+    [02:07] SPEAKER_02: "así premiamos."
+
+    [02:08] SPEAKER_03: "Estás navideño."
+
+    [02:09] SPEAKER_03: "El Santa Claus de las zapatías."
+
+    [02:12] SPEAKER_02: "Era para regalar una pelota."
+
+    [02:14] SPEAKER_03: "Pelo tinta."
+
+    [02:15] SPEAKER_03: "Media, media, media."
+
+    [02:18] SPEAKER_03: "Porque este era."
+
+    [02:18] SPEAKER_02: "El diez de Huánuco, el pelotero."
+
+    [02:21] SPEAKER_03: "Ese jugador."
+
+    [02:23] SPEAKER_03: "El diez."
+
+    [02:23] SPEAKER_03: "Galactus."
+
+    [02:25] SPEAKER_02: "No hay, no existe otra persona igual que tú, compadre."
+
+    [02:28] SPEAKER_02: "Tú eres el diez de Huánuco, el pelotero de peloteros."
+
+    [02:31] SPEAKER_03: "Ay, ay, ay."
+
+    [02:32] SPEAKER_02: "Nada más, hermano."
+
+    [02:33] SPEAKER_02: "El"
+
+    [02:36] SPEAKER_03: "Se mete en su partido a once a once y él... Claro, hermano."
+
+    [02:40] SPEAKER_02: "Trampolín a la fama de Laci y lo mete."
+
+    [02:44] SPEAKER_03: "Salta al tigre."
+
+    [02:45] SPEAKER_03: "La posición de Shaolin."
+
+    [02:49] SPEAKER_03: "Ahí está."
+
+    [02:50] SPEAKER_02: "Si la gente es inteligente, la capta, pe."
+
+    [02:52] SPEAKER_03: "Claro."
+
+    [02:54] SPEAKER_03: "Un nueve, un nueve, un nueve."
+
+    [02:56] SPEAKER_02: "Si la gente la capta, la capta, pe, compadre."
+
+    [02:58] SPEAKER_03: "Te oyo lo que dices, pero es regalón."
+
+    [03:00] SPEAKER_03: "Está en modo Papá Noel."
+
+    [03:01] SPEAKER_03: "Modo Santa Claus."'
+  esperado:
+    publicar: true
+    tipo: clientes_y_tienda
+  evidencia: aprobado por el editor
+- id: ti-corr-039
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_yordy.picn_20261215_131858_c001 · clip_c001_08
+  clave_correccion: directo_tio_yolu_yordy.picn_20261215_131858_c001/clip_c001_08
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:22:19
+    fin: 00:22:37
+  pico:
+    tipo: clientes_y_tienda
+    en_juego: Le regalan algo al jefe y en su propia tienda no se lo entregan; encaja con la idea central de que
+      en su tienda no lo respetan
+  transcripcion: '[21:50] SPEAKER_01: "Y te voy a decir una cosa."
+
+    [21:52] SPEAKER_01: "Piensa bien lo que estoy hablando porque no va a haber marcha atrás tía Yolu."
+
+    [21:57] SPEAKER_01: "Tú sabes."
+
+    [21:58] SPEAKER_01: "Ya, listo compadre."
+
+    [22:00] SPEAKER_01: "Jorge, vámonos."
+
+    [22:02] SPEAKER_03: "Vamos tío Yolu."
+
+    [22:04] SPEAKER_03: "Saco las chiches."
+
+    [22:06] SPEAKER_01: "Acompáñale pe."
+
+    [22:07] SPEAKER_03: "Anda, acompáñale Rodrigo."
+
+    [22:09] SPEAKER_01: "No, chavo, no acompáñale a la tía Yolu."
+
+    [22:12] SPEAKER_03: "Deja tu radito."
+
+    [22:15] SPEAKER_00: "Habla, coparito, dime."
+
+    [22:16] SPEAKER_03: "Comí, burri."
+
+    [22:18] SPEAKER_00: "Primeramente, muy buenas tardes, tío Yoli."
+
+    [22:19] SPEAKER_00: "Tío Yoli, en la mañana me vine a buscarle y le traje un obsequio ahí, los abacates."
+
+    [22:23] SPEAKER_01: "¿Un obsequio?"
+
+    [22:25] SPEAKER_01: "Oye, ¿a quién entregó los obsequios?"
+
+    [22:26] SPEAKER_01: "A mí no me han hecho entregar nada."
+
+    [22:27] SPEAKER_01: "Oye, compadre, no te ibas a tu casa."
+
+    [22:30] SPEAKER_03: "¿Qué ha pasado, tío Yoli?"
+
+    [22:31] SPEAKER_01: "¿Qué ha pasado, hermano?"
+
+    [22:32] SPEAKER_01: "A mí no me han entregado nada."
+
+    [22:33] SPEAKER_00: "En la mañana no lo encontré, pero ahí lo dejé con la señorita de la..."
+
+    [22:37] SPEAKER_00: "No se como se llama, le entrego una cajita de aguacate ¿Que ha dejado?"
+
+    [22:40] SPEAKER_00: "Aguacate, palta, mas conocida como aguacate ¿De donde eres tu?"
+
+    [22:44] SPEAKER_00: "Yo soy de provincia de Chaya, distrito de Chaya, provincia de Pochiteo Ah, palta fuerte,
+    ahi vives, ahi vives No, yo vivo aquí, bueno, de ahí soy, de origen, pero vivo aquí, estudio en la naval y estudio
+    en la cenata, estudio en las carreras Papi, donde el aguacate, a mi no me han entregado nada huevon Estaba rico,
+    pero dos ya me pasaditos, golpeaditos las trae"
+
+    [23:05] SPEAKER_01: "No, gracias papi, gracias Ahí de repente me van a entregar, yo recién he llegado Estaba
+    en el gimnasio Dime papá, ¿qué dices?"'
+  esperado:
+    publicar: true
+    tipo: clientes_y_tienda
+  evidencia: aprobado por el editor
+- id: ti-corr-020
+  nicho: tio_yolu
+  origen: correccion
+  fuente: correcciones.jsonl · directo_tio_yolu_yordy.picn_20261219_001717_c001 · clip_c001_09
+  clave_correccion: directo_tio_yolu_yordy.picn_20261219_001717_c001/clip_c001_09
+  video:
+    titulo: null
+    canal: null
+  candidato:
+    inicio: 00:28:46
+    fin: 00:29:49
+  pico:
+    tipo: familia_y_emocion
+    en_juego: Cariño de pareja con vacile a Jorgito por sus trencitas
+  transcripcion: '[28:16] SPEAKER_01: "Tío, yo desde ahora nomás te puedo usar de Rodolfo, dice."
+
+    [28:20] SPEAKER_02: "Es muy difícil que no aprenden, me dice."
+
+    [28:23] SPEAKER_02: "La gente piensa que es fácil acá trabajar, ¿no?"
+
+    [28:25] SPEAKER_02: "No, es muy difícil."
+
+    [28:27] SPEAKER_02: "La gente piensa que es fácil trabajar acá, ¿no?"
+
+    [28:28] SPEAKER_01: "Pero para tener mayorista... Hay un patito que se llama Alex."
+
+    [28:33] SPEAKER_01: "A ti en su mayorista, después se va."
+
+    [28:40] SPEAKER_01: "Son mares cejas."
+
+    [28:45] SPEAKER_01: "A ver, a ver."
+
+    [28:46] SPEAKER_01: "Sarita."
+
+    [28:48] SPEAKER_02: "Pregúntele por qué no acepta personal con cabello largo."
+
+    [28:50] SPEAKER_02: "Acá todo, mira, me sirve."
+
+    [28:55] SPEAKER_02: "Como el hombre."
+
+    [28:56] SPEAKER_01: "Bien cortaditos, ¿ah?"
+
+    [29:00] SPEAKER_00: "Todos los hombres que ustedes vean que trabajan aquí en Yoluc."
+
+    [29:04] SPEAKER_00: "Acá está el micro, mi amor."
+
+    [29:06] SPEAKER_01: "cabello en específico, se le respeta."
+
+    [29:08] SPEAKER_00: "Yo les digo, ¿quieres ponerte trenzas?"
+
+    [29:10] SPEAKER_00: "Perfecto, pero tienes que venir a trabajar con el cabello corto."
+
+    [29:13] SPEAKER_00: "Cada empresa tiene sus normas, sus reglas y esas son las reglas nosotros."
+
+    [29:18] SPEAKER_00: "Siempre verificamos que todo el personaje..."
+
+    [29:19] SPEAKER_00: "La higiene, la higiene tiene..."
+
+    [29:20] SPEAKER_00: "Perfectamente haciados y las mujeres también, enseñarles a ellas que no necesariamente
+    tienen que tener kilos de maquillaje en el rostro."
+
+    [29:27] SPEAKER_00: "Mientras que tengan un peinado limpio, la ropa hermosa y que huelan delicioso con eso,
+    suficiente."
+
+    [29:33] SPEAKER_02: "Dame un beso, tía Yolu."
+
+    [29:34] SPEAKER_01: "Tía Yolu, ¿y dónde quedas en mis trencitas, normal?"
+
+    [29:38] SPEAKER_02: "Es en mi esposa, la única, la original, la número uno."
+
+    [29:43] SPEAKER_02: "Tú sacate la cabeza, hijo."
+
+    [29:45] SPEAKER_01: "Ve."
+
+    [29:46] SPEAKER_01: "Vamos."
+
+    [29:48] SPEAKER_01: "Te vas de arranque, tía Yolu."
+
+    [29:49] SPEAKER_02: "Dale, mi compadre, un estadito, un estadito."
+
+    [29:50] SPEAKER_00: "¿Y dónde quedas en mis trencitas?"
+
+    [29:52] SPEAKER_02: "Se emociona, mi caosita, ¿no?"
+
+    [29:54] SPEAKER_02: "Ese banda Bamba, ahorita."
+
+    [29:56] SPEAKER_01: "Claro, él le... Le abre la puerta, ¿no?"
+
+    [29:57] SPEAKER_01: "Uy, está vinando."'
+  esperado:
+    publicar: true
+    tipo: familia_y_emocion
+  evidencia: aprobado por el editor

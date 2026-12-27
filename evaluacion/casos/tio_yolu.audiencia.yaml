@@ -1,0 +1,82 @@
+# Resultado real en TikTok (vistas ÷ mediana, cerca de los 7 días). Lo genera exportar_casos --selectos (CLIP-158)
+# y lo aplica evaluacion/casos.py: >= 1 → debía publicarse.
+- clave_correccion: 20261205_propio_9RN3Ze0-0d8/clip_c002_02
+  video_id: '7718840649461566726'
+  outlier: 19.78
+  titulo: Matiwasi llega y no / quiere saludar a su público
+- clave_correccion: 20261206_propio_Wgu3m1RbO-s/clip_c001_01
+  video_id: '7721202768085617926'
+  outlier: 17.46
+  titulo: Tío Yolu pregunta al postulante / por qué llega a las 10:53 😂
+- clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_01
+  video_id: '7716914312383646984'
+  outlier: 9.86
+  titulo: Tío Yolu cuenta del trabajador piurano / que traía un palito para todo 😂
+- clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_02
+  video_id: '7716914421246987521'
+  outlier: 9.21
+  titulo: Al Tío Yolu le dicen / «sábana vieja» y explica por qué 😂
+- clave_correccion: directo_tio_yolu_somos.la.1_20261212_091631_c002/clip_c001_03
+  video_id: '7720008286837181748'
+  outlier: 8.71
+  titulo: Tío Yolu cuenta el vacío que / dejó el muchacho que lo robó
+- clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c002_08
+  video_id: '7716765046398864692'
+  outlier: 3.92
+  titulo: El Tío Yolu cuenta el chiste / del doctor y King Kong 😂
+- clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_11
+  video_id: '7717408196691840257'
+  outlier: 3.33
+  titulo: 'Tío Yolu vacila a su trabajador / con su esposa: dormimos volteados 😂'
+- clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c002_01
+  video_id: '7716173736688323846'
+  outlier: 2.62
+  titulo: El Tío Yolu le ofrece un carro / a su trabajador, pero desconfía 😂
+- clave_correccion: directo_tio_yolu_somos.la.1_20261212_091631_c001/clip_c001_06
+  video_id: '7720475554352434433'
+  outlier: 2.47
+  titulo: Tío Yolu confiesa que lloró con / su esposa por el robo 🥹
+- clave_correccion: 20261205_propio_9RN3Ze0-0d8/clip_c002_08
+  video_id: '7721202357907885320'
+  outlier: 2.23
+  titulo: El Tío Yolu cuenta cuánto paga / por proteger sus contenedores
+- clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c002_02
+  video_id: '7716379877988961542'
+  outlier: 2.12
+  titulo: El Tío Yolu se topa en aeropuerto / al ex trabajador que lo robó
+- clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_09
+  video_id: '7717407543714123009'
+  outlier: 2.03
+  titulo: Trabajador pide al Tío Yolu / firmar a su hijo extramatrimonial 😂
+- clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c003_04
+  video_id: '7716914687958420742'
+  outlier: 0.39
+  titulo: Tío Yolu cuenta sus seguidores / y se declara la número uno
+- clave_correccion: 20261205_propio_9RN3Ze0-0d8/clip_c002_04
+  video_id: '7720516581217815860'
+  outlier: 0.33
+  titulo: La Tía Yolu confiesa que se / enamoró de la zapatilla 😂
+- clave_correccion: directo_tio_yolu_somos.la.1_20261212_091631_c002/clip_c001_05
+  video_id: '7720008384925289729'
+  outlier: 0.29
+  titulo: Tío Yolu explica que el ladrón / sale libre y le pagará en años
+- clave_correccion: 20261205_propio_9RN3Ze0-0d8/clip_c002_05
+  video_id: '7720516745525529874'
+  outlier: 0.16
+  titulo: El Tío Yolu desmiente que / sus almacenes estén vacíos
+- clave_correccion: directo_tio_yolu_somos.la.1_20261212_091631_c001/clip_c001_03
+  video_id: '7720008592270576948'
+  outlier: 0.14
+  titulo: Tío Yolu se indigna porque el ladrón / saldría libre por la ley
+- clave_correccion: 20261205_propio_9RN3Ze0-0d8/clip_c002_06
+  video_id: '7720516833966558465'
+  outlier: 0.11
+  titulo: El Tío Yolu presume 25 mil / pares de zapatillas por piso
+- clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c001_06
+  video_id: '7716028665603149062'
+  outlier: 0.1
+  titulo: El Tío Yolu quiere depilar / a la flaquita de su compadre 😂
+- clave_correccion: 20261202_propio_OmlpAZnxxOw/clip_c002_03
+  video_id: '7716565054899883270'
+  outlier: 0.08
+  titulo: Dicen que el Tío Yolu manda / cajas vacías y él lo desmiente 😂
