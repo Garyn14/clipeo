@@ -119,8 +119,11 @@ function ClipCard({
   const [razon, setRazon] = useState("");
   const [link, setLink] = useState(clip.publicado?.tiktok?.url ?? "");
 
+  const tema = clip.juez?.del_momento;
+  const [primero, setPrimero] = useState(Boolean(tema));   // CLIP-127: marcado si el juez vio un tema del momento
+
   const approveMutation = useMutation({
-    mutationFn: () => api.approveClip(sessionId, clip.clip_id),
+    mutationFn: () => api.approveClip(sessionId, clip.clip_id, primero),
     onSuccess: onChanged,
   });
 
@@ -174,6 +177,9 @@ function ClipCard({
         {clip.listo_para_publicar && <span className="pill pill-ok">aprobado</span>}
         {((clip.juez?.fuerza ?? 0) >= 7 || (clip.juez?.comercial ?? 0) >= 8) && (
           <span className="pill pill-ok" title="Viralidad 7+ o valor comercial 8+: revisar primero">⭐ prioridad</span>
+        )}
+        {tema && (
+          <span className="pill pill-warn" title="Tema del momento: pierde valor si sale dentro de unas semanas">🔥 {tema}</span>
         )}
         {clip.logo_difuminado && (
           <span className="pill" title="La grabación traía el logo de otra app y se difuminó">logo difuminado</span>
@@ -275,6 +281,10 @@ function ClipCard({
             >
               Aprobar
             </button>
+            <label className="publicar-primero" title="Entra al inicio de la cola en TikTok, YouTube y Facebook. Si no sale en 4 días, vuelve a su lugar.">
+              <input type="checkbox" checked={primero} onChange={(e) => setPrimero(e.target.checked)} />
+              Publicar primero
+            </label>
             <button className="btn btn-secondary" onClick={() => setEditando(true)}>
               Editar
             </button>

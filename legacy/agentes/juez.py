@@ -17,6 +17,7 @@ Uso interno (pipeline.py, paso "juez"):
 
 import json
 import re
+from datetime import date, datetime
 from pathlib import Path
 
 from agentes.agent3_viral_scorer import _extract_clip, _parse_segments
@@ -121,8 +122,54 @@ Una lectura plana de códigos o una instrucción interna no suma. Incluye "comer
 """
 
 
-def system_prompt(canal_id: str, objetivo: dict | None = None) -> str | None:
-    """Prompt del juez con la memoria, las correcciones y (CLIP-68) el objetivo del cliente, o None sin memoria."""
+_BLOQUE_MOMENTO = """
+TEMAS DEL MOMENTO. Hoy es {hoy}; el video se grabó el {grabado}.
+Para CADA candidato da también "del_momento": el tema en 2 a 5 palabras si el clip pierde valor al publicarse dentro de
+unas semanas, o null (lo normal). Solo cuenta si es el TEMA del clip, no una mención de paso, y es una de estas dos cosas:
+- Un suceso reciente que está en curso: un robo, una pelea, una denuncia, un accidente o una noticia de estos días.
+  Una anécdota antigua, una broma, un pique de siempre o una promoción de la tienda NO son sucesos en curso.
+- Una fecha que está por llegar (faltan 15 días o menos) o que es hoy. Una fecha que ya pasó es null.
+Es solo una etiqueta para el orden de publicación: NO cambia "publicar" ni "fuerza". Ante la duda, null.
+Incluye "del_momento" en cada objeto del JSON.
+"""
+
+MOMENTO_MAX_DIAS = 7   # CLIP-127: lo que se contó en un video más viejo que esto ya no es del momento
+
+
+def fecha_grabacion(session_dir: Path) -> date | None:
+    """Cuándo se grabó el video: un directo la lleva en el nombre de su carpeta; lo descargado, en metadata.json."""
+    m = re.match(r"directo_.*_(\d{8})_\d{6}(?:_c\d+)?$", session_dir.name)
+    meta = _leer_json(session_dir / "metadata.json")
+    try:
+        if m:
+            return datetime.strptime(m.group(1), "%Y%m%d").date()
+        if meta.get("upload_date"):
+            return datetime.strptime(str(meta["upload_date"]), "%Y%m%d").date()
+        if meta.get("timestamp"):
+            return datetime.fromtimestamp(float(meta["timestamp"])).date()
+    except (ValueError, TypeError, OSError, OverflowError):
+        pass
+    return None
+
+
+def bloque_momento(grabado: date | None, hoy: date) -> str:
+    """CLIP-127: pide marcar los temas del momento, solo si el video es reciente ("" si no se sabe o es viejo)."""
+    if grabado is None or (hoy - grabado).days > MOMENTO_MAX_DIAS:
+        return ""
+    return _BLOQUE_MOMENTO.format(hoy=hoy.isoformat(), grabado=grabado.isoformat())
+
+
+def _tema(valor) -> str | None:
+    """El tema del momento, o None (también si el modelo escribió "null", "no"…)."""
+    if not isinstance(valor, str):
+        return None
+    texto = " ".join(valor.split())[:60]
+    return None if texto.lower().strip(".") in ("", "null", "none", "no", "ninguno", "n/a", "-") else texto
+
+
+def system_prompt(canal_id: str, objetivo: dict | None = None, momento: str = "") -> str | None:
+    """Prompt del juez con la memoria, las correcciones, (CLIP-68) el objetivo del cliente y (CLIP-127) el bloque de
+    temas del momento; None sin memoria."""
     memoria = comun.cargar_memoria(canal_id)
     if memoria is None:
         return None
@@ -130,7 +177,9 @@ def system_prompt(canal_id: str, objetivo: dict | None = None) -> str | None:
     bloque = _BLOQUE_CORRECCIONES.format(lineas=correcciones) if correcciones else ""
     prompt = JUEZ_PROMPT.format(memoria=memoria, correcciones=bloque)
     venta = (objetivo or {}).get("venta")
-    return prompt + _BLOQUE_OBJETIVO.format(venta=str(venta).strip()) if venta else prompt
+    if venta:
+        prompt += _BLOQUE_OBJETIVO.format(venta=str(venta).strip())
+    return prompt + momento
 
 
 def decidir(fuerza: int, comercial: int | None, publicar_juez: bool, juez_cfg: dict) -> tuple[bool, bool]:
@@ -174,7 +223,8 @@ def run_juez(
         fuente_sesion = fuente.leer(session_dir)
     canal_id = (config.get("meta") or {}).get("id", "default")
     objetivo = config.get("objetivo") or {}
-    system = system_prompt(canal_id, objetivo)
+    momento = bloque_momento(fecha_grabacion(session_dir), date.today())
+    system = system_prompt(canal_id, objetivo, momento)
     if system is None:
         ruta = comun.ruta_memoria(canal_id).relative_to(comun.RAIZ).as_posix()
         return {"omitido": True, "nota": f"nicho sin memoria ({ruta})"}
@@ -222,7 +272,9 @@ def run_juez(
         publicar, prioridad = decidir(fuerza, comercial, publicar_juez, juez_cfg)
         marca = ("⭐" if prioridad and publicar else "✅") if publicar else "❌"
         com = f" · comercial {comercial}/10" if comercial is not None else ""
-        print(f"  {marca} {v.get('fuerza')}/10{com} [{v.get('tipo')}] {v.get('linea1', '')} — {v.get('por_que', '')}")
+        tema = _tema(v.get("del_momento")) if momento else None
+        hoy = f" 🔥 {tema}" if tema else ""
+        print(f"  {marca} {v.get('fuerza')}/10{com}{hoy} [{v.get('tipo')}] {v.get('linea1', '')} — {v.get('por_que', '')}")
         decisiones.append({
             "n": n,
             "inicio": r.get("inicio"),
@@ -234,6 +286,7 @@ def run_juez(
             "linea2": v.get("linea2"),
             **{k: v.get(k) for k in ("tipo", "en_juego", "parecidos", "fuerza", "por_que")},
             "comercial": comercial,
+            "del_momento": tema,
             "rango": r,
         })
 
@@ -250,7 +303,7 @@ def run_juez(
 def bloque_juez(decision: dict) -> dict:
     """El veredicto resumido que viaja en cada item de contenido.json."""
     return {k: decision.get(k) for k in ("tipo", "en_juego", "parecidos", "fuerza", "comercial", "por_que",
-                                         "linea1", "linea2")}
+                                         "linea1", "linea2", "del_momento")}
 
 
 def nota_clip(decision: dict) -> int:

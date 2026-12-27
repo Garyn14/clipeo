@@ -70,6 +70,13 @@
   flex-wrap: wrap;
 }
 
+.publicar-primero {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
 .form-edicion input,
 .form-edicion select {
   width: 100%;
@@ -315,6 +322,7 @@ a.btn {
   border-color: rgba(143, 169, 196, 0.4);
 }
 
+.pill-warn,
 .pill-paso-esperando,
 .pill-sesion-esperando_revision,
 .pill-paso-interrumpido,

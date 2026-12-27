@@ -81,6 +81,8 @@ CREATE TABLE IF NOT EXISTS publicaciones (
     remoto_version  INTEGER,                   -- versión del encargo (sube al reprogramarlo)
     remoto_hora     TEXT,                      -- hora a la que el remoto lo publica
     remoto_pendiente INTEGER NOT NULL DEFAULT 0, -- 1 = puede existir un encargo vivo en el remoto
+    prioridad_hasta TEXT,                      -- CLIP-127: va primero en la cola hasta esta hora (queda si salió así)
+    orden_normal    REAL,                      -- CLIP-127: el lugar que le toca al vencer la prioridad
     UNIQUE (plataforma, session_id, clip_id)
 );
 
@@ -152,7 +154,8 @@ def _migrar(conn: sqlite3.Connection) -> None:
     nuevas = {
         "publicaciones": {"texto": "TEXT", "metadatos": "TEXT", "sesion_subida": "TEXT",
                           "remoto_id": "TEXT", "remoto_version": "INTEGER", "remoto_hora": "TEXT",
-                          "remoto_pendiente": "INTEGER NOT NULL DEFAULT 0"},
+                          "remoto_pendiente": "INTEGER NOT NULL DEFAULT 0",
+                          "prioridad_hasta": "TEXT", "orden_normal": "REAL"},
         "cuentas": {"max_por_dia": "INTEGER", "ejecucion": "TEXT NOT NULL DEFAULT 'local'",
                     "conectada_en": "TEXT", "token_remoto": "INTEGER NOT NULL DEFAULT 0"},
         "revisiones": {"plataforma": "TEXT NOT NULL DEFAULT 'tiktok'"},

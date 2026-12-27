@@ -19,6 +19,10 @@ router = APIRouter(prefix="/publicaciones", tags=["publicaciones"])
 ESTADO_OAUTH_VIGENCIA = timedelta(minutes=30)
 
 
+class PrioridadBody(BaseModel):
+    activa: bool
+
+
 class MoverBody(BaseModel):
     direccion: str            # "arriba" | "abajo"
 
@@ -233,6 +237,24 @@ def _accion(fn, pub_id: int, *args):
 @router.post("/{pub_id}/mover")
 def mover(pub_id: int, body: MoverBody):
     return _accion(cola.mover, pub_id, body.direccion)
+
+
+@router.post("/{pub_id}/prioridad")
+def prioridad(pub_id: int, body: PrioridadBody):
+    """CLIP-127: el clip va primero (o vuelve a su lugar) en las colas de todas las plataformas donde espera."""
+    conn = db.conectar()
+    try:
+        pub = cola.obtener(conn, pub_id)
+        if pub["estado"] not in cola.EN_FILA:
+            raise HTTPException(409, "Solo se cambia la prioridad de lo que está en cola")
+        cambiadas = cola.priorizar_clip(conn, pub["session_id"], pub["clip_id"], body.activa)
+        if any(p["remoto_pendiente"] for p in cambiadas):
+            motor.sincronizar_en_fondo()
+        return _con_eventos(conn, cola.obtener(conn, pub_id))
+    except cola.PublicacionNoEncontrada:
+        raise HTTPException(404, "Publicación no encontrada")
+    finally:
+        conn.close()
 
 
 @router.post("/{pub_id}/quitar")

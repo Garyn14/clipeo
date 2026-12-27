@@ -23,7 +23,7 @@ Cada cambio de estado queda como evento (trazabilidad).
 import json
 import os
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from app.publicacion import db
@@ -31,6 +31,7 @@ from app.publicacion.horarios import ahora, dia, iso
 
 PLATAFORMA = "tiktok"   # default de las funciones (la primera plataforma); el motor pasa la de cada cuenta
 MAX_INTENTOS = 3
+PRIORIDAD_DIAS = 4   # CLIP-127: si en este tiempo no salió, pierde la prioridad y vuelve a su lugar
 EN_FILA = ("en_cola", "encargada")   # CLIP-108: lo que todavía espera su turno (orden de la cola)
 _SIN_REMOTO = {"remoto_id": None, "remoto_version": None, "remoto_hora": None, "remoto_pendiente": 0}
 
@@ -162,7 +163,7 @@ def _cambiar(conn: sqlite3.Connection, pub: dict, nuevo: str, mensaje: str,
 
 def _orden_al_final(conn: sqlite3.Connection, nicho: str, plataforma: str) -> float:
     fila = conn.execute(
-        "SELECT MAX(orden) AS m FROM publicaciones WHERE plataforma = ? AND nicho = ? "
+        "SELECT MAX(COALESCE(orden_normal, orden)) AS m FROM publicaciones WHERE plataforma = ? AND nicho = ? "
         "AND estado IN ('en_cola', 'encargada')",
         (plataforma, nicho),
     ).fetchone()
@@ -196,7 +197,8 @@ def encolar(conn: sqlite3.Connection, session_id: str, clip_id: str, nicho: str,
                 remoto = {} if pub["remoto_pendiente"] else _SIN_REMOTO
                 _cambiar(conn, pub, "en_cola", "aprobado de nuevo", orden=_orden_al_final(conn, nicho, plataforma),
                          ruta_video=ruta_video, titulo=titulo, texto=texto, metadatos=meta, intentos=0, slot=None,
-                         publish_id=None, sesion_subida=None, error_codigo=None, error_mensaje=None, **remoto)
+                         publish_id=None, sesion_subida=None, error_codigo=None, error_mensaje=None,
+                         prioridad_hasta=None, orden_normal=None, **remoto)
             return obtener(conn, pub["id"])
 
         momento = iso(ahora())
@@ -224,6 +226,59 @@ def cancelar_por_clip(conn: sqlite3.Connection, session_id: str, clip_id: str, m
             _cambiar(conn, dict(fila), "cancelado", motivo)
             remoto = remoto or bool(fila["remoto_pendiente"])
     return remoto
+
+
+# ── CLIP-127: prioridad (temas del momento) ──────────────────
+
+def _dar_prioridad(conn: sqlite3.Connection, pub: dict) -> None:
+    """Al inicio de su cola, detrás de los que ya tienen prioridad (salen en el orden en que se aprobaron)."""
+    ultimo = conn.execute(
+        "SELECT MAX(orden) AS m FROM publicaciones WHERE plataforma = ? AND nicho = ? "
+        "AND estado IN ('en_cola', 'encargada') AND prioridad_hasta IS NOT NULL",
+        (pub["plataforma"], pub["nicho"])).fetchone()["m"]
+    if ultimo is None:
+        orden = _orden_al_frente(conn, pub["nicho"], pub["plataforma"])
+    else:   # se corre un lugar lo que está hasta ahí y se ocupa el hueco
+        conn.execute("UPDATE publicaciones SET orden = orden - 1 WHERE plataforma = ? AND nicho = ? "
+                     "AND estado IN ('en_cola', 'encargada') AND orden <= ?",
+                     (pub["plataforma"], pub["nicho"], ultimo))
+        orden = ultimo
+    vence = iso(ahora() + timedelta(days=PRIORIDAD_DIAS))
+    conn.execute("UPDATE publicaciones SET orden = ?, orden_normal = ?, prioridad_hasta = ?, actualizada_en = ? "
+                 "WHERE id = ?", (orden, pub["orden"], vence, iso(ahora()), pub["id"]))
+    registrar_evento(conn, pub["id"], "prioridad", f"va primero en la cola hasta el {vence[:10]}")
+
+
+def _quitar_prioridad(conn: sqlite3.Connection, pub: dict, mensaje: str) -> None:
+    conn.execute("UPDATE publicaciones SET orden = COALESCE(orden_normal, orden), orden_normal = NULL, "
+                 "prioridad_hasta = NULL, actualizada_en = ? WHERE id = ?", (iso(ahora()), pub["id"]))
+    registrar_evento(conn, pub["id"], "prioridad", mensaje)
+
+
+def priorizar_clip(conn: sqlite3.Connection, session_id: str, clip_id: str, activa: bool) -> list[dict]:
+    """Pone (o quita) la prioridad del clip en todas las plataformas donde todavía espera. Devuelve lo que cambió."""
+    with db.transaccion(conn):
+        filas = conn.execute(
+            "SELECT * FROM publicaciones WHERE session_id = ? AND clip_id = ? AND estado IN ('en_cola', 'encargada') "
+            f"AND prioridad_hasta IS {'NULL' if activa else 'NOT NULL'}", (session_id, clip_id)).fetchall()
+        for f in filas:
+            if activa:
+                _dar_prioridad(conn, dict(f))
+            else:
+                _quitar_prioridad(conn, dict(f), "prioridad quitada a mano: vuelve a su lugar en la cola")
+    return [obtener(conn, f["id"]) for f in filas]
+
+
+def vencer_prioridades(conn: sqlite3.Connection, momento: datetime) -> int:
+    """Lo que no salió a tiempo pierde la prioridad y vuelve al lugar que le tocaba."""
+    with db.transaccion(conn):
+        filas = [dict(f) for f in conn.execute(
+            "SELECT * FROM publicaciones WHERE estado IN ('en_cola', 'encargada') AND prioridad_hasta IS NOT NULL"
+        ).fetchall()]
+        vencidas = [f for f in filas if datetime.fromisoformat(f["prioridad_hasta"]) <= momento]
+        for f in vencidas:
+            _quitar_prioridad(conn, f, f"pasaron {PRIORIDAD_DIAS} días sin salir: vuelve a su lugar en la cola")
+    return len(vencidas)
 
 
 def quitar(conn: sqlite3.Connection, pub_id: int) -> dict:

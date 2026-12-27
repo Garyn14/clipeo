@@ -228,6 +228,7 @@ def tick() -> None:
             momento = horarios.ahora()
             recuperar(conn)
             cuentas.reanudar_vencidas(conn, momento)
+            cola.vencer_prioridades(conn, momento)   # CLIP-127: antes de calcular a qué hora sale cada uno
             lista = cuentas.listar(conn)
             _sincronizar(conn, lista, momento)
             for cuenta in lista:

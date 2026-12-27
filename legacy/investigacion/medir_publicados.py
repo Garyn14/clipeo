@@ -65,6 +65,44 @@ def publicados(nicho: str, base: Path | None = None) -> list[dict]:
     return list(vistos.values())
 
 
+def con_prioridad(nicho: str, base: Path | None = None) -> set[tuple[str, str]]:
+    """CLIP-127: {(plataforma, clave)} de lo que salió al inicio de la cola por ser un tema del momento."""
+    base = base or _base_publicacion()
+    if not base.exists():
+        return set()
+    conn = sqlite3.connect(str(base))
+    try:
+        return {(p, f"{s}/{c}") for p, s, c in conn.execute(
+            "SELECT plataforma, session_id, clip_id FROM publicaciones WHERE nicho = ? AND estado = 'en_bandeja' "
+            "AND prioridad_hasta IS NOT NULL", (nicho,))}
+    except sqlite3.OperationalError:   # base anterior a CLIP-127
+        return set()
+    finally:
+        conn.close()
+
+
+def comparar_prioridad(filas: list[dict]) -> dict[str, dict]:
+    """CLIP-127: por plataforma, mediana de vistas cerca de las 48 h (la medición entre 1 y 4 días más próxima a 2)
+    de los clips que salieron primero y del resto. Solo plataformas con al menos uno que salió primero."""
+    cerca: dict[tuple, dict] = {}
+    for f in filas:
+        edad = f.get("edad_dias")
+        if edad is None or not 1 <= edad <= 4 or f.get("vistas") is None:
+            continue
+        clave = (f["plataforma"], f["clave"])
+        if clave not in cerca or abs(edad - 2) < abs(cerca[clave]["edad_dias"] - 2):
+            cerca[clave] = f
+    salida = {}
+    for plataforma in sorted({p for p, _ in cerca}):
+        grupo = [f for (p, _), f in cerca.items() if p == plataforma]
+        primeros = [f["vistas"] for f in grupo if f.get("primero")]
+        resto = [f["vistas"] for f in grupo if not f.get("primero")]
+        if primeros:
+            salida[plataforma] = {"primeros": len(primeros), "mediana_primeros": median(primeros),
+                                  "resto": len(resto), "mediana_resto": median(resto) if resto else None}
+    return salida
+
+
 def _contexto_clip(clave: str, stream_data: Path) -> dict:
     """Tipo y fuerza del juez y variante de título del clip (para cruzar rendimiento con criterio)."""
     sesion, clip = clave.split("/", 1)
@@ -117,12 +155,14 @@ def medir(nicho: str, stream_data: Path | None = None, base: Path | None = None)
     except Exception as e:  # noqa: BLE001
         print(f"[MEDIR] ⚠ enlace automático falló: {e}")
     filas = []
+    primeros = con_prioridad(nicho, base)
     ahora = datetime.now().isoformat(timespec="seconds")
     for p in publicados(nicho, base):
         m = metricas(p["url"])
         if m is None:
             continue
-        filas.append({"medido": ahora, **p, **m, **_contexto_clip(p["clave"], stream_data)})
+        filas.append({"medido": ahora, **p, **m, **_contexto_clip(p["clave"], stream_data),
+                      **({"primero": True} if (p["plataforma"], p["clave"]) in primeros else {})})
     if filas:
         archivo = comun.carpeta_nicho(nicho) / "metricas_publicados.jsonl"
         with archivo.open("a", encoding="utf-8") as f:
@@ -148,6 +188,11 @@ def main() -> None:
         for f in sorted(grupo, key=lambda x: -(x["vistas"] or 0)):
             print(f"  {f['vistas'] or 0:>9,}  {f.get('edad_dias') or 0:5.1f} d  [{f.get('tipo') or '?'}]  "
                   f"{(f.get('titulo') or f['clave'])[:60]}")
+    historial = comun.carpeta_nicho(args.nicho) / "metricas_publicados.jsonl"
+    todas = [json.loads(x) for x in historial.read_text(encoding="utf-8").splitlines() if x.strip()]
+    for plataforma, r in comparar_prioridad(todas).items():
+        print(f"\n[MEDIR] {plataforma} a las 48 h · salieron primero ({r['primeros']}): {r['mediana_primeros']:,.0f} vistas · "
+              f"resto ({r['resto']}): {r['mediana_resto'] or 0:,.0f}")
     print(f"\n[MEDIR] → {comun.carpeta_nicho(args.nicho) / 'metricas_publicados.jsonl'}")
 
 

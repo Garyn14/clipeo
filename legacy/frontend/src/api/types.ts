@@ -264,6 +264,7 @@ export interface JuezClip {
   fuerza: number | null;
   comercial?: number | null;   // CLIP-68: valor comercial según el objetivo del cliente
   por_que: string | null;
+  del_momento?: string | null;   // CLIP-127: tema que pierde valor si no sale pronto
 }
 
 // CLIP-82: clip ya aprobado del mismo cliente que repite este momento
@@ -445,6 +446,8 @@ export interface Publicacion {
   /** YouTube: JSON {titulo, descripcion, tags} que va por la API */
   metadatos: string | null;
   orden: number;
+  /** CLIP-127: va primero en la cola hasta esta hora (null: orden normal) */
+  prioridad_hasta?: string | null;
   estado: EstadoPublicacion;
   slot: string | null;
   publish_id: string | null;
