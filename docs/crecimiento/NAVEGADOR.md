@@ -64,4 +64,7 @@ TikTok puede detectar un navegador manejado por CDP. El riesgo es menor que con 
 | El MCP no conecta | Ese Chrome no está abierto con el puerto: ejecutar el script |
 | `json/version` no responde | Cerrar todas las ventanas de ese perfil y reabrir con el script |
 | El MCP se queda colgado sin error, aunque `json/version` responde (2026-12-18) | Playwright ve una página **sin dirección** que nunca contesta. No hace falta cerrar Chrome: conectarse con un script corto de `playwright-core` (`connectOverCDP` al 9231) que salte las páginas con `url()` vacía, ponga límite de tiempo a cada paso y trabaje en una pestaña propia |
+| Se cambia el nombre en TikTok y no se guarda (2026-12-27) | Después de *Guardar* sale «¿Establecer este apodo?»: falta **Confirmar**. La sesión abierta sigue mostrando el nombre anterior un rato: comprobarlo en el perfil público, sin sesión |
+| TikTok muestra «Hubo un problema» (2026-12-27) | Demasiadas recargas seguidas: esperar un par de minutos antes de seguir |
+| Al entrar, TikTok ofrece crear una clave de acceso | «Quizás más tarde»: es seguridad de la cuenta, lo decide el operador |
 | No aparecen las herramientas | Abrir una sesión nueva de Claude Code |

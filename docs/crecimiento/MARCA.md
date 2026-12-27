@@ -31,8 +31,7 @@ dibuja `marca.sello` (`legacy/edicion_video/marca.py`). Reemplaza las fotos actu
 además, lleva una zapatilla con un diseño de otra marca). **Subidas el 2026-12-20** con OK del operador
 en YouTube y Facebook (foto y portada) y en TikTok (foto) de Vacilón y Chamba.
 
-**Estado (2026-12-19):** YouTube y Facebook de Yolu y Fritz, aplicado. **Pendiente (ticket CLIP-143):** TikTok de Yolu y Fritz,
-desde el 2026-12-26 (límite de 7 días; sigue con `NandoClips · <Creador>`). Las cuentas de Franco Vidal no se tocan.
+**Estado (2026-12-27):** aplicado en YouTube, Facebook y TikTok de Yolu y Fritz (CLIP-143). Las cuentas de Franco Vidal no se tocan.
 
 **Propuesta original (reemplazada el 2026-12-19 en lo del nombre):**
 - Nombre visible: **`NandoClips · <Creador>`** en las 3 plataformas (p. ej. `NandoClips · Tío Fritz`), con un emoji
