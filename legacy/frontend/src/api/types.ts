@@ -724,6 +724,30 @@ export interface CapturaDirecto {
   motivo: string;
   trozo_min: number;
   trozos: TrozoDirecto[];
+  /** CLIP-156: "nube" = la grabó AWS; no se procesa sola, la pide el operador */
+  origen?: "nube";
+  proceso_pedido?: boolean;
+}
+
+export type ModoGrabacion = "auto" | "pc" | "nube";
+
+export interface ConfigNube {
+  modo: ModoGrabacion;
+  dia_h: number;
+  mes_h: number;
+  total_h: number;
+  total_gb: number;
+}
+
+export interface EstadoNube extends ConfigNube {
+  disponible: boolean;
+  consultado: string | null;
+  error: string | null;
+  /** "tiktok:usuario" de lo que la nube graba ahora */
+  activas: string[];
+  consumo: { total_h: number; total_gb: number; cuentas: Record<string, { dia_h: number; mes_h: number }> } | null;
+  descargando: string | null;
+  pendientes: { captura: string; nicho: string; usuario: string; estado: string; error?: string | null }[];
 }
 
 export interface CuentaDirecto {
@@ -748,5 +772,7 @@ export interface ClienteDirectos {
 export interface ResumenDirectos {
   plataformas: { clave: string; nombre: string; disponible: boolean }[];
   vigilante: { activo: boolean; intervalo_s: number; ultima_vuelta: { inicio: string | null; fin: string | null; resumen: string } };
+  /** falta si el backend todavía no se reinició con CLIP-156 */
+  nube?: EstadoNube;
   clientes: ClienteDirectos[];
 }

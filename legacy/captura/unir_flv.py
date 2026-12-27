@@ -1,0 +1,153 @@
+"""
+unir_flv.py — CLIP-156: une las tomas FLV de un directo grabado en la nube, sin recodificar y sin repetir segundos.
+
+Cada toma es una conexión con TikTok. Al conectar, el servidor manda también unos segundos anteriores, y las partes de
+la nube se solapan a propósito: por eso dos tomas seguidas comparten video. Un FLV es una lista de etiquetas con su
+hora (ms), así que la unión se hace a nivel de etiquetas:
+
+- **Solape:** se busca un cuadro clave que esté en las dos tomas (misma hora y mismo tamaño) y se corta justo ahí;
+  si no hay ninguno, se corta por la hora. Solo si se pisan menos de SOLAPE_MAX_MS y el video tiene la misma
+  configuración: si no, son transmisiones distintas.
+- **Hueco o reloj reiniciado** (el streamer se reconectó): se pega a continuación, sin descartar nada.
+
+La salida va en trozos de la duración pedida, cortados en un cuadro clave (si no, el trozo empezaría en negro). También
+se abre un trozo nuevo si cambia la configuración del video (p. ej. la resolución): no pueden ir en el mismo MP4.
+"""
+
+from __future__ import annotations
+
+import struct
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+from pathlib import Path
+
+AUDIO, VIDEO = 8, 9
+SOLAPE_MAX_MS = 60_000
+PASO_MS = 40                       # separación al pegar dos tomas sin solape (un cuadro a 25 fps)
+CABECERA = b"FLV\x01\x05\x00\x00\x00\x09\x00\x00\x00\x00"   # audio y video
+
+
+def leer_etiquetas(ruta: Path) -> Iterator[tuple[int, int, bytes]]:
+    """(tipo, ms, datos) de cada etiqueta de audio o video. Una etiqueta cortada al final se ignora."""
+    with open(ruta, "rb") as f:
+        cabecera = f.read(9)
+        if len(cabecera) < 9 or cabecera[:3] != b"FLV":
+            return
+        f.seek(struct.unpack(">I", cabecera[5:9])[0] + 4)
+        while True:
+            h = f.read(11)
+            if len(h) < 11:
+                return
+            tipo, largo = h[0] & 0x1F, int.from_bytes(h[1:4], "big")
+            datos = f.read(largo)
+            if len(datos) < largo or len(f.read(4)) < 4:
+                return
+            if tipo in (AUDIO, VIDEO) and datos:
+                yield tipo, int.from_bytes(h[4:7], "big") | h[7] << 24, datos
+
+
+def es_configuracion(tipo: int, datos: bytes) -> bool:
+    """Cabecera de decodificación (H.264/HEVC o AAC), no contenido."""
+    if len(datos) < 2 or datos[1] != 0:
+        return False
+    return datos[0] & 0x0F in (7, 12) if tipo == VIDEO else datos[0] >> 4 == 10
+
+
+def es_clave(tipo: int, datos: bytes) -> bool:
+    return tipo == VIDEO and datos[0] >> 4 & 0x07 == 1 and not es_configuracion(tipo, datos)
+
+
+def _etiqueta(tipo: int, ms: int, datos: bytes) -> bytes:
+    ms = max(0, ms)
+    return (bytes([tipo]) + len(datos).to_bytes(3, "big") + (ms & 0xFFFFFF).to_bytes(3, "big")
+            + bytes([ms >> 24 & 0xFF]) + b"\0\0\0" + datos + (len(datos) + 11).to_bytes(4, "big"))
+
+
+@dataclass
+class Tramo:
+    """Lo que se usa de una toma: de `desde` (incluido) a `hasta` (excluido), corrido `ajuste` ms."""
+    ruta: Path
+    claves: dict[int, int] = field(default_factory=dict)   # ms → tamaño del cuadro clave
+    config: bytes = b""           # con otra configuración de video no puede ser la misma transmisión
+    ultimo: int = 0
+    desde: int = 0
+    hasta: int | None = None
+    ajuste: int = 0
+
+
+def _indexar(ruta: Path) -> Tramo:
+    t = Tramo(ruta)
+    for tipo, ms, datos in leer_etiquetas(ruta):
+        if es_configuracion(tipo, datos):
+            if tipo == VIDEO and not t.config:
+                t.config = datos
+            continue
+        t.ultimo = max(t.ultimo, ms)
+        if es_clave(tipo, datos):
+            t.claves[ms] = len(datos)
+    return t
+
+
+def planear(tomas: list[Path]) -> list[Tramo]:
+    plan: list[Tramo] = []
+    for ruta in tomas:
+        t = _indexar(ruta)
+        if not t.claves:
+            continue   # sin un cuadro clave no se puede ver nada
+        primera = min(t.claves)
+        if not plan:
+            t.desde, t.ajuste = primera, -primera
+            plan.append(t)
+            continue
+        previo = plan[-1]
+        # Nunca se descarta más de SOLAPE_MAX_MS: ante la duda se repiten segundos, no se pierden.
+        comun = None
+        if t.config == previo.config and primera > previo.desde and 0 <= previo.ultimo - primera <= SOLAPE_MAX_MS:
+            comun = next((ms for ms in sorted(t.claves) if previo.claves.get(ms) == t.claves[ms]), primera)
+        if comun is not None:
+            if t.ultimo <= previo.ultimo:
+                continue   # ya está entera en la toma anterior
+            previo.hasta, t.desde, t.ajuste = comun, comun, previo.ajuste
+        else:
+            t.desde, t.ajuste = primera, previo.ultimo + previo.ajuste + PASO_MS - primera
+        plan.append(t)
+    return plan
+
+
+def unir(tomas: list[Path], destino: Path, trozo_ms: int) -> list[dict]:
+    """Escribe `destino/trozo_NNN.flv`. Devuelve [{ruta, inicio_ms, fin_ms}] respecto del comienzo del directo."""
+    trozos: list[dict] = []
+    config: dict[int, bytes] = {}
+    escrita: dict[int, bytes] = {}
+    salida, base = None, 0
+    try:
+        for t in planear(tomas):
+            for tipo, ms, datos in leer_etiquetas(t.ruta):
+                if es_configuracion(tipo, datos):
+                    config[tipo] = datos
+                    continue
+                if ms < t.desde or (t.hasta is not None and ms >= t.hasta):
+                    continue
+                fuera = ms + t.ajuste
+                if es_clave(tipo, datos) and (salida is None or fuera - base >= trozo_ms
+                                              or config.get(VIDEO) != escrita.get(VIDEO)):
+                    if salida:
+                        salida.close()
+                    ruta = destino / f"trozo_{len(trozos) + 1:03d}.flv"
+                    salida, base, escrita = open(ruta, "wb"), fuera, dict(config)
+                    trozos.append({"ruta": ruta, "inicio_ms": fuera, "fin_ms": fuera})
+                    salida.write(CABECERA)
+                    for clase in (VIDEO, AUDIO):
+                        if clase in config:
+                            salida.write(_etiqueta(clase, 0, config[clase]))
+                if salida is None:
+                    continue   # audio anterior al primer cuadro clave
+                if tipo == AUDIO and AUDIO in config and escrita.get(AUDIO) != config[AUDIO]:
+                    salida.write(_etiqueta(AUDIO, fuera - base, config[AUDIO]))
+                    escrita[AUDIO] = config[AUDIO]
+                salida.write(_etiqueta(tipo, fuera - base, datos))
+                trozos[-1]["fin_ms"] = max(trozos[-1]["fin_ms"], fuera)
+    finally:
+        if salida:
+            salida.close()
+    return trozos

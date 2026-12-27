@@ -13,6 +13,7 @@ import type { ClienteFuentes, FilaNegocioGlobal, FuentesNicho, ReporteNegocio, R
   EnvField,
   CuentaDirecto,
   ResumenDirectos,
+  ConfigNube,
   EstadoOperacion,
   CuentaClaude,
   PerfilClaude,
@@ -123,6 +124,9 @@ export const api = {
   revisarDirectos: () => request<{ ok: boolean }>("/directos/revisar", { method: "POST" }),
   grabarDirecto: (nicho: string, plataforma: string, usuario: string) =>
     request<{ pid: number }>(`/directos/${nicho}/cuentas/${plataforma}/${usuario}/grabar`, { method: "POST" }),
+  configurarNube: (cambios: Partial<ConfigNube>) =>
+    request<ConfigNube>("/directos/nube", { method: "PUT", body: JSON.stringify(cambios) }),
+  procesarCaptura: (carpeta: string) => request<{ ok: boolean }>(`/directos/capturas/${carpeta}/procesar`, { method: "POST" }),
   detenerCaptura: (carpeta: string) => request<{ ok: boolean }>(`/directos/capturas/${carpeta}/detener`, { method: "POST" }),
   getEstado: (refrescar = false) => request<EstadoOperacion>(`/estado${refrescar ? "?refrescar=true" : ""}`),
   getCuentaClaude: () => request<CuentaClaude>("/config/claude"),

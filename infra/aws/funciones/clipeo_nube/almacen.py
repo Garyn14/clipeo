@@ -53,7 +53,7 @@ def iso(t: datetime) -> str:
 
 # ── DynamoDB ─────────────────────────────────────────────────
 
-_NUMEROS = {"version", "duracion_s", "verificaciones"}
+_NUMEROS = {"version", "duracion_s", "verificaciones", "segundos", "bytes"}
 
 
 def _a_dynamo(item: dict) -> dict:
@@ -144,6 +144,15 @@ def actualizar(encargo_id: str, campos: dict, condicion: str | None = None, valo
         if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
             return False
         raise
+
+
+def sumar(item_id: str, campos: dict[str, int]) -> None:
+    """CLIP-156: contador atómico (ADD): dos grabaciones a la vez no se pisan. Crea el ítem si no existe."""
+    cliente("dynamodb").update_item(
+        TableName=_env("CLIPEO_TABLA"), Key={"id": {"S": item_id}},
+        UpdateExpression="ADD " + ", ".join(f"#k{i} :v{i}" for i in range(len(campos))),
+        ExpressionAttributeNames={f"#k{i}": k for i, k in enumerate(campos)},
+        ExpressionAttributeValues={f":v{i}": {"N": str(int(v))} for i, v in enumerate(campos.values())})
 
 
 # ── S3 (videos) ──────────────────────────────────────────────
