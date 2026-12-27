@@ -22,6 +22,10 @@ class ImagenBody(BaseModel):
     hasta: float | None = None
 
 
+class ApproveBody(BaseModel):
+    primero: bool | None = None   # CLIP-127: al inicio de la cola; None = lo que marcó el juez
+
+
 class EditBody(BaseModel):
     canal_id: str | None = None
     texto_linea1: str | None = None
@@ -105,9 +109,9 @@ def cuadro_nitido(session_id: str, clip_id: str, t: float, x: float, y: float, a
 
 
 @router.post("/{clip_id}/approve")
-def approve(session_id: str, clip_id: str):
+def approve(session_id: str, clip_id: str, body: ApproveBody | None = None):
     try:
-        return review_actions.approve_clip(session_id, clip_id)
+        return review_actions.approve_clip(session_id, clip_id, body.primero if body else None)
     except review_actions.ClipNotFoundError:
         raise HTTPException(404, "Clip no encontrado")
 

@@ -25,6 +25,11 @@
     Desarrollado: con la PC apagada graba AWS y el panel lo descarga al prenderla (selector Automático / Solo PC / Solo
     nube y límites en Directos). Instalado en AWS el 2026-12-26. **Sigue:**
     probarlo con un directo real de Yolu y la PC apagada.
+  - **CLIP-127 temas del momento (2026-12-27):** el juez marca los clips que pierden valor si esperan (un robo en curso, una
+    fecha que está por llegar), solo en videos grabados hace 7 días o menos. En Revisión salen con 🔥 y *Publicar primero* ya
+    marcado; el operador lo cambia si quiere. Al aprobar van al inicio de las 3 colas y, si en 4 días no salen, vuelven a su
+    lugar. También se pone o se quita en Publicaciones. Contraste con 4 directos de Yolu: 6 de 33 momentos marcados, todos
+    correctos. `medir_publicados` compara sus vistas a las ~48 h con las del resto.
   - **CLIP-152 "Nuevo cliente" (2026-12-22):** formulario en la portada que crea perfil básico, entidad, cuentas y fuentes
     desde `legacy/contexto/plantillas/nicho.yaml`. No activa nada; Ajustes del cliente lista lo que falta.
   - **CLIP-151 identificar clips de TikTok (2026-12-22):** el enlace automático lee todo el perfil y, si varios borradores

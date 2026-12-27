@@ -177,8 +177,9 @@ export const api = {
     request<{ t: number }>(
       `/sessions/${sessionId}/clips/${clipId}/cuadro-nitido?t=${t}&x=${r.x}&y=${r.y}&ancho=${r.ancho}`,
     ),
-  approveClip: (sessionId: string, clipId: string) =>
-    request<ClipView>(`/sessions/${sessionId}/clips/${clipId}/approve`, { method: "POST" }),
+  /** primero (CLIP-127): al inicio de la cola en todas las plataformas */
+  approveClip: (sessionId: string, clipId: string, primero: boolean) =>
+    request<ClipView>(`/sessions/${sessionId}/clips/${clipId}/approve`, { method: "POST", body: JSON.stringify({ primero }) }),
   editClip: (sessionId: string, clipId: string, body: EditClipBody) =>
     request<ClipView>(`/sessions/${sessionId}/clips/${clipId}/edit`, {
       method: "POST",
@@ -206,6 +207,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ direccion }),
     }),
+  priorizarPublicacion: (id: number, activa: boolean) =>
+    request<PublicacionDetalle>(`/publicaciones/${id}/prioridad`, { method: "POST", body: JSON.stringify({ activa }) }),
   quitarPublicacion: (id: number) =>
     request<PublicacionDetalle>(`/publicaciones/${id}/quitar`, { method: "POST" }),
   reintentarPublicacion: (id: number) =>

@@ -44,7 +44,7 @@ def _save_contenido(chunk_file: Path, contenido: list[dict]) -> None:
 
 
 def _registrar_correccion(session_dir: Path, clip_id: str, clip: dict, accion: str,
-                          titulo_final: str | None = None, razon: str | None = None) -> None:
+                          titulo_final: str | None = None, razon: str | None = None, **extra) -> None:
     """
     Tu decisión en la revisión vuelve al juez (investigacion/<nicho>/correcciones.jsonl):
     junto a la memoria del nicho, es su criterio. Nunca rompe la acción de revisión.
@@ -66,6 +66,7 @@ def _registrar_correccion(session_dir: Path, clip_id: str, clip: dict, accion: s
                      "linea1": clip.get("texto_linea1"), "linea2": clip.get("texto_linea2")},
             "titulo_final": titulo_final,
             "razon": razon,
+            **extra,
         })
     except (OSError, json.JSONDecodeError) as e:
         print(f"[REVISION] ⚠ no se pudo registrar la corrección de {clip_id}: {e}")
@@ -196,7 +197,21 @@ def _resolve(session_id: str, clip_id: str) -> tuple[Path, dict]:
     return session_dir, entrada
 
 
-def approve_clip(session_id: str, clip_id: str) -> dict:
+def _priorizar(session_dir: Path, clip_id: str) -> None:
+    """CLIP-127: el clip recién aprobado va primero en sus colas. Nunca rompe la aprobación."""
+    try:
+        from app.publicacion import cola, db
+        conn = db.conectar()
+        try:
+            cola.priorizar_clip(conn, session_dir.name, clip_id, True)
+        finally:
+            conn.close()
+    except Exception as e:
+        print(f"[REVISION] ⚠ no se pudo dar prioridad a {clip_id}: {type(e).__name__}: {e}")
+
+
+def approve_clip(session_id: str, clip_id: str, primero: bool | None = None) -> dict:
+    """`primero` (CLIP-127): al inicio de la cola. None = lo que marcó el juez (tema del momento)."""
     session_dir, entrada = _resolve(session_id, clip_id)
 
     clip_json_path = session_dir / "clips" / f"{clip_id}.json"
@@ -208,8 +223,13 @@ def approve_clip(session_id: str, clip_id: str) -> dict:
     clip_json_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     clip = _load_contenido(entrada["chunk_file"])[entrada["pos"]]
-    _registrar_correccion(session_dir, clip_id, clip, "aprobado")
+    tema = (clip.get("juez") or {}).get("del_momento")
+    primero = bool(tema) if primero is None else primero
+    _registrar_correccion(session_dir, clip_id, clip, "aprobado",
+                          **({"del_momento": tema, "primero": primero} if tema or primero else {}))
     _encolar_publicacion(session_dir, clip_id, clip)
+    if primero:
+        _priorizar(session_dir, clip_id)
     return load_clip_view(session_dir, entrada)
 
 

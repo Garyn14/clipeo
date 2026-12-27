@@ -878,9 +878,14 @@ function ColaTabla({ pubs, onChanged }: { pubs: Publicacion[]; onChanged: () => 
     onSuccess: onChanged,
   });
   const quitar = useMutation({ mutationFn: (id: number) => api.quitarPublicacion(id), onSuccess: onChanged });
+  const priorizar = useMutation({
+    mutationFn: ({ id, activa }: { id: number; activa: boolean }) => api.priorizarPublicacion(id, activa),
+    onSuccess: onChanged,
+  });
 
   return (
     <div className="tabla-scroll">
+      {priorizar.isError && <p className="error">{(priorizar.error as Error).message}</p>}
       <table className="tabla-sesiones">
         <thead>
           <tr>
@@ -908,14 +913,33 @@ function ColaTabla({ pubs, onChanged }: { pubs: Publicacion[]; onChanged: () => 
                 )}
               </td>
               <td>
-                <div>{p.titulo ?? p.clip_id}</div>
+                <div>
+                  {p.titulo ?? p.clip_id}
+                  {p.prioridad_hasta && (
+                    <>
+                      {" "}
+                      <span className="pill pill-warn">🔥 va primero · hasta {hora(p.prioridad_hasta)}</span>
+                    </>
+                  )}
+                </div>
                 <div className="hint">
                   <Link to={ruta(`/sesiones/${p.session_id}/revision`)}>{p.session_id}</Link> · {p.clip_id} ·{" "}
                   <button className="btn-link" onClick={() => setVerVideo(verVideo === p.id ? null : p.id)}>
                     {verVideo === p.id ? "ocultar video" : "ver video"}
                   </button>{" "}
                   ·{" "}
-                  <BotonTexto pub={p} abierto={verTexto === p.id} onToggle={() => setVerTexto(verTexto === p.id ? null : p.id)} />
+                  <BotonTexto pub={p} abierto={verTexto === p.id} onToggle={() => setVerTexto(verTexto === p.id ? null : p.id)} />{" "}
+                  ·{" "}
+                  <button
+                    className="btn-link"
+                    disabled={priorizar.isPending}
+                    onClick={() => priorizar.mutate({ id: p.id, activa: !p.prioridad_hasta })}
+                    title={p.prioridad_hasta
+                      ? "Vuelve a su lugar en la cola de todas las plataformas"
+                      : "Pasa al inicio de la cola en todas las plataformas, por 4 días"}
+                  >
+                    {p.prioridad_hasta ? "quitar prioridad" : "publicar primero"}
+                  </button>
                 </div>
                 {verTexto === p.id && p.texto && <CajaTexto texto={p.texto} />}
                 {verVideo === p.id && (
