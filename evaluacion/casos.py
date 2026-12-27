@@ -81,7 +81,7 @@ def aplicar_audiencia(casos: list[dict], ruta: Path) -> list[dict]:
         caso["esperado_editor"] = dict(caso["esperado"])
         caso["esperado"] = {"publicar": publicar, **({"tipo": caso["esperado"]["tipo"]}
                                                      if publicar and caso["esperado"].get("tipo") else {})}
-        caso["evidencia"] = f"audiencia: {e['outlier']}x en @nandoclips93 (video {e['video_id']})"
+        caso["evidencia"] = f"audiencia: {e['outlier']}x en TikTok (video {e['video_id']})"
     return casos
 
 

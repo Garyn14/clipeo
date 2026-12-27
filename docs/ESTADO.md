@@ -25,6 +25,9 @@
     Desarrollado: con la PC apagada graba AWS y el panel lo descarga al prenderla (selector Automático / Solo PC / Solo
     nube y límites en Directos). Instalado en AWS el 2026-12-26. **Sigue:**
     probarlo con un directo real de Yolu y la PC apagada.
+  - **CLIP-158 casos de Yolu en la evaluación (2026-12-27):** 43 casos (`evaluacion/casos/tio_yolu.yaml`) y línea base en
+    `docs/calidad/LINEA_BASE_YOLU.md`: acierto 0,61, recall 0,79, precisión 0,62. El juez no reconoce los que no rinden.
+    **Sigue:** mostrarle los clips propios que mejor y peor rindieron, y activarlo solo si mejora estos números.
   - **CLIP-157 aprender de los clips, entrega 1 (2026-12-27):** el panel mide solo cada clip publicado en TikTok y YouTube a
     los 2 y a los 7 días (`investigacion/medicion_auto.py`, hilo `services/medicion.py`, `MEDICION_MOTOR=0` lo apaga); se ve
     en Negocio. Al descartar se elige la razón con un clic (`motivo` en `correcciones.jsonl`). **Sigue la entrega 2:** casos de
