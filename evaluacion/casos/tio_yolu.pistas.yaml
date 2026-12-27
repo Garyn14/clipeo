@@ -1,0 +1,26 @@
+# Textos de referencias.yaml que hablan de un caso: se borran de la memoria al evaluarlo (CLIP-159).
+{
+ "20261205_propio_9RN3Ze0-0d8/clip_c002_02": [
+  "- {titulo: \"Matiwasi llega y no quiere saludar a su público\", vistas: 130600, outlier: 21.5, cuenta: nandoclips08}"
+ ],
+ "20261202_propio_OmlpAZnxxOw/clip_c003_01": [
+  "- {titulo: \"Tío Yolu cuenta del trabajador piurano que traía un palito para todo 😂\", vistas: 65100, outlier: 10.7, cuenta: nandoclips08}",
+  "el trabajador piurano que traía un palito para todo 65.100,"
+ ],
+ "20261202_propio_OmlpAZnxxOw/clip_c003_02": [
+  "- {titulo: \"Al Tío Yolu le dicen «sábana vieja» y explica por qué 😂\", vistas: 60800, outlier: 10.0, cuenta: nandoclips08}"
+ ],
+ "directo_tio_yolu_somos.la.1_20261212_091631_c002/clip_c001_03": [
+  "- {titulo: \"Tío Yolu cuenta el vacío que dejó el muchacho que lo robó\", vistas: 57500, outlier: 9.5, cuenta: nandoclips08}",
+  "el vacío que dejó el que le robó 57.500,"
+ ],
+ "20261202_propio_OmlpAZnxxOw/clip_c002_01": [
+  ", le ofrece un carro 17.300"
+ ],
+ "20261202_propio_OmlpAZnxxOw/clip_c003_04": [
+  "y en la cuenta propia rindió poco (n=2, mediana 1.563)"
+ ],
+ "20261202_propio_OmlpAZnxxOw/clip_c002_03": [
+  "y en la cuenta propia rindió poco (n=2, mediana 1.563)"
+ ]
+}
