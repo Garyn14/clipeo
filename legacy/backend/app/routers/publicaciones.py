@@ -12,7 +12,8 @@ from pydantic import BaseModel
 from app.publicacion import cola, cuentas, db, delegada, facebook, horarios, motor, tiktok, youtube
 from app.publicacion.base import ErrorEnvio
 from app.publicacion.db import PLATAFORMAS
-from investigacion.negocio import nombre_cliente
+from app.services import revision_cola
+from investigacion.negocio import clientes, nombre_cliente
 
 router = APIRouter(prefix="/publicaciones", tags=["publicaciones"])
 
@@ -206,6 +207,23 @@ def revisiones(nicho: str | None = None, plataforma: str = "tiktok", limite: int
         return [dict(f) for f in conn.execute(sql, (*args, limite)).fetchall()]
     finally:
         conn.close()
+
+
+@router.get("/temas/{nicho}")
+def temas(nicho: str):
+    """CLIP-160: la última revisión diaria de la cola del cliente (qué adelantó y por qué)."""
+    if nicho not in clientes():
+        raise HTTPException(404, "Cliente no encontrado")
+    return revision_cola.estado(nicho)
+
+
+@router.post("/temas/{nicho}/revisar")
+def revisar_temas(nicho: str):
+    if nicho not in clientes():
+        raise HTTPException(404, "Cliente no encontrado")
+    if not revision_cola.revisar_en_fondo(nicho):
+        raise HTTPException(409, "Ya se está revisando la cola de este cliente")
+    return revision_cola.estado(nicho)
 
 
 @router.get("/{pub_id}")

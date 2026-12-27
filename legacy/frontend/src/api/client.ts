@@ -25,6 +25,7 @@ import type { MedicionNegocio, ClienteFuentes, FilaNegocioGlobal, FuentesNicho, 
   ReintentoLoteResultado,
   ResumenPublicaciones,
   RevisionMotor,
+  RevisionTemas,
   RunLaunchBody,
   RunStatus,
   SessionDetail,
@@ -216,6 +217,9 @@ export const api = {
     request<PublicacionDetalle>(`/publicaciones/${id}/reintentar`, { method: "POST" }),
   marcarRecibido: (id: number) =>
     request<PublicacionDetalle>(`/publicaciones/${id}/marcar-recibido`, { method: "POST" }),
+  getRevisionTemas: (nicho: string) => request<RevisionTemas>(`/publicaciones/temas/${nicho}`),
+  revisarTemas: (nicho: string) =>
+    request<RevisionTemas>(`/publicaciones/temas/${nicho}/revisar`, { method: "POST" }),
   revisarAhora: () => request<{ ok: boolean }>("/publicaciones/acciones/revisar-ahora", { method: "POST" }),
   enviarAhora: (plataforma: Plataforma, nicho: string) =>
     request<PublicacionDetalle>("/publicaciones/acciones/enviar-ahora", {

@@ -468,6 +468,7 @@ function NichoPublicacion({ resumen }: { resumen: ResumenNicho }) {
 
       <div className="pub-bloque">
         <h3>Cola ({enCola.length})</h3>
+        {enCola.length > 0 && <RevisionDeTemas nicho={nicho} onChanged={refrescar} />}
         {enCola.length === 0 ? (
           <p className="hint">Vacía. Los clips aprobados en la Revisión aparecen aquí.</p>
         ) : (
@@ -869,6 +870,47 @@ function CajaTexto({ texto }: { texto: string }) {
   );
 }
 
+/** CLIP-160: la IA relee la cola una vez al día y adelanta lo que no puede esperar. Vale para todas las plataformas. */
+function RevisionDeTemas({ nicho, onChanged }: { nicho: string; onChanged: () => void }) {
+  const queryClient = useQueryClient();
+  const clave = ["revision-temas", nicho];
+  const { data } = useQuery({
+    queryKey: clave,
+    queryFn: () => api.getRevisionTemas(nicho),
+    refetchInterval: (q) => (q.state.data?.en_curso ? 3000 : 60000),
+  });
+  const revisar = useMutation({
+    mutationFn: () => api.revisarTemas(nicho),
+    onSuccess: (r) => {
+      queryClient.setQueryData(clave, r);
+      setTimeout(onChanged, 1500);
+    },
+  });
+  const enCurso = data?.en_curso ?? false;
+  const adelantados = data?.adelantados?.length ?? 0;
+  const resultado = enCurso
+    ? "revisando la cola…"
+    : data?.error
+      ? `la última revisión falló y la cola quedó igual (${data.error})`
+      : data?.revisada_en
+        ? `revisado ${hace(data.revisada_en)} · ${adelantados ? `${adelantados} de ${data.clips} clips adelantados` : "ninguno urgente"}`
+        : "todavía no se revisó";
+  return (
+    <div className="pub-revision">
+      <span className="hint">Temas del momento:</span> {resultado}{" "}
+      <button
+        className="btn-link"
+        disabled={enCurso || revisar.isPending}
+        onClick={() => revisar.mutate()}
+        title="Se hace solo una vez al día. Lo que ordenaste a mano no se mueve."
+      >
+        revisar temas ahora
+      </button>
+      {revisar.isError && <p className="error">{(revisar.error as Error).message}</p>}
+    </div>
+  );
+}
+
 function ColaTabla({ pubs, onChanged }: { pubs: Publicacion[]; onChanged: () => void }) {
   const { ruta } = useCliente();
   const [verVideo, setVerVideo] = useState<number | null>(null);
@@ -918,7 +960,9 @@ function ColaTabla({ pubs, onChanged }: { pubs: Publicacion[]; onChanged: () => 
                   {p.prioridad_hasta && (
                     <>
                       {" "}
-                      <span className="pill pill-warn">🔥 va primero · hasta {hora(p.prioridad_hasta)}</span>
+                      <span className="pill pill-warn">
+                        🔥 {p.prioridad_motivo ?? "va primero"} · hasta {hora(p.prioridad_hasta)}
+                      </span>
                     </>
                   )}
                 </div>

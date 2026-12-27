@@ -198,7 +198,8 @@ def encolar(conn: sqlite3.Connection, session_id: str, clip_id: str, nicho: str,
                 _cambiar(conn, pub, "en_cola", "aprobado de nuevo", orden=_orden_al_final(conn, nicho, plataforma),
                          ruta_video=ruta_video, titulo=titulo, texto=texto, metadatos=meta, intentos=0, slot=None,
                          publish_id=None, sesion_subida=None, error_codigo=None, error_mensaje=None,
-                         prioridad_hasta=None, orden_normal=None, **remoto)
+                         prioridad_hasta=None, orden_normal=None, prioridad_motivo=None, prioridad_auto=0,
+                         orden_manual=0, **remoto)
             return obtener(conn, pub["id"])
 
         momento = iso(ahora())
@@ -234,7 +235,7 @@ def _dar_prioridad(conn: sqlite3.Connection, pub: dict) -> None:
     """Al inicio de su cola, detrás de los que ya tienen prioridad (salen en el orden en que se aprobaron)."""
     ultimo = conn.execute(
         "SELECT MAX(orden) AS m FROM publicaciones WHERE plataforma = ? AND nicho = ? "
-        "AND estado IN ('en_cola', 'encargada') AND prioridad_hasta IS NOT NULL",
+        "AND estado IN ('en_cola', 'encargada') AND prioridad_hasta IS NOT NULL AND prioridad_auto = 0",
         (pub["plataforma"], pub["nicho"])).fetchone()["m"]
     if ultimo is None:
         orden = _orden_al_frente(conn, pub["nicho"], pub["plataforma"])
@@ -251,8 +252,80 @@ def _dar_prioridad(conn: sqlite3.Connection, pub: dict) -> None:
 
 def _quitar_prioridad(conn: sqlite3.Connection, pub: dict, mensaje: str) -> None:
     conn.execute("UPDATE publicaciones SET orden = COALESCE(orden_normal, orden), orden_normal = NULL, "
-                 "prioridad_hasta = NULL, actualizada_en = ? WHERE id = ?", (iso(ahora()), pub["id"]))
+                 "prioridad_hasta = NULL, prioridad_motivo = NULL, prioridad_auto = 0, orden_manual = 0, "
+                 "actualizada_en = ? WHERE id = ?", (iso(ahora()), pub["id"]))
     registrar_evento(conn, pub["id"], "prioridad", mensaje)
+
+
+def _fijar_orden(conn: sqlite3.Connection, session_id: str, clip_id: str) -> None:
+    conn.execute("UPDATE publicaciones SET orden_manual = 1 WHERE session_id = ? AND clip_id = ? "
+                 "AND estado IN ('en_cola', 'encargada')", (session_id, clip_id))
+
+
+def fijar_orden(conn: sqlite3.Connection, session_id: str, clip_id: str) -> None:
+    """CLIP-160: el operador decidió el lugar de este clip; la revisión diaria no lo mueve."""
+    with db.transaccion(conn):
+        _fijar_orden(conn, session_id, clip_id)
+
+
+def es_del_operador(pub: dict) -> bool:
+    """Lo ordenó el operador: a mano, o con prioridad al aprobarlo."""
+    return bool(pub["orden_manual"] or (pub["prioridad_hasta"] and not pub["prioridad_auto"]))
+
+
+def _intercalar(elegidos: list[int], resto: list[tuple[int, float, bool]]) -> dict[int, float]:
+    """id → lugar nuevo de cada elegido: tras lo que el operador puso al inicio, un tema sí y un clip normal no.
+    `resto`: (id, lugar, es del operador), en orden; no cambia de lugar. Puro."""
+    ultimo, i = None, 0
+    while i < len(resto) and resto[i][2]:
+        ultimo, i = resto[i][1], i + 1
+    lugares = {}
+    for pub_id in elegidos:
+        if i < len(resto):
+            siguiente = resto[i][1]
+            lugares[pub_id] = siguiente - 1 if ultimo is None else (ultimo + siguiente) / 2
+            ultimo, i = siguiente, i + 1
+        else:
+            ultimo = lugares[pub_id] = (ultimo or 0) + 1
+    return lugares
+
+
+def aplicar_temas(conn: sqlite3.Connection, nicho: str, temas: dict[tuple[str, str], tuple[str, str]]) -> dict:
+    """
+    CLIP-160: deja adelantados solo los clips de `temas` ({(session_id, clip_id): (tema, hasta ISO)}) en todas las colas
+    del cliente, empezando por el que vence antes. Lo que la revisión había adelantado y ya no está vuelve a su lugar.
+    """
+    nuevos, devueltos, remoto = set(), set(), False
+    with db.transaccion(conn):
+        for plataforma in db.PLATAFORMAS:
+            fila = en_fila(conn, nicho, plataforma)
+            normal = {p["id"]: p["orden_normal"] if p["prioridad_auto"] else p["orden"] for p in fila}
+            clave = {p["id"]: (p["session_id"], p["clip_id"]) for p in fila}
+            fila.sort(key=lambda p: normal[p["id"]])
+            elegidos = sorted((p["id"] for p in fila if clave[p["id"]] in temas and not es_del_operador(p)),
+                              key=lambda i: temas[clave[i]][1])
+            lugares = _intercalar(elegidos, [(p["id"], normal[p["id"]], es_del_operador(p))
+                                             for p in fila if p["id"] not in elegidos])
+            for p in fila:
+                if p["id"] in lugares:
+                    tema, hasta = temas[clave[p["id"]]]
+                    lugar = lugares[p["id"]]
+                    if (lugar, hasta, tema) == (p["orden"], p["prioridad_hasta"], p["prioridad_motivo"]):
+                        continue
+                    conn.execute("UPDATE publicaciones SET orden = ?, orden_normal = ?, prioridad_hasta = ?, "
+                                 "prioridad_motivo = ?, prioridad_auto = 1, actualizada_en = ? WHERE id = ?",
+                                 (lugar, normal[p["id"]], hasta, tema, iso(ahora()), p["id"]))
+                    if not p["prioridad_auto"]:
+                        nuevos.add(clave[p["id"]])
+                        registrar_evento(conn, p["id"], "prioridad",
+                                         f"adelantado por la revisión diaria: {tema} (hasta el {hasta[:10]})")
+                elif p["prioridad_auto"]:
+                    devueltos.add(clave[p["id"]])
+                    _quitar_prioridad(conn, p, "la revisión diaria ya no lo adelanta: vuelve a su lugar en la cola")
+                else:
+                    continue
+                remoto = remoto or bool(p["remoto_pendiente"])
+    return {"nuevos": nuevos, "devueltos": devueltos, "remoto": remoto}
 
 
 def priorizar_clip(conn: sqlite3.Connection, session_id: str, clip_id: str, activa: bool) -> list[dict]:
@@ -266,6 +339,7 @@ def priorizar_clip(conn: sqlite3.Connection, session_id: str, clip_id: str, acti
                 _dar_prioridad(conn, dict(f))
             else:
                 _quitar_prioridad(conn, dict(f), "prioridad quitada a mano: vuelve a su lugar en la cola")
+        _fijar_orden(conn, session_id, clip_id)
     return [obtener(conn, f["id"]) for f in filas]
 
 
@@ -277,7 +351,9 @@ def vencer_prioridades(conn: sqlite3.Connection, momento: datetime) -> int:
         ).fetchall()]
         vencidas = [f for f in filas if datetime.fromisoformat(f["prioridad_hasta"]) <= momento]
         for f in vencidas:
-            _quitar_prioridad(conn, f, f"pasaron {PRIORIDAD_DIAS} días sin salir: vuelve a su lugar en la cola")
+            motivo = (f"pasó la fecha del tema «{f['prioridad_motivo']}»" if f["prioridad_auto"]
+                      else f"pasaron {PRIORIDAD_DIAS} días sin salir")
+            _quitar_prioridad(conn, f, f"{motivo}: vuelve a su lugar en la cola")
     return len(vencidas)
 
 
@@ -309,7 +385,11 @@ def mover(conn: sqlite3.Connection, pub_id: int, direccion: str) -> dict:
         else:
             raise ValueError("direccion debe ser 'arriba' o 'abajo'")
         if vecino:
-            conn.execute("UPDATE publicaciones SET orden = ? WHERE id = ?", (vecino["orden"], pub["id"]))
+            # CLIP-160: si lo había adelantado la revisión, desde ahora se queda donde lo puso el operador
+            conn.execute("UPDATE publicaciones SET orden = ?" + (
+                ", orden_normal = NULL, prioridad_hasta = NULL, prioridad_motivo = NULL, prioridad_auto = 0"
+                if pub["prioridad_auto"] else "") + " WHERE id = ?", (vecino["orden"], pub["id"]))
+            _fijar_orden(conn, pub["session_id"], pub["clip_id"])
             conn.execute("UPDATE publicaciones SET orden = ? WHERE id = ?", (pub["orden"], vecino["id"]))
             registrar_evento(conn, pub["id"], "manual", f"movido hacia {direccion} en la cola")
     return obtener(conn, pub_id)

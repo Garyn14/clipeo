@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.directos import vigilante
 from app.publicacion import motor
 from app.routers import clips, config, directos, errores, estado, publicaciones, runs, sessions, fuentes, negocio
-from app.services import medicion, review_actions
+from app.services import medicion, review_actions, revision_cola
 
 
 @asynccontextmanager
@@ -19,7 +19,10 @@ async def lifespan(app: FastAPI):
     vigilante.iniciar()
     # CLIP-157: mide los clips publicados a los 2 y 7 días (MEDICION_MOTOR=0 lo apaga)
     medicion.iniciar()
+    # CLIP-160: una vez al día adelanta los temas del momento en cada cola (REVISION_COLA_MOTOR=0 lo apaga)
+    revision_cola.iniciar()
     yield
+    revision_cola.detener()
     medicion.detener()
     vigilante.detener()
     motor.detener()

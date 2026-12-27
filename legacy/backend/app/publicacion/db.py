@@ -83,6 +83,9 @@ CREATE TABLE IF NOT EXISTS publicaciones (
     remoto_pendiente INTEGER NOT NULL DEFAULT 0, -- 1 = puede existir un encargo vivo en el remoto
     prioridad_hasta TEXT,                      -- CLIP-127: va primero en la cola hasta esta hora (queda si salió así)
     orden_normal    REAL,                      -- CLIP-127: el lugar que le toca al vencer la prioridad
+    prioridad_motivo TEXT,                     -- CLIP-160: el tema por el que lo adelantó la revisión diaria
+    prioridad_auto  INTEGER NOT NULL DEFAULT 0, -- CLIP-160: 1 = la prioridad la puso la revisión, no el operador
+    orden_manual    INTEGER NOT NULL DEFAULT 0, -- CLIP-160: 1 = el operador lo ordenó a mano; la revisión no lo toca
     UNIQUE (plataforma, session_id, clip_id)
 );
 
@@ -155,7 +158,9 @@ def _migrar(conn: sqlite3.Connection) -> None:
         "publicaciones": {"texto": "TEXT", "metadatos": "TEXT", "sesion_subida": "TEXT",
                           "remoto_id": "TEXT", "remoto_version": "INTEGER", "remoto_hora": "TEXT",
                           "remoto_pendiente": "INTEGER NOT NULL DEFAULT 0",
-                          "prioridad_hasta": "TEXT", "orden_normal": "REAL"},
+                          "prioridad_hasta": "TEXT", "orden_normal": "REAL", "prioridad_motivo": "TEXT",
+                          "prioridad_auto": "INTEGER NOT NULL DEFAULT 0",
+                          "orden_manual": "INTEGER NOT NULL DEFAULT 0"},
         "cuentas": {"max_por_dia": "INTEGER", "ejecucion": "TEXT NOT NULL DEFAULT 'local'",
                     "conectada_en": "TEXT", "token_remoto": "INTEGER NOT NULL DEFAULT 0"},
         "revisiones": {"plataforma": "TEXT NOT NULL DEFAULT 'tiktok'"},
