@@ -23,7 +23,8 @@
     **E-01 en stand by** (texto de Clipeo en TikTok · Yolu, CLIP-150); E-02 a E-04 sin OK (`docs/crecimiento/RADAR_2026-12-22.md`).
   - **CLIP-156 grabar directos en la nube (2026-12-26):** el spike CLIP-155 probó que TikTok deja grabar desde AWS.
     Desarrollado: con la PC apagada graba AWS y el panel lo descarga al prenderla (selector Automático / Solo PC / Solo
-    nube y límites en Directos). **Sigue:** desplegar (`infra/aws/README.md`) y probar con un directo real de Yolu.
+    nube y límites en Directos). Instalado en AWS el 2026-12-26. **Sigue:**
+    probarlo con un directo real de Yolu y la PC apagada.
   - **CLIP-152 "Nuevo cliente" (2026-12-22):** formulario en la portada que crea perfil básico, entidad, cuentas y fuentes
     desde `legacy/contexto/plantillas/nicho.yaml`. No activa nada; Ajustes del cliente lista lo que falta.
   - **CLIP-151 identificar clips de TikTok (2026-12-22):** el enlace automático lee todo el perfil y, si varios borradores
