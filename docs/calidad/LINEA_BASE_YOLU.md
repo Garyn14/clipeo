@@ -24,7 +24,8 @@ Por grupo, con la decisión que se repite en al menos 2 de las 3 corridas:
 - **No se le escapan muchos buenos.** Es lo contrario de la primera línea base de Fritz (recall 0,25).
 - **No reconoce los que no van a rendir.** En varios justifica la fuerza con que «el editor ya aprobó clips parecidos»: ve
   las aprobaciones, no las vistas.
-- **Presumir stock y desmentir las cajas vacías rinde poco:** 4 de los 8 flojos (0,08 a 0,39 veces la mediana).
+- **Presumir stock o desmentir las cajas y almacenes vacíos rindió poco:** 3 de los 8 flojos (0,08 a 0,16 veces la mediana).
+  Un cuarto es de presumir seguidores (0,39). Son pocos casos: es una pista, no una regla.
 - **Subir el umbral de fuerza de 4 a 5 no conviene por sí solo:** quita 5 malos de 11, pero también 5 buenos de 19.
 - 5 de 43 casos cambian de decisión entre corridas: medir siempre con 3.
 
