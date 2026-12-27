@@ -22,11 +22,14 @@ import argparse
 import functools
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+
+import yaml
 
 from evaluacion import _legacy  # noqa: F401  (agrega legacy/ al sys.path)
 from evaluacion import casos as casos_mod
@@ -42,6 +45,18 @@ def _a_segundos(ts: str) -> int:
     return s
 
 
+def _quitar_pistas(memoria: Path, nicho: str, clave: str | None) -> None:
+    """CLIP-159: la memoria cita con sus vistas algunos clips propios que también son casos. Al evaluar uno, se borra lo
+    que habla de él (`casos/<nicho>.pistas.yaml`: {clave: [textos]}); si no, el juez vería la respuesta."""
+    archivo = casos_mod.DIR_CASOS / f"{nicho}.pistas.yaml"
+    if not (clave and archivo.exists() and memoria.exists()):
+        return
+    texto = memoria.read_text(encoding="utf-8")
+    for pista in (yaml.safe_load(archivo.read_text(encoding="utf-8")) or {}).get(clave, []):
+        texto = re.sub(r"\s+".join(re.escape(p) for p in pista.split()), "", texto)
+    memoria.write_text(texto, encoding="utf-8")
+
+
 def _preparar_memoria(raiz_tmp: Path, nicho: str, excluir: str | None) -> None:
     """Copia la memoria del nicho a raiz_tmp/investigacion/<nicho>/, sin la corrección `excluir`."""
     from investigacion import comun
@@ -51,6 +66,12 @@ def _preparar_memoria(raiz_tmp: Path, nicho: str, excluir: str | None) -> None:
     destino.mkdir(parents=True, exist_ok=True)
     if (origen / "referencias.yaml").exists():
         shutil.copy(origen / "referencias.yaml", destino / "referencias.yaml")
+    _quitar_pistas(destino / "referencias.yaml", nicho, excluir)
+    ejemplos = origen / "ejemplos_propios.yaml"
+    if ejemplos.exists():   # CLIP-159: el propio caso no puede estar entre los ejemplos que ve el juez
+        datos = yaml.safe_load(ejemplos.read_text(encoding="utf-8")) or {}
+        datos = {k: [e for e in v or [] if e.get("clip") != excluir] for k, v in datos.items()}
+        (destino / "ejemplos_propios.yaml").write_text(yaml.safe_dump(datos, allow_unicode=True), encoding="utf-8")
     correcciones = origen / "correcciones.jsonl"
     if correcciones.exists():
         lineas = []
@@ -227,6 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repeticiones", type=int, default=1, help="corridas por caso (mide la variación de la IA)")
     ap.add_argument("--direccion", action="store_true", help="aplicar la dirección editorial antes del juez (CLIP-31)")
     ap.add_argument("--no-guardar", action="store_true", help="no escribir el archivo de resultados")
+    ap.add_argument("--casos", help="solo estos ids, separados por coma")
     ap.add_argument("--paralelo", type=int, default=1, help="casos a la vez (cada uno llama a la IA)")
     ap.add_argument("--memoria", type=Path, default=None,
                     help="carpeta con investigacion/<nicho>/ que verá el juez (default: legacy/ del repo)")
@@ -241,6 +263,8 @@ def main(argv: list[str] | None = None) -> int:
     todos = casos_mod.cargar_nicho(args.nicho, incluir_sinteticos=args.sinteticos or args.solo_sinteticos)
     if args.solo_sinteticos:
         todos = [c for c in todos if c["origen"] == "sintetico"]
+    if args.casos:
+        todos = [c for c in todos if c["id"] in set(args.casos.split(","))]
     if not todos:
         print(f"Sin casos para {args.nicho} en {casos_mod.DIR_CASOS}")
         return 1

@@ -1,0 +1,54 @@
+# Clips propios (@nandoclips08, TikTok, cerca de los 7 días) que el juez ve como ejemplo (CLIP-159).
+# Lista y motivos aprobados por el operador el 2026-12-27. outlier = vistas / mediana de la cuenta.
+rindieron:
+  - clip: 20261206_propio_Wgu3m1RbO-s/clip_c001_01
+    titulo: Tío Yolu pregunta al postulante por qué llega a las 10:53
+    vistas: 115300
+    outlier: 17.5
+    por_que: el jefe presiona con preguntas y el postulante se enreda al responder
+  - clip: 20261202_propio_OmlpAZnxxOw/clip_c003_11
+    titulo: Tío Yolu vacila a su trabajador con su esposa
+    vistas: 22000
+    outlier: 3.3
+    por_que: broma con respuesta del otro
+  - clip: directo_tio_yolu_somos.la.1_20261212_091631_c001/clip_c001_06
+    titulo: Tío Yolu confiesa que lloró con su esposa por el robo
+    vistas: 16300
+    outlier: 2.5
+    por_que: emoción real, cuenta lo que sintió
+no_rindieron:
+  - clip: directo_tio_yolu_somos.la.1_20261212_091631_c002/clip_c001_05
+    titulo: Tío Yolu explica que el ladrón sale libre y le pagará en años
+    vistas: 1953
+    outlier: 0.3
+    por_que: explica la ley, no cuenta la historia
+  - clip: directo_tio_yolu_somos.la.1_20261212_091631_c001/clip_c001_03
+    titulo: Tío Yolu se indigna porque el ladrón saldría libre
+    vistas: 978
+    outlier: 0.1
+    por_que: opinión sobre la ley, sin historia
+  - clip: 20261205_propio_9RN3Ze0-0d8/clip_c002_05
+    titulo: Tío Yolu desmiente que sus almacenes estén vacíos
+    vistas: 1083
+    outlier: 0.2
+    por_que: se corta antes de mostrar la respuesta
+  - clip: 20261205_propio_9RN3Ze0-0d8/clip_c002_06
+    titulo: Tío Yolu presume 25 mil pares de zapatillas por piso
+    vistas: 698
+    outlier: 0.1
+    por_que: solo una cifra
+  - clip: 20261202_propio_OmlpAZnxxOw/clip_c002_03
+    titulo: Dicen que el Tío Yolu manda cajas vacías y él lo desmiente
+    vistas: 556
+    outlier: 0.1
+    por_que: termina en venta
+  - clip: 20261202_propio_OmlpAZnxxOw/clip_c003_04
+    titulo: Tío Yolu cuenta sus seguidores y se declara la número uno
+    vistas: 2570
+    outlier: 0.4
+    por_que: solo cifras
+  - clip: 20261205_propio_9RN3Ze0-0d8/clip_c002_04
+    titulo: La Tía Yolu confiesa que se enamoró de la zapatilla
+    vistas: 2164
+    outlier: 0.3
+    por_que: termina en precio

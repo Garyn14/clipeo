@@ -2,7 +2,32 @@
 
 > 2026-12-27 · CLIP-158 · 43 casos, 3 corridas, `claude_cli`. Punto de comparación para cualquier cambio del juez en Yolu.
 
-## Resultado
+## Corrección y ejemplos propios (CLIP-159, 2026-12-27)
+
+**La primera medición salió favorecida:** la memoria citaba, con sus vistas, 7 clips que también eran casos. Ahora, al evaluar
+un caso, se borra lo que habla de él (`evaluacion/casos/tio_yolu.pistas.yaml`). **La línea base válida es la columna «sin».**
+
+| Métrica (media de 3 corridas, mín–máx) | Sin ejemplos | Con ejemplos |
+|---|---|---|
+| Acierto | 0,54 (0,47–0,58) | **0,60** (0,54–0,63) |
+| Precisión | 0,57 (0,52–0,62) | **0,66** (0,58–0,70) |
+| Recall | **0,67** (0,63–0,71) | 0,60 (0,58–0,63) |
+
+| Grupo (decisión de la mayoría) | Casos | Publica sin | Publica con |
+|---|---|---|---|
+| Rindieron ≥ 2 veces la mediana | 12 | 7 | 7 |
+| Aprobados sin medir | 12 | 9 | 7 |
+| Rindieron ≤ 0,5 de la mediana | 8 | 7 | **3** |
+| Descartados porque el momento no servía | 11 | 5 | 4 |
+
+- Los ejemplos son 10 clips propios (3 que rindieron y 7 que no) con el motivo aprobado por el operador:
+  `legacy/investigacion/tio_yolu/ejemplos_propios.yaml`. Borrar ese archivo lo desactiva.
+- Evita 4 de los 7 flojos que publicaba, sin perder ninguno de los que rindieron. A cambio rechaza 2 aprobados, aún sin
+  resultado en TikTok (`ti-corr-126`, `ti-corr-190`).
+- **Cautela:** los rangos de las corridas se solapan, y los 4 flojos que evita se parecen a otro ejemplo de la lista (la ley
+  del robo, el stock). La prueba real son los clips nuevos: revisar con la medición automática a las 2–3 semanas.
+
+## Primera medición (CLIP-158, favorecida)
 
 | Métrica | Media (mín–máx) | Lectura |
 |---|---|---|

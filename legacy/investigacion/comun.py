@@ -95,6 +95,22 @@ def cargar_correcciones(nicho: str, n: int = 30) -> str:
     return "\n".join(lineas)
 
 
+def cargar_ejemplos_propios(nicho: str) -> str:
+    """CLIP-159: clips propios ya publicados, con su resultado real y el motivo aprobado por el operador, en líneas
+    para el juez ("" si el nicho no tiene ejemplos_propios.yaml)."""
+    import yaml
+
+    archivo = carpeta_nicho(nicho) / "ejemplos_propios.yaml"
+    if not archivo.exists():
+        return ""
+    datos = yaml.safe_load(archivo.read_text(encoding="utf-8")) or {}
+    lineas = []
+    for clave, rotulo in (("rindieron", "RINDIÓ"), ("no_rindieron", "NO RINDIÓ")):
+        for e in datos.get(clave) or []:
+            lineas.append(f"- {rotulo} {e['outlier']}x ({e['vistas']} vistas) «{e['titulo']}»: {e['por_que']}")
+    return "\n".join(lineas)
+
+
 def leer_videos(nicho: str) -> list[dict]:
     archivo = carpeta_nicho(nicho) / "videos.jsonl"
     if not archivo.exists():

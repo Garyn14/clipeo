@@ -64,6 +64,13 @@ Responde SOLO JSON válido, un objeto por candidato y en el mismo orden:
 {{"candidatos": [{{"n": 1, "tipo": "...", "en_juego": "...", "parecidos": ["...", "..."],
   "publicar": true, "fuerza": 8, "linea1": "...", "linea2": "...", "por_que": "una frase"}}]}}"""
 
+_BLOQUE_EJEMPLOS = """
+RESULTADOS REALES DE ESTA CUENTA (clips que el editor aprobó y ya se publicaron; x = veces lo normal de la cuenta).
+Que el editor aprobara algo parecido NO significa que rindió: si el momento se cuenta como uno que NO RINDIÓ, no lo
+publiques aunque el tema sea bueno; si se cuenta como uno que RINDIÓ, sube la fuerza. Compara CÓMO se cuenta, no el tema:
+{lineas}
+"""
+
 _BLOQUE_CORRECCIONES = """
 CORRECCIONES DEL EDITOR (decisiones reales en la revisión; pesan tanto como la memoria —
 si el editor descartó o corrigió algo parecido, ajusta tu criterio):
@@ -176,6 +183,9 @@ def system_prompt(canal_id: str, objetivo: dict | None = None, momento: str = ""
     correcciones = comun.cargar_correcciones(canal_id)
     bloque = _BLOQUE_CORRECCIONES.format(lineas=correcciones) if correcciones else ""
     prompt = JUEZ_PROMPT.format(memoria=memoria, correcciones=bloque)
+    ejemplos = comun.cargar_ejemplos_propios(canal_id)   # CLIP-159
+    if ejemplos:
+        prompt += _BLOQUE_EJEMPLOS.format(lineas=ejemplos)
     venta = (objetivo or {}).get("venta")
     if venta:
         prompt += _BLOQUE_OBJETIVO.format(venta=str(venta).strip())
