@@ -25,6 +25,13 @@
     Desarrollado: con la PC apagada graba AWS y el panel lo descarga al prenderla (selector Automático / Solo PC / Solo
     nube y límites en Directos). Instalado en AWS el 2026-12-26. **Sigue:**
     probarlo con un directo real de Yolu y la PC apagada.
+  - **CLIP-160 revisión diaria de la cola (2026-12-27, todos los clientes):** una vez al día por cliente con cola, la IA
+    (Claude Code, nunca la API) relee título, resumen y fecha de los clips pendientes y adelanta los que no pueden esperar, cada
+    tema con su vencimiento. Orden: lo que puso el operador, luego un tema sí y un clip normal no. Lo ordenado o quitado a mano no
+    se toca. El motivo y *revisar temas ahora* están en Publicaciones. Si la IA falla, la cola queda igual (3 intentos al día).
+    `agentes/revision_cola.py`, hilo `services/revision_cola.py`, `REVISION_COLA_MOTOR=0` lo apaga. No adelanta acusaciones a personas con nombre. Prueba con una copia de la
+    cola de Yolu: 178 clips, ~13 s y ~17.600 tokens; eligió entre 3 y 7 según la corrida, y al día siguiente mantiene los elegidos.
+    Se activa al integrar y reiniciar. **Falta:** sumar "lo que está pegando" cuando haya más mediciones.
   - **CLIP-159 ejemplos propios para el juez (2026-12-27, solo Yolu):** `investigacion/tio_yolu/ejemplos_propios.yaml`, 3 clips
     que rindieron y 7 que no. Acierto 0,54 → 0,60; precisión 0,57 → 0,66; recall 0,67 → 0,60. Corrige la línea base de
     CLIP-158, que salía favorecida. Se activa al integrar; revisar con clips nuevos a mediados de enero de 2027.

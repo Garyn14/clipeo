@@ -444,6 +444,15 @@ export interface ResumenPublicaciones {
   nichos: ResumenNicho[];
 }
 
+/** CLIP-160: última revisión diaria de la cola de un cliente */
+export interface RevisionTemas {
+  en_curso: boolean;
+  revisada_en?: string;
+  clips?: number;
+  adelantados?: { titulo: string | null; tema: string; hasta: string }[];
+  error?: string | null;
+}
+
 export interface Publicacion {
   id: number;
   plataforma: Plataforma;
@@ -460,6 +469,8 @@ export interface Publicacion {
   orden: number;
   /** CLIP-127: va primero en la cola hasta esta hora (null: orden normal) */
   prioridad_hasta?: string | null;
+  /** CLIP-160: el tema por el que lo adelantó la revisión diaria */
+  prioridad_motivo?: string | null;
   estado: EstadoPublicacion;
   slot: string | null;
   publish_id: string | null;

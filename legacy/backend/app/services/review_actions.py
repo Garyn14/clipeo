@@ -197,13 +197,17 @@ def _resolve(session_id: str, clip_id: str) -> tuple[Path, dict]:
     return session_dir, entrada
 
 
-def _priorizar(session_dir: Path, clip_id: str) -> None:
-    """CLIP-127: el clip recién aprobado va primero en sus colas. Nunca rompe la aprobación."""
+def _priorizar(session_dir: Path, clip_id: str, primero: bool = True) -> None:
+    """CLIP-127: el clip recién aprobado va primero en sus colas; CLIP-160: o, si el operador lo desmarcó, queda fijo
+    en su lugar. Nunca rompe la aprobación."""
     try:
         from app.publicacion import cola, db
         conn = db.conectar()
         try:
-            cola.priorizar_clip(conn, session_dir.name, clip_id, True)
+            if primero:
+                cola.priorizar_clip(conn, session_dir.name, clip_id, True)
+            else:
+                cola.fijar_orden(conn, session_dir.name, clip_id)
         finally:
             conn.close()
     except Exception as e:
@@ -228,8 +232,8 @@ def approve_clip(session_id: str, clip_id: str, primero: bool | None = None) -> 
     _registrar_correccion(session_dir, clip_id, clip, "aprobado",
                           **({"del_momento": tema, "primero": primero} if tema or primero else {}))
     _encolar_publicacion(session_dir, clip_id, clip)
-    if primero:
-        _priorizar(session_dir, clip_id)
+    if primero or tema:
+        _priorizar(session_dir, clip_id, primero)
     return load_clip_view(session_dir, entrada)
 
 
