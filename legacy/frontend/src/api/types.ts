@@ -352,6 +352,18 @@ export interface InfoImagen {
 export interface DiscardClipBody {
   canal_id?: string;
   razon?: string;
+  motivo?: MotivoDescarte;
+}
+
+// CLIP-157: mismas claves que comun.MOTIVOS_DESCARTE
+export type MotivoDescarte = "sin_contexto" | "aburrido" | "repetido" | "mal_cortado" | "mal_titulo" | "otro";
+
+export interface MedicionNegocio {
+  revisado: string | null;
+  ultima_medicion: string | null;
+  pendientes: number;
+  medidos: Record<"2" | "7", number>;
+  avisos: string[];
 }
 
 // ── Publicaciones (colas de TikTok y YouTube) ────────────────

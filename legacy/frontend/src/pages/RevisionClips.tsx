@@ -5,8 +5,18 @@ import { api } from "../api/client";
 import { FotosClip } from "../components/FotosClip";
 import { useCliente } from "../cliente";
 import { PageHeader } from "../components/ui";
-import type { ClipView, ImagenClip, ModoTitulo } from "../api/types";
+import type { ClipView, ImagenClip, ModoTitulo, MotivoDescarte } from "../api/types";
 import { TIPO_MOMENTO_LABEL } from "../pasos";
+
+// CLIP-157: razones de descarte con un clic
+const MOTIVOS: [MotivoDescarte, string][] = [
+  ["sin_contexto", "Sin contexto"],
+  ["aburrido", "Aburrido"],
+  ["repetido", "Repetido"],
+  ["mal_cortado", "Mal cortado"],
+  ["mal_titulo", "Mal título"],
+  ["otro", "Otro"],
+];
 
 export function RevisionClips() {
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -152,7 +162,8 @@ function ClipCard({
   });
 
   const discardMutation = useMutation({
-    mutationFn: () => api.discardClip(sessionId, clip.clip_id, { canal_id: canalId, razon: razon || undefined }),
+    mutationFn: (motivo: MotivoDescarte) =>
+      api.discardClip(sessionId, clip.clip_id, { canal_id: canalId, razon: razon.trim() || undefined, motivo }),
     onSuccess: onChanged,
   });
 
@@ -292,17 +303,23 @@ function ClipCard({
               <summary>Descartar</summary>
               <input
                 type="text"
-                placeholder="Razón (opcional)"
+                placeholder="Comentario (opcional)"
                 value={razon}
                 onChange={(e) => setRazon(e.target.value)}
               />
-              <button
-                className="btn btn-danger"
-                onClick={() => discardMutation.mutate()}
-                disabled={discardMutation.isPending}
-              >
-                Confirmar descarte
-              </button>
+              <p className="hint">Elige la razón y el clip se descarta:</p>
+              <div className="motivos-descarte">
+                {MOTIVOS.map(([motivo, nombre]) => (
+                  <button
+                    key={motivo}
+                    className="btn btn-danger"
+                    onClick={() => discardMutation.mutate(motivo)}
+                    disabled={discardMutation.isPending}
+                  >
+                    {nombre}
+                  </button>
+                ))}
+              </div>
             </details>
           </div>
         </>

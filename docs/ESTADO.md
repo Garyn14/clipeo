@@ -25,6 +25,10 @@
     Desarrollado: con la PC apagada graba AWS y el panel lo descarga al prenderla (selector Automático / Solo PC / Solo
     nube y límites en Directos). Instalado en AWS el 2026-12-26. **Sigue:**
     probarlo con un directo real de Yolu y la PC apagada.
+  - **CLIP-157 aprender de los clips, entrega 1 (2026-12-27):** el panel mide solo cada clip publicado en TikTok y YouTube a
+    los 2 y a los 7 días (`investigacion/medicion_auto.py`, hilo `services/medicion.py`, `MEDICION_MOTOR=0` lo apaga); se ve
+    en Negocio. Al descartar se elige la razón con un clic (`motivo` en `correcciones.jsonl`). **Sigue la entrega 2:** casos de
+    Yolu en la evaluación y ejemplos propios para el juez. Plan: `docs/PLAN_APRENDIZAJE_Y_LIMPIEZA.md`.
   - **CLIP-127 temas del momento (2026-12-27):** el juez marca los clips que pierden valor si esperan (un robo en curso, una
     fecha que está por llegar), solo en videos grabados hace 7 días o menos. En Revisión salen con 🔥 y *Publicar primero* ya
     marcado; el operador lo cambia si quiere. Al aprobar van al inicio de las 3 colas y, si en 4 días no salen, vuelven a su

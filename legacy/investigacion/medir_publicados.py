@@ -141,6 +141,21 @@ def metricas(url: str) -> dict | None:
             "edad_dias": round(edad, 2) if edad is not None else None}
 
 
+def fila(p: dict, m: dict, stream_data: Path, primeros: set[tuple[str, str]], hito: int | None = None) -> dict:
+    """Una medición lista para guardar. `hito` (2 o 7 días) solo en las automáticas (CLIP-157)."""
+    return {"medido": datetime.now().isoformat(timespec="seconds"),
+            **{k: p[k] for k in ("plataforma", "clave", "url")}, **m, **_contexto_clip(p["clave"], stream_data),
+            **({"primero": True} if (p["plataforma"], p["clave"]) in primeros else {}),
+            **({"hito": hito} if hito else {})}
+
+
+def guardar(nicho: str, filas: list[dict]) -> None:
+    archivo = comun.carpeta_nicho(nicho) / "metricas_publicados.jsonl"
+    archivo.parent.mkdir(parents=True, exist_ok=True)
+    with archivo.open("a", encoding="utf-8") as f:
+        f.write("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in filas))
+
+
 def medir(nicho: str, stream_data: Path | None = None, base: Path | None = None) -> list[dict]:
     stream_data = stream_data or _stream_data()
     try:   # CLIP-69: antes de medir, enlazar solos los videos que el operador publicó desde la app
@@ -156,18 +171,13 @@ def medir(nicho: str, stream_data: Path | None = None, base: Path | None = None)
         print(f"[MEDIR] ⚠ enlace automático falló: {e}")
     filas = []
     primeros = con_prioridad(nicho, base)
-    ahora = datetime.now().isoformat(timespec="seconds")
     for p in publicados(nicho, base):
         m = metricas(p["url"])
         if m is None:
             continue
-        filas.append({"medido": ahora, **p, **m, **_contexto_clip(p["clave"], stream_data),
-                      **({"primero": True} if (p["plataforma"], p["clave"]) in primeros else {})})
+        filas.append(fila(p, m, stream_data, primeros))
     if filas:
-        archivo = comun.carpeta_nicho(nicho) / "metricas_publicados.jsonl"
-        with archivo.open("a", encoding="utf-8") as f:
-            for fila in filas:
-                f.write(json.dumps(fila, ensure_ascii=False) + "\n")
+        guardar(nicho, filas)
     return filas
 
 

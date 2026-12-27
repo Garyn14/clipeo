@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { useCliente } from "../cliente";
 import { PageHeader } from "../components/ui";
-import type { FilaNegocioGlobal, GrupoNegocio, ReporteNegocio, ResumenConVariacion, SenalNegocio, VideoNegocio } from "../api/types";
+import type { FilaNegocioGlobal, GrupoNegocio, MedicionNegocio, ReporteNegocio, ResumenConVariacion, SenalNegocio, VideoNegocio } from "../api/types";
 
 // S17 · CLIP-74: sección Negocio. Vista global (todos los clientes) y minidashboard por cliente y mes.
 // Los datos salen de la última "foto" de las cuentas (CLIP-73); "Actualizar" vuelve a leerlas. Seguidores: CLIP-75.
@@ -172,6 +172,25 @@ function Global() {
   );
 }
 
+// CLIP-157: el panel mide solo cada clip a los 2 y 7 días
+function Medicion({ nicho }: { nicho: string }) {
+  const [m, setM] = useState<MedicionNegocio | null>(null);
+  useEffect(() => { setM(null); api.getMedicion(nicho).then(setM).catch(() => setM(null)); }, [nicho]);
+  if (!m) return null;
+  return (
+    <>
+      <p className="hint">
+        <strong>Medición automática:</strong>{" "}
+        {m.revisado ? `revisó el ${fecha(m.revisado)}` : "empieza un par de minutos después de abrir el panel"}
+        {" · "}{num(m.medidos["2"])} clips medidos a los 2 días y {num(m.medidos["7"])} a los 7
+        {m.pendientes > 0 && ` · ${num(m.pendientes)} por medir`}
+        {m.ultima_medicion && ` · última medición: ${fecha(m.ultima_medicion)}`}
+      </p>
+      {m.avisos.map((a) => <div key={a} className="pub-alerta pub-alerta-warn">Medición: {a}</div>)}
+    </>
+  );
+}
+
 function Detalle({ nicho }: { nicho: string }) {
   const [r, setR] = useState<ReporteNegocio | null>(null);
   const [mes, setMes] = useState<string | undefined>(undefined);
@@ -206,6 +225,7 @@ function Detalle({ nicho }: { nicho: string }) {
             {r?.foto ? <>Datos al <strong>{fecha(r.foto)}</strong>. </> : "Todavía no se leyeron sus cuentas. "}
             "Vistas del mes" = vistas acumuladas de los videos publicados ese mes.
           </p>
+          <Medicion nicho={nicho} />
         </div>
         <div className="ng-controles">
           {r?.meses && r.meses.length > 0 && (

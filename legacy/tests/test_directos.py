@@ -13,6 +13,7 @@ import pytest
 
 os.environ["DIRECTOS_MOTOR"] = "0"
 os.environ["PUBLICACION_MOTOR"] = "0"
+os.environ["MEDICION_MOTOR"] = "0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
 from captura import directos, grabador, tipos_directo  # noqa: E402

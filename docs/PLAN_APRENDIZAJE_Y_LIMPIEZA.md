@@ -1,6 +1,7 @@
 # Plan: aprender de los clips y limpiar el disco
 
-**Estado: propuesta del 2026-12-27, espera la decisión del operador. No se ha borrado ni cambiado nada.**
+**Estado (2026-12-27):** el operador aprobó empezar por la parte 1. Los pasos 1 y 2 son la primera entrega (CLIP-157); los
+pasos 3 y 4, la segunda. La limpieza (parte 2) **no está aprobada** y no se ha borrado nada.
 
 ## En resumen
 - **Limpiar no urge.** El disco tiene 715 GB libres de 932, y en diciembre se sumaron unos 16 GB de videos originales.
@@ -66,6 +67,6 @@ El paso 4 solo se activa si la evaluación mejora y tú apruebas los ejemplos. N
 | C. Guardar los originales en baja calidad | Conserva el video como consulta | Ocupa la PC muchas horas, y no sirve para volver a cortar con calidad |
 
 ## Decisiones del operador
-1. ¿Se empieza por la parte 1, pasos 1 y 2?
+1. ~~¿Se empieza por la parte 1, pasos 1 y 2?~~ Sí (2026-12-27).
 2. ¿Hay sesiones de junio y julio que quieras conservar?
 3. ¿30 días de espera te parece bien?

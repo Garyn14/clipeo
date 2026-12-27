@@ -1,4 +1,4 @@
-import type { ClienteFuentes, FilaNegocioGlobal, FuentesNicho, ReporteNegocio, ResultadoLink, ResumenEjecucion, TipoFuente, VistaPreviaCanal,
+import type { MedicionNegocio, ClienteFuentes, FilaNegocioGlobal, FuentesNicho, ReporteNegocio, ResultadoLink, ResumenEjecucion, TipoFuente, VistaPreviaCanal,
   Canal,
   AltaCliente,
   ClientePanel,
@@ -82,6 +82,7 @@ export const api = {
   // S17: Negocio
   getNegocioGlobal: (mes?: string) => request<FilaNegocioGlobal[]>(`/negocio${mes ? `?mes=${mes}` : ""}`),
   getNegocio: (nicho: string, mes?: string) => request<ReporteNegocio>(`/negocio/${nicho}${mes ? `?mes=${mes}` : ""}`),
+  getMedicion: (nicho: string) => request<MedicionNegocio>(`/negocio/${nicho}/medicion`),
   actualizarNegocio: (nicho: string, mes?: string) =>
     request<ReporteNegocio>(`/negocio/${nicho}/actualizar${mes ? `?mes=${mes}` : ""}`, { method: "POST" }),
   ejecutarFuentes: (nicho: string, body: { dias?: number; ultimos?: number }) =>
