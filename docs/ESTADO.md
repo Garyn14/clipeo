@@ -29,7 +29,8 @@
     fecha que está por llegar), solo en videos grabados hace 7 días o menos. En Revisión salen con 🔥 y *Publicar primero* ya
     marcado; el operador lo cambia si quiere. Al aprobar van al inicio de las 3 colas y, si en 4 días no salen, vuelven a su
     lugar. También se pone o se quita en Publicaciones. Contraste con 4 directos de Yolu: 6 de 33 momentos marcados, todos
-    correctos. `medir_publicados` compara sus vistas a las ~48 h con las del resto.
+    correctos. **Integrado (PR 146) y activo;** los 11 clips de Navidad y del robo que ya estaban en la cola de Yolu se
+    adelantaron el 27/12. Falta ver las marcas en un directo nuevo. `medir_publicados` compara sus vistas a las ~48 h con las del resto.
   - **CLIP-152 "Nuevo cliente" (2026-12-22):** formulario en la portada que crea perfil básico, entidad, cuentas y fuentes
     desde `legacy/contexto/plantillas/nicho.yaml`. No activa nada; Ajustes del cliente lista lo que falta.
   - **CLIP-151 identificar clips de TikTok (2026-12-22):** el enlace automático lee todo el perfil y, si varios borradores
@@ -57,7 +58,7 @@
   - **Diseño técnico listo** para integrar las herramientas: `docs/v3/DISENO_HERRAMIENTAS.md`. **Espera el OK del operador**
     (placa en la mitad o en todos; Fritz después del 2026-12-31 o ya).
   - **Marca aprobada (2026-12-19):** `NandoClips` + jerga, sin el creador (Vacilón, Chamba; Franco queda fuera por ahora). Distintivo y color son **de la cuenta**, que puede llevar varios clientes. Aplicada en YouTube y
-    Facebook de Yolu y Fritz; **CLIP-143** sigue abierto por TikTok (2 cuentas), desde el 2026-12-26.
+    Facebook de Yolu y Fritz; en TikTok, el 2026-12-27 (**CLIP-143**).
   - **Herramientas de marca integradas en el cortador** (PR #128, integrado el 2026-12-19): título y
     marca de agua (logo "sticker", abajo a la derecha) para Vacilón, placa construida pero **apagada**, un interruptor por herramienta en Configuración y edición
     en Revisión que conserva el estilo (antes lo perdía, y en clips de directos fallaba). Diseño y reglas:
