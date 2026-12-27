@@ -16,6 +16,8 @@ Esto importa porque hay **tres mecanismos distintos** que generan este tipo de r
 
 Las secciones 1-3 desarrollan cada uno.
 
+**Además (CLIP-157):** cada decisión de la revisión va a `investigacion/<nicho>/correcciones.jsonl`, y el juez lee las últimas 30. Al descartar en el panel se elige una razón (`motivo`, claves en `investigacion/comun.py::MOTIVOS_DESCARTE`); en «repetido», «mal cortado» y «mal título» se le aclara al juez que el momento en sí no es malo. El panel mide solo los clips publicados a los 2 y 7 días en `metricas_publicados.jsonl` (`hito`).
+
 ---
 
 ## 1. Mecanismo A — Feedback post-publicación (`contexto/feedback.py`)

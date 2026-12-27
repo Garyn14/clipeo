@@ -77,6 +77,12 @@
   cursor: pointer;
 }
 
+.motivos-descarte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
 .form-edicion input,
 .form-edicion select {
   width: 100%;

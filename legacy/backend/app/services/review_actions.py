@@ -380,7 +380,8 @@ def cuadro_nitido(session_id: str, clip_id: str, t: float, x: float, y: float, a
         video_path, foto["t"], imagen_abajo.caja(foto["recorte"], medidas["width"], medidas["height"]))
 
 
-def discard_clip(session_id: str, clip_id: str, canal_id: str | None, razon: str | None) -> None:
+def discard_clip(session_id: str, clip_id: str, canal_id: str | None, razon: str | None,
+                 motivo: str | None = None) -> None:
     session_dir, entrada = _resolve(session_id, clip_id)
 
     contenido = _load_contenido(entrada["chunk_file"])
@@ -390,7 +391,8 @@ def discard_clip(session_id: str, clip_id: str, canal_id: str | None, razon: str
         config, _ = _load_config(canal_id)
         _guardar_evento_descarte(clip, razon, session_dir, config)
 
-    _registrar_correccion(session_dir, clip_id, dict(clip), "descartado", razon=razon)
+    _registrar_correccion(session_dir, clip_id, dict(clip), "descartado", razon=razon,
+                          **({"motivo": motivo} if motivo else {}))
     _sacar_de_cola(session_dir, clip_id, "clip descartado en la revisión")
     clip["publicar"] = False
     clip["revision_descartado"] = True  # conserva el lugar en la numeración (ver clip_index.py)

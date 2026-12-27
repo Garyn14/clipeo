@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from app.paths import STREAM_DATA
 from app.services import clip_index, review_actions
+from investigacion.comun import MOTIVOS_DESCARTE
 
 router = APIRouter(prefix="/sessions/{session_id}/clips", tags=["clips"])
 
@@ -42,7 +43,8 @@ class PublicadoBody(BaseModel):
 
 class DiscardBody(BaseModel):
     canal_id: str | None = None
-    razon: str | None = None
+    razon: str | None = None    # comentario libre
+    motivo: str | None = None   # CLIP-157: clave de comun.MOTIVOS_DESCARTE
 
 
 @router.get("")
@@ -136,8 +138,10 @@ def edit(session_id: str, clip_id: str, body: EditBody):
 
 @router.post("/{clip_id}/discard")
 def discard(session_id: str, clip_id: str, body: DiscardBody):
+    if body.motivo and body.motivo not in MOTIVOS_DESCARTE:
+        raise HTTPException(422, f"motivo desconocido: {body.motivo}")
     try:
-        review_actions.discard_clip(session_id, clip_id, body.canal_id, body.razon)
+        review_actions.discard_clip(session_id, clip_id, body.canal_id, body.razon, body.motivo)
     except review_actions.ClipNotFoundError:
         raise HTTPException(404, "Clip no encontrado")
     return {"ok": True}

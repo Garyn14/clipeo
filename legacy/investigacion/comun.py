@@ -33,6 +33,23 @@ def cargar_memoria(nicho: str) -> str | None:
 
 # ── Correcciones del editor (tu criterio, desde la Revisión) ─────────────────
 
+# CLIP-157: razones de descarte con un clic. El juez lee el texto; en las que no son culpa del momento se le aclara,
+# para que no aprenda a rechazar ese tema.
+MOTIVOS_DESCARTE = {
+    "sin_contexto": "no se entiende sin contexto",
+    "aburrido": "aburrido, no engancha",
+    "repetido": "repetido de otro clip (el momento en sí no es malo)",
+    "mal_cortado": "mal cortado o mal encuadrado (el momento en sí no es malo)",
+    "mal_titulo": "el título no funciona (el momento en sí no es malo)",
+    "otro": "",
+}
+
+
+def texto_descarte(r: dict) -> str:
+    """Motivo elegido + comentario libre. Las correcciones anteriores solo tienen `razon`. Puro."""
+    return ". ".join(x for x in (MOTIVOS_DESCARTE.get(r.get("motivo") or "", ""), r.get("razon")) if x)
+
+
 def registrar_correccion(nicho: str, registro: dict) -> None:
     """Agrega una decisión de la revisión a investigacion/<nicho>/correcciones.jsonl."""
     archivo = carpeta_nicho(nicho) / "correcciones.jsonl"
@@ -70,7 +87,7 @@ def cargar_correcciones(nicho: str, n: int = 30) -> str:
         meta = f"tipo {j.get('tipo') or '?'}, fuerza {j.get('fuerza') if j.get('fuerza') is not None else '?'}"
         accion = r.get("accion")
         if accion == "descartado":
-            lineas.append(f"- DESCARTÓ «{propuesto}» ({meta})" + (f": {r['razon']}" if r.get("razon") else ""))
+            lineas.append(f"- DESCARTÓ «{propuesto}» ({meta})" + (f": {t}" if (t := texto_descarte(r)) else ""))
         elif accion == "editado":
             lineas.append(f"- CAMBIÓ el título «{propuesto}» por «{r.get('titulo_final', '')}» ({meta})")
         elif accion == "aprobado":

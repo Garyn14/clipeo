@@ -138,7 +138,7 @@ def casos_de_correcciones(nicho: str, stream_data: Path) -> tuple[list[dict], li
             **({"hablantes": hablantes} if hablantes else {}),
             "transcripcion": ventana(texto, inicio, fin),
             "esperado": {"publicar": aprobado, **({"tipo": j["tipo"]} if aprobado and j.get("tipo") else {})},
-            "evidencia": f"{r.get('accion')} por el editor" + (f": {r['razon']}" if r.get("razon") else ""),
+            "evidencia": f"{r.get('accion')} por el editor" + (f": {t}" if (t := comun.texto_descarte(r)) else ""),
         })
     return list(reversed(casos)), avisos
 
