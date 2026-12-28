@@ -34,4 +34,35 @@ un archivo con menos pérdida antes de que lo recompriman. Ninguno de los dos ca
   ofrece una calidad de video (`hd`, 720×1440 declarado, 1 Mbps), que es la que ya se graba; en la práctica llegó entre
   320×640 y 640×1280, cambiando cada pocos segundos. Es un solo directo, pero apunta a que el límite está en la señal o el
   equipo de quien transmite.
-- Comparar a ojo el clip ya publicado y uno de una cuenta de referencia; aquí solo se leyeron los formatos ofrecidos.
+- ~~Comparar el clip ya publicado con los de otras cuentas.~~ Hecho el 2026-12-27 (abajo).
+
+## Comparación con otras cuentas (2026-12-27)
+
+Nitidez = varianza del laplaciano en la zona central, mediana de 15 cuadros. Depende también de la escena, así que
+sirve como orientación. Un clip propio y cuatro de otras cuentas de Yolu, ya guardados para el manual de edición.
+
+| Clip | Nitidez |
+|---|---|
+| Propio (275.800 vistas), archivo que se subió | 146 |
+| El mismo, TikTok 1080p | 154 |
+| El mismo, TikTok 576p | 45 |
+| Otras cuentas, 1080p o 720p (R06, R10, R11, R14) | 179 · 367 · 473 · 353 |
+
+1. **TikTok conserva el detalle en 1080p, pero en 576p se pierde cerca de dos tercios.**
+2. **No todos los clips tienen 1080p.** De 11 clips propios leídos, 5 lo ofrecen. Los 5 de menos de 600 vistas no llegaban
+   a 1080p y uno de 163.900 tampoco, así que las vistas no lo explican del todo. No se sabe de qué depende.
+3. **Las otras cuentas parten de una imagen más nítida.** Varias parecen usar video grabado con el celular y no el directo.
+
+**Enfocar al agrandar no compensa.** Con 8 s de un directo de Yolu, comprimidos aquí de forma parecida a TikTok:
+
+| Variante | Antes de comprimir | 1080p a 900 kbps | 576p a 550 kbps |
+|---|---|---|---|
+| Actual (bicubic) | 43 | 35 | 15 |
+| Lanczos | 45 | 36 | 14 |
+| Lanczos + `cas=0.4` | 53 | 39 | 15 |
+| Lanczos + `cas=0.8` | 67 | 43 | 18 |
+
+A simple vista casi no se distinguen. No se cambia el corte.
+
+**Conclusión:** con la fuente actual no queda una mejora clara de nuestro lado. Lo que sí ayudaría es una fuente mejor: que el
+cliente transmita con buena señal o que comparta el video original de su celular.

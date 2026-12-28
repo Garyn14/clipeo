@@ -68,7 +68,8 @@
     Propuesta: `docs/spikes/CLIP-106.md`.
   - **CLIP-129 / CLIP-146 calidad de imagen (2026-12-22):** la mayor pérdida está en la fuente (directos de TikTok en 640×1280).
     CLIP-146 baja bien los verticales y sube la calidad del corte (CRF 20). Falta ver con un directo al aire si TikTok ofrece
-    más calidad. Detalle: `docs/spikes/CLIP-129.md`.
+    más calidad. Detalle: `docs/spikes/CLIP-129.md`. **Cerrado el análisis (2026-12-27):** comparado con otras
+    cuentas, el límite es la fuente; enfocar al agrandar no compensa.
   - CLIP-137 ampliado por el operador a **tipografía de marca** (Anton en dos niveles, contorno negro, emojis a color, comillas
     tipográficas, color por cliente; inspirado en @sinmasquedecir.pe). Contraste listo en `stream_data/_v3_tipografia/`
     (rojo propuesto para Tío Yolu), **esperando la elección del operador**. Nota técnica: el emoji de Windows 10 no tiene 🥹
