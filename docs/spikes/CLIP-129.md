@@ -49,7 +49,7 @@ sirve como orientación. Un clip propio y cuatro de otras cuentas de Yolu, ya gu
 | Otras cuentas, 1080p o 720p (R06, R10, R11, R14) | 179 · 367 · 473 · 353 |
 
 1. **TikTok conserva el detalle en 1080p, pero en 576p se pierde cerca de dos tercios.**
-2. **No todos los clips tienen 1080p.** De 11 clips propios leídos, 6 lo ofrecen. Los 4 de menos de 530 vistas no llegaban
+2. **No todos los clips tienen 1080p.** De 11 clips propios leídos, 5 lo ofrecen. Los 5 de menos de 600 vistas no llegaban
    a 1080p y uno de 163.900 tampoco, así que las vistas no lo explican del todo. No se sabe de qué depende.
 3. **Las otras cuentas parten de una imagen más nítida.** Varias parecen usar video grabado con el celular y no el directo.
 
