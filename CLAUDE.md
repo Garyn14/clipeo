@@ -136,6 +136,26 @@ Estructura objetivo (se crea en CLIP-16, ver ARQUITECTURA_OBJETIVO §8):
   dentro de la página. Las cookies se conservan con "Conservar cookies → Compartidas".
 - Responder en español, indicando el rol (`[Analista]`, `[Líder técnico]`, `[Desarrollador]`).
 
+## Dos chats: dirección y equipo de TI (aprobado por el operador el 2026-12-27)
+
+El trabajo se reparte en dos sesiones de Claude Code. El operador y **CLIPEO CM** dirigen (qué y por qué); **CLIPEO** es el
+equipo de TI (cómo).
+
+| | **CLIPEO CM** | **CLIPEO** (equipo de TI) |
+|---|---|---|
+| Roles | `[Analista]`, `[Crecimiento]` (incluye community manager) | `[Líder técnico]`, `[Desarrollador]` |
+| Se ocupa de | Cuentas, calendario, comentarios y DMs, métricas, clientes, prioridades | Diseño, código, pruebas, PR, AWS |
+| Entrega | Pedidos con criterios de aceptación | Demos para revisar |
+
+- **Pedidos a TI:** quedan en Jira; el mensaje entre chats es solo el aviso. El operador sigue dando el OK de desarrollo.
+- **Repositorio compartido:** CLIPEO CM no cambia de rama ni toca código en la carpeta principal; sus cambios de `docs/`
+  van desde un worktree aparte, por PR.
+- **Chrome - Clipeo:** lo usa un chat a la vez.
+- **Lo que sale en público** (comentarios, respuestas, mensajes): el chat prepara el borrador y el operador lo aprueba. Lo ya
+  autorizado en *Rol [Crecimiento]* (perfiles, SEO) se hace y se informa.
+- **Ritmo:** revisión diaria corta (DMs, comentarios, publicaciones) y reunión semanal con el operador (resultados y qué se
+  le pide a TI). El community manager trabaja como agente; solo se pide automatizar lo que se repita.
+
 ## Rol [Crecimiento] (CLIP-115, aprobado por el operador el 2026-12-09)
 
 Con la producción y la publicación automatizadas, el cuello de botella es **conseguir y cuidar clientes y hacer
