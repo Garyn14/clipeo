@@ -23,8 +23,12 @@
     **E-01 en stand by** (texto de Clipeo en TikTok · Yolu, CLIP-150); E-02 a E-04 sin OK (`docs/crecimiento/RADAR_2026-12-22.md`).
   - **CLIP-156 grabar directos en la nube (2026-12-26):** el spike CLIP-155 probó que TikTok deja grabar desde AWS.
     Desarrollado: con la PC apagada graba AWS y el panel lo descarga al prenderla (selector Automático / Solo PC / Solo
-    nube y límites en Directos). Instalado en AWS el 2026-12-26. **Sigue:**
-    probarlo con un directo real de Yolu y la PC apagada.
+    nube y límites en Directos). Instalado en AWS el 2026-12-26.
+    **Primeros directos reales el 2026-12-27:** 6 de Yolu (2 de @tioyolula1, 67 min; 4 de @yordy.picn, 43 min).
+  - **CLIP-161 directos en pedacitos (2026-12-27):** los 4 de @yordy.picn quedaron en 147 trozos porque TikTok cambió la
+    resolución cada pocos segundos. Ahora el trozo sigue abierto y se convierte a una sola resolución; sin cambios, se copia
+    tal cual. `nube.rearmar` une los que ya se habían guardado así; los pedacitos quedan en
+    `data/papelera/directos_en_pedacitos` (preguntar antes de borrarlos).
   - **CLIP-160 revisión diaria de la cola (2026-12-27, todos los clientes):** una vez al día por cliente con cola, la IA
     (Claude Code, nunca la API) relee título, resumen y fecha de los clips pendientes y adelanta los que no pueden esperar, cada
     tema con su vencimiento. Orden: lo que puso el operador, luego un tema sí y un clip normal no. Lo ordenado o quitado a mano no

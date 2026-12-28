@@ -4,6 +4,8 @@ reloj simulados. Sin red ni cuenta real."""
 import io
 import json
 import os
+import shutil
+import subprocess
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -377,14 +379,28 @@ def test_hueco_toma_contenida_y_etiqueta_cortada(tmp_path):
     assert [ms for ms, _ in cuadros(t["ruta"])] == list(range(0, 15_000, 40))
 
 
-def test_corta_en_trozos_y_al_cambiar_la_resolucion(tmp_path):
+def test_corta_en_trozos_y_no_al_cambiar_la_resolucion(tmp_path):
     a = flv(tmp_path / "a", 0, 25_000)
     trozos = unir_flv.unir([a], tmp_path, 10_000)
     assert [t["inicio_ms"] for t in trozos] == [0, 10_000, 20_000]
     assert all(cuadros(t["ruta"])[0][0] == 0 for t in trozos)
     assert sum(len(cuadros(t["ruta"])) for t in trozos) == 625
     b = flv(tmp_path / "b", 0, 5_000, conf=b"\x17\x00\0\0\0otra")
-    assert len(unir_flv.unir([a, b], tmp_path, 600_000)) == 2
+    (t,) = unir_flv.unir([a, b], tmp_path, 600_000)   # CLIP-161: antes abría un trozo por cambio
+    assert [x["inicio_ms"] for x in t["tramos"]] == [0, 25_000]
+    assert len(cuadros(t["ruta"])) == 750
+    configs = [datos for tipo, _, datos in unir_flv.leer_etiquetas(t["ruta"])
+               if tipo == 9 and unir_flv.es_configuracion(tipo, datos)]
+    assert configs == [CONF_V, b"\x17\x00\0\0\0otra"]
+
+
+def test_medida_comun_la_mayor_de_la_proporcion_que_mas_dura():
+    medidas = {b"a": (320, 640), b"b": (640, 1280), b"giro": (1920, 1080), b"impar": (433, 865)}
+    tramos = [{"config": b"a", "inicio_ms": 0}, {"config": b"b", "inicio_ms": 9_000},
+              {"config": b"giro", "inicio_ms": 10_000}]
+    assert unir_flv.medida_comun(tramos, 12_000, medidas) == (640, 1280)
+    assert unir_flv.medida_comun(tramos, 60_000, medidas) == (1920, 1080)
+    assert unir_flv.medida_comun([{"config": b"impar", "inicio_ms": 0}], 1_000, medidas) == (432, 864)
 
 
 def test_hora_de_mas_de_24_bits(tmp_path):
@@ -510,6 +526,62 @@ def test_no_baja_lo_que_se_esta_grabando_ni_pisa_una_captura_local(pc, tmp_path)
     nube.traer_pendientes()
     assert len(d.archivos(CAPTURA)) == 4
     assert "otra captura" in nube.estado()["pendientes"][0]["error"]
+
+
+# ── CLIP-161: directo que cambia de resolución (con ffmpeg de verdad) ─
+
+def _video(ruta: Path, medida: str, tono: int, formato=()) -> Path:
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc=s={medida}:r=25:d=4",
+                    "-f", "lavfi", "-i", f"sine=f={tono}:d=4:r=44100", "-c:v", "libx264", "-preset", "ultrafast",
+                    "-g", "25", "-bf", "0", "-pix_fmt", "yuv420p", "-c:a", "aac", *formato, str(ruta)], check=True)
+    return ruta
+
+
+def _medidas_de(ruta: Path) -> set:
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "frame=width,height",
+                        "-of", "csv=p=0", str(ruta)], capture_output=True, text=True, check=True)
+    return {tuple(int(x) for x in li.split(",")[:2]) for li in r.stdout.split()}
+
+
+sin_ffmpeg = pytest.mark.skipif(not (shutil.which("ffmpeg") and shutil.which("ffprobe")), reason="requiere ffmpeg")
+
+
+@sin_ffmpeg
+def test_directo_con_varias_resoluciones_queda_en_un_solo_mp4(tmp_path):
+    from datetime import datetime
+    tomas = [_video(tmp_path / f"{i}.flv", m, 300 + i * 100) for i, m in enumerate(["160x320", "216x432", "160x320"])]
+    armado = tmp_path / "armado"
+    armado.mkdir()
+    (t,) = nube._armar(tomas, armado, 30, datetime(2026, 12, 27, 17))
+    assert _medidas_de(armado / t["archivo"]) == {(216, 432)}
+    assert abs(nube._duracion(armado / t["archivo"]) - 12) < 0.5
+    assert [p.name for p in armado.iterdir()] == ["trozo_001.mp4"]
+
+
+@sin_ffmpeg
+def test_rearma_una_captura_en_pedacitos_y_los_guarda(tmp_path, monkeypatch):
+    stream, papelera = tmp_path / "stream_data", tmp_path / "papelera"
+    monkeypatch.setattr(nube, "STREAM_DATA", stream)
+    final = stream / CAPTURA
+    final.mkdir(parents=True)
+    trozos = []
+    for i, m in enumerate(["160x320", "216x432", "160x320"], 1):
+        _video(final / f"trozo_{i:03d}.mp4", m, 300 + i * 100)
+        trozos.append({"id": f"trozo_{i:03d}", "archivo": f"trozo_{i:03d}.mp4", "estado": "listo"})
+    estado = {**YOLU, "origen": "nube", "estado": "terminado", "inicio": "2026-12-27T17:18:38", "trozo_min": 30,
+              "trozos": trozos}
+    directos.escribir_json(final / directos.ARCHIVO_ESTADO, estado)
+    (final / nube.FLAG_PROCESAR).write_text("x")
+    with pytest.raises(ValueError, match="procesar"):
+        nube.rearmar(CAPTURA, papelera)
+    (final / nube.FLAG_PROCESAR).unlink()
+    assert nube.rearmar(CAPTURA, papelera) == {"antes": 3, "ahora": 1}
+    nuevo = directos.leer_json(final / directos.ARCHIVO_ESTADO)
+    assert len(nuevo["trozos"]) == 1 and nuevo["inicio"] == estado["inicio"] and nuevo["origen"] == "nube"
+    assert _medidas_de(final / "trozo_001.mp4") == {(216, 432)}
+    assert len(list((papelera / CAPTURA).glob("*.mp4"))) == 3 and not list((stream / "_nube").iterdir())
+    with pytest.raises(ValueError, match="ya se rearmó"):
+        nube.rearmar(CAPTURA, papelera)
 
 
 # ── PC: quién graba, configuración y procesar ────────────────

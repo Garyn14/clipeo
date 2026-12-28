@@ -30,7 +30,8 @@ un archivo con menos pérdida antes de que lo recompriman. Ninguno de los dos ca
 
 ## Falta
 
-- **Directos:** `yt-dlp` eligió `hls-pull` en las 40 grabaciones con registro y lo trata como calidad original, pero no se
-  comprobó con un directo al aire si TikTok ofrece otra mayor (`yt-dlp -F` mientras está en vivo). Podría ser la mejora
-  más grande para Yolu.
+- ~~Ver con un directo al aire si TikTok ofrece más calidad.~~ **Revisado el 2026-12-27** con @yordy.picn en vivo: solo
+  ofrece una calidad de video (`hd`, 720×1440 declarado, 1 Mbps), que es la que ya se graba; en la práctica llegó entre
+  320×640 y 640×1280, cambiando cada pocos segundos. Es un solo directo, pero apunta a que el límite está en la señal o el
+  equipo de quien transmite.
 - Comparar a ojo el clip ya publicado y uno de una cuenta de referencia; aquí solo se leyeron los formatos ofrecidos.
