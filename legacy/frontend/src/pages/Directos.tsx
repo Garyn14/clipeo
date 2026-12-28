@@ -1,22 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { api } from "../api/client";
-import type { CapturaDirecto, ClienteDirectos, CuentaDirecto, EstadoCaptura, ResumenDirectos } from "../api/types";
+import type { CapturaDirecto, ClienteDirectos, CuentaDirecto, ResumenDirectos } from "../api/types";
 import { useCliente } from "../cliente";
+import { DirectosGrabados } from "../components/DirectosGrabados";
 import { GrabacionNube } from "../components/GrabacionNube";
 import { PageHeader, Vacio } from "../components/ui";
 
 // CLIP-90 (épica L1): directos en vivo por cliente — cuentas vigiladas, lo que se graba ahora y capturas recientes.
-
-const ESTADO_CAPTURA: Record<EstadoCaptura, { texto: string; clase: string }> = {
-  grabando: { texto: "grabando", clase: "pill-vivo" },
-  terminado: { texto: "terminado", clase: "pill-ok" },
-  detenido: { texto: "detenido", clase: "pill-muted" },
-  sin_directo: { texto: "no estaba en vivo", clase: "pill-muted" },
-  error: { texto: "error", clase: "pill-error" },
-  interrumpido: { texto: "interrumpido", clase: "pill-warn" },
-};
 
 function hace(iso: string | null | undefined): string {
   if (!iso) return "";
@@ -32,14 +23,6 @@ function duracion(desde: string, hasta?: string | null): string {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   return h ? `${h} h ${m} min` : `${m} min`;
-}
-
-function mb(bytes: number): string {
-  return `${(bytes / 1_048_576).toFixed(0)} MB`;
-}
-
-function fecha(iso: string): string {
-  return new Date(iso).toLocaleString("es-PE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
 export function Directos() {
@@ -60,7 +43,7 @@ export function Directos() {
       <PageHeader
         seccion="Producción"
         titulo="Directos"
-        descripcion="Vigila las cuentas en vivo de cada cliente: cuando una entra en vivo se graba en trozos, y cada trozo pasa solo al pipeline y a la Revisión."
+        descripcion="Vigila las cuentas en vivo de cada cliente: cuando una entra en vivo se graba, y lo grabado aparece aquí para verlo y procesarlo."
         acciones={
           <button className="btn btn-secondary" onClick={() => revisar.mutate()} disabled={revisar.isPending}>
             {revisar.isPending ? "Revisando..." : "Revisar ahora"}
@@ -70,8 +53,6 @@ export function Directos() {
 
       {query.isLoading && <p className="hint">Cargando...</p>}
       {query.isError && <p className="error">{(query.error as Error).message}</p>}
-      {datos && <Vigilante datos={datos} />}
-      {datos?.nube && <GrabacionNube nube={datos.nube} onCambio={refrescar} />}
 
       {enVivo.length > 0 && (
         <div className="dv-envivo">
@@ -87,6 +68,10 @@ export function Directos() {
 
       {actual && (
         <>
+          <DirectosGrabados clientes={clientes} nube={datos!.nube} onCambio={refrescar} />
+          <h2 className="dg-seccion">Cuentas y grabación</h2>
+          <Vigilante datos={datos!} />
+          {datos!.nube && <GrabacionNube nube={datos!.nube} onCambio={refrescar} />}
           {!nicho && (
             <nav className="tabs" aria-label="Clientes">
               {clientes.map((c) => (
@@ -215,19 +200,6 @@ function Cliente({
           </div>
         )}
         <NuevaCuenta nicho={cliente.nicho} plataformas={plataformas} onCambio={onCambio} />
-      </div>
-
-      <div className="bloque">
-        <h2 className="bloque-titulo">Capturas recientes</h2>
-        {cliente.capturas.length === 0 ? (
-          <p className="hint">Todavía no se grabó ningún directo de este cliente.</p>
-        ) : (
-          <ul className="dv-capturas">
-            {cliente.capturas.map((cap) => (
-              <Captura key={cap.carpeta} cap={cap} onCambio={onCambio} />
-            ))}
-          </ul>
-        )}
       </div>
     </div>
   );
@@ -399,49 +371,5 @@ function NuevaCuenta({
       </button>
       {agregar.isError && <p className="error">{(agregar.error as Error).message}</p>}
     </form>
-  );
-}
-
-function Captura({ cap, onCambio }: { cap: CapturaDirecto; onCambio: () => void }) {
-  const { ruta } = useCliente();
-  const procesar = useMutation({ mutationFn: () => api.procesarCaptura(cap.carpeta), onSuccess: onCambio });
-  const sinPedir = cap.origen === "nube" && !cap.proceso_pedido;   // CLIP-156
-  const estado = ESTADO_CAPTURA[cap.estado] ?? { texto: cap.estado, clase: "pill-muted" };
-  return (
-    <li className="dv-captura">
-      <div className="dv-captura-cabecera">
-        <span className={`pill ${estado.clase}`}>{estado.texto}</span>
-        <strong>@{cap.usuario}</strong>
-        {cap.origen === "nube" && <span className="pill pill-muted">grabado en la nube</span>}
-        <span className="mono hint">
-          {fecha(cap.inicio)} · {duracion(cap.inicio, cap.fin)}
-        </span>
-        {cap.motivo && cap.estado !== "grabando" && <span className="hint">— {cap.motivo}</span>}
-        {sinPedir && cap.trozos.length > 0 && (
-          <button className="btn btn-primary btn-chico" onClick={() => procesar.mutate()} disabled={procesar.isPending}>
-            Procesar
-          </button>
-        )}
-      </div>
-      {procesar.isError && <p className="error">{(procesar.error as Error).message}</p>}
-      {cap.trozos.length > 0 && (
-        <ol className="dv-trozos">
-          {cap.trozos.map((t) => (
-            <li key={t.id}>
-              <span className="mono">{t.id.replace("trozo_", "#")}</span>
-              <span className="mono hint">{mb(t.bytes)}</span>
-              {t.estado === "parcial" && <span className="hint">parcial</span>}
-              {t.sesion ? (
-                <Link to={ruta(`/sesiones/${t.sesion}`)}>ver sesión</Link>
-              ) : t.omitido ? (
-                <span className="hint">{t.omitido}</span>
-              ) : (
-                <span className="hint">{sinPedir ? "sin procesar" : "en espera del pipeline"}</span>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
-    </li>
   );
 }

@@ -170,6 +170,11 @@ def _procesar_activado(nicho: str, plataforma: str, usuario: str) -> bool:
     return True if cuenta is None else bool(cuenta.get("procesar", True))
 
 
+def pasa_solo(cap: dict) -> bool:
+    """¿Va al pipeline sin que nadie lo pida? Lo de la nube nunca (CLIP-156); lo de la PC, según su cuenta."""
+    return cap.get("origen") != "nube" and _procesar_activado(cap.get("nicho"), cap.get("plataforma"), cap.get("usuario"))
+
+
 def procesados(carpeta: str) -> dict:
     return directos.leer_json(STREAM_DATA / carpeta / ARCHIVO_PROCESADOS) or {}
 
@@ -191,13 +196,13 @@ def procesar_trozos() -> list[str]:
         nicho, carpeta = cap.get("nicho"), cap["carpeta"]
         if not nicho:
             continue
-        if cap.get("origen") == "nube":   # CLIP-156: solo si el operador lo pidió desde el panel
-            if not nube.proceso_pedido(carpeta):
-                continue
-        elif not _procesar_activado(nicho, cap.get("plataforma"), cap.get("usuario")):
+        pedidos = None if pasa_solo(cap) else nube.trozos_pedidos(carpeta)   # None = todos los trozos
+        if pedidos is not None and not pedidos:
             continue
         marcas = procesados(carpeta)
         for trozo in cap.get("trozos") or []:
+            if pedidos is not None and trozo["id"] not in pedidos:
+                continue
             if trozo["id"] in marcas or trozo.get("estado") not in ("listo", "parcial"):
                 continue
             if (trozo.get("bytes") or 0) < BYTES_MINIMOS:

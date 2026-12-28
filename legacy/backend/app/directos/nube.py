@@ -13,6 +13,7 @@ Va en dos hilos propios: una descarga larga no puede frenar el latido (AWS creer
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -40,7 +41,7 @@ _despertar = threading.Event()   # adelanta el latido cuando cambia la configura
 _hilos: list[threading.Thread] = []
 _candado_descarga = threading.Lock()
 _estado: dict = {"consultado": None, "error": None, "capturas": [], "activas": [], "consumo": None,
-                 "descargando": None, "errores": {}}
+                 "descargando": None, "uniendo": False, "errores": {}}
 
 
 class NubeError(RuntimeError):
@@ -133,8 +134,9 @@ def graba_la_pc(plataforma: str, usuario: str) -> bool:
 def estado() -> dict:
     """Para el panel: sin red, lo último que se supo."""
     return {"disponible": disponible(), **configuracion(),
-            **{k: _estado[k] for k in ("consultado", "error", "activas", "consumo", "descargando")},
+            **{k: _estado[k] for k in ("consultado", "error", "activas", "consumo", "descargando", "uniendo")},
             "pendientes": [{"captura": c["captura"], "nicho": c.get("nicho"), "usuario": c.get("usuario"),
+                            "inicio": _hora_local(c.get("inicio")).isoformat(timespec="seconds"),
                             "estado": c.get("estado"), "error": _estado["errores"].get(c["captura"])}
                            for c in _estado["capturas"]]}
 
@@ -319,6 +321,7 @@ def traer(cap: dict) -> bool:
     armado.mkdir(parents=True)
     trozo_min = _trozo_min(cap["nicho"], cap["plataforma"], cap["usuario"])
     inicio = _hora_local(cap.get("inicio"))
+    _estado["uniendo"] = True
     lista = _armar(_juntar_tomas(temporal, archivos), armado, trozo_min, inicio)
     directos.escribir_json(armado / directos.ARCHIVO_ESTADO, {
         "nicho": cap["nicho"], "plataforma": cap["plataforma"], "usuario": cap["usuario"],
@@ -350,7 +353,7 @@ def traer_pendientes() -> int:
             if cap.get("estado") == "grabando" or _detener.is_set():
                 continue
             nombre = cap["captura"]
-            _estado["descargando"] = nombre
+            _estado.update(descargando=nombre, uniendo=False)
             try:
                 nuevos += traer(cap)
                 _estado["errores"].pop(nombre, None)
@@ -361,21 +364,36 @@ def traer_pendientes() -> int:
                 _estado["errores"][nombre] = str(e) if isinstance(e, NubeError) else type(e).__name__
         return nuevos
     finally:
-        _estado["descargando"] = None
+        _estado.update(descargando=None, uniendo=False)
         _candado_descarga.release()
 
 
 # ── Procesar a pedido ────────────────────────────────────────
 
-def pedir_proceso(carpeta: str) -> None:
+def pedir_proceso(carpeta: str, trozos: list[str] | None = None) -> None:
+    """Todos los trozos, o solo los elegidos (CLIP-162). Pedir más trozos después se suma a lo ya pedido."""
     ruta = STREAM_DATA / Path(carpeta).name
-    if (directos.leer_json(ruta / directos.ARCHIVO_ESTADO) or {}).get("origen") != "nube":
-        raise ValueError("Esa captura no vino de la nube")
-    (ruta / FLAG_PROCESAR).write_text(datetime.now().isoformat(timespec="seconds"), encoding="utf-8")
+    cap = directos.leer_json(ruta / directos.ARCHIVO_ESTADO)
+    if not cap or not carpeta.startswith(directos.PREFIJO):
+        raise ValueError("No existe esa captura")
+    if trozos is not None:
+        if not trozos or set(trozos) - {t["id"] for t in cap.get("trozos") or []}:
+            raise ValueError("Elige trozos de ese directo")
+        antes = trozos_pedidos(carpeta)
+        trozos = None if antes is None else sorted(antes | set(trozos))
+    directos.escribir_json(ruta / FLAG_PROCESAR, {"ts": datetime.now().isoformat(timespec="seconds"), "trozos": trozos})
 
 
-def proceso_pedido(carpeta: str) -> bool:
-    return (STREAM_DATA / carpeta / FLAG_PROCESAR).exists()
+def trozos_pedidos(carpeta: str) -> set[str] | None:
+    """Los trozos que el operador mandó a procesar; None = todos. Antes de CLIP-162 el archivo solo tenía la hora."""
+    try:
+        pedido = json.loads((STREAM_DATA / carpeta / FLAG_PROCESAR).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return set()
+    except ValueError:
+        return None
+    trozos = pedido.get("trozos") if isinstance(pedido, dict) else None
+    return None if trozos is None else set(trozos)
 
 
 # ── Hilos ────────────────────────────────────────────────────
