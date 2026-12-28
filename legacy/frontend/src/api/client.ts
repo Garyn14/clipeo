@@ -128,7 +128,10 @@ export const api = {
     request<{ pid: number }>(`/directos/${nicho}/cuentas/${plataforma}/${usuario}/grabar`, { method: "POST" }),
   configurarNube: (cambios: Partial<ConfigNube>) =>
     request<ConfigNube>("/directos/nube", { method: "PUT", body: JSON.stringify(cambios) }),
-  procesarCaptura: (carpeta: string) => request<{ ok: boolean }>(`/directos/capturas/${carpeta}/procesar`, { method: "POST" }),
+  procesarCaptura: (carpeta: string, trozos: string[]) =>
+    request<{ ok: boolean }>(`/directos/capturas/${carpeta}/procesar`, { method: "POST", body: JSON.stringify({ trozos }) }),
+  miniaturaDirectoUrl: (carpeta: string) => `${API_BASE}/directos/capturas/${carpeta}/miniatura`,
+  videoDirectoUrl: (carpeta: string, trozo: string) => `${API_BASE}/directos/capturas/${carpeta}/trozos/${trozo}/video`,
   detenerCaptura: (carpeta: string) => request<{ ok: boolean }>(`/directos/capturas/${carpeta}/detener`, { method: "POST" }),
   getEstado: (refrescar = false) => request<EstadoOperacion>(`/estado${refrescar ? "?refrescar=true" : ""}`),
   getCuentaClaude: () => request<CuentaClaude>("/config/claude"),

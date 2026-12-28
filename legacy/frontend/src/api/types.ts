@@ -734,7 +734,17 @@ export interface TrozoDirecto {
   estado: "listo" | "parcial";
   sesion: string | null;
   omitido?: string | null;
+  // CLIP-162
+  /** estado de la sesión del pipeline; "borrada" si ya no existe */
+  sesion_estado: string | null;
+  clips: number | null;
+  hay_video: boolean;
+  /** el operador lo puede mandar a procesar */
+  procesable: boolean;
+  en_espera: boolean;
 }
+
+export type SituacionDirecto = "grabando" | "procesando" | "en_espera" | "fallo" | "por_procesar" | "listo" | "vacia";
 
 export type EstadoCaptura = "grabando" | "terminado" | "detenido" | "sin_directo" | "error" | "interrumpido";
 
@@ -753,6 +763,7 @@ export interface CapturaDirecto {
   /** CLIP-156: "nube" = la grabó AWS; no se procesa sola, la pide el operador */
   origen?: "nube";
   proceso_pedido?: boolean;
+  situacion: SituacionDirecto;
 }
 
 export type ModoGrabacion = "auto" | "pc" | "nube";
@@ -773,7 +784,9 @@ export interface EstadoNube extends ConfigNube {
   activas: string[];
   consumo: { total_h: number; total_gb: number; cuentas: Record<string, { dia_h: number; mes_h: number }> } | null;
   descargando: string | null;
-  pendientes: { captura: string; nicho: string; usuario: string; estado: string; error?: string | null }[];
+  /** CLIP-162: lo que se está descargando ya bajó y se está uniendo */
+  uniendo?: boolean;
+  pendientes: { captura: string; nicho: string; usuario: string; estado: string; inicio?: string; error?: string | null }[];
 }
 
 export interface CuentaDirecto {

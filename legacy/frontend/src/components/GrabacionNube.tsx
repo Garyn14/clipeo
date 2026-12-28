@@ -31,8 +31,6 @@ export function GrabacionNube({ nube, onCambio }: { nube: EstadoNube; onCambio: 
   });
   if (!nube.disponible) return null;
   const modo = MODOS.find((m) => m.valor === nube.modo) ?? MODOS[0];
-  const bajando = nube.pendientes.find((p) => p.captura === nube.descargando);
-  const conError = nube.pendientes.filter((p) => p.error);
 
   return (
     <div className="bloque dv-nube">
@@ -66,12 +64,6 @@ export function GrabacionNube({ nube, onCambio }: { nube: EstadoNube; onCambio: 
         </button>
       </div>
       {editando && <Limites nube={nube} guardando={guardar.isPending} onGuardar={(c) => guardar.mutate(c)} />}
-      {bajando && <p className="hint">Descargando de la nube el directo de @{bajando.usuario}...</p>}
-      {conError.map((p) => (
-        <p key={p.captura} className="error">
-          No se pudo traer el directo de @{p.usuario}: {p.error}. Sigue guardado en la nube y se reintenta solo.
-        </p>
-      ))}
       {nube.error && <p className="hint">La nube no respondió la última vez: {nube.error}</p>}
       {guardar.isError && <p className="error">{(guardar.error as Error).message}</p>}
     </div>

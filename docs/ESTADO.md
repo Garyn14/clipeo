@@ -29,6 +29,9 @@
     resolución cada pocos segundos. Ahora el trozo sigue abierto y se convierte a una sola resolución; sin cambios, se copia
     tal cual. `nube.rearmar` une los que ya se habían guardado así; los pedacitos quedan en
     `data/papelera/directos_en_pedacitos` (preguntar antes de borrarlos).
+  - **CLIP-162 lista de directos (2026-12-27):** rediseño aprobado con maqueta. Una fila por directo (miniatura, duración,
+    estado, clips), agrupada por día y con filtros; el video se ve en el panel; se procesan todos los trozos o los elegidos
+    (`procesar.flag` ahora guarda cuáles); avisa si la transcripción está apagada. Estados en `app/directos/lista.py`.
   - **CLIP-160 revisión diaria de la cola (2026-12-27, todos los clientes):** una vez al día por cliente con cola, la IA
     (Claude Code, nunca la API) relee título, resumen y fecha de los clips pendientes y adelanta los que no pueden esperar, cada
     tema con su vencimiento. Orden: lo que puso el operador, luego un tema sí y un clip normal no. Lo ordenado o quitado a mano no
