@@ -5,7 +5,8 @@ nube.py — CLIP-156: la mitad de la PC de la grabación de directos en AWS.
 - **Latido** cada LATIDO_S: le dice a AWS que la PC está prendida, qué cuentas vigilar y con qué límites.
 - **Descarga:** los directos que grabó la nube se bajan a `<stream_data>/_nube/<captura>/`, se unen (captura/unir_flv.py)
   y quedan como cualquier captura, con `origen: "nube"`. Recién cuando la carpeta final está completa y comprobada se
-  borra la copia de AWS. No se procesan solos: el operador elige cuáles desde el panel (`procesar.flag`).
+  borra la copia de AWS. Si el directo cambió de resolución, el trozo se convierte a una sola (CLIP-161); si no, se copia
+  tal cual. No se procesan solos: el operador elige cuáles desde el panel (`procesar.flag`).
 
 Va en dos hilos propios: una descarga larga no puede frenar el latido (AWS creería que la PC se apagó) ni la vigilancia.
 """
@@ -180,6 +181,93 @@ def _a_mp4(flv: Path, mp4: Path) -> None:
         raise NubeError(f"ffmpeg no pudo convertir {flv.name}: {(r.stderr or '').strip()[-200:]}")
 
 
+def _medida(tramo: dict, carpeta: Path) -> tuple[int, int]:
+    """(ancho, alto) de un tramo, leídos por ffprobe de un FLV con su configuración y un solo cuadro."""
+    ruta = carpeta / "medida.flv"
+    ruta.write_bytes(unir_flv.CABECERA + b"".join(
+        unir_flv._etiqueta(unir_flv.VIDEO, 0, tramo[k]) for k in ("config", "clave")))
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                        "-of", "csv=p=0", str(ruta)], capture_output=True, text=True)
+    ruta.unlink()
+    try:
+        ancho, alto = (int(x) for x in r.stdout.strip().split(",")[:2])
+    except ValueError:
+        ancho = alto = 0
+    if ancho < 2 or alto < 2:
+        raise NubeError("no se pudo leer la resolución de una parte del directo")
+    return ancho, alto
+
+
+def _a_mp4_parejo(flv: Path, mp4: Path, ancho: int, alto: int) -> None:
+    """Un FLV que cambia de resolución por dentro → un MP4 de una sola medida, con barras si cambia la proporción."""
+    filtro = (f"scale={ancho}:{alto}:force_original_aspect_ratio=decrease:flags=lanczos,"
+              f"pad={ancho}:{alto}:(ow-iw)/2:(oh-ih)/2,setsar=1")
+    r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(flv), "-vf", filtro, "-fps_mode", "vfr",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-g", "60", "-pix_fmt", "yuv420p",
+                        "-c:a", "copy", "-movflags", "+faststart", str(mp4)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       # tarda minutos: que no le quite la PC al pipeline (en otros sistemas no aplica)
+                       creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
+    if r.returncode != 0 or not mp4.exists():
+        raise NubeError(f"ffmpeg no pudo convertir {flv.name}: {(r.stderr or '').strip()[-200:]}")
+
+
+def _armar(tomas: list[Path], armado: Path, trozo_min: int, inicio: datetime) -> list[dict]:
+    """Une las tomas y deja en `armado` los trozos MP4, comprobados. Devuelve su lista para el estado de la captura."""
+    trozos = unir_flv.unir(tomas, armado, trozo_min * 60_000)
+    if not trozos:
+        raise NubeError("los archivos de la nube no tienen video que se pueda leer")
+    medidas: dict[bytes, tuple[int, int]] = {}
+    lista = []
+    for i, t in enumerate(trozos, 1):
+        mp4 = armado / f"trozo_{i:03d}.mp4"
+        if len(t["tramos"]) == 1:
+            _a_mp4(t["ruta"], mp4)
+        else:
+            for x in t["tramos"]:
+                if x["config"] not in medidas:
+                    medidas[x["config"]] = _medida(x, armado)
+            _a_mp4_parejo(t["ruta"], mp4, *unir_flv.medida_comun(t["tramos"], t["fin_ms"], medidas))
+        esperado = (t["fin_ms"] - t["inicio_ms"]) / 1000
+        if abs(_duracion(mp4) - esperado) > max(3.0, esperado * 0.02):
+            raise NubeError(f"{mp4.name} quedó con una duración distinta de la esperada")
+        t["ruta"].unlink()
+        lista.append({"id": mp4.stem, "archivo": mp4.name,
+                      "inicio": (inicio + timedelta(milliseconds=t["inicio_ms"])).isoformat(timespec="seconds"),
+                      "fin": (inicio + timedelta(milliseconds=t["fin_ms"])).isoformat(timespec="seconds"),
+                      "bytes": mp4.stat().st_size, "estado": "listo", "sesion": None})
+    return lista
+
+
+def rearmar(carpeta: str, papelera: Path) -> dict:
+    """CLIP-161: une una captura de la nube que ya se guardó en pedacitos. Los pedacitos van a `papelera`, no se borran."""
+    final = STREAM_DATA / Path(carpeta).name
+    cap = directos.leer_json(final / directos.ARCHIVO_ESTADO) or {}
+    if cap.get("origen") != "nube" or cap.get("estado") == "grabando" or not cap.get("trozos"):
+        raise ValueError("Esa captura no es un directo terminado de la nube")
+    if (final / FLAG_PROCESAR).exists() or (final / "procesados.json").exists():
+        raise ValueError("Esa captura ya se mandó a procesar")
+    guardada = papelera / final.name
+    if guardada.exists():
+        raise ValueError("Esa captura ya se rearmó")
+    temporal = STREAM_DATA / CARPETA_TEMPORAL / f"rearmar_{final.name}"
+    shutil.rmtree(temporal, ignore_errors=True)
+    armado = temporal / "armado"
+    armado.mkdir(parents=True)
+    tomas = []
+    for t in cap["trozos"]:
+        tomas.append(temporal / f"{t['id']}.flv")
+        _a_mp4(final / t["archivo"], tomas[-1])   # copia sin recodificar: MP4 → FLV
+    lista = _armar(tomas, armado, int(cap.get("trozo_min") or directos.TROZO_MIN_DEFECTO),
+                   datetime.fromisoformat(cap["inicio"]))
+    directos.escribir_json(armado / directos.ARCHIVO_ESTADO, {**cap, "trozos": lista})
+    papelera.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(final), str(guardada))
+    os.replace(armado, final)
+    shutil.rmtree(temporal, ignore_errors=True)
+    return {"antes": len(cap["trozos"]), "ahora": len(lista)}
+
+
 def _duracion(ruta: Path) -> float:
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(ruta)],
                        capture_output=True, text=True)
@@ -230,21 +318,8 @@ def traer(cap: dict) -> bool:
     shutil.rmtree(armado, ignore_errors=True)
     armado.mkdir(parents=True)
     trozo_min = _trozo_min(cap["nicho"], cap["plataforma"], cap["usuario"])
-    trozos = unir_flv.unir(_juntar_tomas(temporal, archivos), armado, trozo_min * 60_000)
-    if not trozos:
-        raise NubeError("los archivos de la nube no tienen video que se pueda leer")
-    inicio, lista = _hora_local(cap.get("inicio")), []
-    for i, t in enumerate(trozos, 1):
-        mp4 = armado / f"trozo_{i:03d}.mp4"
-        _a_mp4(t["ruta"], mp4)
-        esperado = (t["fin_ms"] - t["inicio_ms"]) / 1000
-        if abs(_duracion(mp4) - esperado) > max(3.0, esperado * 0.02):
-            raise NubeError(f"{mp4.name} quedó con una duración distinta de la esperada")
-        t["ruta"].unlink()
-        lista.append({"id": mp4.stem, "archivo": mp4.name,
-                      "inicio": (inicio + timedelta(milliseconds=t["inicio_ms"])).isoformat(timespec="seconds"),
-                      "fin": (inicio + timedelta(milliseconds=t["fin_ms"])).isoformat(timespec="seconds"),
-                      "bytes": mp4.stat().st_size, "estado": "listo", "sesion": None})
+    inicio = _hora_local(cap.get("inicio"))
+    lista = _armar(_juntar_tomas(temporal, archivos), armado, trozo_min, inicio)
     directos.escribir_json(armado / directos.ARCHIVO_ESTADO, {
         "nicho": cap["nicho"], "plataforma": cap["plataforma"], "usuario": cap["usuario"],
         "url": f"https://www.tiktok.com/@{cap['usuario']}/live", "pid": None, "origen": "nube",

@@ -10,8 +10,11 @@ hora (ms), así que la unión se hace a nivel de etiquetas:
   configuración: si no, son transmisiones distintas.
 - **Hueco o reloj reiniciado** (el streamer se reconectó): se pega a continuación, sin descartar nada.
 
-La salida va en trozos de la duración pedida, cortados en un cuadro clave (si no, el trozo empezaría en negro). También
-se abre un trozo nuevo si cambia la configuración del video (p. ej. la resolución): no pueden ir en el mismo MP4.
+La salida va en trozos de la duración pedida, cortados en un cuadro clave (si no, el trozo empezaría en negro).
+
+- **Cambio de resolución** (CLIP-161): con mala señal, TikTok la cambia cada pocos segundos. El trozo sigue abierto y
+  lleva la configuración nueva adentro; `tramos` dice qué cambios tiene. Con más de uno no se puede copiar tal cual a un
+  MP4: quien lo convierte tiene que llevarlo a una sola medida (`medida_comun`).
 """
 
 from __future__ import annotations
@@ -114,11 +117,17 @@ def planear(tomas: list[Path]) -> list[Tramo]:
     return plan
 
 
+def _tramo(config: bytes, clave: bytes, ms: int, muestras: dict[bytes, bytes]) -> dict:
+    return {"config": config, "clave": muestras.setdefault(config, clave), "inicio_ms": ms}
+
+
 def unir(tomas: list[Path], destino: Path, trozo_ms: int) -> list[dict]:
-    """Escribe `destino/trozo_NNN.flv`. Devuelve [{ruta, inicio_ms, fin_ms}] respecto del comienzo del directo."""
+    """Escribe `destino/trozo_NNN.flv`. Devuelve [{ruta, inicio_ms, fin_ms, tramos}] respecto del comienzo del directo.
+    Cada tramo es {config, clave, inicio_ms}: desde cuándo rige esa configuración de video y un cuadro que la usa."""
     trozos: list[dict] = []
     config: dict[int, bytes] = {}
     escrita: dict[int, bytes] = {}
+    muestras: dict[bytes, bytes] = {}   # un cuadro clave por configuración, no uno por cambio
     salida, base = None, 0
     try:
         for t in planear(tomas):
@@ -129,19 +138,25 @@ def unir(tomas: list[Path], destino: Path, trozo_ms: int) -> list[dict]:
                 if ms < t.desde or (t.hasta is not None and ms >= t.hasta):
                     continue
                 fuera = ms + t.ajuste
-                if es_clave(tipo, datos) and (salida is None or fuera - base >= trozo_ms
-                                              or config.get(VIDEO) != escrita.get(VIDEO)):
+                if es_clave(tipo, datos) and (salida is None or fuera - base >= trozo_ms):
                     if salida:
                         salida.close()
                     ruta = destino / f"trozo_{len(trozos) + 1:03d}.flv"
                     salida, base, escrita = open(ruta, "wb"), fuera, dict(config)
-                    trozos.append({"ruta": ruta, "inicio_ms": fuera, "fin_ms": fuera})
+                    trozos.append({"ruta": ruta, "inicio_ms": fuera, "fin_ms": fuera,
+                                   "tramos": [_tramo(config.get(VIDEO, b""), datos, fuera, muestras)]})
                     salida.write(CABECERA)
                     for clase in (VIDEO, AUDIO):
                         if clase in config:
                             salida.write(_etiqueta(clase, 0, config[clase]))
                 if salida is None:
                     continue   # audio anterior al primer cuadro clave
+                if tipo == VIDEO and config.get(VIDEO) != escrita.get(VIDEO):
+                    if not es_clave(tipo, datos):
+                        continue   # hasta el cuadro clave no se puede ver con la configuración nueva
+                    salida.write(_etiqueta(VIDEO, fuera - base, config[VIDEO]))
+                    escrita[VIDEO] = config[VIDEO]
+                    trozos[-1]["tramos"].append(_tramo(config[VIDEO], datos, fuera, muestras))
                 if tipo == AUDIO and AUDIO in config and escrita.get(AUDIO) != config[AUDIO]:
                     salida.write(_etiqueta(AUDIO, fuera - base, config[AUDIO]))
                     escrita[AUDIO] = config[AUDIO]
@@ -151,3 +166,17 @@ def unir(tomas: list[Path], destino: Path, trozo_ms: int) -> list[dict]:
         if salida:
             salida.close()
     return trozos
+
+
+def medida_comun(tramos: list[dict], fin_ms: int, medidas: dict[bytes, tuple[int, int]]) -> tuple[int, int]:
+    """A qué (ancho, alto) llevar un trozo con varias resoluciones: la mayor de la proporción que más dura.
+    Así un giro breve de la pantalla no cambia la forma de todo el trozo y no se achica nada."""
+    dura: dict[float, int] = {}
+    for t, siguiente in zip(tramos, [*(x["inicio_ms"] for x in tramos[1:]), fin_ms]):
+        ancho, alto = medidas[t["config"]]
+        forma = round(ancho / alto, 1)
+        dura[forma] = dura.get(forma, 0) + siguiente - t["inicio_ms"]
+    principal = max(dura, key=lambda f: dura[f])
+    usadas = {medidas[t["config"]] for t in tramos}
+    ancho, alto = max((m for m in usadas if round(m[0] / m[1], 1) == principal), key=lambda m: m[0] * m[1])
+    return ancho // 2 * 2, alto // 2 * 2
