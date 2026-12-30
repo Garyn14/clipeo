@@ -194,7 +194,7 @@ def test_motor_de_transcripcion_es_un_selector(cliente):
     """CLIP-130: el motor se elige de una lista cerrada; un valor fuera de ella no se guarda."""
     c, env = cliente
     campos = {f["key"]: f for f in c.get("/config/env").json()}
-    assert [o["valor"] for o in campos["TRANSCRIPCION_MOTOR"]["opciones"]] == ["colab", "groq"]
+    assert [o["valor"] for o in campos["TRANSCRIPCION_MOTOR"]["opciones"]] == ["groq", "colab"]
     assert campos["GROQ_API_KEY"]["opciones"] == []
 
     assert c.put("/config/env", json={"values": {"TRANSCRIPCION_MOTOR": "groq"}}).status_code == 200

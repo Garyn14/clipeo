@@ -12,6 +12,15 @@ nicho:
 # pública confiable para eso) sino mejores prácticas + hashtags de nicho
 # vigentes a la fecha de "actualizado". Refrescar con el skill
 # .claude/skills/seo-refresh/SKILL.md cuando se pida.
+# CLIP-163: nombres que el transcriptor escribe de oído ("jorjito", "matiwazi", "tío Yolo") y se corrigen solos.
+# Los largos se comparan por sonido; "Yolo" solo se corrige detrás de estas palabras.
+nombres_transcripcion:
+  - nombre: "Jorgito"
+  - nombre: "Matiwasi"
+  - nombre: "Yolu"
+    oidos: ["yolo"]
+    tras: ["tío", "tio", "tía", "tia", "el", "don"]
+
 seo_base:
   actualizado: "2026-07-31"
   tiktok:

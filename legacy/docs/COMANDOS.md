@@ -49,7 +49,7 @@ python pipeline.py --video "stream_data/tiktok_fritzsport_20260705_120000/chunk_
 python pipeline.py --video https://www.tiktok.com/@fritzsport/video/123456789 --config zapatillas_peru --revisar
 
 # Sesión con id fijo, sin preguntas interactivas (es lo que usa el panel web)
-python pipeline.py --video <url> --session-id 20260930_120000 --colab --config zapatillas_peru
+python pipeline.py --video <url> --session-id 20260930_120000 --config zapatillas_peru
 ```
 
 - Si la URL/archivo ya fue procesado antes (misma URL registrada en algún `pipeline_estado.json`), pregunta si querés retomar esa sesión en vez de volver a descargar. Con `--session-id` no pregunta: retoma `stream_data/<id>` si existe.
@@ -60,18 +60,18 @@ python pipeline.py --video <url> --session-id 20260930_120000 --colab --config z
 
 ```bash
 # Re-decidir con el juez (p. ej. después de actualizar referencias.yaml) — rehace juez y corte
-python pipeline.py --video <url> --session-id <id> --colab --reintentar juez
+python pipeline.py --video <url> --session-id <id> --reintentar juez
 
 # Reintentar la transcripción de un chunk (ej. después de levantar Colab y actualizar COLAB_TRANSCRIBE_URL)
 # Nota: si la corrida sigue viva, no hace falta — la URL/token de Colab se releen de .env en cada intento,
 # así que el siguiente reintento automático ya usa la URL nueva. Acepta la URL con o sin /transcribe.
-python pipeline.py --video <url> --session-id <id> --colab --reintentar transcripcion --chunk chunk_002
+python pipeline.py --video <url> --session-id <id> --reintentar transcripcion --chunk chunk_002
 
 # Reintentar el Agente 3 en varios chunks
 python pipeline.py --video <url> --session-id <id> --reintentar agente3 --chunk chunk_001,chunk_003
 
 # Sin --chunk: todos los chunks donde ese paso quedó en error
-python pipeline.py --video <url> --session-id <id> --colab --reintentar transcripcion
+python pipeline.py --video <url> --session-id <id> --reintentar transcripcion
 ```
 
 - Vuelve el paso y **todos los siguientes** del chunk a pendiente, borra lo que produjeron (incluidos sus clips) y retoma. Los pasos anteriores no se tocan.
@@ -214,7 +214,7 @@ AI_PROVIDER=manual python agentes/agent1_peak_detector.py stream_data/<session>/
 AI_PROVIDER=manual python pipeline.py --video <url> --config <canal_id>
 ```
 
-Con `pipeline.py` (no aplica a los agentes sueltos de arriba), `AI_PROVIDER=manual` **fuerza automáticamente `--colab`** para la transcripción — no hace falta pasarlo a mano. WhisperX local puede tardar más de una hora en un video de 20-25 min, lo cual no tiene sentido si de por sí el objetivo es iterar rápido sin gastar la API; requiere `COLAB_TRANSCRIBE_URL` configurada en `.env` (ver `.env.example`).
+Con `pipeline.py` (no aplica a los agentes sueltos de arriba), la transcripción va siempre en la nube (`TRANSCRIPCION_MOTOR`, CLIP-163); `--colab` ya no tiene efecto.
 
 Esto imprime algo como:
 ```

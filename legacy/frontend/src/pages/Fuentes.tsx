@@ -246,12 +246,14 @@ export function Fuentes() {
               <span className="fu-num">2</span>
               <div>
                 <h2>Elegir qué convertir en clips {candidatos.length > 0 && <span className="pill pill-warn">{candidatos.length}</span>}</h2>
-                <p className="hint">Cada video elegido se transcribe en {datos.colab.motor === "groq" ? "Groq" : "Colab"} y pasa por el detector; sus clips llegan a la revisión.</p>
+                <p className="hint">Cada video elegido se transcribe en {(datos.colab.respaldo ?? datos.colab.motor) === "groq" ? "Groq" : "Colab"} y pasa por el detector; sus clips llegan a la revisión.</p>
               </div>
             </div>
 
             <div className={`pub-alerta ${datos.colab.vivo ? "pub-alerta-ok" : "pub-alerta-error"}`}>
-              {datos.colab.motor === "groq"
+              {datos.colab.respaldo
+                ? `● ${datos.colab.motor === "groq" ? "Groq" : "Colab"} no está disponible: se transcribe con ${datos.colab.respaldo === "groq" ? "Groq" : "Colab"}.`
+                : datos.colab.motor === "groq"
                 ? datos.colab.vivo
                   ? "● Groq listo: se puede procesar."
                   : `● Groq sin configurar: ${datos.colab.motivo}`

@@ -56,8 +56,10 @@ def test_estado_dice_el_motor_de_transcripcion(cliente, monkeypatch):
     from transcripcion import video_transcriber
     c, _ = cliente
     monkeypatch.setattr(video_transcriber, "motor_transcripcion", lambda: "colab")
+    monkeypatch.setattr(video_transcriber, "groq_configurado", lambda: (False, "sin llave"))
     assert c.get("/estado").json()["transcripcion"] == {
-        "motor": "colab", "listo": False, "motivo": "el túnel de Colab no responde"}
+        "motor": "colab", "listo": False, "motivo": "el túnel de Colab no responde", "respaldo": None}
     monkeypatch.setattr(video_transcriber, "motor_transcripcion", lambda: "groq")
     monkeypatch.setattr(video_transcriber, "groq_configurado", lambda: (True, ""))
-    assert c.get("/estado").json()["transcripcion"] == {"motor": "groq", "listo": True, "motivo": ""}
+    assert c.get("/estado").json()["transcripcion"] == {
+        "motor": "groq", "listo": True, "motivo": "", "respaldo": None}

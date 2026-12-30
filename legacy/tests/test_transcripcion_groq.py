@@ -48,8 +48,10 @@ def _respuesta_groq():
 
 # ── Selector ──────────────────────────────────────────────────────────
 
-def test_motor_por_defecto_es_colab():
+def test_sin_elegir_motor_es_groq_si_hay_llave(env_aislado):
     assert vt.motor_transcripcion() == "colab"
+    env_aislado.write_text(f"GROQ_API_KEY={LLAVE}\n", encoding="utf-8")
+    assert vt.motor_transcripcion() == "groq"
 
 
 def test_motor_se_relee_del_env_en_cada_llamada(env_aislado):
@@ -59,23 +61,27 @@ def test_motor_se_relee_del_env_en_cada_llamada(env_aislado):
     assert vt.motor_transcripcion() == "colab"
 
 
-def test_motor_invalido_cae_a_colab(env_aislado):
+def test_motor_invalido_cae_al_defecto(env_aislado):
     env_aislado.write_text("TRANSCRIPCION_MOTOR=whisper\n", encoding="utf-8")
     assert vt.motor_transcripcion() == "colab"
 
 
-def test_estado_transcripcion_groq_solo_mira_la_llave(env_aislado, monkeypatch):
+def test_estado_transcripcion_groq_con_llave_no_toca_colab(env_aislado, monkeypatch):
     monkeypatch.setattr(vt, "colab_vivo", lambda timeout=10.0: pytest.fail("no debe tocar Colab"))
-    env_aislado.write_text("TRANSCRIPCION_MOTOR=groq\n", encoding="utf-8")
-    assert vt.estado_transcripcion() == {"motor": "groq", "vivo": False,
-                                         "motivo": "falta GROQ_API_KEY en .env (Configuración → Transcripción)"}
     env_aislado.write_text(f"TRANSCRIPCION_MOTOR=groq\nGROQ_API_KEY={LLAVE}\n", encoding="utf-8")
-    assert vt.estado_transcripcion() == {"motor": "groq", "vivo": True, "motivo": ""}
+    assert vt.estado_transcripcion() == {"motor": "groq", "vivo": True, "motivo": "", "respaldo": None}
 
 
-def test_estado_transcripcion_colab_usa_el_tunel(monkeypatch):
-    monkeypatch.setattr(vt, "colab_vivo", lambda timeout=10.0: (False, "túnel caído"))
-    assert vt.estado_transcripcion() == {"motor": "colab", "vivo": False, "motivo": "túnel caído"}
+@pytest.mark.parametrize("env, colab, esperado", [
+    ("TRANSCRIPCION_MOTOR=colab\n", (False, "túnel caído"), ("colab", False, "túnel caído", None)),
+    (f"TRANSCRIPCION_MOTOR=colab\nGROQ_API_KEY={LLAVE}\n", (False, "túnel caído"), ("colab", True, "túnel caído", "groq")),
+    ("TRANSCRIPCION_MOTOR=groq\n", (True, ""), ("groq", True, "falta GROQ_API_KEY en .env (Configuración → Transcripción)", "colab")),
+    ("TRANSCRIPCION_MOTOR=colab\n", (True, ""), ("colab", True, "", None)),
+])
+def test_estado_transcripcion_dice_el_respaldo(env_aislado, monkeypatch, env, colab, esperado):
+    monkeypatch.setattr(vt, "colab_vivo", lambda timeout=10.0: colab)
+    env_aislado.write_text(env, encoding="utf-8")
+    assert tuple(vt.estado_transcripcion().values()) == esperado
 
 
 # ── Motor Groq ────────────────────────────────────────────────────────
@@ -161,7 +167,8 @@ def test_chunk_con_groq_escribe_transcripcion_y_palabras_con_offset(requests_moc
     monkeypatch.setattr(vt, "_transcribe_via_colab", lambda *a, **k: pytest.fail("no debe usar Colab"))
     requests_mock.post(vt.GROQ_URL, json=_respuesta_groq())
     chunk_dir = tmp_path / "chunks" / "c002"
-    salida = vt.transcribe_chunk(audio, chunk_dir, "c002", 1260, usar_colab=True, motor="groq")
+    salida, nota = vt.transcribe_chunk(audio, chunk_dir, "c002", 1260, motor="groq")
+    assert nota == "Groq combinado"
     lineas = salida.read_text(encoding="utf-8").splitlines()
     assert lineas == ["[21:00] hola gentita linda", "[21:02] cómo están"]      # sin hablantes, con offset
     palabras = json.loads((chunk_dir / "palabras.json").read_text(encoding="utf-8"))
@@ -169,15 +176,172 @@ def test_chunk_con_groq_escribe_transcripcion_y_palabras_con_offset(requests_moc
     assert len(palabras) == 5
 
 
-def test_chunk_sin_motor_explicito_lee_el_selector(monkeypatch, audio, tmp_path, env_aislado):
-    env_aislado.write_text("TRANSCRIPCION_MOTOR=groq\n", encoding="utf-8")
-    usados = []
-    monkeypatch.setattr(vt, "_transcribe_via_groq", lambda *a, **k: usados.append("groq") or {"segments": []})
-    monkeypatch.setattr(vt, "_transcribe_via_colab", lambda *a, **k: usados.append("colab") or {"segments": []})
-    vt.transcribe_chunk(audio, tmp_path / "c", "c001", 0, usar_colab=True)
-    env_aislado.write_text("TRANSCRIPCION_MOTOR=colab\n", encoding="utf-8")
-    vt.transcribe_chunk(audio, tmp_path / "c", "c001", 0, usar_colab=True)
-    assert usados == ["groq", "colab"]
+def test_chunk_corrige_los_nombres_en_texto_y_palabras(monkeypatch, audio, tmp_path):
+    seg = {"start": 0.0, "end": 2.0, "text": "¡jorjito, ven!",
+           "words": [{"word": "¡jorjito,", "start": 0.1, "end": 0.5}, {"word": "ven!", "start": 0.6, "end": 0.9}]}
+    monkeypatch.setattr(vt, "_transcribe_via_groq", lambda *a, **k: {"segments": [seg], "language": "es"})
+    salida, _ = vt.transcribe_chunk(audio, tmp_path / "c", "c001", 0, motor="groq", nombres=[{"nombre": "Jorgito"}])
+    assert salida.read_text(encoding="utf-8") == "[00:00] ¡Jorgito, ven!\n"
+    assert json.loads((tmp_path / "c" / "palabras.json").read_text(encoding="utf-8"))[0]["word"] == "¡Jorgito,"
+
+
+# ── CLIP-163: combinar los dos modelos y respaldo en la nube ──────────
+
+def _seg(inicio, texto):
+    pal = texto.split()
+    return {"start": inicio, "end": inicio + 0.4 * len(pal), "text": texto,
+            "words": [{"word": w, "start": inicio + 0.4 * i, "end": inicio + 0.4 * i + 0.3} for i, w in enumerate(pal)]}
+
+
+def test_combinar_rellena_solo_lo_que_se_salto_el_principal():
+    principal = [_seg(0.0, "hola gentita linda cómo están hoy todos"), _seg(24.0, "vamos a la tienda ahora mismo pues")]
+    apoyo = [_seg(0.0, "hola gente linda como estan hoy todos"),
+             _seg(12.0, "permiso yo permiso a Dios compadre dice él"), _seg(24.0, "vamos a la tienda ahora mismo pues")]
+    salida, segundos = vt.combinar_segmentos(principal, apoyo)
+    assert [s["text"] for s in salida] == ["hola gentita linda cómo están hoy todos",
+                                           "permiso yo permiso a Dios compadre dice él",
+                                           "vamos a la tienda ahora mismo pues"]
+    assert segundos > 0
+
+
+def test_combinar_no_copia_bucles_ni_ruido_suelto():
+    principal = [_seg(0.0, "hola a todos")]
+    assert vt.combinar_segmentos(principal, [_seg(12.0, "ya ya ya ya ya ya ya ya")]) == (principal, 0)
+    assert vt.combinar_segmentos(principal, [_seg(12.0, "gracias por ver")]) == (principal, 0)
+    assert vt.combinar_segmentos(principal, []) == (principal, 0)
+
+
+def _motores(monkeypatch, groq, colab, colab_listo=True, llave=True):
+    """groq: dict modelo → resultado o lista de resultados; un GroqError se lanza."""
+    monkeypatch.setattr(vt, "groq_configurado", lambda: (llave, "" if llave else "sin llave"))
+    monkeypatch.setattr(vt, "colab_vivo", lambda timeout=10.0: (colab_listo, "" if colab_listo else "apagado"))
+    pedidos = []
+
+    def falso_groq(audio, language="es", timeout=600, modelo=None):
+        pedidos.append(modelo)
+        r = groq[modelo]
+        r = r.pop(0) if isinstance(r, list) else r
+        if isinstance(r, Exception):
+            raise r
+        return {"segments": [_seg(0.0, r)], "language": "es"}
+
+    def falso_colab(audio, language="es"):
+        pedidos.append("colab")
+        if isinstance(colab, Exception):
+            raise colab
+        return {"segments": [_seg(0.0, colab)], "language": "es"}
+
+    monkeypatch.setattr(vt, "_transcribe_via_groq", falso_groq)
+    monkeypatch.setattr(vt, "_transcribe_via_colab", falso_colab)
+    return pedidos
+
+
+V3, TURBO = vt.GROQ_MODELO_DEFECTO, vt.GROQ_MODELO_APOYO
+
+
+def test_si_un_modelo_de_groq_falla_sale_con_el_otro(monkeypatch, audio):
+    pedidos = _motores(monkeypatch, {V3: vt.GroqError("cupo", espera_s=60), TURBO: "hola turbo"}, "no")
+    data = vt.transcribir_remoto(audio, "groq")
+    assert data["segments"][0]["text"] == "hola turbo" and TURBO in data["nota"]
+    assert "colab" not in pedidos
+
+
+def test_si_groq_falla_entero_entra_colab_y_queda_en_la_nota(monkeypatch, audio):
+    mala = vt.GroqError("llave rechazada", reintentable=False)
+    _motores(monkeypatch, {V3: mala, TURBO: mala}, "hola colab")
+    data = vt.transcribir_remoto(audio, "groq")
+    assert data["motor"] == "colab" and "respaldo: llave rechazada" in data["nota"]
+
+
+def test_si_colab_esta_apagado_entra_groq_sin_mandarle_el_audio(monkeypatch, audio):
+    pedidos = _motores(monkeypatch, {V3: "hola", TURBO: "hola"}, "no", colab_listo=False)
+    data = vt.transcribir_remoto(audio, "colab")
+    assert data["motor"] == "groq" and "apagado" in data["nota"] and pedidos == [V3, TURBO]
+
+
+def test_sin_cupo_ni_colab_espera_lo_menor_y_vuelve_a_probar(monkeypatch, audio):
+    _motores(monkeypatch, {V3: [vt.GroqError("cupo", espera_s=900), "ya"],
+                           TURBO: [vt.GroqError("cupo", espera_s=300), "ya"]}, "no", colab_listo=False)
+    dormidas = []
+    data = vt.transcribir_remoto(audio, "groq", dormir=dormidas.append)
+    assert dormidas == [300] and data["motor"] == "groq"
+
+
+def test_la_espera_tiene_tope(monkeypatch, audio):
+    cupo = vt.GroqError("cupo", espera_s=3600)
+    _motores(monkeypatch, {V3: cupo, TURBO: cupo}, "no", colab_listo=False)
+    dormidas = []
+    with pytest.raises(vt.GroqError, match="más tarde") as e:
+        vt.transcribir_remoto(audio, "groq", dormir=dormidas.append)
+    assert dormidas == [3600, 3600] and e.value.reintentable is False
+
+
+@pytest.mark.parametrize("error, colab_listo, reintentable", [
+    (vt.GroqError("sin red"), False, True),
+    (vt.GroqError("sin llave", reintentable=False), False, True),   # el túnel puede volver: pasos.py reintenta
+])
+def test_sin_ningun_motor_falla_sin_usar_la_pc(monkeypatch, audio, error, colab_listo, reintentable):
+    _motores(monkeypatch, {V3: error, TURBO: error}, "no", colab_listo=colab_listo)
+    with pytest.raises(vt.GroqError, match="Ningún motor") as e:
+        vt.transcribir_remoto(audio, "groq", dormir=lambda s: pytest.fail("no debe esperar"))
+    assert e.value.reintentable is reintentable
+
+
+def test_colab_sin_llave_de_groq_no_intenta_groq(monkeypatch, audio):
+    pedidos = _motores(monkeypatch, {}, vt.ColabError("murió el job"), llave=False)
+    with pytest.raises(vt.ColabError, match="murió el job"):
+        vt.transcribir_remoto(audio, "colab")
+    assert pedidos == ["colab"]
+
+
+def test_la_pc_nunca_transcribe():
+    """Decisión del operador (CLIP-163): el piloto no puede cargar un modelo de voz local."""
+    from pathlib import Path
+    raiz = Path(vt.__file__).resolve().parents[1]
+    for f in [raiz / "pipeline.py", *(raiz / "transcripcion").glob("*.py")]:
+        texto = f.read_text(encoding="utf-8")
+        assert "import whisperx" not in texto and "faster_whisper" not in texto, f.name
+
+
+def test_429_guarda_la_espera_que_pide_groq(requests_mock, monkeypatch, audio):
+    monkeypatch.setenv("GROQ_API_KEY", LLAVE)
+    requests_mock.post(vt.GROQ_URL, status_code=429, headers={"retry-after": "840"},
+                       json={"error": {"message": "seconds of audio per hour (ASPH)"}})
+    with pytest.raises(vt.GroqError) as e:
+        vt._transcribe_via_groq(audio)
+    assert e.value.espera_s == 840
+
+
+# ── CLIP-163: nombres corregidos por sonido ───────────────────────────
+
+NOMBRES = [{"nombre": "Jorgito"}, {"nombre": "Matiwasi"}, {"nombre": "Yolu", "oidos": ["yolo"], "tras": ["tío", "tía"]}]
+
+
+@pytest.mark.parametrize("texto, esperado", [
+    ("dime jorjito, corjito o Jorito", "dime Jorgito, Jorgito o Jorgito"),
+    ("la canción de matiwazi y Matiguasi", "la canción de Matiwasi y Matiwasi"),
+    ("el tío Yolo dijo yolo", "el tío Yolu dijo yolo"),
+    ("Jorge y Matías compran un gorrito", "Jorge y Matías compran un gorrito"),
+    ("ya está bien escrito Jorgito", "ya está bien escrito Jorgito"),
+])
+def test_nombres_por_sonido(texto, esperado):
+    from transcripcion.transcript_cleaner import corregir_nombres
+    segs, _ = corregir_nombres([{"text": texto, "words": []}], NOMBRES)
+    assert segs[0]["text"] == esperado
+
+
+def test_tio_y_yolo_en_segmentos_seguidos():
+    from transcripcion.transcript_cleaner import corregir_nombres
+    segs, cuenta = corregir_nombres([{"text": "dice el tío"}, {"text": "Yolo, pues"}], NOMBRES)
+    assert segs[1]["text"] == "Yolu, pues" and cuenta == {"Yolo → Yolu": 1}
+
+
+@pytest.mark.parametrize("nicho", ["tio_yolu", "zapatillas_peru"])
+def test_los_nichos_traen_sus_nombres(nicho):
+    from pathlib import Path
+    from contexto.context_loader import ContextLoader
+    config = ContextLoader(contexto_dir=str(Path(vt.__file__).resolve().parents[1] / "contexto")).load_nicho(nicho)
+    assert "Jorgito" in [n["nombre"] for n in config["nombres_transcripcion"]]
 
 
 # ── CLIP-132: texto de cada línea armado con la lista de palabras ─────

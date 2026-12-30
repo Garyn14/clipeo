@@ -174,6 +174,8 @@ class ContextLoader:
                 "prompt":                cnt_prompt,
             },
             "personajes": personajes,
+            # CLIP-163: nombres que el transcriptor escribe de oído y se corrigen al transcribir
+            "nombres_transcripcion": copy.deepcopy(nicho_data.get("nombres_transcripcion") or []),
             "entidades":  entidades,
             "eventos":    eventos,
             "seo_base":   seo_base,

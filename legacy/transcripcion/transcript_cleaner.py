@@ -7,6 +7,8 @@ dobles, vocales extras al final).
 """
 
 import re
+import unicodedata
+from collections import Counter
 
 _VOWELS = set("aeiouáéíóú")
 
@@ -105,3 +107,80 @@ def clean_known_names(text: str, config: dict, silent: bool = False) -> str:
         print("[CLEANER] Sin correcciones necesarias")
 
     return resultado
+
+
+# ── CLIP-163: nombres que el transcriptor escribe de oído ("jorjito", "matiwazi", "tío Yolo") ──────
+
+_LARGO_MIN = 6   # por debajo, un cambio de una letra ya es otra palabra
+
+
+def _sonido(palabra: str) -> str:
+    """Cómo suena una palabra en español latino, para comparar escrituras distintas de un mismo nombre."""
+    w = unicodedata.normalize("NFD", palabra.lower()).encode("ascii", "ignore").decode()
+    w = re.sub(r"[^a-z]", "", w)
+    w = re.sub(r"g(?=[ei])", "j", w)
+    w = re.sub(r"c(?=[ei])", "s", w)
+    for a, b in (("ch", "x"), ("gua", "wa"), ("hua", "wa"), ("gu", "g"), ("qu", "k"), ("ll", "y"), ("h", ""),
+                 ("v", "b"), ("z", "s"), ("c", "k")):
+        w = w.replace(a, b)
+    return re.sub(r"(.)\1", r"\1", w)
+
+
+def _a_una_letra(a: str, b: str) -> bool:
+    """¿a y b son iguales o se diferencian en una sola letra (cambiada, de más o de menos)?"""
+    if a == b:
+        return True
+    if abs(len(a) - len(b)) > 1:
+        return False
+    i = 0
+    while i < min(len(a), len(b)) and a[i] == b[i]:
+        i += 1
+    if len(a) == len(b):
+        return a[i + 1:] == b[i + 1:]
+    corto, largo = sorted((a, b), key=len)
+    return corto[i:] == largo[i + 1:]
+
+
+def corregir_nombres(segmentos: list, nombres: list | None) -> tuple[list, dict]:
+    """
+    Corrige en el texto y en las palabras de cada segmento los nombres de `nombres` (clave `nombres_transcripcion` del
+    nicho). Cada uno: {nombre, oidos?: [...], tras?: [...]}.
+      - Nombre largo (6 letras o más): se corrige lo que suena igual o a una letra de distancia.
+      - `oidos`: escrituras exactas a corregir; con `tras`, solo si la palabra anterior es una de esas.
+    Devuelve (segmentos nuevos, {"jorjito → Jorgito": veces}).
+    """
+    if not nombres:
+        return segmentos, {}
+    reglas = [(n["nombre"], _sonido(n["nombre"]) if len(n["nombre"]) >= _LARGO_MIN else None,
+               {o.lower() for o in n.get("oidos", [])}, {t.lower() for t in n.get("tras", [])}) for n in nombres]
+    propios = {n["nombre"].lower() for n in nombres}
+    cuenta: Counter = Counter()
+
+    def corregir(texto: str, previa: str, contar: bool) -> tuple[str, str]:
+        def cambio(m: re.Match) -> str:
+            nonlocal previa
+            token, antes = m.group(0), previa
+            previa = token.lower()
+            if previa in propios:
+                return token
+            for nombre, sonido, oidos, tras in reglas:
+                if (previa in oidos and (not tras or antes in tras)) or (
+                        sonido and len(token) >= _LARGO_MIN and _a_una_letra(_sonido(token), sonido)):
+                    if contar:
+                        cuenta[f"{token} → {nombre}"] += 1
+                    previa = nombre.lower()
+                    return nombre
+            return token
+        return re.sub(r"[^\W\d_]+", cambio, texto), previa
+
+    salida, prev_texto, prev_palabra = [], "", ""
+    for seg in segmentos:
+        nuevo = dict(seg)
+        nuevo["text"], prev_texto = corregir(seg.get("text", ""), prev_texto, True)
+        palabras = []
+        for w in seg.get("words", []):
+            escrita, prev_palabra = corregir(w.get("word", ""), prev_palabra, False)
+            palabras.append({**w, "word": escrita})
+        nuevo["words"] = palabras
+        salida.append(nuevo)
+    return salida, dict(cuenta)

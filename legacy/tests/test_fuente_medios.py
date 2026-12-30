@@ -155,6 +155,8 @@ def test_medios_pasa_la_fuente_nueva(monkeypatch):
 
 def test_la_sesion_guarda_la_fuente_y_retomar_no_la_cambia(tmp_path, monkeypatch):
     import pipeline
+    monkeypatch.setattr("transcripcion.video_transcriber.estado_transcripcion",
+                        lambda: {"motor": "groq", "vivo": True, "motivo": "", "respaldo": None})
     monkeypatch.setattr(pipeline, "ejecutar_paso", lambda *a, **k: None)
     monkeypatch.setattr(pipeline, "_procesar_pendientes", lambda *a, **k: None)
     video = tmp_path / "video.mp4"

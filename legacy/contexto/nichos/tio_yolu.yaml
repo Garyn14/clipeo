@@ -11,6 +11,15 @@ nicho:
 # Separación con Fritz: cada uno lo suyo — este nicho toma lo que es principalmente del universo Yolu; Fritz aparece
 # solo como rival cuando sale junto a Yolu (por eso la entidad fritz está para reconocerlo, no como protagonista).
 
+# CLIP-163: nombres que el transcriptor escribe de oído ("jorjito", "matiwazi", "tío Yolo") y se corrigen solos.
+# Los largos se comparan por sonido; "Yolo" solo se corrige detrás de estas palabras.
+nombres_transcripcion:
+  - nombre: "Jorgito"
+  - nombre: "Matiwasi"
+  - nombre: "Yolu"
+    oidos: ["yolo"]
+    tras: ["tío", "tio", "tía", "tia", "el", "don"]
+
 seo_base:
   actualizado: "2026-12-02"
   tiktok:
