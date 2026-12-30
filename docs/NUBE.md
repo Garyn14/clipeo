@@ -3,7 +3,7 @@
 **Estado (2026-12-30): solo definición. Nada implementado ni contratado.** El operador y el equipo de TI lo revisan punto
 por punto. Cada desarrollo, contratación o borrado necesita un OK aparte.
 
-**Idea:** que Clipeo funcione sin la PC con el menor gasto posible. Si hace falta un servidor lo decide el punto 8. Amplify (AWS) se
+**Idea:** que Clipeo funcione sin la PC con el menor gasto posible. Una máquina pequeña con Linux (panel, base de datos e IA) y Lambdas para lo demás. Amplify (AWS) se
 descartó por ahora: solo cubre el panel y la base de datos.
 
 | # | Capa | Definición | Decidido |
@@ -15,7 +15,7 @@ descartó por ahora: solo cubre el panel y la base de datos.
 | 5 | Base de datos | La misma (SQLite), con copia diaria cifrada que incluya los archivos de contexto, correcciones y métricas | Sí |
 | 6 | Videos | Borrado automático, ver abajo | Sí |
 | 7 | Editar los videos | 4 Lambdas con FFmpeg, ver abajo | Sí |
-| 8 | IA (Claude Code) | — | Pendiente |
+| 8 | IA | Claude Code con la cuenta del operador, igual que en la PC. Con el primer cliente que pague, API | Sí |
 
 ## 6. Cuánto se guarda cada cosa
 
@@ -43,6 +43,14 @@ descartó por ahora: solo cubre el panel y la base de datos.
 - La 3 no se parte más: cada pasada recomprime el video (calidad y costo). Corregir un título repite solo la 3 y la 4.
 - Hoy la 2 y la 3 están en la misma función (`_cut_clip`): hay que separarlas. El video original tiene que estar en S3.
 - **Prueba antes de adoptarlo:** los mismos 10 clips en la PC y en Lambda: tiempo, costo y que letras y emojis salgan iguales.
+
+## 8. IA
+
+- Claude Code en la máquina pequeña, con el acceso de larga duración que genera el operador (`claude setup-token`; Clipeo ya
+  lo admite). Es el mismo cupo de su plan: conviene procesar de madrugada.
+- **Haiku 5.5 no sirve como juez** (2026-12-30, 43 casos de Yolu): acierto 0,43 en 3 corridas, contra 0,60 de Sonnet 5.5 en
+  una corrida y 0,60 en la línea base del 27/12. Da casi la misma fuerza a buenos y malos (3,2), así que mover el umbral no lo arregla.
+- **Si se pasa a la API:** con el consumo de diciembre, unos US$ 32–42 al mes con Sonnet 5.5; por lotes, la mitad.
 
 ## Al implementar
 - Un solo Clipeo encendido a la vez: con la PC y el servidor activos se podría publicar dos veces el mismo clip.
