@@ -91,6 +91,17 @@ def test_deducir_por_el_contexto(contexto, cerca, queda):
     assert r["linea1"] == queda and not r["personas"]["detalle"][0]["confirmado"]
 
 
+def test_tio_y_tia_yolu_en_el_mismo_titulo():
+    """Caso real (@somos.la.1, 29/12): salió «La Tía el jefe llega y amenaza al jefe»."""
+    v = ver("La Tía Yolu llega y amenaza", "al Tío Yolu con cachapucarlo 😂", [("Tío Yolu", "", "el jefe")])
+    r = p.comprobar(v, PERSONAS, None, "ahí viene la tía Yolu", "ahí viene la tía Yolu")
+    assert (r["linea1"], r["linea2"]) == ("La Tía Yolu llega y amenaza", "al jefe con cachapucarlo 😂")
+    assert p.sin_nombrar(r["personas"]) == ["Tío Yolu"]
+    c = {"publicacion": {"tiktok": {"descripcion": "La Tía Yolu reta al Tío Yolu. Yolu huye"}}}
+    p.corregir_textos(c, "La Tía Yolu amenaza al Tío Yolu hoy", "La Tía Yolu amenaza a un cliente hoy", PERSONAS)
+    assert c["publicacion"]["tiktok"]["descripcion"] == "La Tía Yolu reta a un cliente. Un cliente huye"
+
+
 def test_un_contexto_que_dice_el_nombre_es_prueba():
     v = ver("Matiwasi resume su año", "", [("Matiwasi", "", "el chico")])
     v["personas"][0]["contexto"] = "Matías, ¿qué siente?"

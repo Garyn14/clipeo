@@ -468,6 +468,16 @@ Shorts) de forma coherente con ESE título — la descripción debe hablar del m
 nombrar al mismo personaje. Devuelve el mismo formato JSON (texto_linea1/2 = el título de arriba)."""
 
 
+def _nota_nombres(info: dict | None) -> str:
+    """CLIP-166: un nombre sin prueba tampoco puede aparecer en la descripción ni en las etiquetas del clip."""
+    from agentes.personas import sin_nombrar
+    dudosos = sin_nombrar(info)
+    if not dudosos:
+        return ""
+    return (f"\nNO nombres a {', '.join(dudosos)} en ninguna descripción, título de YouTube ni palabra clave: no está "
+            "confirmado que sea esa persona. Usa el mismo papel que el título.")
+
+
 def run_copy(juez_path: str, config: dict) -> tuple[list[dict], list[str]]:
     """
     Modo copy (con juez): escribe el copy solo de los rangos que el juez aprobó, a partir de
@@ -531,7 +541,7 @@ def run_copy(juez_path: str, config: dict) -> tuple[list[dict], list[str]]:
         else:
             clip_text = _extract_clip(segments, rango.get("inicio", "00:00"), rango.get("fin", "00:00"))
         resultado = _call_claude(client, rango, clip_text, prompt, aprendizajes, seo_context,
-                                 _NOTA_COPY.format(l1=l1, l2=l2))
+                                 _NOTA_COPY.format(l1=l1, l2=l2) + _nota_nombres(d.get("personas")))
         _completar_item(resultado, config, seo_base, hashtags_base)
         # El título y la decisión son del juez, no del copy
         resultado.update(texto_linea1=l1, texto_linea2=l2, score=nota_clip(d), publicar=True)

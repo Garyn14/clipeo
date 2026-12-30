@@ -90,6 +90,19 @@ def test_la_nota_al_copy_lleva_el_titulo(chunk, monkeypatch):
     assert "El tío Fritz regala una pelota" in bloque_clip and "pelota gratis" in bloque_clip
 
 
+def test_un_nombre_sin_prueba_tampoco_va_en_la_descripcion(chunk, monkeypatch):
+    """CLIP-166: si el título salió con el papel, el copy recibe la orden de no nombrarlo."""
+    ruta = chunk / "juez.json"
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    datos["decisiones"][1]["personas"] = {"titulo_con_nombre": "x", "detalle": [
+        {"nombre": "Jorgito", "confirmado": False, "prueba": ""}, {"nombre": "Tío Fritz", "confirmado": True, "prueba": "«tío»"}]}
+    ruta.write_text(json.dumps(datos), encoding="utf-8")
+    cliente = ClienteCopy()
+    monkeypatch.setattr(a3, "get_client", lambda: cliente)
+    a3.run_copy(str(ruta), CONFIG)
+    assert "NO nombres a Jorgito en ninguna" in cliente.recibidos[0]["messages"][0]["content"][1]["text"]
+
+
 def test_palabra_prohibida_en_el_titulo_queda_como_advertencia(chunk, monkeypatch):
     datos = json.loads((chunk / "juez.json").read_text(encoding="utf-8"))
     datos["decisiones"][1]["linea1"] = "El robo del tío Fritz"
