@@ -66,3 +66,23 @@ A simple vista casi no se distinguen. No se cambia el corte.
 
 **Conclusión:** con la fuente actual no queda una mejora clara de nuestro lado. Lo que sí ayudaría es una fuente mejor: que el
 cliente transmita con buena señal o que comparta el video original de su celular.
+
+## Mejora de imagen con IA (2026-12-29)
+
+Prueba en la PC del operador (i7-1065G7, gráfico integrado Iris Plus) con un tramo real de un directo de Yolu (640×1280 →
+960×1920). La nitidez se mide en 25 cuadros iguales; el tiempo es la mediana por cuadro, solo de agrandar.
+
+| Método | s/cuadro | Clip de 27 s (675 cuadros) | Nitidez | Tras TikTok 1080p* | Tras 576p* |
+|---|---|---|---|---|---|
+| Actual (bicubic) | 0,01 | segundos | 52 | 45 | 25 |
+| FSRCNN x2 | 1,3 | ~15 min | 49 | 43 | 25 |
+| Real-ESRGAN `animevideov3` (OpenVINO, iGPU) | 3,2 | ~36 min | 168 | 109 | 43 |
+| Real-ESRGAN `general-x4v3` (OpenVINO, iGPU) | 9,5 | ~1 h 45 min | 262 | 156 | 58 |
+| GFPGAN 1.4, solo caras (CPU) | 18,7 | ~3 h 30 min | 69 | 52 | 29 |
+| Real-ESRGAN `x2plus` (CPU, estimado con un recorte) | ~106 | ~20 h | — | — | — |
+
+\* Compresión simulada aquí. Sin probar: Real-ESRGAN `x4plus` (no terminó un cuadro en 75 s con Vulkan), SeedVR (pide una
+tarjeta gráfica potente) y CodeFormer (licencia no comercial). No se midió en Colab.
+
+**Decisión propuesta: no incluirlo en el flujo.** Los dos Real-ESRGAN sí se ven más nítidos, pero alisan la piel, no recuperan
+detalle real y ocuparían la PC horas por directo. Queda como opción manual para un clip especial.
