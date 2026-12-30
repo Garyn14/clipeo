@@ -11,7 +11,7 @@ descartó por ahora: solo cubre el panel y la base de datos.
 | 1 | Grabar directos | **Solo en la nube**: se descarta grabar en la PC. Ya funciona en AWS; la PC se apaga cuando la nube esté probada | Sí |
 | 2 | Publicar | Ya funciona en AWS | — |
 | 3 | Transcribir | Groq, llamado desde la nube. La PC nunca transcribe | Sí |
-| 4 | Panel | Página en internet **con usuario y contraseña**. Hoy no tiene ninguna: no se expone antes de tenerla | Sí |
+| 4 | Panel | Página en internet **con usuario y contraseña**. Hoy no tiene ninguna: no se expone antes de tenerla. Frontend en S3 + CloudFront; backend en la máquina, que solo acepta lo que viene de CloudFront, con ese tramo cifrado | Sí |
 | 5 | Base de datos | La misma (SQLite), con copia diaria cifrada que incluya los archivos de contexto, correcciones y métricas | Sí |
 | 6 | Videos | Borrado automático, ver abajo | Sí |
 | 7 | Editar los videos | 4 Lambdas con FFmpeg, ver abajo | Sí |
@@ -85,9 +85,9 @@ Volumen medido del 2026-11-30 al 2026-12-30 (incluye algunas pruebas): 29 h de v
 | Lambda: grabar, vigilar y editar | 0 | US$ 4 | 170.000–245.000 GB-s; gratis hasta 400.000, compartidos con el otro proyecto |
 | S3 | US$ 0,7 | US$ 1 | Unos 30 GB a US$ 0,023 |
 | Groq | 0 | US$ 4,4 | 29 h con los dos modelos a US$ 0,151/h si se sale del plan gratis (2 h al día por modelo) |
-| Dominio | US$ 1 | US$ 1 | Unos US$ 12 al año |
+| Panel por CloudFront | 0 | 0 | Dirección `*.cloudfront.net` gratis, sin dominio propio |
 | IA | 0 | 0 | Cuenta de Claude del operador (el plan ya se paga) |
-| **Total** | **≈ US$ 9** | **≈ US$ 19** | |
+| **Total** | **≈ US$ 8** | **≈ US$ 18** | |
 
 - Con la IA por API: unos US$ 13 más al mes por lotes, o 27 al precio normal.
 - **Sin confirmar:** impuestos y plazo de Contabo, cuánto gasta el otro proyecto de la capa gratuita y el tiempo real de la
