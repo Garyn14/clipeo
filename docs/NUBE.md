@@ -56,3 +56,40 @@ descartó por ahora: solo cubre el panel y la base de datos.
 - Un solo Clipeo encendido a la vez: con la PC y el servidor activos se podría publicar dos veces el mismo clip.
 - Convertir las rutas de Windows guardadas en la base, y registrar la nueva dirección en Google y Meta (OAuth).
 - La descarga de YouTube falló desde la nube al probarla; puede que deba seguir en la PC.
+
+## Plan: 100 % nube, un cliente por vez
+
+Primero Tío Yolu; Fritz y Franco siguen en la PC hasta que Yolu esté estable. Se pasa a la etapa siguiente solo si se cumple
+su condición. Cada etapa de código va con ticket y OK del operador.
+
+| Etapa | Qué se hace | Se pasa si… |
+|---|---|---|
+| 0. Pruebas baratas | 10 clips en Lambda contra los de la PC; descargar 3 videos de YouTube desde la nube; aviso de gasto en AWS | Se ven iguales y el costo medido cabe en la estimación |
+| 1. Panel seguro | Usuario y contraseña; Clipeo empaquetado para Linux | Sin entrar no se ve ni se cambia nada; pruebas en verde |
+| 2. Máquina | El operador la contrata y genera el acceso de Claude; se instala el panel con copia diaria | Funciona encendida y se recupera una copia |
+| 3. Proceso completo | Directo grabado → transcribir → IA → editar → revisión, sin la PC | Un directo de Yolu llega a la revisión con la PC apagada |
+| 4. Ensayo | 5 directos de Yolu en la nube **sin publicar**, contra lo que hace la PC | El operador aprueba los clips; ningún directo perdido |
+| 5. Cambio de Yolu | Se pausa Yolu en la PC, se copian sus datos y publica la nube. Vuelta atrás: reactivar la PC | 2 semanas sin fallos ni clips repetidos |
+| 6. Siguientes | Fritz, después Franco; se apaga lo de la PC | Igual que Yolu |
+
+**YouTube decide si es 100 %:** en 30 días, 68 de los 313 clips de Yolu salieron de videos de YouTube. Si la descarga desde la
+nube sigue bloqueada, esos videos se subirían a mano al panel. No se busca saltar el bloqueo.
+
+## Costo mensual estimado, solo Yolu
+
+Volumen medido del 2026-11-30 al 2026-12-30 (incluye algunas pruebas): 29 h de video, 20 GB, 313 clips, 617 consultas a la IA.
+
+| Concepto | Esperado | Techo prudente | Cuenta |
+|---|---|---|---|
+| Máquina (4 núcleos, 8 GB, 100 GB) | US$ 7,5 | US$ 9 | Contabo, € 6,40; techo con impuestos |
+| Lambda: grabar, vigilar y editar | 0 | US$ 4 | 170.000–245.000 GB-s; gratis hasta 400.000, compartidos con el otro proyecto |
+| S3 | US$ 0,7 | US$ 1 | Unos 30 GB a US$ 0,023 |
+| Groq | 0 | US$ 4,4 | 29 h con los dos modelos a US$ 0,151/h si se sale del plan gratis (2 h al día por modelo) |
+| Dominio | US$ 1 | US$ 1 | Unos US$ 12 al año |
+| IA | 0 | 0 | Cuenta de Claude del operador (el plan ya se paga) |
+| **Total** | **≈ US$ 9** | **≈ US$ 19** | |
+
+- Con la IA por API: unos US$ 13 más al mes por lotes, o 27 al precio normal.
+- **Sin confirmar:** impuestos y plazo de Contabo, cuánto gasta el otro proyecto de la capa gratuita y el tiempo real de la
+  edición en Lambda (supuesto: 360–600 GB-s por clip). La etapa 0 mide lo último.
+- Sumar a Fritz usa la misma máquina; crecen Lambda, S3 y Groq.
