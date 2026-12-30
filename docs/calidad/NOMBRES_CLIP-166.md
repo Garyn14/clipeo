@@ -18,5 +18,10 @@ de los cambios son de redacción, no de la regla).
 | @yordy.picn 26/12 | Jorgito en 2 títulos sin prueba | sin Jorgito; Matiwasi y Tío Yolu se quedan |
 | @somos.la.1 22/12 | Tía Yolu en 5 títulos | "la jefa" en casi todos: la cuenta no tiene dueña declarada |
 
-**Límites.** No reconoce caras ni voces: una frase puede nombrar a alguien que está al lado y no en cuadro. Los dos últimos
-ajustes no se repitieron en @somos.la.1 ni en @elmatiwasi1.
+**Segundo paso (2026-12-30): deducir por el contexto.** En @somos.la.1 y @yordy.picn hablan distintas personas, así que no
+tienen dueña. El juez puede citar una frase que deja claro quién es sin nombrarlo ("Mi hijo es libre de mirar" → Tía
+Yolu); el código comprueba que exista y la revisión la muestra. Si no hay certeza va el papel; si el juez no da uno, el
+`papel` del nicho. En @somos.la.1 22/12 se nombra a la Tía Yolu solo donde hay una frase así; en el resto, "la jefa".
+
+**Límites.** No reconoce caras ni voces: una frase puede nombrar a alguien que está al lado y no en cuadro. El juez no
+responde igual dos veces: un mismo clip puede salir con el nombre deducido en una corrida y con el papel en otra.
