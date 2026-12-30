@@ -31,6 +31,10 @@
     sin prueba va el papel ("su trabajador") y la revisión avisa. Corregir un nombre en el título lo corrige también en
     las descripciones. Personas y cuentas en `personas:` del nicho (hoy solo `tio_yolu`). @somos.la.1 y @yordy.picn
     no tienen una sola persona (operador, 2026-12-30): se deduce por el contexto, con aviso, o va el papel. Comparación: `docs/calidad/NOMBRES_CLIP-166.md`.
+  - **CLIP-168 / CLIP-169 clips frenados por TikTok (2026-12-30):** TikTok no recomienda en "Para ti" 18 de 95 clips de Yolu y
+    17 de 74 revisados de Fritz. Causa sin demostrar: el logo de PRISM (CLIP-126) sale parecido en frenados y libres, así
+    que esa explicación perdió fuerza. `investigacion.restringidos` importa la revisión de TikTok Studio y
+    `investigacion.aprendizaje` deja fuera los frenados. La revisión es manual: hay que actualizarla.
   - **CLIP-161 directos en pedacitos (2026-12-27):** los 4 de @yordy.picn quedaron en 147 trozos porque TikTok cambió la
     resolución cada pocos segundos. Ahora el trozo sigue abierto y se convierte a una sola resolución; sin cambios, se copia
     tal cual. `nube.rearmar` une los que ya se habían guardado así; los pedacitos quedan en

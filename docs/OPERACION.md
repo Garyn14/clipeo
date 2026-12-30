@@ -62,6 +62,7 @@ Desde `legacy/`:
 
 ```bash
 python -m investigacion.medir_publicados zapatillas_peru
+python -m investigacion.restringidos zapatillas_peru revision.csv --cuenta Fritz   # si hay revisión nueva de TikTok Studio: los frenados en «Para ti» no cuentan (CLIP-169)
 python -m investigacion.aprendizaje zapatillas_peru
 python -m evaluacion.experimento_titulo zapatillas_peru
 ```
