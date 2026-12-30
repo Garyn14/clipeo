@@ -29,8 +29,8 @@
     respaldo y la PC nunca transcribe. Probado con el directo de @tioyolula1 del 28/12 17:03 desde el panel (7 clips).
   - **CLIP-166 nombres con prueba (2026-12-29):** el juez cita la frase que prueba cada nombre y el código la verifica;
     sin prueba va el papel ("su trabajador") y la revisión avisa. Corregir un nombre en el título lo corrige también en
-    las descripciones. Personas y cuentas en `personas:` del nicho (hoy solo `tio_yolu`). Falta que el operador diga de
-    quién son @somos.la.1 y @yordy.picn. Comparación: `docs/calidad/NOMBRES_CLIP-166.md`.
+    las descripciones. Personas y cuentas en `personas:` del nicho (hoy solo `tio_yolu`). @somos.la.1 y @yordy.picn
+    no tienen una sola persona (operador, 2026-12-30): se deduce por el contexto, con aviso, o va el papel. Comparación: `docs/calidad/NOMBRES_CLIP-166.md`.
   - **CLIP-161 directos en pedacitos (2026-12-27):** los 4 de @yordy.picn quedaron en 147 trozos porque TikTok cambió la
     resolución cada pocos segundos. Ahora el trozo sigue abierto y se convierte a una sola resolución; sin cambios, se copia
     tal cual. `nube.rearmar` une los que ya se habían guardado así; los pedacitos quedan en

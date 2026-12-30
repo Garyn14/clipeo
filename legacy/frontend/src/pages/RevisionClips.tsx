@@ -400,9 +400,11 @@ function AvisoNombres({ clip }: { clip: ClipView }) {
       {enTitulo.length > 0 && (
         <div>
           <strong>Nombre por confirmar: {enTitulo.map((p) => p.nombre).join(", ")}.</strong>{" "}
-          {enTitulo.every((p) => p.prueba)
-            ? "Lo nombran en el clip, pero no está claro que sea quien sale."
-            : "En el clip nadie lo nombra; revisa que sea esa persona."}
+          {enTitulo.every((p) => p.prueba.startsWith("por el contexto"))
+            ? `Deducido ${enTitulo.map((p) => p.prueba).join("; ")}.`
+            : enTitulo.every((p) => p.prueba)
+              ? "Lo nombran en el clip, pero no está claro que sea quien sale."
+              : "En el clip nadie lo nombra; revisa que sea esa persona."}
         </div>
       )}
       {enTitulo.length === 0 && personas?.titulo_con_nombre && (

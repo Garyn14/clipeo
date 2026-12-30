@@ -7,6 +7,7 @@ clienta"). Aquí se comprueba sin IA:
 
 - la dueña de la cuenta del directo no necesita prueba (es quien habla en su propio live);
 - las demás, solo si la frase existe cerca del clip y ahí se dice su nombre o su trato ("tío", "jefa");
+- si se deduce por el contexto ("mi hijo") y la frase existe, el nombre se queda y la revisión muestra en qué se basó;
 - si su nombre se dice dentro del clip pero no hay frase que lo pruebe, se queda y la revisión lo avisa;
 - sin prueba, en el título va su papel en vez del nombre, y la revisión avisa con qué nombre venía.
 
@@ -59,7 +60,7 @@ def bloque_contexto(personas: list[dict], session_id: str, cliente: str = "") ->
     usuario = cuenta[len(cliente) + 1:] if cliente and cuenta.startswith(cliente + "_") else cuenta
     de = duena(personas, session_id)
     quien = (f"es de {de}: suele ser quien habla" if de else
-             "no está confirmado de quién es: no supongas quién habla")
+             "en ella hablan distintas personas: dedúcelo de lo que se dice, no de la cuenta")
     return f"DIRECTO en la cuenta @{usuario}: {quien}."
 
 
@@ -70,10 +71,13 @@ significa que sea quien habla ni a quien le hablan. Trabaja en dos pasos:
 1. linea1/linea2: tu mejor título, NOMBRANDO a quien creas que es, como siempre. No quites nombres por falta de prueba.
 2. Agrega a cada objeto del JSON:
 - "personas": una entrada por cada persona conocida nombrada en linea1/linea2:
-  {{"nombre": "...", "prueba": "...", "rol": "..."}}.
+  {{"nombre": "...", "prueba": "...", "contexto": "...", "rol": "..."}}.
   "prueba" es la frase EXACTA de la transcripción (dentro del clip o justo al lado) que muestra que es esa persona: le
   hablan por su nombre o como se le dice ({tratos}), se presenta o la presentan. Sin una frase así, "prueba" va vacía;
   no la inventes ni la completes.
+  "contexto" (solo si "prueba" va vacía): la frase EXACTA que, sin decir su nombre, deja claro que solo puede ser esa
+  persona por su parentesco o su papel único (p. ej. la madre de Matiwasi que dice "mi hijo" delante de él es la Tía
+  Yolu). Si podría ser otra persona (un trabajador, un cliente, un camarógrafo cualquiera) o tienes dudas, va vacía.
   "rol" (siempre): 1 a 3 palabras que puedan ir en el título en lugar del nombre, con su artículo o posesivo y sin
   nombres propios: "su trabajador", "su vendedora", "una clienta", "el jefe", "la jefa", "su hijo".
 La falta de prueba NO cambia "publicar" ni baja la "fuerza": de eso se encarga otro paso.
@@ -99,6 +103,12 @@ def nombradas(titulo: str, personas: list[dict]) -> list[dict]:
     return [personas[i] for i in sorted(vistos)]
 
 
+def _citada(frase: str, texto_cerca: str) -> bool:
+    """La frase (de 2 palabras o más) está de verdad en lo que se dice cerca del clip."""
+    f = _plano(re.sub(r"\[[^\]]*\]", " ", frase))
+    return " " in f and f" {f} " in f" {_plano(texto_cerca)} "
+
+
 def _hay_prueba(persona: dict, frase: str, texto_cerca: str, personas: list[dict]) -> bool:
     f = _plano(re.sub(r"\[[^\]]*\]", " ", frase))
     if not f or f" {f} " not in f" {_plano(texto_cerca)} ":
@@ -119,13 +129,21 @@ def comprobar(veredicto: dict, personas: list[dict], de: str | None, texto_cerca
                for p in veredicto.get("personas") or [] if isinstance(p, dict)}
     roles = {_plano(p.get("nombre")): str(p.get("rol") or "").strip()
              for p in veredicto.get("personas") or [] if isinstance(p, dict)}
+    contextos = {_plano(p.get("nombre")): str(p.get("contexto") or "").strip()
+                 for p in veredicto.get("personas") or [] if isinstance(p, dict)}
     detalle, sin_prueba = [], []
     for p in nombradas(f"{l1} {l2}", personas):
         frase = citadas.get(_plano(p["nombre"]), "")
+        deducida = contextos.get(_plano(p["nombre"]), "")
+        if not _hay_prueba(p, frase, texto_cerca, personas) and _hay_prueba(p, deducida, texto_cerca, personas):
+            frase = deducida   # la puso como contexto, pero ahí se dice su nombre
         if p["nombre"] == de:
             detalle.append({"nombre": p["nombre"], "confirmado": True, "prueba": "es su cuenta"})
         elif _hay_prueba(p, frase, texto_cerca, personas):
             detalle.append({"nombre": p["nombre"], "confirmado": True, "prueba": f"«{frase.strip()}»"})
+        elif _citada(deducida, texto_cerca):   # deducida: queda con aviso
+            detalle.append({"nombre": p["nombre"], "confirmado": False,
+                            "prueba": f"por el contexto: «{deducida}»"})
         elif p in nombradas(texto_clip, personas):   # lo nombran en el clip, sin saber si es quien sale: queda con aviso
             detalle.append({"nombre": p["nombre"], "confirmado": False, "prueba": "se dice en el clip"})
         else:
@@ -137,6 +155,8 @@ def comprobar(veredicto: dict, personas: list[dict], de: str | None, texto_cerca
     for p in sin_prueba:   # se cambia solo el nombre dudoso; el resto del título queda igual
         rol = roles.get(_plano(p["nombre"]), "")
         if not rol or len(rol.split()) > 4 or nombradas(rol, personas):
+            rol = p.get("papel") or ""   # el juez no dio uno que sirva: el del nicho
+        if not rol:
             return {"linea1": l1, "linea2": l2, "personas": {"detalle": detalle}}
         nuevo = _sustituir(nuevo, p, rol)
     n1, n2 = nuevo.split("\n", 1)

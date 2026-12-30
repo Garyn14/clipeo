@@ -22,23 +22,30 @@ nombres_transcripcion:
 
 # CLIP-166: un título nombra a estas personas solo con prueba (la frase donde se dice su nombre) o si el directo es de
 # su propia cuenta. "formas" = sus nombres;
-# "tratos" = cómo les hablan sin nombrarlas (también prueban). Una cuenta sin dueño aquí = no se supone quién habla.
+# "tratos" = cómo les hablan sin nombrarlas (también prueban). Una cuenta sin dueño aquí = hablan
+# distintas personas (@somos.la.1 y @yordy.picn, según el operador): se deduce por el contexto o va el
+# "papel" (el que da el juez o, si no da uno, este).
 personas:
   - nombre: "Tío Yolu"
+    papel: "el jefe"
     formas: ["tío yolu", "don yolu", "yolu"]
     tratos: ["tío"]
     cuentas: ["tioyolula1", "yoluoriginal1"]
     principal: true
   - nombre: "Tía Yolu"
+    papel: "la jefa"
     formas: ["tía yolu", "luciana"]
     tratos: ["tía", "jefa"]
     cuentas: ["tiayolu"]
   - nombre: "Matiwasi"
+    papel: "el chico"
     formas: ["matiwasi", "mati", "matías", "hijo del tío yolu"]
     cuentas: ["elmatiwasi1"]
   - nombre: "Jorgito"
+    papel: "su trabajador"
     formas: ["jorgito", "jorge", "jorgito muñoz"]
   - nombre: "Dana"
+    papel: "su vendedora"
     formas: ["dana", "danna"]
 
 seo_base:

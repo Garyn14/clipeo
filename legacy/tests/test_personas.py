@@ -29,7 +29,7 @@ def test_de_quien_es_el_video(sesion, de):
 
 def test_el_juez_sabe_de_que_cuenta_es_el_directo():
     assert "@tioyolula1: es de Tío Yolu" in p.bloque_contexto(PERSONAS, TIO, "tio_yolu")
-    assert "no está confirmado" in p.bloque_contexto(PERSONAS, "directo_tio_yolu_yordy.picn_20261227_161338", "tio_yolu")
+    assert "distintas personas" in p.bloque_contexto(PERSONAS, "directo_tio_yolu_yordy.picn_20261227_161338", "tio_yolu")
     assert p.bloque_contexto(PERSONAS, "20261118_medios_x") == "" == p.bloque_contexto([], TIO)
     assert p.bloque_prompt([]) == ""
 
@@ -71,10 +71,30 @@ def test_el_trato_tambien_prueba():
 
 
 @pytest.mark.parametrize("rol", ["", "Jorgito el trabajador", "un señor que estaba por ahí"])
-def test_sin_un_rol_util_se_queda_el_nombre_y_se_avisa(rol):
-    r = p.comprobar(ver("Jorgito responde", "", [("Jorgito", "", rol)]), PERSONAS, None, "")
+def test_sin_un_rol_util_va_el_del_nicho_o_se_avisa(rol):
+    v = ver("Jorgito responde", "", [("Jorgito", "", rol)])
+    assert p.comprobar(v, PERSONAS, None, "")["linea1"] == "Su trabajador responde"   # el papel del nicho
+    r = p.comprobar(v, [{"nombre": "Jorgito"}], None, "")
     assert r["linea1"] == "Jorgito responde"
     assert not r["personas"]["detalle"][0]["confirmado"] and "titulo_con_nombre" not in r["personas"]
+
+
+@pytest.mark.parametrize("contexto, cerca, queda", [
+    ("Mi hijo es libre de mirar", "No, mi hijo es libre de mirar, señor", "Tía Yolu responde"),
+    ("Mi hijo es libre de mirar", "aquí se habla de otra cosa", "La jefa responde"),   # frase inventada
+    ("", "mi hijo es libre", "La jefa responde"),
+])
+def test_deducir_por_el_contexto(contexto, cerca, queda):
+    v = ver("Tía Yolu responde", "", [("Tía Yolu", "", "la jefa")])
+    v["personas"][0]["contexto"] = contexto
+    r = p.comprobar(v, PERSONAS, None, cerca)
+    assert r["linea1"] == queda and not r["personas"]["detalle"][0]["confirmado"]
+
+
+def test_un_contexto_que_dice_el_nombre_es_prueba():
+    v = ver("Matiwasi resume su año", "", [("Matiwasi", "", "el chico")])
+    v["personas"][0]["contexto"] = "Matías, ¿qué siente?"
+    assert p.comprobar(v, PERSONAS, None, "Matías, ¿qué siente? Duro")["personas"]["detalle"][0]["confirmado"]
 
 
 def test_si_lo_nombran_en_el_clip_se_queda_con_aviso():
