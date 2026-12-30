@@ -158,10 +158,17 @@ def comprobar(veredicto: dict, personas: list[dict], de: str | None, texto_cerca
             rol = p.get("papel") or ""   # el juez no dio uno que sirva: el del nicho
         if not rol:
             return {"linea1": l1, "linea2": l2, "personas": {"detalle": detalle}}
-        nuevo = _sustituir(nuevo, p, rol)
+        nuevo = _sustituir(nuevo, p, rol, personas)
     n1, n2 = nuevo.split("\n", 1)
     return {"linea1": n1, "linea2": n2,
             "personas": {"detalle": detalle, "titulo_con_nombre": " / ".join(x for x in (l1, l2) if x)}}
+
+
+def sin_nombrar(info: dict | None) -> list[str]:
+    """Los nombres que se quitaron del título por falta de prueba: tampoco van en la descripción."""
+    if not (info or {}).get("titulo_con_nombre"):
+        return []
+    return [d["nombre"] for d in info["detalle"] if not d["confirmado"] and not d["prueba"]]
 
 
 # ── Corregir el nombre una sola vez ──────────────────────────────────────────────────────────────
@@ -198,17 +205,25 @@ def _con_preposicion(prep: str, nuevo: str) -> str:
     return f"{base}l {nuevo}" if prep.lower() in ("al", "del") and _plano(primera) == "tio" else f"{base} {nuevo}"
 
 
-def _sustituir(texto: str, persona: dict, nuevo: str) -> str:
-    for forma in _formas(persona):
-        patron = r"\s+".join("".join(_LETRAS.get(c, f"[{c}{c.upper()}]") for c in w) for w in forma.split())
+def _patron(forma: str) -> str:
+    return r"\s+".join("".join(_LETRAS.get(c, f"[{c}{c.upper()}]") for c in w) for w in forma.split())
 
-        def poner(m: re.Match) -> str:
-            antes = m.string[:m.start()].rstrip()
-            texto_nuevo = _con_preposicion(m.group(1), nuevo) if m.group(1) else nuevo
-            empieza = not antes or antes[-1] in ".!?¡¿"
-            return texto_nuevo[:1].upper() + texto_nuevo[1:] if empieza else texto_nuevo
-        texto = re.sub(rf"(?<![\w#@])(?:([Aa]l?|[Dd]el?)\s+)?(?:(?:[Ee]l|[Ll]a)\s+)?{patron}(?![\w])", poner, texto)
-    return texto
+
+def _sustituir(texto: str, persona: dict, nuevo: str, personas: list[dict]) -> str:
+    """Cambia el nombre de `persona` por `nuevo`. Se buscan a la vez los nombres de todos, del más largo al más corto:
+    "Tía Yolu" se reconoce entera y no se le cambia el "Yolu" que comparte con el Tío Yolu."""
+    formas = sorted(((f, p["nombre"]) for p in personas for f in _formas(p)), key=lambda x: -len(x[0]))
+    grupos = "|".join(f"(?P<f{n}>{_patron(f)})" for n, (f, _) in enumerate(formas))
+
+    def poner(m: re.Match) -> str:
+        cual = next(n for n in range(len(formas)) if m.group(f"f{n}") is not None)
+        if formas[cual][1] != persona["nombre"]:
+            return m.group(0)
+        antes = m.string[:m.start()].rstrip()
+        texto_nuevo = _con_preposicion(m.group("prep"), nuevo) if m.group("prep") else nuevo
+        empieza = not antes or antes[-1] in ".!?¡¿"
+        return texto_nuevo[:1].upper() + texto_nuevo[1:] if empieza else texto_nuevo
+    return re.sub(rf"(?<![\w#@])(?:(?P<prep>[Aa]l?|[Dd]el?)\s+)?(?:(?:[Ee]l|[Ll]a)\s+)?(?:{grupos})(?!\w)", poner, texto)
 
 
 def _sin_sus_etiquetas(lista: list, persona: dict) -> list:
@@ -235,7 +250,7 @@ def corregir_textos(clip: dict, antes: str, despues: str, personas: list[dict]) 
                     pub[campo] = _sin_sus_etiquetas(pub[campo], persona)
             for campo in ("descripcion", "titulo_alt"):
                 if pub.get(campo) and nuevo:
-                    pub[campo] = _sustituir(pub[campo], persona, nuevo)
+                    pub[campo] = _sustituir(pub[campo], persona, nuevo, personas)
                 sigue = sigue or persona in nombradas(pub.get(campo) or "", personas)
         if sigue:
             pendientes.append(persona["nombre"])
