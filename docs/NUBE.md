@@ -64,9 +64,9 @@ su condición. Cada etapa de código va con ticket y OK del operador.
 
 | Etapa | Qué se hace | Se pasa si… |
 |---|---|---|
-| 0. Pruebas baratas | 10 clips en Lambda contra los de la PC; descargar 3 videos de YouTube desde la nube; aviso de gasto en AWS | Se ven iguales y el costo medido cabe en la estimación |
+| 0. Pruebas baratas | 10 clips en Lambda contra los de la PC; descargar 3 videos de YouTube desde la nube; aviso de gasto en AWS; confirmar `t4g.small` y disco gratis en la cuenta, precios, 2 GB de memoria con Claude Code, salida solo por IPv6 y Claude Code dentro de una Lambda | Se ven iguales y el costo medido cabe en la estimación |
 | 1. Panel seguro | Usuario y contraseña; Clipeo empaquetado para Linux | Sin entrar no se ve ni se cambia nada; pruebas en verde |
-| 2. Máquina | El operador la contrata y genera el acceso de Claude; se instala el panel con copia diaria | Funciona encendida y se recupera una copia |
+| 2. Máquina | Se crea la EC2 con OK del operador, que genera el acceso de Claude; se instala el panel con copia diaria, encendido programado y a pedido | Funciona encendida y se recupera una copia |
 | 3. Proceso completo | Directo grabado → transcribir → IA → editar → revisión, sin la PC | Un directo de Yolu llega a la revisión con la PC apagada |
 | 4. Ensayo | 5 directos de Yolu en la nube **sin publicar**, contra lo que hace la PC | El operador aprueba los clips; ningún directo perdido |
 | 5. Cambio de Yolu | Se pausa Yolu en la PC, se copian sus datos y publica la nube. Vuelta atrás: reactivar la PC | 2 semanas sin fallos ni clips repetidos |
@@ -81,15 +81,17 @@ Volumen medido del 2026-11-30 al 2026-12-30 (incluye algunas pruebas): 29 h de v
 
 | Concepto | Esperado | Techo prudente | Cuenta |
 |---|---|---|---|
-| Máquina (4 núcleos, 8 GB, 100 GB) | US$ 7,5 | US$ 9 | Contabo, € 6,40; techo con impuestos |
+| Máquina `t4g.small` (2 GB) | 0 | 0 | Gratis 750 h al mes hasta el 2027-12-31; compartidas con el otro proyecto |
+| Disco de 20 GB | US$ 1,6 | US$ 1,6 | Se paga también apagada |
+| Dirección IPv4 | US$ 0,5 | US$ 3,7 | US$ 0,005/h: 3 h al día o siempre encendida. No fija: se suelta al apagar |
 | Lambda: grabar, vigilar y editar | 0 | US$ 4 | 170.000–245.000 GB-s; gratis hasta 400.000, compartidos con el otro proyecto |
 | S3 | US$ 0,7 | US$ 1 | Unos 30 GB a US$ 0,023 |
 | Groq | 0 | US$ 4,4 | 29 h con los dos modelos a US$ 0,151/h si se sale del plan gratis (2 h al día por modelo) |
 | Panel por CloudFront | 0 | 0 | Dirección `*.cloudfront.net` gratis, sin dominio propio |
 | IA | 0 | 0 | Cuenta de Claude del operador (el plan ya se paga) |
-| **Total** | **≈ US$ 8** | **≈ US$ 18** | |
+| **Total** | **≈ US$ 3** | **≈ US$ 15** | |
 
 - Con la IA por API: unos US$ 13 más al mes por lotes, o 27 al precio normal.
-- **Sin confirmar:** impuestos y plazo de Contabo, cuánto gasta el otro proyecto de la capa gratuita y el tiempo real de la
+- **Sin confirmar:** precios del disco y la dirección, cuánto gasta el otro proyecto de la capa gratuita y el tiempo real de la
   edición en Lambda (supuesto: 360–600 GB-s por clip). La etapa 0 mide lo último.
 - Sumar a Fritz usa la misma máquina; crecen Lambda, S3 y Groq.
