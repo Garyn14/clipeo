@@ -32,7 +32,7 @@ Solo se para y se avisa si Google pide **contraseña, código, verificación o u
 
 **Adjuntar imágenes en los DM desde TikTok web no funciona de forma fiable** (2026-12-14: la imagen quedó con error o no se abrió el selector). Las imágenes las envía el operador desde el celular.
 - **Cuenta de TikTok por defecto: Yolu (@nandoclips08)**, porque la revisión diaria de DMs de las 9:00 la lee. Después de trabajar en Fritz, **volver a dejar abierta la de Yolu**.
-- La revisión diaria **no cambia de cuenta**: si encuentra otra cuenta abierta, avisa y termina.
+- La revisión diaria **lee los DM de Yolu y de Fritz** (pedido del operador, 2026-12-29): cambia a Fritz y **vuelve siempre a dejar abierta la de Yolu**. Ante captcha, clave o código, para y avisa.
 
 ## Puesta en marcha (una vez)
 1. Abrir el Chrome con el acceso directo del escritorio **"Chrome - Clipeo"** (creado el 2026-12-12: `chrome.exe --user-data-dir="%USERPROFILE%\ChromeProfiles\clipeo-tiktok" --remote-debugging-port=9231`), o con el script:
