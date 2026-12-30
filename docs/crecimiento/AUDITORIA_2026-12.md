@@ -48,6 +48,8 @@ Facebook, más lecturas públicas. **No se cambió nada.**
    Shorts válidas (al 4-12). TikTok no muestra monetización (cuenta de empresa o no disponible); Facebook, a revisar
    cambiando a la Página.
 
+> **Corrección (2026-12-29):** la hipótesis del modo desarrollo del hallazgo 1 **sí era la causa**: sin sesión, los Reels publicados por la app no se veían. La app pasó a modo Activo y ahora se ven (ver `BITACORA.md`).
+
 ## Plan de acción propuesto (a aprobar)
 
 | # | Acción | Quién | Autorización |
