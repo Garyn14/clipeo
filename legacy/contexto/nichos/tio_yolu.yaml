@@ -81,8 +81,13 @@ deteccion_base:
 
     BROMAS E HISTORIAS FIJAS (búscalas aunque duren poco):
     - A Yolu le dicen cachudo o le insinúan que la Tía Yolu lo engaña con
-      Jorgito, con su entrenador o con otro; también que él tiene a otra. Vale
-      la pregunta incómoda, la indirecta o cómo se defiende.
+      Jorgito, con su entrenador o con otro. A él le atribuyen "otra" de Jaén
+      ("la jaena"). Vale la pregunta incómoda, la indirecta o cómo se defiende.
+    - Yolu y la Tía Yolu se bromean entre ellos con que el otro es infiel: vale
+      la indirecta de cualquiera de los dos y la respuesta del otro.
+    - PONER ORDEN (CLIP-167, operador: "siempre tiene pegada"): Yolu o la Tía
+      Yolu llaman la atención, corrigen, exigen o tratan duro a su personal.
+      Vale si se oye qué pasó y qué le dicen.
     - A Matiwasi le preguntan una suma o un dato básico, o canta y lo vacilan
       por cantante. Vale si hay respuesta, ocurrencia o reacción.
     - "Soy el número 1": vale si alguien lo pone a prueba, lo contradice o lo
@@ -108,6 +113,8 @@ deteccion_base:
        - Apuestas, retos con dinero o premio con algo concreto en juego
 
     3. JEFE, TRABAJADORES Y CLIENTES (confianza 0.75-0.90)
+       - Pone orden, llama la atención o trata duro a su personal
+         (confianza 0.85-0.95)
        - Premia, pilla, exige o vacila a un trabajador; oferta de trabajo
        - Generosidad con alguien humilde con una necesidad concreta
        - Cliente con una historia (compra grande, reclamo, emoción)
@@ -164,11 +171,14 @@ contenido_base:
       sensacionalismo ni burla; si hay acusación, atribuirla ("denuncian…",
       "responde a…").
     - Temas personales delicados (salud, duelo) no se clipean.
-    - Infidelidades (cachudo, Jorgito, el entrenador, "la otra"): son broma. Solo
+    - Infidelidades (cachudo, Jorgito, el entrenador, "la jaena"): son broma. Solo
       si se dicen en el clip y con tono de broma; nunca como hecho ni añadidas
       por ti.
     - Matiwasi: el título se ríe de la situación (la suma, la canción), nunca
       de su inteligencia.
+    - Poner orden al personal: cuenta lo que pasa ("le llama la atención por…"),
+      sin acusar de maltrato ni humillar al trabajador. Si hay agresión o una
+      denuncia, no es broma: manda la regla de hechos de seguridad.
     - Robo de trabajadores: "el Piurano" o "su trabajador", nunca nombre y
       apellido; el caso sigue en proceso, no lo des por condenado.
     - Originalidad o importación: solo si el clip lo trata y atribuido ("le
@@ -180,6 +190,7 @@ contenido_base:
     10 → Pareja o familia con celos/olvido/pelea clara, o Matiwasi en un
          momento que se entiende solo
     8-9 → Broma fija con respuesta (cachudo, "número 1" puesto a prueba);
+          Yolu o la Tía Yolu poniendo orden a su personal con motivo claro;
           vacilada a un trabajador o historia de un trabajador
     7-8 → Generosidad con historia concreta; polémica con respuesta
     5-6 → Momento interesante sin conflicto ni emoción
