@@ -20,7 +20,8 @@ import re
 from datetime import date, datetime
 from pathlib import Path
 
-from agentes.agent3_viral_scorer import _extract_clip, _parse_segments
+from agentes.agent3_viral_scorer import _extract_clip, _parse_segments, _timestamp_to_seconds
+from agentes import personas as nombres
 from ai_client import AIRetryableError, get_client
 from core import fuente
 from investigacion import comun
@@ -85,7 +86,8 @@ def _leer_json(path: Path) -> dict:
         return {}
 
 
-def _contexto_video(session_dir: Path, chunk_dir: Path, fuente_sesion: dict | None = None) -> str:
+def _contexto_video(session_dir: Path, chunk_dir: Path, fuente_sesion: dict | None = None,
+                    personas: list | None = None, cliente: str = "") -> str:
     meta = _leer_json(session_dir / "metadata.json")
     lineas = [
         f"VIDEO: «{meta.get('title') or meta.get('fulltitle') or '(sin título)'}»",
@@ -94,6 +96,9 @@ def _contexto_video(session_dir: Path, chunk_dir: Path, fuente_sesion: dict | No
     bloque_fuente = fuente.bloque_juez(fuente_sesion)   # CLIP-27: medios (TV/prensa) y sobre quién trata
     if bloque_fuente:
         lineas.append(bloque_fuente)
+    directo = nombres.bloque_contexto(personas or [], session_dir.name, cliente)   # CLIP-166
+    if directo:
+        lineas.append(directo)
     speakers = _leer_json(chunk_dir / "speaker_map.json")
     identificados = [
         f"  {spk}: {info.get('nombre')} ({info.get('estado')}, {info.get('confianza')})"
@@ -214,6 +219,15 @@ def _fuerza(valor) -> int:
         return 0
 
 
+def _texto_cerca(segmentos: list, rango: dict, m: int = nombres.MARGEN_S) -> str:
+    """Lo que se dice en el clip y un poco antes y después: ahí debe estar la frase que prueba un nombre."""
+    ini, fin = (_timestamp_to_seconds(str(rango.get(k) or "0:0")) for k in ("inicio", "fin"))
+    tramos = [(ini, fin)] + [tuple(_timestamp_to_seconds(str(s[k])) for k in ("inicio", "fin"))
+                             for s in (rango.get("plan_edicion") or {}).get("segmentos") or []]
+    return " ".join(re.sub(r"^\[[^\]]*\]\s*(?:SPEAKER_\d+(?:\s*\[[^\]]*\])?:)?", "", linea) for t, linea in segmentos
+                    if any(a - m <= t <= b + m for a, b in tramos))
+
+
 def run_juez(
     rangos: list[dict],
     *,
@@ -234,7 +248,8 @@ def run_juez(
     canal_id = (config.get("meta") or {}).get("id", "default")
     objetivo = config.get("objetivo") or {}
     momento = bloque_momento(fecha_grabacion(session_dir), date.today())
-    system = system_prompt(canal_id, objetivo, momento)
+    personas = config.get("personas") or []   # CLIP-166
+    system = system_prompt(canal_id, objetivo, momento + nombres.bloque_prompt(personas))
     if system is None:
         ruta = comun.ruta_memoria(canal_id).relative_to(comun.RAIZ).as_posix()
         return {"omitido": True, "nota": f"nicho sin memoria ({ruta})"}
@@ -243,7 +258,7 @@ def run_juez(
         return {"omitido": True, "nota": "sin candidatos"}
 
     segmentos = _parse_segments(transcripcion)
-    bloques = [_contexto_video(session_dir, chunk_dir, fuente_sesion), ""]
+    bloques = [_contexto_video(session_dir, chunk_dir, fuente_sesion, personas, canal_id), ""]
     for n, r in enumerate(candidatos, 1):
         inicio, fin = r.get("inicio", "00:00"), r.get("fin", "00:00")
         pico = r.get("pico_original") or {}
@@ -274,6 +289,9 @@ def run_juez(
     veredictos = _parsear(resp.content[0].text, len(candidatos))
 
     juez_cfg = config.get("juez") or {}
+    de = nombres.duena(personas, session_dir.name)
+    if fuente.es_medios(fuente_sesion):   # en medios, la persona de quien trata el video
+        de = fuente_sesion.get("sobre") or de
     decisiones = []
     for n, (r, v) in enumerate(zip(candidatos, veredictos), 1):
         publicar_juez = bool(v.get("publicar"))
@@ -282,9 +300,10 @@ def run_juez(
         publicar, prioridad = decidir(fuerza, comercial, publicar_juez, juez_cfg)
         marca = ("⭐" if prioridad and publicar else "✅") if publicar else "❌"
         com = f" · comercial {comercial}/10" if comercial is not None else ""
+        titulo = nombres.comprobar(v, personas, de, _texto_cerca(segmentos, r), _texto_cerca(segmentos, r, 0))
         tema = _tema(v.get("del_momento")) if momento else None
         hoy = f" 🔥 {tema}" if tema else ""
-        print(f"  {marca} {v.get('fuerza')}/10{com}{hoy} [{v.get('tipo')}] {v.get('linea1', '')} — {v.get('por_que', '')}")
+        print(f"  {marca} {v.get('fuerza')}/10{com}{hoy} [{v.get('tipo')}] {titulo['linea1']} — {v.get('por_que', '')}")
         decisiones.append({
             "n": n,
             "inicio": r.get("inicio"),
@@ -292,8 +311,9 @@ def run_juez(
             "publicar": publicar,
             "publicar_juez": publicar_juez,
             "prioridad": prioridad,
-            "linea1": v.get("linea1"),
-            "linea2": v.get("linea2"),
+            "linea1": titulo["linea1"],
+            "linea2": titulo["linea2"],
+            "personas": titulo["personas"],
             **{k: v.get(k) for k in ("tipo", "en_juego", "parecidos", "fuerza", "por_que")},
             "comercial": comercial,
             "del_momento": tema,
@@ -313,7 +333,7 @@ def run_juez(
 def bloque_juez(decision: dict) -> dict:
     """El veredicto resumido que viaja en cada item de contenido.json."""
     return {k: decision.get(k) for k in ("tipo", "en_juego", "parecidos", "fuerza", "comercial", "por_que",
-                                         "linea1", "linea2", "del_momento")}
+                                         "linea1", "linea2", "del_momento", "personas")}
 
 
 def nota_clip(decision: dict) -> int:

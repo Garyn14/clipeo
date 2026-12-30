@@ -265,6 +265,14 @@ export interface JuezClip {
   comercial?: number | null;   // CLIP-68: valor comercial según el objetivo del cliente
   por_que: string | null;
   del_momento?: string | null;   // CLIP-127: tema que pierde valor si no sale pronto
+  personas?: PersonasTitulo | null;   // CLIP-166
+}
+
+/** CLIP-166: en qué se apoya cada nombre del título */
+export interface PersonasTitulo {
+  detalle: { nombre: string; confirmado: boolean; prueba: string }[];
+  /** El título que traía el nombre sin prueba (salió con el rol) */
+  titulo_con_nombre?: string;
 }
 
 // CLIP-82: clip ya aprobado del mismo cliente que repite este momento
@@ -297,6 +305,8 @@ export interface ClipView {
   rango_original: RangoOriginal;
   /** Veredicto del juez (null en clips anteriores al juez) */
   juez?: JuezClip | null;
+  /** CLIP-166: nombres quitados del título que siguen en la descripción */
+  nombres_pendientes?: string[];
   descartado: boolean;
   tiene_video: boolean;
   listo_para_publicar: boolean;

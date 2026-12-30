@@ -17,6 +17,7 @@ from pathlib import Path
 
 from app.paths import PROJECT_ROOT, STREAM_DATA  # noqa: F401 — parcha sys.path antes de los imports de abajo
 from pipeline import _load_config, _guardar_evento_correccion, _guardar_evento_descarte
+from agentes import personas
 from edicion_video import imagen_abajo
 from edicion_video.agent4_video_cutter import (
     _detect_video_info, _duracion_video, cortar_item, nicho_de_sesion, video_de_sesion,
@@ -313,6 +314,12 @@ def edit_clip(
         raise RuntimeError("El re-corte con FFmpeg falló — revisar el clip manualmente")
 
     if (l1, l2) != (clip.get("texto_linea1", ""), clip.get("texto_linea2", "")):
+        # CLIP-166: un nombre corregido en el título se corrige también en las descripciones (al aprobar van a la cola)
+        antes = " ".join(x for x in (clip.get("texto_linea1"), clip.get("texto_linea2")) if x)
+        faltan = personas.corregir_textos(nuevo, antes, " ".join(x for x in (l1, l2) if x), config.get("personas") or [])
+        nuevo.pop("nombres_pendientes", None)
+        if faltan:
+            nuevo["nombres_pendientes"] = faltan
         _registrar_correccion(session_dir, clip_id, dict(clip), "editado",
                               titulo_final=" / ".join(x for x in (l1, l2) if x))
     nuevo["publicar"] = True

@@ -210,6 +210,8 @@ function ClipCard({
         </div>
       )}
 
+      <AvisoNombres clip={clip} />
+
       {(clip.parecidos?.length ?? 0) > 0 && (
         <div className="aviso-repetido" title="Parecido a un clip ya aprobado del mismo cliente: publicar dos veces el mismo momento hunde el alcance">
           <strong>Momento repetido</strong>
@@ -382,5 +384,39 @@ function ClipCard({
         </p>
       )}
     </article>
+  );
+}
+
+/** CLIP-166: nombres del título sin una frase que los pruebe, y descripciones que aún dicen un nombre ya corregido. */
+function AvisoNombres({ clip }: { clip: ClipView }) {
+  const personas = clip.juez?.personas;
+  const dudosos = personas?.detalle.filter((p) => !p.confirmado) ?? [];
+  const titulo = `${clip.texto_linea1} ${clip.texto_linea2}`.toLowerCase();
+  const enTitulo = dudosos.filter((p) => titulo.includes(p.nombre.toLowerCase()));
+  const pendientes = clip.nombres_pendientes ?? [];
+  if (enTitulo.length === 0 && pendientes.length === 0 && !personas?.titulo_con_nombre) return null;
+  return (
+    <div className="aviso-repetido">
+      {enTitulo.length > 0 && (
+        <div>
+          <strong>Nombre por confirmar: {enTitulo.map((p) => p.nombre).join(", ")}.</strong>{" "}
+          {enTitulo.every((p) => p.prueba)
+            ? "Lo nombran en el clip, pero no está claro que sea quien sale."
+            : "En el clip nadie lo nombra; revisa que sea esa persona."}
+        </div>
+      )}
+      {enTitulo.length === 0 && personas?.titulo_con_nombre && (
+        <div>
+          <strong>Sin nombre por falta de prueba.</strong> Con nombre sería: «{personas.titulo_con_nombre}». Si es
+          correcto, ponlo con Editar.
+        </div>
+      )}
+      {pendientes.length > 0 && (
+        <div>
+          <strong>La descripción todavía nombra a {pendientes.join(", ")}.</strong> Cambia solo el nombre en el título
+          para que se corrija sola.
+        </div>
+      )}
+    </div>
   );
 }

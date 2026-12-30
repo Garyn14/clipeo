@@ -20,6 +20,27 @@ nombres_transcripcion:
     oidos: ["yolo"]
     tras: ["tío", "tio", "tía", "tia", "el", "don"]
 
+# CLIP-166: un título nombra a estas personas solo con prueba (la frase donde se dice su nombre) o si el directo es de
+# su propia cuenta. "formas" = sus nombres;
+# "tratos" = cómo les hablan sin nombrarlas (también prueban). Una cuenta sin dueño aquí = no se supone quién habla.
+personas:
+  - nombre: "Tío Yolu"
+    formas: ["tío yolu", "don yolu", "yolu"]
+    tratos: ["tío"]
+    cuentas: ["tioyolula1", "yoluoriginal1"]
+    principal: true
+  - nombre: "Tía Yolu"
+    formas: ["tía yolu", "luciana"]
+    tratos: ["tía", "jefa"]
+    cuentas: ["tiayolu"]
+  - nombre: "Matiwasi"
+    formas: ["matiwasi", "mati", "matías", "hijo del tío yolu"]
+    cuentas: ["elmatiwasi1"]
+  - nombre: "Jorgito"
+    formas: ["jorgito", "jorge", "jorgito muñoz"]
+  - nombre: "Dana"
+    formas: ["dana", "danna"]
+
 seo_base:
   actualizado: "2026-12-02"
   tiktok:
