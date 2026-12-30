@@ -98,6 +98,24 @@ def test_decide_sobre_los_rangos_conservados(entorno, monkeypatch):
     assert decisiones[1]["rango"]["inicio"] == "00:19:50"
 
 
+def test_un_directo_nombra_solo_con_prueba(entorno, monkeypatch):
+    """CLIP-166: de punta a punta, con la frase dentro de la transcripción y la cuenta del directo en el prompt."""
+    entorno.session_dir = entorno.session_dir.parent / "directo_zapatillas_peru_fritzsport_20261227_114336_c001"
+    entorno.chunk_dir = entorno.session_dir / "chunks" / "chunk_001"
+    entorno.chunk_dir.mkdir(parents=True)
+    entorno.config["personas"] = [{"nombre": "Tío Fritz", "cuentas": ["fritzsport"]}, {"nombre": "Jorgito"}]
+    v = veredicto()
+    v["candidatos"][0].update(linea1="El tío Fritz le regala a Jorgito", linea2="una pelota 🥹",
+                              personas=[{"nombre": "Jorgito", "prueba": "", "rol": "un niño"}])
+    _, cliente = correr(entorno, monkeypatch, json.dumps(v))
+
+    assert "@fritzsport: es de Tío Fritz" in cliente.recibido["messages"][0]["content"]
+    assert "NOMBRES CON PRUEBA" in cliente.recibido["system"]
+    d = json.loads((entorno.chunk_dir / "juez.json").read_text(encoding="utf-8"))["decisiones"][0]
+    assert d["linea1"] == "El tío Fritz le regala a un niño"
+    assert juez.bloque_juez(d)["personas"]["titulo_con_nombre"] == "El tío Fritz le regala a Jorgito / una pelota 🥹"
+
+
 def test_el_prompt_lleva_memoria_video_hablantes_y_pista_del_a1(entorno, monkeypatch):
     _, cliente = correr(entorno, monkeypatch, json.dumps(veredicto()))
 

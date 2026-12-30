@@ -176,6 +176,8 @@ class ContextLoader:
             "personajes": personajes,
             # CLIP-163: nombres que el transcriptor escribe de oído y se corrigen al transcribir
             "nombres_transcripcion": copy.deepcopy(nicho_data.get("nombres_transcripcion") or []),
+            # CLIP-166: a quién se puede nombrar, cómo se le dice y qué cuentas son suyas
+            "personas":   copy.deepcopy(nicho_data.get("personas") or []),
             "entidades":  entidades,
             "eventos":    eventos,
             "seo_base":   seo_base,

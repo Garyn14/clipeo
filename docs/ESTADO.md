@@ -25,6 +25,12 @@
     Desarrollado: con la PC apagada graba AWS y el panel lo descarga al prenderla (selector Automático / Solo PC / Solo
     nube y límites en Directos). Instalado en AWS el 2026-12-26.
     **Primeros directos reales el 2026-12-27:** 6 de Yolu (2 de @tioyolula1, 67 min; 4 de @yordy.picn, 43 min).
+  - **CLIP-163 Groq combinado (2026-12-29, PR 161):** la transcripción sale con dos modelos de Groq; Colab queda de
+    respaldo y la PC nunca transcribe. Probado con el directo de @tioyolula1 del 28/12 17:03 desde el panel (7 clips).
+  - **CLIP-166 nombres con prueba (2026-12-29):** el juez cita la frase que prueba cada nombre y el código la verifica;
+    sin prueba va el papel ("su trabajador") y la revisión avisa. Corregir un nombre en el título lo corrige también en
+    las descripciones. Personas y cuentas en `personas:` del nicho (hoy solo `tio_yolu`). Falta que el operador diga de
+    quién son @somos.la.1 y @yordy.picn. Comparación: `docs/calidad/NOMBRES_CLIP-166.md`.
   - **CLIP-161 directos en pedacitos (2026-12-27):** los 4 de @yordy.picn quedaron en 147 trozos porque TikTok cambió la
     resolución cada pocos segundos. Ahora el trozo sigue abierto y se convierte a una sola resolución; sin cambios, se copia
     tal cual. `nube.rearmar` une los que ya se habían guardado así; los pedacitos quedan en

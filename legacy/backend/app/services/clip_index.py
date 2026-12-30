@@ -79,6 +79,7 @@ def load_clip_view(session_dir: Path, entrada: dict) -> dict:
         "publicacion":         item.get("publicacion", {}),
         "rango_original":      item.get("rango_original", {}),
         "juez":                item.get("juez"),  # por qué lo eligió el juez (None antes del juez)
+        "nombres_pendientes":  item.get("nombres_pendientes") or [],   # CLIP-166: siguen en la descripción
         "fuente":              item.get("fuente"),  # CLIP-27: medios de terceros (None en streams)
         "descartado":          bool(item.get("revision_descartado", False)),
         "tiene_video":         clip_mp4_path.exists(),
