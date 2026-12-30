@@ -129,7 +129,7 @@ def detalle(nicho: str):
         from transcripcion.video_transcriber import estado_transcripcion
         transcripcion = estado_transcripcion(timeout=5)
     except Exception as e:   # noqa: BLE001
-        transcripcion = {"motor": "colab", "vivo": False, "motivo": str(e)}
+        transcripcion = {"motor": "colab", "vivo": False, "motivo": str(e), "respaldo": None}
     return {
         "nicho": nicho,
         "cliente": _cliente(nicho, config),

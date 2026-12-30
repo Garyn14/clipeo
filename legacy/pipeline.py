@@ -333,7 +333,6 @@ def run_pipeline(
     test_dir: str = None,
     mode: str = "live",
     revisar: bool = False,
-    usar_colab: bool = False,
     manual: bool = False,
     session_id: str | None = None,
     reintentar: str | None = None,
@@ -351,7 +350,7 @@ def run_pipeline(
     # ── MODO VIDEO ───────────────────────────────────────────
     elif mode == "video":
         _run_video_chunks(
-            cfg, config, url, revisar=revisar, usar_colab=usar_colab, manual=manual,
+            cfg, config, url, revisar=revisar, manual=manual,
             session_id=session_id, reintentar=reintentar, chunk_reintentar=chunk_reintentar,
             fuente_nueva=fuente_nueva,
         )
@@ -452,7 +451,7 @@ def _aplicar_reintento(mgr, reintentar: str | None, chunk_reintentar: str | None
 def _procesar_chunk(
     mgr, chunk: dict, *,
     session_dir: Path, video_path: Path | None, config: dict, cfg, revisar: bool,
-    usar_colab: bool, manual: bool, trans_base: Path | None, modo_test: bool = False,
+    manual: bool, trans_base: Path | None, modo_test: bool = False,
 ) -> None:
     """
     Corre los pasos de un chunk (transcripcion → agente0..3 → corte) vía core/pasos.py.
@@ -460,7 +459,7 @@ def _procesar_chunk(
     corrida retoma exactamente donde quedó. Lanza PasoFallido si un paso queda en error.
     """
     from transcripcion.audio_chunker     import extract_audio_chunk
-    from transcripcion.video_transcriber import motor_transcripcion, transcribe_chunk
+    from transcripcion.video_transcriber import transcribe_chunk
 
     chunk_id    = chunk["id"]
     chunk_dir   = session_dir if modo_test else session_dir / "chunks" / chunk_id
@@ -502,14 +501,12 @@ def _procesar_chunk(
             if not audio_chunk.exists():
                 print(f"[{chunk_id}] Extrayendo audio {chunk['inicio_ts']} → {chunk['fin_ts']}...")
                 extract_audio_chunk(video_path, chunk["inicio_ts"], chunk["fin_ts"], audio_chunk)
-            # CLIP-130: el motor remoto (Colab o Groq) se relee en cada trozo y queda en la nota del paso
-            motor = motor_transcripcion() if usar_colab else "whisperx"
-            nombre_motor = {"colab": "Colab", "groq": "Groq", "whisperx": "WhisperX local"}[motor]
-            print(f"[{chunk_id}] Transcribiendo con {nombre_motor}...")
-            transcribe_chunk(audio_chunk, chunk_dir, chunk_id, chunk["inicio_segundos"], usar_colab=usar_colab,
-                             motor=motor if usar_colab else None)
+            # CLIP-163: siempre en la nube; el motor se relee en cada trozo y la nota dice con cuál salió
+            print(f"[{chunk_id}] Transcribiendo...")
+            _, motor = transcribe_chunk(audio_chunk, chunk_dir, chunk_id, chunk["inicio_segundos"],
+                                        nombres=config.get("nombres_transcripcion"))
             salidas.append(audio_chunk)
-            nota = f"{len(trans_chunk.read_text(encoding='utf-8').splitlines())} líneas · {nombre_motor}"
+            nota = f"{len(trans_chunk.read_text(encoding='utf-8').splitlines())} líneas · {motor}"
 
         # Limpieza de nombres (ecosistemas con personajes)
         if config.get("personajes") and trans_chunk.exists():
@@ -725,7 +722,7 @@ def _run_test(cfg, config: dict, session_dir: Path, revisar: bool = False,
 
     _procesar_pendientes(
         mgr, session_dir, video_path=None, config=config, cfg=cfg, revisar=revisar,
-        usar_colab=False, manual=False, trans_base=None, modo_test=True,
+        manual=False, trans_base=None, modo_test=True,
     )
     n_pub, hubo_errores = _cerrar_sesion(mgr, session_dir, revisar)
 
@@ -781,7 +778,7 @@ def _buscar_sesion_por_url(url: str) -> Path | None:
 
 
 def _run_video_chunks(
-    cfg, config: dict, url: str, revisar: bool = False, usar_colab: bool = False,
+    cfg, config: dict, url: str, revisar: bool = False,
     manual: bool = False, session_id: str | None = None,
     reintentar: str | None = None, chunk_reintentar: str | None = None,
     fuente_nueva: dict | None = None,
@@ -790,13 +787,9 @@ def _run_video_chunks(
 
     canal_id = cfg.get("meta", "id", default="default")
     modo     = "manual" if manual else "automatico"
-    if usar_colab:
-        from transcripcion.video_transcriber import motor_transcripcion
-        _motor = motor_transcripcion()
-        print(f"[PIPELINE] Modo transcripción: {'GROQ (API remota)' if _motor == 'groq' else 'COLAB (GPU remota)'}"
-              f" — TRANSCRIPCION_MOTOR, se relee en cada trozo")
-    else:
-        print("[PIPELINE] Modo transcripción: WHISPERX (local, CPU)")
+    from transcripcion.video_transcriber import estado_transcripcion, motor_transcripcion
+    print(f"[PIPELINE] Modo transcripción: {motor_transcripcion().upper()} (en la nube)"
+          f" — TRANSCRIPCION_MOTOR, se relee en cada trozo")
 
     # ── 1. Resolver sesión e input ──────────────────────────
     # Con --session-id (lo usa el backend) la sesión es siempre stream_data/<id>, también
@@ -890,27 +883,20 @@ def _run_video_chunks(
         elif video_path.exists():
             mgr.actualizar_paso(None, "descarga", estado="ok", nota="video ya descargado")
 
-    # CLIP-56: con --colab, comprobar el túnel ANTES de descargar (antes fallaba recién en la transcripción)
+    # CLIP-56: comprobar que haya con qué transcribir ANTES de descargar (antes fallaba recién en la transcripción)
     chunks_estado = mgr._estado.get("chunks", {})
     falta_transcribir = not chunks_estado or any(
         (c.get("pasos", {}).get("transcripcion") or {}).get("estado") not in ("ok", "omitido")
         for c in chunks_estado.values()
-    )   # solo importa la transcripción: re-correr desde el juez o el corte no necesita Colab
-    if usar_colab and falta_transcribir:
-        # CLIP-130: con Groq no hay túnel que comprobar, solo que exista la llave
-        from transcripcion.video_transcriber import colab_vivo, groq_configurado, motor_transcripcion
-        if motor_transcripcion() == "groq":
-            ok, motivo = groq_configurado()
-            if not ok:
-                print(f"\n[PIPELINE] ❌ Groq: {motivo}. O cambia TRANSCRIPCION_MOTOR a colab.")
-                sys.exit(1)
-        else:
-            vivo, motivo = colab_vivo()
-            if not vivo:
-                print(f"\n[PIPELINE] ❌ Colab: {motivo}. Levanta el notebook (celdas 1–2, reiniciar sesión, celda 3), "
-                      f"pega la URL en COLAB_TRANSCRIBE_URL del .env y vuelve a correr "
-                      f"(o cambia TRANSCRIPCION_MOTOR a groq).")
-                sys.exit(1)
+    )   # solo importa la transcripción: re-correr desde el juez o el corte no la necesita
+    if falta_transcribir:
+        t = estado_transcripcion()
+        if not t["vivo"]:
+            print(f"\n[PIPELINE] ❌ {t['motor']}: {t['motivo']}. Tampoco hay otro motor: pega la llave de Groq en "
+                  f"Configuración → Transcripción, o levanta Colab, y vuelve a correr.")
+            sys.exit(1)
+        if t["respaldo"]:
+            print(f"[PIPELINE] ⚠ {t['motor']}: {t['motivo']}. Se transcribe con {t['respaldo']}.")
 
     try:
         ejecutar_paso(mgr, None, "descarga", _descargar)
@@ -939,7 +925,7 @@ def _run_video_chunks(
 
     _procesar_pendientes(
         mgr, session_dir, video_path=video_path, config=config, cfg=cfg, revisar=revisar,
-        usar_colab=usar_colab, manual=manual, trans_base=trans_base,
+        manual=manual, trans_base=trans_base,
     )
 
     if manual:
@@ -1011,7 +997,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--colab", action="store_true", default=False,
-        help="Transcribe vía GPU remota de Colab (COLAB_TRANSCRIBE_URL) en vez de WhisperX local",
+        help="Sin efecto (CLIP-163): la transcripción va siempre en la nube, con el motor de TRANSCRIPCION_MOTOR",
     )
     parser.add_argument(
         "--manual", action="store_true", default=False,
@@ -1064,16 +1050,9 @@ def main() -> None:
     elif args.live:
         run_pipeline(cfg, config, url=args.live, mode="live", revisar=args.revisar)
     else:
-        usar_colab = args.colab
-        if not usar_colab and os.environ.get("AI_PROVIDER", "").strip().lower() == "manual":
-            usar_colab = True
-            print(
-                "[PIPELINE] AI_PROVIDER=manual detectado → forzando --colab "
-                "(WhisperX local es demasiado lento para el flujo de prueba manual)"
-            )
         run_pipeline(
             cfg, config, url=args.video, mode="video",
-            revisar=args.revisar, usar_colab=usar_colab, manual=args.manual,
+            revisar=args.revisar, manual=args.manual,
             session_id=args.session_id, reintentar=args.reintentar, chunk_reintentar=args.chunk,
             fuente_nueva=fuente_mod.nueva("medios", args.sobre, args.video) if args.medios else None,
         )

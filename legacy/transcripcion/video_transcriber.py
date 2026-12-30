@@ -1,12 +1,10 @@
 """
-video_transcriber.py — Transcribe audio con WhisperX + diarización de hablantes.
+video_transcriber.py — Transcribe audio en la nube: Groq (dos modelos combinados) o Colab. La PC nunca transcribe
+(CLIP-163): si el motor elegido falla entra el otro, y si no hay ninguno el paso espera o queda para reintentar.
 
 Uso interno:
-    from transcripcion.video_transcriber import transcribe_full
-    path = transcribe_full(audio_path, session_dir)
-
-Requiere HF_TOKEN en .env para diarización de speakers.
-Sin HF_TOKEN transcribe sin labels de speaker.
+    from transcripcion.video_transcriber import transcribe_chunk
+    path, nota = transcribe_chunk(audio_path, chunk_dir, chunk_id, offset_segundos)
 """
 
 import sys
@@ -242,24 +240,30 @@ def _transcribe_via_colab(
 MOTORES = ("colab", "groq")
 GROQ_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 GROQ_MODELO_DEFECTO = "whisper-large-v3"
+GROQ_MODELO_APOYO = "whisper-large-v3-turbo"   # CLIP-163: segunda pasada, cubre lo que el primero se salta
 GROQ_MAX_BYTES = 24 * 1024 * 1024   # límite de Groq: 25 MB por archivo (con margen)
 
 
 class GroqError(RuntimeError):
-    """Fallo de la transcripción con Groq. `reintentable` lo lee core/pasos.py, igual que ColabError."""
+    """Fallo de la transcripción con Groq. `reintentable` lo lee core/pasos.py, igual que ColabError. `espera_s`: Groq
+    pidió esperar por el cupo (HTTP 429) y ese es el tiempo sugerido."""
 
-    def __init__(self, mensaje: str, reintentable: bool = True):
+    def __init__(self, mensaje: str, reintentable: bool = True, espera_s: float | None = None):
         super().__init__(mensaje)
         self.reintentable = reintentable
+        self.espera_s = espera_s
 
 
 def motor_transcripcion() -> str:
-    """CLIP-130: motor de la transcripción remota según TRANSCRIPCION_MOTOR (colab por defecto). Se relee del .env
-    en cada trozo, así que el cambio desde Configuración aplica al siguiente sin reiniciar nada."""
+    """CLIP-130/163: motor preferido según TRANSCRIPCION_MOTOR. Sin elegir: Groq si hay llave, si no Colab. Se relee del
+    .env en cada trozo, así que el cambio desde Configuración aplica al siguiente sin reiniciar nada."""
     motor = _valor_env("TRANSCRIPCION_MOTOR").lower()
-    if motor and motor not in MOTORES:
-        print(f"[TRANSCRIPCION] ⚠ TRANSCRIPCION_MOTOR={motor!r} no es válido ({'/'.join(MOTORES)}): se usa colab")
-    return motor if motor in MOTORES else "colab"
+    if motor in MOTORES:
+        return motor
+    defecto = "groq" if groq_configurado()[0] else "colab"
+    if motor:
+        print(f"[TRANSCRIPCION] ⚠ TRANSCRIPCION_MOTOR={motor!r} no es válido ({'/'.join(MOTORES)}): se usa {defecto}")
+    return defecto
 
 
 def groq_configurado() -> tuple[bool, str]:
@@ -269,11 +273,18 @@ def groq_configurado() -> tuple[bool, str]:
     return False, "falta GROQ_API_KEY en .env (Configuración → Transcripción)"
 
 
-def estado_transcripcion(timeout: float = 10.0) -> dict:
-    """¿Se puede transcribir ahora con el motor elegido? Para la web (barra lateral y Fuentes)."""
+def estado_transcripcion(timeout: float = 10.0, colab=None) -> dict:
+    """¿Se puede transcribir ahora? Para la web y para el pipeline antes de descargar. `vivo` también es cierto cuando
+    el motor elegido no está pero sí el otro (CLIP-163): `respaldo` dice cuál entraría. `colab` permite pasar un
+    chequeo del túnel ya cacheado."""
     motor = motor_transcripcion()
-    vivo, motivo = groq_configurado() if motor == "groq" else colab_vivo(timeout=timeout)
-    return {"motor": motor, "vivo": vivo, "motivo": motivo}
+    chequeo = {"groq": groq_configurado, "colab": colab or (lambda: colab_vivo(timeout=timeout))}
+    vivo, motivo = chequeo[motor]()
+    if vivo:
+        return {"motor": motor, "vivo": True, "motivo": "", "respaldo": None}
+    otro = "colab" if motor == "groq" else "groq"
+    hay_otro = chequeo[otro]()[0]
+    return {"motor": motor, "vivo": hay_otro, "motivo": motivo, "respaldo": otro if hay_otro else None}
 
 
 def _audio_para_groq(audio_path: Path) -> Path:
@@ -322,6 +333,14 @@ def _repartir_palabras(segmentos: list, palabras: list) -> list:
     return salida
 
 
+def _espera_pedida(r, defecto: float) -> float:
+    """Segundos que pide esperar Groq en la cabecera retry-after (mínimo 5); `defecto` si no la manda."""
+    try:
+        return max(5.0, float(r.headers.get("retry-after", "")))
+    except ValueError:
+        return defecto
+
+
 def _error_http_groq(r) -> GroqError:
     try:
         detalle = (r.json().get("error") or {}).get("message") or r.text
@@ -334,16 +353,17 @@ def _error_http_groq(r) -> GroqError:
                          reintentable=False)
     if r.status_code == 429:
         if "per day" in bajo or "(aspd)" in bajo or "(rpd)" in bajo:
-            return GroqError(f"Cupo diario de Groq agotado: cambia TRANSCRIPCION_MOTOR a colab en Configuración "
-                             f"y reintenta, o espera a mañana. Detalle: {detalle}", reintentable=False)
-        return GroqError(f"Groq: límite por minuto/hora (HTTP 429), se reintenta. Detalle: {detalle}")
+            return GroqError(f"Cupo diario de Groq agotado. Detalle: {detalle}",
+                             reintentable=False, espera_s=_espera_pedida(r, 3600))
+        return GroqError(f"Groq: límite por minuto/hora (HTTP 429), se reintenta. Detalle: {detalle}",
+                         espera_s=_espera_pedida(r, 300))
     if r.status_code == 413:
         return GroqError(f"Groq: el audio es demasiado grande (HTTP 413). Detalle: {detalle}", reintentable=False)
     return GroqError(f"Groq respondió con error {r.status_code}: {detalle}",
                      reintentable=_status_reintentable(r.status_code))
 
 
-def _transcribe_via_groq(audio_path: Path, language: str = "es", timeout: int = 600) -> dict:
+def _transcribe_via_groq(audio_path: Path, language: str = "es", timeout: int = 600, modelo: str | None = None) -> dict:
     """
     CLIP-130: transcribe con la API de Groq (Whisper large-v3, tiempos por palabra) y devuelve el mismo
     {"segments": [...con "words"], "language": ...} que Colab. Sin hablantes: Groq no diariza.
@@ -353,7 +373,7 @@ def _transcribe_via_groq(audio_path: Path, language: str = "es", timeout: int = 
     if not llave:
         raise GroqError("GROQ_API_KEY no configurada en .env — pégala en Configuración → Transcripción",
                         reintentable=False)
-    modelo = _valor_env("GROQ_MODELO") or GROQ_MODELO_DEFECTO
+    modelo = modelo or _valor_env("GROQ_MODELO") or GROQ_MODELO_DEFECTO
     audio = _audio_para_groq(audio_path)
     print(f"[GROQ] Enviando audio ({audio.stat().st_size / (1024 * 1024):.1f} MB) a Groq ({modelo})...")
     t0 = time.time()
@@ -378,130 +398,133 @@ def _transcribe_via_groq(audio_path: Path, language: str = "es", timeout: int = 
     return {"segments": segmentos, "language": language, "motor": "groq", "modelo": modelo}
 
 
-def transcribe_full(
-    audio_path: Path,
-    session_dir: Path,
-    model_name: str = "base",
-    language: str = "es",
-) -> Path:
-    """
-    Transcribe audio con WhisperX.
-    - Con HF_TOKEN en .env: diarización de hablantes → [MM:SS] SPEAKER_00: "texto"
-    - Sin HF_TOKEN:         sin speakers             → [MM:SS] texto
+# ── CLIP-163: Groq combinado y respaldo en la nube (la PC nunca transcribe) ─────────────────────
 
-    Guarda:
-      - session_dir/transcripcion_raw.txt      (salida primaria)
-      - session_dir/transcripcion_completa.txt (copia legacy para compatibilidad)
-      - session_dir/palabras.json               (timestamps por palabra, para
-                                                   subtítulos animados en Agente 4)
+_VENTANA_S = 6            # tramo en el que se compara lo que captó cada modelo
+_MIN_PALABRAS_APOYO = 5   # palabras del modelo de apoyo para creerle un tramo que el principal se saltó
+_MAX_RESTO = 0.34         # el principal cuenta como "se lo saltó" si captó como mucho este tanto de esas palabras
+ESPERA_MAX_S = 2 * 3600   # tope de espera por cupo dentro de un paso; después queda en error y se reintenta a mano
 
-    Retorna Path a transcripcion_raw.txt.
-    """
-    try:
-        import whisperx
-    except ImportError as e:
-        raise RuntimeError(
-            f"WhisperX no está instalado: {e}\n"
-            f"  pip install whisperx"
-        ) from e
 
-    hf_token     = os.environ.get("HF_TOKEN", "").strip()
-    device       = "cpu"
-    compute_type = "int8"   # float16 falla en CPU
+def _palabras(segmentos: list) -> list[tuple[float, str]]:
+    return sorted((w["start"], w["word"].strip().lower()) for s in segmentos for w in s.get("words", [])
+                  if "start" in w and w.get("word", "").strip())
 
-    size_mb = audio_path.stat().st_size / (1024 * 1024)
-    dur_min = size_mb / 1.0  # aprox 1 MB/min a ~128 kbps
 
-    print(f"[WHISPERX] Cargando modelo '{model_name}'  (device={device}, compute={compute_type})...")
-    t0    = time.time()
-    model = whisperx.load_model(
-        model_name, device,
-        compute_type=compute_type,
-        language=language,
-    )
-    print(f"[WHISPERX] ✅ Modelo listo  ({time.time()-t0:.1f}s)")
+def _tramos_saltados(principal: list, apoyo: list) -> list[tuple[int, int]]:
+    """Tramos [inicio, fin) donde el principal casi no tiene palabras y el apoyo sí, sin ser una frase en bucle."""
+    a, b = _palabras(principal), _palabras(apoyo)
+    if not b:
+        return []
+    tramos: list[tuple[int, int]] = []
+    for t in range(int(b[0][0]), int(b[-1][0]) + 1, _VENTANA_S // 2):
+        de_apoyo = [w for q, w in b if t <= q < t + _VENTANA_S]
+        if len(de_apoyo) < _MIN_PALABRAS_APOYO or len(set(de_apoyo)) < len(de_apoyo) / 2:
+            continue
+        if sum(t <= q < t + _VENTANA_S for q, _ in a) > _MAX_RESTO * len(de_apoyo):
+            continue
+        if tramos and t <= tramos[-1][1]:
+            tramos[-1] = (tramos[-1][0], t + _VENTANA_S)
+        else:
+            tramos.append((t, t + _VENTANA_S))
+    return tramos
 
-    print(f"[WHISPERX] Transcribiendo {size_mb:.1f} MB de audio (~{dur_min:.0f} min)...")
-    audio  = whisperx.load_audio(str(audio_path))
-    result = model.transcribe(audio, batch_size=4, language=language)
-    del model
 
-    t_transcribe = time.time() - t0
-    print(f"[WHISPERX] ✅ Transcripción base en {t_transcribe:.1f}s")
+def combinar_segmentos(principal: list, apoyo: list) -> tuple[list, int]:
+    """Manda `principal`; en los tramos que se saltó entra `apoyo`. Devuelve (segmentos, segundos rellenados)."""
+    tramos = _tramos_saltados(principal, apoyo)
+    if not tramos:
+        return principal, 0
 
-    # ── Alineación de palabras ──────────────────────────────────
-    try:
-        print("[WHISPERX] Alineando palabras...")
-        model_a, metadata = whisperx.load_align_model(
-            language_code=result.get("language", language),
-            device=device,
-        )
-        result = whisperx.align(
-            result["segments"], model_a, metadata, audio, device,
-            return_char_alignments=False,
-        )
-        del model_a
-        print(f"[WHISPERX] ✅ Alineación completa")
-    except Exception as e:
-        print(f"[WHISPERX] ⚠ Alineación omitida: {e}")
+    def dentro(t: float) -> bool:
+        return any(i <= t < f for i, f in tramos)
 
-    # ── Diarización de hablantes ────────────────────────────────
-    diarized = False
-    if hf_token:
-        try:
-            print("[WHISPERX] Diarizando hablantes (HF_TOKEN encontrado)...")
-            from whisperx.diarize import DiarizationPipeline
-            diarize_model    = DiarizationPipeline(
-                token=hf_token, device=device,
-            )
-            diarize_segments = diarize_model(audio)
-            result           = whisperx.assign_word_speakers(diarize_segments, result)
-            diarized         = True
-            print("[WHISPERX] ✅ Diarización completa")
-        except Exception as e:
-            print(f"[WHISPERX] ⚠ Diarización fallida: {e}")
-            print("[WHISPERX]   Continuando sin labels de speaker.")
-    else:
-        print("[WHISPERX] ⚠ HF_TOKEN no encontrado — sin diarización de hablantes")
-        print("[WHISPERX]   Agrega HF_TOKEN=hf_xxx en .env para activarla.")
-
-    # ── Escribir transcripcion_raw.txt ──────────────────────────
-    raw_path   = session_dir / "transcripcion_raw.txt"
-    word_count = 0
-
-    with open(raw_path, "w", encoding="utf-8") as f:
-        for seg in result["segments"]:
-            start   = seg.get("start", 0)
-            minutes = int(start // 60)
-            seconds = int(start % 60)
-            ts      = f"[{minutes:02d}:{seconds:02d}]"
-            text    = seg.get("text", "").strip()
-            if not text:
+    salida = []
+    for segmentos, quiere_dentro in ((principal, False), (apoyo, True)):
+        for s in segmentos:
+            palabras = s.get("words", [])
+            if not palabras:
+                if dentro(s.get("start", 0)) == quiere_dentro:
+                    salida.append(s)
                 continue
+            quedan = [w for w in palabras if dentro(w["start"]) == quiere_dentro]
+            if len(quedan) == len(palabras):
+                salida.append(s)
+            elif quedan:
+                salida.append({**s, "start": quedan[0]["start"], "end": quedan[-1]["end"], "words": quedan,
+                               "text": " ".join(w["word"].strip() for w in quedan)})
+    return sorted(salida, key=lambda s: s.get("start", 0)), sum(f - i for i, f in tramos)
 
-            if diarized:
-                speaker = seg.get("speaker", "SPEAKER_??")
-                f.write(f'{ts} {speaker}: "{text}"\n')
-            else:
-                f.write(f"{ts} {text}\n")
 
-            word_count += len(text.split())
+def _transcribe_via_groq_combinado(audio_path: Path, language: str = "es") -> dict:
+    """Dos modelos de Groq (cada uno con su cupo) sobre el mismo audio. Si uno falla, sale con el otro."""
+    principal = _valor_env("GROQ_MODELO") or GROQ_MODELO_DEFECTO
+    apoyo = GROQ_MODELO_APOYO if principal != GROQ_MODELO_APOYO else GROQ_MODELO_DEFECTO
+    hechos, fallas = {}, []
+    for modelo in (principal, apoyo):
+        try:
+            hechos[modelo] = _transcribe_via_groq(audio_path, language=language, modelo=modelo)
+        except GroqError as e:
+            print(f"[GROQ] ⚠ {modelo}: {e}")
+            fallas.append(e)
+    if not hechos:
+        # El que antes se pueda volver a intentar es el que decide cuánto esperar
+        raise min(fallas, key=lambda e: (e.espera_s is None, e.espera_s or 0, not e.reintentable))
+    if len(hechos) == 1:
+        modelo, data = next(iter(hechos.items()))
+        return {**data, "nota": f"Groq (solo {modelo}: el otro modelo falló)"}
+    segmentos, segundos = combinar_segmentos(hechos[principal]["segments"], hechos[apoyo]["segments"])
+    print(f"[GROQ] Combinado: {segundos} s que {principal} se saltó salen de {apoyo}")
+    return {**hechos[principal], "segments": segmentos,
+            "nota": "Groq combinado" + (f" (+{segundos} s recuperados)" if segundos else "")}
 
-    # Copia legacy — mantiene compatibilidad con modo --test
-    legacy = session_dir / "transcripcion_completa.txt"
-    legacy.write_text(raw_path.read_text(encoding="utf-8"), encoding="utf-8")
 
-    # Timestamps por palabra (para subtítulos animados en Agente 4)
-    palabras_path  = session_dir / "palabras.json"
-    n_palabras_ts  = _write_word_timings(result["segments"], palabras_path)
+def _un_motor(motor: str, audio_path: Path, language: str) -> dict:
+    if motor == "groq":
+        return _transcribe_via_groq_combinado(audio_path, language=language)
+    vivo, motivo = colab_vivo()
+    if not vivo:
+        raise ColabError(f"Colab: {motivo}")
+    return {"nota": "Colab", **_transcribe_via_colab(audio_path, language=language)}
 
-    total = time.time() - t0
-    print(f"[WHISPERX] ✅ {word_count:,} palabras en {total:.1f}s")
-    print(f"[WHISPERX] Diarización: {'sí (SPEAKER_XX)' if diarized else 'no'}")
-    print(f"[WHISPERX] Timestamps por palabra: {n_palabras_ts:,} (palabras.json)")
-    print(f"[WHISPERX] Guardado en: {raw_path}")
 
-    return raw_path
+def transcribir_remoto(audio_path: Path, motor: str | None = None, language: str = "es", dormir=time.sleep) -> dict:
+    """
+    Transcribe con el motor elegido y, si falla, con el otro. Siempre en la nube: la PC nunca transcribe (decisión del
+    operador, CLIP-163). Si no hay ninguno y Groq pidió esperar por el cupo, espera y vuelve a probar los dos hasta
+    ESPERA_MAX_S. El resto de fallas las maneja core/pasos.py según `reintentable`.
+    Devuelve {"segments", "language", "motor", "nota"}.
+    """
+    elegido = motor or motor_transcripcion()
+    orden = [elegido] + [m for m in MOTORES if m != elegido]
+    esperado = 0.0
+    while True:
+        fallas: dict[str, RuntimeError] = {}
+        for m in orden:
+            if m != elegido and m == "groq" and not groq_configurado()[0]:
+                continue
+            try:
+                data = _un_motor(m, audio_path, language)
+            except (ColabError, GroqError) as e:
+                print(f"[TRANSCRIPCION] ⚠ {m}: {e}")
+                fallas[m] = e
+                continue
+            nota = data["nota"]
+            if m != elegido:
+                nota += f" · respaldo: {str(fallas[elegido])[:160]}"
+            return {**data, "motor": m, "nota": nota}
+
+        espera = getattr(fallas.get("groq"), "espera_s", None)
+        detalle = " | ".join(f"{m}: {e}" for m, e in fallas.items())
+        if espera is None:
+            raise type(fallas[elegido])(f"Ningún motor pudo transcribir. {detalle}",
+                                        reintentable=any(e.reintentable for e in fallas.values()))
+        if esperado + espera > ESPERA_MAX_S:
+            raise GroqError(f"Sin cupo de Groq por ahora y sin otro motor: reintenta el paso más tarde. {detalle}",
+                            reintentable=False)
+        print(f"[TRANSCRIPCION] ⏳ Sin cupo: se vuelve a intentar en {espera / 60:.0f} min")
+        dormir(espera)
+        esperado += espera
 
 
 def transcribe_chunk(
@@ -509,158 +532,46 @@ def transcribe_chunk(
     chunk_dir: Path,
     chunk_id: str,
     offset_segundos: int,
-    model_name: str = "base",
     language: str = "es",
-    usar_colab: bool = False,
     motor: str | None = None,
-) -> Path:
+    nombres: list | None = None,
+) -> tuple[Path, str]:
     """
-    Transcribe un fragmento de audio y ajusta los timestamps con offset_segundos
-    para que reflejen el tiempo real en el video original.
+    Transcribe un fragmento de audio en la nube y ajusta los tiempos con offset_segundos para que reflejen el tiempo
+    real en el video original. `nombres`: lista `nombres_transcripcion` del cliente, para corregir cómo se escriben.
 
-    Guarda:
-      chunk_dir/transcripcion_raw.txt      (timestamps reales)
-      chunk_dir/transcripcion_completa.txt (copia para compat. con agent2/3)
-
-    Retorna Path a transcripcion_completa.txt.
+    Guarda en chunk_dir: transcripcion_raw.txt, transcripcion_completa.txt (copia para agent2/3) y palabras.json.
+    Retorna (transcripcion_completa.txt, nota de con qué motor salió).
     """
-    if usar_colab:
-        # CLIP-130: la transcripción remota va por Colab o por Groq según TRANSCRIPCION_MOTOR
-        motor    = motor or motor_transcripcion()
-        etiqueta = f"[{motor.upper()}]"
-        if motor == "groq":
-            data = _transcribe_via_groq(audio_path, language=language)
-        else:
-            data = _transcribe_via_colab(audio_path, language=language)
-        segments = data.get("segments", [])
+    from transcripcion.transcript_cleaner import corregir_nombres
 
-        chunk_dir.mkdir(parents=True, exist_ok=True)
-        raw_path   = chunk_dir / "transcripcion_raw.txt"
-        word_count = 0
+    data = transcribir_remoto(audio_path, motor=motor, language=language)
+    etiqueta = f"[{data['motor'].upper()}]"
+    segments, corregidos = corregir_nombres(data.get("segments", []), nombres)
+    if corregidos:
+        print(f"{etiqueta} [{chunk_id}] Nombres corregidos: "
+              + ", ".join(f"{k} ×{n}" for k, n in corregidos.items()))
 
-        with open(raw_path, "w", encoding="utf-8") as f:
-            for seg in segments:
-                real_start = seg.get("start", 0) + offset_segundos
-                minutes    = int(real_start // 60)
-                seconds    = int(real_start % 60)
-                ts         = f"[{minutes:02d}:{seconds:02d}]"
-                text       = seg.get("text", "").strip()
-                if not text:
-                    continue
-
-                speaker = seg.get("speaker")
-                if speaker:
-                    f.write(f'{ts} {speaker}: "{text}"\n')
-                else:
-                    f.write(f"{ts} {text}\n")
-
-                word_count += len(text.split())
-
-        # Copia como transcripcion_completa.txt para compatibilidad con agent2/3
-        out_path = chunk_dir / "transcripcion_completa.txt"
-        out_path.write_text(raw_path.read_text(encoding="utf-8"), encoding="utf-8")
-
-        # Timestamps por palabra — solo si el notebook de Colab ya los incluye
-        # en la respuesta (no verificable desde este repo, ver docs/COMANDOS.md
-        # o el plan de la Fase 3: el servidor remoto necesita su propio
-        # whisperx.align() para devolver "words" por segmento). Si no vienen,
-        # simplemente no habrá subtítulos animados para esta sesión — no falla.
-        n_palabras_ts = _write_word_timings(segments, chunk_dir / "palabras.json", offset_segundos)
-        if n_palabras_ts:
-            print(f"{etiqueta} [{chunk_id}] Timestamps por palabra: {n_palabras_ts:,} (palabras.json)")
-
-        print(f"{etiqueta} [{chunk_id}] ✅ {word_count:,} palabras  (offset +{offset_segundos}s)")
-
-        return out_path
-
-    try:
-        import whisperx
-    except ImportError as e:
-        raise RuntimeError(
-            f"WhisperX no está instalado: {e}\n  pip install whisperx"
-        ) from e
-
-    hf_token     = os.environ.get("HF_TOKEN", "").strip()
-    device       = "cpu"
-    compute_type = "int8"
-
-    size_mb  = audio_path.stat().st_size / (1024 * 1024)
-    dur_min  = size_mb / 1.0
-
-    print(f"[WHISPERX] [{chunk_id}] Cargando modelo '{model_name}'...")
-    import time
-    t0    = time.time()
-    model = whisperx.load_model(
-        model_name, device,
-        compute_type=compute_type,
-        language=language,
-    )
-
-    print(f"[WHISPERX] [{chunk_id}] Transcribiendo {size_mb:.1f} MB (~{dur_min:.0f} min)...")
-    audio  = whisperx.load_audio(str(audio_path))
-    result = model.transcribe(audio, batch_size=4, language=language)
-    del model
-
-    # Alineación
-    try:
-        model_a, metadata = whisperx.load_align_model(
-            language_code=result.get("language", language),
-            device=device,
-        )
-        result = whisperx.align(
-            result["segments"], model_a, metadata, audio, device,
-            return_char_alignments=False,
-        )
-        del model_a
-    except Exception as e:
-        print(f"[WHISPERX] [{chunk_id}] ⚠ Alineación omitida: {e}")
-
-    # Diarización (opcional)
-    diarized = False
-    if hf_token:
-        try:
-            from whisperx.diarize import DiarizationPipeline
-            diarize_model    = DiarizationPipeline(token=hf_token, device=device)
-            diarize_segments = diarize_model(audio)
-            result           = whisperx.assign_word_speakers(diarize_segments, result)
-            diarized         = True
-        except Exception as e:
-            print(f"[WHISPERX] [{chunk_id}] ⚠ Diarización omitida: {e}")
-
-    # Escribir con timestamps ajustados por offset
     chunk_dir.mkdir(parents=True, exist_ok=True)
     raw_path   = chunk_dir / "transcripcion_raw.txt"
     word_count = 0
-
     with open(raw_path, "w", encoding="utf-8") as f:
-        for seg in result["segments"]:
+        for seg in segments:
             real_start = seg.get("start", 0) + offset_segundos
-            minutes    = int(real_start // 60)
-            seconds    = int(real_start % 60)
-            ts         = f"[{minutes:02d}:{seconds:02d}]"
-            text       = seg.get("text", "").strip()
+            ts   = f"[{int(real_start // 60):02d}:{int(real_start % 60):02d}]"
+            text = seg.get("text", "").strip()
             if not text:
                 continue
-
-            if diarized:
-                speaker = seg.get("speaker", "SPEAKER_??")
-                f.write(f'{ts} {speaker}: "{text}"\n')
-            else:
-                f.write(f"{ts} {text}\n")
-
+            speaker = seg.get("speaker")   # solo Colab marca hablantes
+            f.write(f'{ts} {speaker}: "{text}"\n' if speaker else f"{ts} {text}\n")
             word_count += len(text.split())
 
-    # Copia como transcripcion_completa.txt para compatibilidad con agent2/3
     out_path = chunk_dir / "transcripcion_completa.txt"
     out_path.write_text(raw_path.read_text(encoding="utf-8"), encoding="utf-8")
 
-    # Timestamps por palabra (para subtítulos animados en Agente 4)
-    n_palabras_ts = _write_word_timings(
-        result["segments"], chunk_dir / "palabras.json", offset_segundos
-    )
-
-    total = time.time() - t0
-    print(f"[WHISPERX] [{chunk_id}] ✅ {word_count:,} palabras en {total:.1f}s  (offset +{offset_segundos}s)")
-    print(f"[WHISPERX] [{chunk_id}] Timestamps por palabra: {n_palabras_ts:,} (palabras.json)")
-
-    return out_path
+    # Si el motor no trae "words" por segmento, no hay subtítulos animados para esta sesión: no falla.
+    n_palabras_ts = _write_word_timings(segments, chunk_dir / "palabras.json", offset_segundos)
+    if n_palabras_ts:
+        print(f"{etiqueta} [{chunk_id}] Timestamps por palabra: {n_palabras_ts:,} (palabras.json)")
+    print(f"{etiqueta} [{chunk_id}] ✅ {word_count:,} palabras  (offset +{offset_segundos}s)")
+    return out_path, data["nota"]

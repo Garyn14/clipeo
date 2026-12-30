@@ -45,17 +45,16 @@ def _colab() -> dict:
 
 
 def _transcripcion() -> dict:
-    """CLIP-130: motor elegido (TRANSCRIPCION_MOTOR) y si está listo. Con Groq solo mira que exista la llave; con
-    Colab reutiliza el estado del túnel ya cacheado."""
-    from transcripcion.video_transcriber import groq_configurado, motor_transcripcion
+    """CLIP-130/163: motor elegido (TRANSCRIPCION_MOTOR), si se puede transcribir y qué respaldo entraría. Con Groq solo
+    mira que exista la llave; para Colab reutiliza el estado del túnel ya cacheado."""
+    from transcripcion.video_transcriber import estado_transcripcion
 
-    motor = motor_transcripcion()
-    if motor == "groq":
-        listo, motivo = groq_configurado()
-    else:
-        colab = _cacheado("colab", _TTL_COLAB_S, _colab)
-        listo, motivo = colab["vivo"], colab["motivo"]
-    return {"motor": motor, "listo": listo, "motivo": motivo}
+    def colab() -> tuple[bool, str]:
+        c = _cacheado("colab", _TTL_COLAB_S, _colab)
+        return c["vivo"], c["motivo"]
+
+    t = estado_transcripcion(colab=colab)
+    return {"motor": t["motor"], "listo": t["vivo"], "motivo": t["motivo"], "respaldo": t["respaldo"]}
 
 
 def _claude() -> dict:

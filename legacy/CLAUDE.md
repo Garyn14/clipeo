@@ -23,9 +23,8 @@ ffmpeg must be installed system-wide (https://ffmpeg.org/download.html). `core/u
 `.env` file (gitignored), all optional:
 - `AI_PROVIDER` — `claude_cli` (default) | `anthropic` | `manual`.
 - `ANTHROPIC_API_KEY` — only for `AI_PROVIDER=anthropic`.
-- `HF_TOKEN` — enables speaker diarization in WhisperX. Without it, transcripts have no speaker labels.
-- `TRANSCRIPCION_MOTOR` / `GROQ_API_KEY` (CLIP-130) — remote transcription engine: `colab` (default) or `groq` (Groq API, `whisper-large-v3` with word timestamps, no diarization; audio over 24 MB is recompressed to mono 16 kHz). Re-read from `.env` on every chunk; the chunk's transcription step note records which engine ran (`· Groq` / `· Colab`). `GroqError` follows `ColabError`'s retry rules (no key / rejected key / daily quota → not retried). Live checks still go through Colab.
-- `COLAB_TRANSCRIBE_URL` / `COLAB_AUTH_TOKEN` — remote GPU transcription (`--colab`, always used by the web backend). The URL works with or without the `/transcribe` suffix, and both are re-read from `.env` on every transcription attempt (`video_transcriber._colab_config`), so fixing a stale tunnel URL mid-run is picked up by the next automatic retry.
+- `TRANSCRIPCION_MOTOR` / `GROQ_API_KEY` (CLIP-130, CLIP-163) — cloud transcription engine: `groq` (default when there is a key) or `colab`. **The local PC never transcribes** (operator decision). Groq runs two models over the same audio (`whisper-large-v3`, plus `-turbo` for the stretches the first one skipped: `combinar_segmentos`); no diarization; audio over 24 MB is recompressed to mono 16 kHz. If the chosen engine fails the other one takes over; with neither available and a Groq quota error (429), the step waits what Groq asks (up to 2 h in total) and tries again. Re-read from `.env` on every chunk; the step note records which engine ran and why. Names in the niche's `nombres_transcripcion` are corrected by sound (`transcript_cleaner.corregir_nombres`).
+- `COLAB_TRANSCRIBE_URL` / `COLAB_AUTH_TOKEN` — remote GPU transcription (the only engine with speaker labels). `--colab` is accepted but has no effect. The URL works with or without the `/transcribe` suffix, and both are re-read from `.env` on every transcription attempt (`video_transcriber._colab_config`), so fixing a stale tunnel URL mid-run is picked up by the next automatic retry.
 
 ## Running
 

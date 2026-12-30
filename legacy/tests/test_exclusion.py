@@ -100,6 +100,8 @@ def test_canal_excluido_no_se_procesa(tmp_path, monkeypatch):
         if nombre == "descarga":
             capturado["fn"] = fn
 
+    monkeypatch.setattr("transcripcion.video_transcriber.estado_transcripcion",
+                        lambda: {"motor": "groq", "vivo": True, "motivo": "", "respaldo": None})
     monkeypatch.setattr(pipeline, "ejecutar_paso", ejecutar)
     monkeypatch.setattr(pipeline, "_procesar_pendientes", lambda *a, **k: None)
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False)

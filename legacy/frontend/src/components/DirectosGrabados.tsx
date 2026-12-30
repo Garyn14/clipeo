@@ -187,8 +187,8 @@ function AvisoTranscripcion({ visible }: { visible: boolean }) {
     <div className="dg-aviso" role="status">
       <span>
         {t.motor === "colab"
-          ? "La transcripción está en Colab y Colab está apagado. Si procesas ahora, va a fallar: levántalo o usa Groq."
-          : `Groq no está listo: ${t.motivo}. Si procesas ahora, va a fallar.`}
+          ? "La transcripción está en Colab, Colab está apagado y no hay llave de Groq. Si procesas ahora, va a fallar."
+          : `Groq no está listo: ${t.motivo}. Colab tampoco responde. Si procesas ahora, va a fallar.`}
       </span>
       {t.motor === "colab" && (
         <button type="button" className="btn btn-secondary btn-chico" onClick={() => usarGroq.mutate()} disabled={usarGroq.isPending}>

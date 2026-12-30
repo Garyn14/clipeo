@@ -105,11 +105,12 @@ ENV_FIELDS = [
         "label": "Motor de transcripción",
         "secret": False,
         "opciones": [
-            {"valor": "colab", "etiqueta": "Colab (por defecto): GPU del notebook, con marca de hablantes"},
-            {"valor": "groq", "etiqueta": "Groq: API en la nube, sin levantar nada, sin marca de hablantes"},
+            {"valor": "groq", "etiqueta": "Groq (recomendado): dos modelos combinados, sin levantar nada"},
+            {"valor": "colab", "etiqueta": "Colab: GPU del notebook, hay que levantarlo; marca hablantes"},
         ],
         "help": "Se relee en cada trozo: el cambio aplica al siguiente sin reiniciar. "
-                "Los directos siguen necesitando Colab para saber si alguien está en vivo.",
+                "Si el elegido falla entra el otro, si está disponible. Esta PC nunca transcribe. "
+                "Los directos no dependen de Colab.",
     },
     {
         "key": "GROQ_API_KEY",
@@ -117,7 +118,7 @@ ENV_FIELDS = [
         "avanzado": False,
         "label": "Llave de Groq",
         "secret": True,
-        "help": "Solo si el motor es groq. Se crea gratis en console.groq.com (API Keys).",
+        "help": "Se crea gratis en console.groq.com (API Keys). También sirve de respaldo si Colab está apagado.",
     },
     {
         "key": "COLAB_TRANSCRIBE_URL",
