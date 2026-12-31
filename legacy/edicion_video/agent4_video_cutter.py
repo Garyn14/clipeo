@@ -1451,7 +1451,7 @@ def _cut_compilation(
 def cortar_item(
     item: dict, video_path: Path, clip_path: Path, session_dir: Path,
     nicho: str | None = None, vid_info: dict | None = None, font_rel: str | None = None,
-    estilo_titulo: str | None = None,
+    estilo_titulo: str | None = None, remoto: bool = True,
 ) -> tuple[bool, dict]:
     """
     Corta UN clip a partir de su entrada de contenido.json y devuelve (ok, metadatos para clips/<id>.json).
@@ -1459,8 +1459,13 @@ def cortar_item(
     para que un clip editado conserve su estilo. No escribe el .json.
 
     session_dir: carpeta con palabras.json (la del chunk). estilo_titulo: fuerza caja|contorno (al editar, el que tenía).
+    remoto: con CORTE_MOTOR=lambda el corte se hace en AWS (CLIP-175); False obliga a hacerlo aquí.
     """
-    from edicion_video import control_calidad, marca as mk
+    from edicion_video import control_calidad, corte_remoto, marca as mk
+    if remoto and corte_remoto.activo():
+        hecho = corte_remoto.cortar(item, video_path, clip_path, session_dir, nicho=nicho, estilo_titulo=estilo_titulo)
+        if hecho is not None:
+            return hecho
     from edicion_video.encuadre import FRANJA_MEDIOS, canal_de_sesion, persona_del_canal
 
     clip_id   = clip_path.stem
@@ -1638,14 +1643,22 @@ def run_agent(
     print(f"[AGENT4] Salida   : {clips_dir}")
     print(f"[AGENT4] {'─' * 42}\n")
 
+    # CLIP-175: en la nube, todos los clips se cortan a la vez en Lambda; los que fallen se cortan aquí, de a uno
+    from edicion_video import corte_remoto
+    nombres = [f"{clip_prefix}_{i + 1:02d}" if clip_prefix else f"clip_{i + 1 + clip_offset:03d}" for i in range(len(a_publicar))]
+    hechos = corte_remoto.cortar_varios([
+        dict(item=item, video=video_path, clip_path=clips_dir / f"{n}.mp4", session_dir=session_dir, nicho=nicho)
+        for n, item in zip(nombres, a_publicar)]) if corte_remoto.activo() else [None] * len(a_publicar)
+
     resultados = []
 
     for i, item in enumerate(a_publicar):
-        clip_id   = f"{clip_prefix}_{i + 1:02d}" if clip_prefix else f"clip_{i + 1 + clip_offset:03d}"
+        clip_id   = nombres[i]
         clip_path = clips_dir / f"{clip_id}.mp4"
         meta_path = clips_dir / f"{clip_id}.json"
         print(f"[AGENT4] Clip {i + 1}/{len(a_publicar)}  →  {clip_path.name}")
-        ok, meta = cortar_item(item, video_path, clip_path, session_dir, nicho=nicho, vid_info=vid_info, font_rel=font_rel)
+        ok, meta = hechos[i] or cortar_item(item, video_path, clip_path, session_dir, nicho=nicho, vid_info=vid_info,
+                                            font_rel=font_rel, remoto=False)
         meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
         resultados.append({"ok": ok, "meta": meta, "path": str(clip_path), "clip_id": clip_id})
 
