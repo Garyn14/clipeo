@@ -1,6 +1,6 @@
 # Pasar Clipeo a la nube: definiciones
 
-**Estado (2026-12-30): etapa 1 terminada (CLIP-172 y CLIP-173). Sigue la etapa 2 (CLIP-174), en espera del OK. Nada contratado.** El operador y el equipo de TI lo revisan punto
+**Estado (2026-12-30): etapas 1 y 2 construidas (CLIP-172, 173 y 174); de la 2 falta revisar el costo real tras una semana. Etapa 3 diseñada, sin aprobar.** El operador y el equipo de TI lo revisan punto
 por punto. Cada desarrollo, contratación o borrado necesita un OK aparte.
 
 **Idea:** que Clipeo funcione sin la PC con el menor gasto posible. Una máquina pequeña con Linux (panel, base de datos e IA) y Lambdas para lo demás. Amplify (AWS) se
@@ -188,8 +188,67 @@ El otro proyecto de la cuenta queda fuera en todos los casos.
   entra sola. Lo atiende una función aparte que solo puede encender esa máquina, con 5 intentos por minuto entre todos. Si alguien la
   bloquea a propósito, queda `maquina.py encender`.
 - **Copia de respaldo** (`infra/servidor/respaldo.py`): cada hora mientras la máquina está encendida y una última al apagar; sin cambios
-  no sube nada. Queda una por día durante 30 días. Lleva la base, sesiones y transcripciones, contexto, correcciones, clientes y métricas;
+  no sube nada (comprobado también en un apagado real). Queda una por día durante 30 días. Lleva la base, sesiones y transcripciones, contexto, correcciones, clientes y métricas;
   no lleva videos ni llaves de Claude y Groq. La base sí incluye los permisos de las cuentas conectadas: por eso el cubo es privado y
   cifrado, y la máquina no puede borrar copias. Con los datos de todos los clientes pesa 15,3 MB: alrededor de US$ 0,01 al mes.
   Recuperar: `maquina.py restaurar [FECHA]`. Si una copia falla, llega un correo.
 - **Para borrar todo**, primero va la página y después la máquina: la conexión privada cuelga de su red. Hoy no hay permisos para borrarla; se agregan ese día.
+
+## Etapa 3: diseño (propuesto el 2026-12-30, sin aprobar ni desarrollar)
+
+**Meta:** un directo de Yolu llega a la revisión con la PC apagada. Publicar sigue apagado en la nube; la PC trabaja igual que hoy.
+
+```
+Directo grabado (S3) → máquina: une, saca el audio → Groq → Claude → pide los cortes → Lambda: un clip por función, a la vez
+                                                                                        ↓
+                            revisión en la página  ←  máquina: guarda los clips y se apaga sola
+```
+
+**Cuánto tarda.** Medido en 49 trozos de directos de Yolu procesados en la PC (mediana: 28 min de video y 4 clips):
+
+| Paso | Dónde | Hoy en la PC | En la nube (estimado) |
+|---|---|---|---|
+| Transcribir | Groq | 168 s (casi todos con Colab) | parecido o menos |
+| IA (picos, rangos, juez, textos) | Máquina → Claude | 146 s | igual |
+| Cortar los clips | Lambda | 143 s, uno tras otro | alrededor de 60 s, a la vez |
+| **Total por trozo** | | **unos 8 min** | **unos 6 min** |
+
+Las 29 h de video al mes son unos 62 trozos: alrededor de 6 h de máquina al mes, muy por debajo de las 750 gratis.
+
+### Partes, en orden
+
+| Parte | Qué se hace | Está lista si… |
+|---|---|---|
+| **3A. Cortar en Lambda** | `cortar_item` es el único lugar que corta (pipeline y edición en la revisión): con un ajuste, manda el trabajo a la función `clipeo-editar`, que corre **el mismo código**. Si falla dos veces, corta la máquina: más lento, pero no se pierde el clip | Los 10 clips de la etapa 0 salen iguales, y corregir un título desde la página funciona |
+| **3B. Traer los directos** | La máquina usa su propio rol en vez de la llave de la PC. Mientras dure el ensayo recibe una **copia**: hoy, cuando la PC baja un directo, lo borra de AWS, y las dos se lo quitarían | El mismo directo llega entero a la PC y a la máquina |
+| **3C. Trabajar sola** | Se enciende de madrugada, procesa lo pendiente y se apaga al terminar. No se apaga con algo en proceso ni con alguien usando el panel. El apagado de seguridad pasa de las 4 a las 8 a. m. | Una noche completa sin intervenir, y sin quedarse encendida |
+| **3D. Prueba completa** | Un directo de Yolu de punta a punta, con la PC sin participar | El operador ve los clips en la página; tiempo y costo medidos |
+
+### Decisiones del operador
+
+1. **Una función de edición en vez de 4 (recomendado para empezar).** Se había definido partirla en 4. La de una sola ya está probada con 10 de 10
+   clips. Partirla obliga a separar por dentro el corte, que también usa la PC, con riesgo de cambiar los clips. Lo que se gana: corregir un título
+   repetiría menos pasos. Hoy eso no ahorra dinero, porque cabe en lo gratis; si el volumen crece, se parte después.
+2. **Procesar solo o a pedido.** Hoy un directo grabado en la nube espera a que el operador pulse *Procesar*. **Recomendado: automático de madrugada**, con
+   tope de 2 h de video por noche (el límite gratis de Groq); el resto pasa a la noche siguiente. La alternativa, a pedido, gasta menos cupo de Claude en
+   directos flojos, pero obliga a entrar y pulsar.
+
+### Costo de la etapa 3, al mes
+
+| Concepto | Esperado | Sin capa gratuita |
+|---|---|---|
+| Lambda: 313 clips a 164 GB-s | 0 | US$ 0,7 |
+| S3: trozos de paso (se borran al día) y copias del ensayo (7 días) | US$ 0,15 | US$ 0,15 |
+| Dirección IPv4 por las horas de madrugada | US$ 0,05–0,2 | igual |
+
+No cambia el estimado de unos US$ 3 al mes para Yolu.
+
+### Riesgos
+
+- **Disco:** quedan 13 GB libres y Yolu graba unos 20 GB al mes. Unir un directo pide 5 veces su tamaño libre. Alcanza para el ensayo; **antes de la etapa 5** hay
+  que construir el borrado automático ya definido (7 días después de publicar el último clip).
+- **Código distinto en la máquina y en Lambda:** se publican juntos y la máquina no manda cortes si las versiones no coinciden.
+- **Archivos que no están en git:** caras de referencia y el modelo que las reconoce. Se copian a mano una vez a un lugar privado.
+- **Cupo de Claude:** es el mismo plan que usa el operador; procesar en la PC y en la nube el mismo directo gasta el doble durante el ensayo.
+- **YouTube no entra en esta etapa:** la descarga está bloqueada desde la nube. Hará falta subir el video desde la página antes de la etapa 5
+  (68 de los 313 clips de Yolu salieron de ahí).
