@@ -354,7 +354,8 @@ def traer_pendientes() -> int:
         return 0
     nuevos = 0
     try:
-        for cap in list(_estado["capturas"]):
+        # Del más antiguo al más nuevo (CLIP-178): AWS los lista por nombre de cuenta, y el cupo de la noche se llena según llegan
+        for cap in sorted(_estado["capturas"], key=lambda c: c.get("inicio") or ""):
             if cap.get("estado") == "grabando" or _detener.is_set():
                 continue
             nombre = cap["captura"]

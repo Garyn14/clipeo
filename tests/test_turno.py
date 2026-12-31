@@ -1,4 +1,4 @@
-"""CLIP-177: la máquina de AWS procesa de madrugada con un tope, retoma lo que falló una vez y se apaga cuando nadie la usa."""
+"""CLIP-177: la máquina de AWS procesa de madrugada hasta 4 directos por cliente (CLIP-178), retoma lo que falló una vez y se apaga cuando nadie la usa."""
 
 import json
 import os
@@ -16,11 +16,12 @@ os.environ["DIRECTOS_MOTOR"] = "0"
 
 from app import puerta  # noqa: E402
 from app.directos import nube, turno, vigilante  # noqa: E402
+from app.routers import maquina  # noqa: E402
 from app.services import pipeline_runner  # noqa: E402
 
-NOCHE = datetime(2027, 1, 2, 3, 5)
+NOCHE = datetime(2027, 1, 2, 1, 35)
 TARDE = datetime(2027, 1, 2, 17, 0)
-CAP = "directo_tio_yolu_x_2026123{}_200000"
+CAP = "directo_{}_x_202612{}_200000"
 
 
 @pytest.fixture
@@ -33,23 +34,23 @@ def m(tmp_path, monkeypatch):
     monkeypatch.setattr(turno, "_ultimo_trabajo", 0.0)
     monkeypatch.setattr(puerta, "ultimo_uso", 0.0)
     monkeypatch.setenv("TURNO_APAGAR", str(tmp_path / "apagar"))
-    for k in ("TURNO_HORAS", "TURNO_TOPE_H", "TURNO_REPOSO_MIN"):
+    for k in ("TURNO_HORAS", "TURNO_DIRECTOS", "TURNO_CORTO_MIN", "TURNO_REPOSO_MIN"):
         monkeypatch.delenv(k, raising=False)
-    nube._estado.update(capturas=[], errores={}, error=None, descargando=None)
+    nube._estado.update(capturas=[], errores={}, error=None, descargando=None, consultado="2027-01-02T01:31:00")
 
     class M:
         dir, corriendo, relanzadas, correos = tmp_path, {}, [], []
 
-        def captura(self, n=0, minutos=(30,), origen="nube", bytes_=10**7):
-            carpeta = tmp_path / CAP.format(n)
+        def captura(self, n=0, minutos=(30,), origen="nube", bytes_=10**7, nicho="tio_yolu"):
+            carpeta = tmp_path / CAP.format(nicho, 10 + n)
             carpeta.mkdir()
-            t0, trozos = datetime(2026, 12, 30 + n, 20), []
+            t0, trozos = datetime(2026, 12, 10 + n, 20), []
             for i, mins in enumerate(minutos, 1):
                 trozos.append({"id": f"trozo_{i:03d}", "archivo": f"trozo_{i:03d}.mp4", "inicio": t0.isoformat(),
                                "fin": (t0 + timedelta(minutes=mins)).isoformat(), "bytes": bytes_, "estado": "listo"})
                 t0 += timedelta(minutes=mins)
             (carpeta / "captura_estado.json").write_text(json.dumps({
-                "nicho": "tio_yolu", "plataforma": "tiktok", "usuario": "x", "origen": origen, "estado": "terminado",
+                "nicho": nicho, "plataforma": "tiktok", "usuario": "x", "origen": origen, "estado": "terminado",
                 "inicio": trozos[0]["inicio"], "trozos": trozos}), encoding="utf-8")
             return carpeta.name
 
@@ -104,26 +105,95 @@ def m(tmp_path, monkeypatch):
 def test_de_noche_procesa_del_mas_antiguo_al_mas_nuevo_y_se_apaga(m):
     nuevo, viejo = m.captura(1), m.captura(0, (30, 20))
     assert m.noche_completa() == [f"{viejo}_c001", f"{viejo}_c002", f"{nuevo}_c001"]
-    assert turno.tick(NOCHE, 100 + 19 * 60) == "en espera" and not (m.dir / "apagar").exists()
-    assert turno.tick(NOCHE, 100 + 21 * 60) == "apagando" and (m.dir / "apagar").exists() and m.correos == []
+    assert turno.tick(NOCHE, 100 + 2 * 60) == "en espera" and not (m.dir / "apagar").exists()
+    assert turno.tick(NOCHE, 100 + 4 * 60) == "apagando" and (m.dir / "apagar").exists() and m.correos == []
 
 
-def test_el_tope_es_de_2_horas_y_lo_demas_pasa_a_la_noche_siguiente(m):
-    c = m.captura(0, (30,) * 6)
-    assert len(m.noche_completa()) == 4
+def test_son_4_directos_por_noche_y_lo_demas_pasa_a_la_siguiente(m):
+    c = [m.captura(n, (30, 30)) for n in range(6)]      # cuenta el directo, no sus partes ni las horas
+    assert m.noche_completa() == [f"{x}_c00{i}" for x in c[:4] for i in (1, 2)]
     assert turno.tick(NOCHE + timedelta(hours=1), 100.0) == "en espera"      # la misma noche no pide más
-    assert m.noche_completa(NOCHE + timedelta(days=1)) == [f"{c}_c005", f"{c}_c006"]
+    assert m.noche_completa(NOCHE + timedelta(days=1)) == [f"{x}_c00{i}" for x in c[4:] for i in (1, 2)]
+
+
+def test_cada_cliente_tiene_sus_4(m):
+    yolu = [m.captura(n) for n in range(6)]
+    fritz = [m.captura(n, nicho="zapatillas_peru") for n in range(7, 9)]
+    assert m.noche_completa() == [f"{x}_c001" for x in yolu[:4] + fritz]
+
+
+def test_los_directos_cortos_se_procesan_y_no_gastan_cupo(m):
+    c = [m.captura(n, (mins,)) for n, mins in enumerate((3, 30, 5, 30, 30, 9, 10, 30))]
+    assert m.noche_completa() == [f"{x}_c001" for x in c[:7]]
+
+
+def test_lo_que_termina_de_bajar_a_mitad_de_la_noche_usa_lo_que_queda_del_cupo(m):
+    antes = [m.captura(n) for n in range(3)]
+    assert m.noche_completa() == [f"{x}_c001" for x in antes]
+    despues = [m.captura(n) for n in range(3, 5)]
+    assert m.noche_completa() == [f"{despues[0]}_c001"]
 
 
 def test_lo_pedido_que_no_alcanzo_a_empezar_gasta_el_cupo_de_hoy(m):
-    c = m.captura(0, (60, 60, 60))
-    nube.pedir_proceso(c, ["trozo_001"])      # lo pidió el operador o se cortó ayer
-    assert m.noche_completa() == [f"{c}_c001", f"{c}_c002"]
+    c = [m.captura(n) for n in range(5)]
+    nube.pedir_proceso(c[4], ["trozo_001"])      # lo pidió el operador o se cortó ayer
+    assert m.noche_completa() == [f"{c[n]}_c001" for n in (0, 1, 2, 4)]
 
 
-def test_un_trozo_mas_largo_que_el_tope_no_se_queda_para_siempre(m):
-    c = m.captura(0, (150, 30))
-    assert m.noche_completa() == [f"{c}_c001"]
+def test_el_registro_de_la_version_anterior_no_estorba(m):
+    c = m.captura(0)
+    (m.dir / turno.ARCHIVO).write_text(json.dumps({"noche": NOCHE.date().isoformat(), "segundos": 7200, "retomadas": ["a"]}))
+    assert m.noche_completa() == [f"{c}_c001"] and turno._leer()["retomadas"] == ["a"]
+
+
+@pytest.mark.parametrize("falta", [
+    {"consultado": None},                                                 # recién encendida: aún no sabe qué hay
+    {"capturas": [{"captura": "a", "estado": "terminado"}]},              # falta traer uno
+    {"error": "sin red"}, {"errores": {"a": "no hay espacio"}}])
+def test_de_noche_no_se_apaga_enseguida_si_puede_faltar_algo(m, falta):
+    nube._estado.update(falta)
+    assert turno.tick(NOCHE, 19 * 60) == "en espera"
+    assert turno.tick(NOCHE, 21 * 60) == "apagando"
+
+
+def test_de_noche_un_directo_que_sigue_en_vivo_no_la_mantiene_encendida(m):
+    nube._estado["capturas"] = [{"captura": "a", "estado": "grabando"}]
+    assert turno.tick(NOCHE, 4 * 60) == "apagando"
+
+
+def test_de_noche_espera_a_quien_esta_en_la_pagina(m, monkeypatch):
+    monkeypatch.setattr(puerta, "ultimo_uso", 5000.0)
+    assert turno.tick(NOCHE, 5000 + 19 * 60) == "en espera"
+    assert turno.tick(NOCHE, 5000 + 21 * 60) == "apagando"
+
+
+def test_trae_primero_el_mas_antiguo(monkeypatch):
+    traidos = []
+    monkeypatch.setattr(nube, "traer", lambda c: bool(traidos.append(c["captura"])) or True)
+    nube._detener.clear()
+    nube._estado.update(errores={}, capturas=[{"captura": "a", "estado": "terminado", "inicio": "2026-12-30T10:00:00+00:00"},
+                                              {"captura": "b", "estado": "terminado", "inicio": "2026-12-29T10:00:00+00:00"}])
+    assert nube.traer_pendientes() == 2 and traidos == ["b", "a"]
+
+
+def test_boton_apagar(m, monkeypatch):
+    assert maquina.estado() == {"se_puede_apagar": True, "trabajando": False}
+    c = m.captura(0)
+    nube.pedir_proceso(c)
+    assert maquina.estado()["trabajando"]
+    with pytest.raises(maquina.HTTPException) as e:
+        maquina.apagar(maquina.Apagado())
+    assert e.value.status_code == 409 and not (m.dir / "apagar").exists()
+    maquina.apagar(maquina.Apagado(aunque_trabaje=True))
+    assert (m.dir / "apagar").exists()
+
+
+def test_en_la_pc_el_boton_no_hace_nada(m, monkeypatch):
+    monkeypatch.delenv("TURNO_APAGAR")
+    assert maquina.estado() == {"se_puede_apagar": False, "trabajando": False}
+    with pytest.raises(maquina.HTTPException) as e:
+        maquina.apagar(maquina.Apagado(aunque_trabaje=True))
+    assert e.value.status_code == 404
 
 
 def test_de_dia_no_procesa_solo_pero_si_lo_que_se_pide(m):
@@ -202,5 +272,8 @@ def test_solo_cuenta_como_uso_quien_toca_el_panel(monkeypatch):
 
 def test_las_horas_de_aws_y_de_la_maquina_coinciden():
     texto = (RAIZ / "infra/aws/maquina.py").read_text(encoding="utf-8")
-    desde, hasta = (int(re.search(rf'"clipeo-maquina-{n}": \((\d+),', texto).group(1)) for n in ("encender", "apagar"))
-    assert [turno.en_turno(NOCHE.replace(hour=h)) for h in (desde - 1, desde, hasta - 1, hasta)] == [False, True, True, False]
+    desde, hasta = (datetime.strptime("2027-01-02 " + re.search(rf'"clipeo-maquina-{n}": \("([\d:]+)",', texto).group(1), "%Y-%m-%d %H:%M")
+                    for n in ("encender", "apagar"))
+    minuto = timedelta(minutes=1)
+    assert (desde.hour, desde.minute, hasta.hour, hasta.minute) == (1, 30, 4, 0)
+    assert [turno.en_turno(h) for h in (desde - minuto, desde, hasta - minuto, hasta)] == [False, True, True, False]

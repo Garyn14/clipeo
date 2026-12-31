@@ -2055,6 +2055,21 @@ a.btn {
 .entrada-error {
   color: var(--danger);
 }
+.apagar-maquina {
+  padding: 8px 0 0;
+  color: var(--text-muted);
+}
+.apagar-maquina p {
+  margin: 0 0 8px;
+}
+.apagar-botones {
+  display: flex;
+  gap: 8px;
+}
+.apagar-botones .apagar-si {
+  border-color: var(--danger);
+  color: var(--danger);
+}
 .sesion-pie {
   display: flex;
   justify-content: space-between;

@@ -34,9 +34,9 @@ ETIQUETAS = [{"Key": "proyecto", "Value": "clipeo"}, {"Key": "Name", "Value": NO
 FILTRO = [{"Name": "tag:proyecto", "Values": ["clipeo"]}, {"Name": "tag:Name", "Values": [NOMBRE]}]
 IMAGEN = "/aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id"
 ROL, ROL_HORARIO = "clipeo-maquina-rol", "clipeo-maquina-horario-rol"
-# nombre: (hora de Lima, acción, para qué). La máquina se apaga sola al terminar (app/directos/turno.py); lo de las 8 es la red de seguridad
-HORARIOS = {"clipeo-maquina-encender": (3, "startInstances", "Enciende la máquina de Clipeo para procesar los directos de la nube"),
-            "clipeo-maquina-apagar": (8, "stopInstances", "Red de seguridad: apaga la máquina de Clipeo si no se apagó sola")}
+# nombre: (hora de Lima, acción, para qué). La máquina se apaga sola al terminar (app/directos/turno.py); lo de las 4 es la red de seguridad
+HORARIOS = {"clipeo-maquina-encender": ("01:30", "startInstances", "Enciende la máquina de Clipeo para procesar los directos de la nube"),
+            "clipeo-maquina-apagar": ("04:00", "stopInstances", "Red de seguridad: apaga la máquina de Clipeo si no se apagó sola")}
 HUELLA = "/clipeo/apps/acceso"      # huella de la contraseña del panel de la nube
 VIVA = [{"Name": "instance-state-name", "Values": ["pending", "running", "stopping", "stopped"]}]
 
@@ -180,7 +180,8 @@ def _reintentar(accion, codigos: tuple[str, ...], veces: int = 12):
 
 def _horarios(instancia: str) -> None:
     for nombre, (hora, accion, para) in HORARIOS.items():
-        conf = dict(Name=nombre, GroupName="clipeo", Description=para, ScheduleExpression=f"cron(0 {hora} * * ? *)",
+        h, minuto = map(int, hora.split(":"))
+        conf = dict(Name=nombre, GroupName="clipeo", Description=para, ScheduleExpression=f"cron({minuto} {h} * * ? *)",
                     ScheduleExpressionTimezone="America/Lima", FlexibleTimeWindow={"Mode": "OFF"},
                     Target={"Arn": f"arn:aws:scheduler:::aws-sdk:ec2:{accion}", "RoleArn": f"arn:aws:iam::{CUENTA}:role/{ROL_HORARIO}",
                             "Input": json.dumps({"InstanceIds": [instancia]})})
@@ -188,7 +189,7 @@ def _horarios(instancia: str) -> None:
             horarios.update_schedule(**conf)
         except horarios.exceptions.ResourceNotFoundException:
             _reintentar(lambda: horarios.create_schedule(**conf), ("ValidationException",))
-        print(f"{nombre}: {hora:02d}:00, hora de Lima")
+        print(f"{nombre}: {hora}, hora de Lima")
 
 
 def crear(rama: str, claude: str) -> None:

@@ -1,13 +1,14 @@
 """
 turno.py — CLIP-177: la máquina de AWS trabaja sola de madrugada y se apaga al terminar.
 
-- **De madrugada** (TURNO_HORAS, 3 a 8 a. m.; la enciende un horario de AWS) manda al pipeline los trozos que trajo nube_maquina,
-  del más antiguo al más nuevo, hasta TURNO_TOPE_H horas de video por noche. Lo demás espera a la noche siguiente.
+- **De madrugada** (TURNO_HORAS, 1:30 a 4:00; la enciende un horario de AWS) manda al pipeline los directos que trajo nube_maquina:
+  de cada cliente, los TURNO_DIRECTOS más antiguos (CLIP-178). Los de menos de TURNO_CORTO_MIN minutos no gastan cupo. Lo demás espera
+  a la noche siguiente. Al terminar se apaga, sin esperar una hora fija.
 - **Lo que falló o quedó a medias** se retoma una vez. Si vuelve a fallar, avisa por correo.
-- **A cualquier hora** se apaga tras TURNO_REPOSO_MIN minutos sin nada en proceso y sin nadie usando el panel. No tiene permiso
-  para apagar: deja el archivo TURNO_APAGAR y systemd hace el resto (infra/servidor/instalar.sh), con la copia de respaldo antes.
+- **A cualquier hora** se apaga tras TURNO_REPOSO_MIN minutos sin nada en proceso y sin nadie usando el panel, o con el botón Apagar
+  (routers/maquina.py). No tiene permiso para apagar: deja el archivo TURNO_APAGAR y systemd hace el resto (infra/servidor/instalar.sh), con la copia de respaldo antes.
 
-Solo corre donde nube_maquina está activa: en la PC no hace nada. Si esto falla, a las 8 a. m. la apaga AWS.
+Solo corre donde nube_maquina está activa: en la PC no hace nada. Si esto falla, a las 4 a. m. la apaga AWS.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from captura import directos
 
 ARCHIVO = "_turno.json"
 CADA_S = 30
+CIERRE_S = 180                     # margen tras el último trabajo de la noche, por si queda algo entre un paso y otro
 RECIENTE = timedelta(days=3)      # lo más viejo ya lo vio el operador
 _detener = threading.Event()
 _hilo: threading.Thread | None = None
@@ -37,8 +39,8 @@ def _numero(clave: str, defecto: float) -> float:
 
 
 def en_turno(ahora: datetime) -> bool:
-    desde, hasta = (int(h) for h in (os.environ.get("TURNO_HORAS") or "3-8").split("-"))
-    return desde <= ahora.hour < hasta
+    desde, hasta = (os.environ.get("TURNO_HORAS") or "01:30-04:00").split("-")
+    return desde <= ahora.strftime("%H:%M") < hasta
 
 
 def _capturas() -> list[dict]:
@@ -67,21 +69,28 @@ def _guardar(dato: dict) -> None:
 
 
 def pedir(ahora: datetime) -> int:
-    """Pide los trozos de esta noche. Devuelve cuántos agregó."""
+    """Pide los directos de esta noche. Devuelve cuántos trozos agregó."""
     capturas, dato, noche = _capturas(), _leer(), ahora.date().isoformat()
-    if dato.get("noche") != noche:      # lo que quedó pedido y sin empezar gasta el cupo de hoy
-        dato.update(noche=noche, segundos=sum(_dura(t) for c in capturas for t in _sin_empezar(c)[0]), avisado=False)
-    tope, n = _numero("TURNO_TOPE_H", 2) * 3600, 0
+    tope, corto, n = _numero("TURNO_DIRECTOS", 4), _numero("TURNO_CORTO_MIN", 10) * 60, 0
+    cuentan = {c["carpeta"] for c in capturas if sum(_dura(t) for t in c.get("trozos") or []) >= corto}
+    if dato.get("noche") != noche or "directos" not in dato:
+        dato.update(noche=noche, directos={}, avisado=False)
+        dato.pop("segundos", None)
+        for cap in capturas:      # lo que quedó pedido y sin empezar gasta el cupo de hoy
+            if cap["carpeta"] in cuentan and _sin_empezar(cap)[0]:
+                dato["directos"].setdefault(cap["nicho"], []).append(cap["carpeta"])
+        _guardar(dato)
     for cap in capturas:
-        for t in _sin_empezar(cap)[1]:
-            if dato["segundos"] and dato["segundos"] + _dura(t) > tope:
-                _guardar(dato)
-                return n
-            dato["segundos"] += _dura(t)
-            _guardar(dato)
-            nube.pedir_proceso(cap["carpeta"], [t["id"]])
-            n += 1
-    _guardar(dato)
+        carpeta, cupo, libres = cap["carpeta"], dato["directos"].setdefault(cap["nicho"], []), _sin_empezar(cap)[1]
+        if not libres:
+            continue
+        if carpeta in cuentan and carpeta not in cupo:
+            if len(cupo) >= tope:
+                continue
+            cupo.append(carpeta)
+            _guardar(dato)      # antes de pedir: si se corta aquí, no se pasa del cupo
+        nube.pedir_proceso(carpeta, [t["id"] for t in libres])
+        n += len(libres)
     return n
 
 
@@ -138,6 +147,22 @@ def trabajando() -> bool:
     return bool(pipeline_runner.sesiones_activas() or nube._estado["descargando"] or any(_sin_empezar(c)[0] for c in _capturas()))
 
 
+def _noche_terminada(ahora: datetime) -> bool:
+    """Ya se miró qué directos hay y no queda ninguno por traer. Con un error se espera el reposo normal, que da tiempo a reintentar."""
+    e = nube._estado
+    return (en_turno(ahora) and bool(e["consultado"]) and not e["error"] and not e["errores"]
+            and all(c.get("estado") == "grabando" for c in e["capturas"]))
+
+
+def se_puede_apagar() -> bool:
+    return bool(os.environ.get("TURNO_APAGAR"))
+
+
+def apagar() -> None:
+    """Pide el apagado: systemd ve el archivo, hace la copia de respaldo y apaga."""
+    Path(os.environ["TURNO_APAGAR"]).touch()
+
+
 def _avisar(ahora: datetime) -> None:
     """Un correo por noche, solo si algo no salió."""
     dato = _leer()
@@ -167,10 +192,10 @@ def tick(ahora: datetime | None = None, reloj: float | None = None) -> str:
         _ultimo_trabajo = reloj
         vigilante.procesar_en_segundo_plano()
         return "trabajando"
-    if reloj - max(_ultimo_trabajo, puerta.ultimo_uso) < _numero("TURNO_REPOSO_MIN", 20) * 60:
+    reposo = _numero("TURNO_REPOSO_MIN", 20) * 60
+    if puerta.ultimo_uso and reloj - puerta.ultimo_uso < reposo:
         return "en espera"
-    apagar = os.environ.get("TURNO_APAGAR")
-    if not apagar:
+    if reloj - _ultimo_trabajo < (CIERRE_S if _noche_terminada(ahora) else reposo) or not se_puede_apagar():
         return "en espera"
     if en_turno(ahora):
         try:
@@ -178,7 +203,7 @@ def tick(ahora: datetime | None = None, reloj: float | None = None) -> str:
         except Exception as e:  # noqa: BLE001 — sin correo igual hay que apagar
             print(f"[TURNO] no se pudo avisar: {type(e).__name__}", flush=True)
     print("[TURNO] sin trabajo y sin nadie en el panel: se apaga", flush=True)
-    Path(apagar).touch()
+    apagar()
     return "apagando"
 
 
