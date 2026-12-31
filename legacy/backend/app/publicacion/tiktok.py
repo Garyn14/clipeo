@@ -91,9 +91,8 @@ _FALLAS = {
 def credenciales() -> dict:
     # CLIP-110: se importan aquí para que el publicador corra también en AWS Lambda (sin el backend);
     # allá esta función se reemplaza por una que lee los secretos de la app desde SSM.
-    from dotenv import dotenv_values
-    from app.services.env_manager import ENV_PATH
-    valores = dotenv_values(str(ENV_PATH)) if ENV_PATH.exists() else {}
+    from app.publicacion.base import ajustes
+    valores = ajustes()
     cred = {
         "client_key": (valores.get("TIKTOK_CLIENT_KEY") or "").strip(),
         "client_secret": (valores.get("TIKTOK_CLIENT_SECRET") or "").strip(),

@@ -50,7 +50,6 @@ UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
 URL_AUTORIZACION = "https://accounts.google.com/o/oauth2/v2/auth"
 URL_TOKEN = "https://oauth2.googleapis.com/token"
 SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"
-REDIRECT_DEFAULT = "http://localhost:8000/publicaciones/cuentas/youtube/callback"
 
 CATEGORIA = "22"                # Gente y blogs
 IDIOMA = "es"
@@ -104,13 +103,12 @@ _FALLAS = {
 def credenciales() -> dict:
     # CLIP-110: se importan aquí para que el publicador corra también en AWS Lambda (sin el backend);
     # allá esta función se reemplaza por una que lee los secretos de la app desde SSM.
-    from dotenv import dotenv_values
-    from app.services.env_manager import ENV_PATH
-    valores = dotenv_values(str(ENV_PATH)) if ENV_PATH.exists() else {}
+    from app.publicacion.base import ajustes, vuelta
+    valores = ajustes()
     cred = {
         "client_id": (valores.get("YOUTUBE_CLIENT_ID") or "").strip(),
         "client_secret": (valores.get("YOUTUBE_CLIENT_SECRET") or "").strip(),
-        "redirect_uri": (valores.get("YOUTUBE_REDIRECT_URI") or "").strip() or REDIRECT_DEFAULT,
+        "redirect_uri": (valores.get("YOUTUBE_REDIRECT_URI") or "").strip() or vuelta("youtube", valores),
     }
     faltan = [k for k in ("client_id", "client_secret") if not cred[k]]
     if faltan:

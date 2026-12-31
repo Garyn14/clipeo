@@ -431,6 +431,7 @@ def _bucle_descarga() -> None:
             try:
                 if nube_maquina.activa():
                     _limpiar()
+                    nube_maquina.enviar_cuentas()
                 consultar()
                 traer_pendientes()
                 if nube_maquina.activa():   # sin la vigilancia, nadie más lanza los trozos que quedaron en espera

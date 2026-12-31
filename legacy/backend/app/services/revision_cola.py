@@ -30,6 +30,7 @@ MAX_FALLOS_DIA = 3
 
 _detener = threading.Event()
 _hilo: threading.Thread | None = None
+_de_noche: threading.Thread | None = None
 _lock = threading.Lock()          # una revisión a la vez
 _en_curso: set[str] = set()
 
@@ -159,7 +160,17 @@ def _con_cola() -> list[str]:
         conn.close()
 
 
+def _maquina_ocupada() -> bool:
+    """La máquina de la nube solo tiene 2 GB: la revisión no coincide con un video en proceso."""
+    if not os.environ.get("TURNO_APAGAR"):
+        return False
+    from app.services import pipeline_runner
+    return bool(pipeline_runner.sesiones_activas())
+
+
 def revisar_pendientes() -> None:
+    if _maquina_ocupada():
+        return
     hoy = horarios.ahora().date().isoformat()
     for nicho in _con_cola():
         if _detener.is_set():
@@ -167,6 +178,23 @@ def revisar_pendientes() -> None:
         if _toca(nicho, hoy):
             r = revisar(nicho)
             print(f"[REVISION COLA] {nicho}: " + (r["error"] or f"{len(r['adelantados'])} de {r['clips']} clip(s) con tema"))
+
+
+def falta() -> bool:
+    """¿Queda algún cliente por revisar hoy? Lo mira la máquina de la nube antes de apagarse (directos/turno.py)."""
+    if os.environ.get("REVISION_COLA_MOTOR", "1") == "0":
+        return False
+    hoy = horarios.ahora().date().isoformat()
+    return bool(_en_curso) or any(_toca(n, hoy) for n in _con_cola())
+
+
+def pendientes_en_fondo() -> None:
+    """Lo pide el turno de madrugada al acabar los videos, sin esperar a la hora siguiente. De a una."""
+    global _de_noche
+    if _de_noche and _de_noche.is_alive():
+        return
+    _de_noche = threading.Thread(target=revisar_pendientes, name="revision-cola-noche", daemon=True)
+    _de_noche.start()
 
 
 def _bucle() -> None:

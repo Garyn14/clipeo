@@ -277,6 +277,28 @@ def sincronizar_en_fondo() -> None:
     threading.Thread(target=sincronizar_remoto, name="sincronizar-remoto", daemon=True).start()
 
 
+def falta_programar() -> bool:
+    """CLIP-180: ¿queda algo por mandar a AWS? Mientras sincroniza, también."""
+    if os.environ.get("PUBLICACION_MOTOR", "1") == "0":
+        return False
+    if _lock.locked():
+        return True
+    conn = db.conectar()
+    try:
+        return delegada.falta(conn, horarios.ahora())
+    finally:
+        conn.close()
+
+
+def programar_pendiente() -> bool:
+    """Lo mismo, y si nadie lo está mandando, lo manda ya."""
+    if not falta_programar():
+        return False
+    if not _lock.locked():
+        sincronizar_en_fondo()
+    return True
+
+
 def cambiar_ejecucion(cuenta_id: int, valor: str) -> dict:
     """CLIP-108: pasa una cuenta a remoto o la devuelve a local (con el candado del motor)."""
     with _lock:

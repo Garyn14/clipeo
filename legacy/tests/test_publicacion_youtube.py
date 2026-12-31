@@ -14,6 +14,7 @@ os.environ["PUBLICACION_MOTOR"] = "0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
 from app.publicacion import base, cola, cuentas, db, horarios, motor, youtube  # noqa: E402
+from app.publicacion.base import vuelta  # noqa: E402
 from app.publicacion.texto import metadatos_youtube, texto_youtube  # noqa: E402
 
 Z = horarios.ZONA
@@ -425,7 +426,7 @@ def test_recuperacion_con_id_rechazado(conn, reloj, video, requests_mock):
 
 def test_token_vencido_se_renueva_y_refresh_invalido_pide_reconectar(conn, reloj, video, requests_mock, monkeypatch):
     monkeypatch.setattr(youtube, "credenciales", lambda: {"client_id": "C", "client_secret": "S",
-                                                          "redirect_uri": youtube.REDIRECT_DEFAULT})
+                                                          "redirect_uri": vuelta("youtube", {})})
     c = cuenta_youtube(conn)
     encolar(conn, video)
     requests_mock.post(youtube.URL_TOKEN, status_code=400, json={"error": "invalid_grant"})
@@ -440,7 +441,7 @@ def test_token_vencido_se_renueva_y_refresh_invalido_pide_reconectar(conn, reloj
 @pytest.fixture
 def cred(monkeypatch):
     monkeypatch.setattr(youtube, "credenciales", lambda: {"client_id": "CID", "client_secret": "S",
-                                                          "redirect_uri": youtube.REDIRECT_DEFAULT})
+                                                          "redirect_uri": vuelta("youtube", {})})
 
 
 def test_url_de_autorizacion(cred):

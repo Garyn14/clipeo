@@ -162,6 +162,16 @@ def _llamar_aws(accion: str, **datos) -> dict:
     return EjecutorAws()._llamar(accion, **datos)
 
 
+def _copiar_apps(plataformas: set[str]) -> None:
+    """Para reconectar una cuenta desde la nube. Antes de cerrar: si falta un dato, el pase no empieza."""
+    from app.publicacion.remoto_aws import EjecutorAws
+    for p in sorted(plataformas):
+        try:
+            EjecutorAws().copiar_app(p)
+        except ValueError as e:
+            raise PaseError(str(e)) from e
+
+
 def cerrar(nicho: str) -> None:
     r = _llamar_aws("dueno", nicho=nicho, valor="nube")
     if r.get("dueno") != "nube":
@@ -174,6 +184,7 @@ def enviar(nicho: str, destino: Path, ensayo: bool = False) -> dict:
     if r["impide"]:
         raise PaseError("; ".join(r["impide"]))
     if not ensayo:
+        _copiar_apps({c["plataforma"] for c in r["cola"]["cuentas"]})
         cerrar(nicho)
         r = revisar(nicho)      # lo que haya cambiado hasta el cierre
         if r["impide"]:

@@ -142,11 +142,16 @@ def test_llaves_del_servidor(capsys, tmp_path, monkeypatch):
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     assert m.lineas({"/clipeo/apps/claude": "abc\n", "/clipeo/apps/groq": "x y"}) == "CLAUDE_CODE_OAUTH_TOKEN=abc\n"
+    # CLIP-180: las de las apps llegan juntas, cada dato con su nombre
+    assert m.lineas({"/clipeo/apps/tiktok": '{"client_key":"k","client_secret":"s","redirect_uri":"https://x.y/z"}',
+                     "/clipeo/apps/facebook": "roto"}) == "TIKTOK_CLIENT_KEY=k\nTIKTOK_CLIENT_SECRET=s\nTIKTOK_REDIRECT_URI=https://x.y/z\n"
     boto3 = pytest.importorskip("boto3")
     monkeypatch.setattr(m, "DESTINO", tmp_path / "s.env")
 
     class Ssm:
         def get_parameters(self, Names, WithDecryption):
+            if "/clipeo/apps/tiktok" in Names:      # sin permiso todavía: las otras dos llegan igual
+                raise PermissionError
             return {"Parameters": [{"Name": "/clipeo/apps/claude", "Value": "valor-de-prueba"}]}
     monkeypatch.setattr(boto3, "client", lambda *a, **k: Ssm())
     assert m.main() == 0 and m.main() == 0      # al reiniciar se vuelve a escribir

@@ -17,7 +17,8 @@ os.environ["DIRECTOS_MOTOR"] = "0"
 from app import puerta  # noqa: E402
 from app.directos import nube, turno, vigilante  # noqa: E402
 from app.routers import maquina  # noqa: E402
-from app.services import pipeline_runner  # noqa: E402
+from app.publicacion import motor  # noqa: E402
+from app.services import pipeline_runner, revision_cola  # noqa: E402
 
 NOCHE = datetime(2027, 1, 2, 1, 35)
 TARDE = datetime(2027, 1, 2, 17, 0)
@@ -33,6 +34,9 @@ def m(tmp_path, monkeypatch):
     monkeypatch.setattr(vigilante, "procesar_en_segundo_plano", vigilante.procesar_trozos)
     monkeypatch.setattr(turno, "_ultimo_trabajo", 0.0)
     monkeypatch.setattr(puerta, "ultimo_uso", 0.0)
+    monkeypatch.setattr(turno, "_programando_desde", None)
+    monkeypatch.setattr(revision_cola, "falta", lambda: False)
+    monkeypatch.setattr(motor, "falta_programar", lambda: False)
     monkeypatch.setenv("TURNO_APAGAR", str(tmp_path / "apagar"))
     for k in ("TURNO_HORAS", "TURNO_DIRECTOS", "TURNO_CORTO_MIN", "TURNO_REPOSO_MIN"):
         monkeypatch.delenv(k, raising=False)
@@ -177,7 +181,7 @@ def test_trae_primero_el_mas_antiguo(monkeypatch):
 
 
 def test_boton_apagar(m, monkeypatch):
-    assert maquina.estado() == {"se_puede_apagar": True, "trabajando": False}
+    assert maquina.estado() == {"se_puede_apagar": True, "trabajando": False, "programando": False}
     c = m.captura(0)
     nube.pedir_proceso(c)
     assert maquina.estado()["trabajando"]
@@ -188,9 +192,49 @@ def test_boton_apagar(m, monkeypatch):
     assert (m.dir / "apagar").exists()
 
 
+def test_de_noche_revisa_las_tendencias_despues_de_los_videos(m, monkeypatch):
+    """CLIP-180: una sola vez, cuando ya no hay ningún video, y sin apagarse hasta que acabe."""
+    m.captura(0)
+    falta, pedidas = [True], []
+    monkeypatch.setattr(revision_cola, "falta", lambda: falta[0])
+    monkeypatch.setattr(revision_cola, "pendientes_en_fondo", lambda: pedidas.append(dict(m.corriendo)))
+    assert turno.tick(NOCHE, 0) == "trabajando" and m.corriendo and pedidas == []
+    m.termina()
+    assert turno.tick(NOCHE, 3600) == "trabajando" and pedidas == [{}]
+    falta[0] = False
+    assert turno.tick(NOCHE, 3700) == "en espera"
+    assert turno.tick(NOCHE, 3600 + 4 * 60) == "apagando"
+
+
+def test_de_dia_las_tendencias_no_la_mantienen_encendida(m, monkeypatch):
+    monkeypatch.setattr(revision_cola, "falta", lambda: True)
+    assert turno.tick(TARDE, 21 * 60) == "apagando"
+
+
+def test_no_se_apaga_con_clips_aprobados_sin_programar(m, monkeypatch):
+    falta, mandados = [True], []
+    monkeypatch.setattr(motor, "falta_programar", lambda: falta[0])
+    monkeypatch.setattr(motor, "sincronizar_en_fondo", lambda: mandados.append(1))
+    assert turno.tick(TARDE, 30 * 60) == "trabajando" and mandados == [1]
+    assert maquina.estado()["programando"]
+    with pytest.raises(maquina.HTTPException) as e:
+        maquina.apagar(maquina.Apagado())
+    assert e.value.status_code == 409 and not (m.dir / "apagar").exists()
+    falta[0] = False
+    assert turno.tick(TARDE, 31 * 60) == "en espera"
+    assert turno.tick(TARDE, 51 * 60) == "apagando"
+
+
+def test_si_aws_no_responde_no_se_queda_encendida_y_avisa(m, monkeypatch):
+    monkeypatch.setattr(motor, "falta_programar", lambda: True)
+    monkeypatch.setattr(motor, "sincronizar_en_fondo", lambda: None)
+    estados = [turno.tick(NOCHE, 60.0 * i) for i in range(1, 60)]
+    assert estados.index("apagando") <= 25 and "no se pudieron programar" in m.correos[0]
+
+
 def test_en_la_pc_el_boton_no_hace_nada(m, monkeypatch):
     monkeypatch.delenv("TURNO_APAGAR")
-    assert maquina.estado() == {"se_puede_apagar": False, "trabajando": False}
+    assert maquina.estado() == {"se_puede_apagar": False, "trabajando": False, "programando": False}
     with pytest.raises(maquina.HTTPException) as e:
         maquina.apagar(maquina.Apagado(aunque_trabaje=True))
     assert e.value.status_code == 404

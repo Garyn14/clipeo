@@ -4,7 +4,8 @@ nube_maquina.py — CLIP-176: la máquina de AWS trae los directos SOLO LEYENDO 
 Se enciende con DIRECTOS_TRAER=<nichos> (coma), junto a DIRECTOS_MOTOR=0: la máquina no vigila TikTok, no graba y no manda
 el latido de "PC encendida". Responde a las mismas preguntas que clipeo-api, pero con el rol de la máquina, que no puede
 borrar ni publicar nada. Mientras dure el ensayo la PC también los trae: AWS conserva cada directo 7 días aunque la PC ya
-lo tenga (`directos_nube.entregar`).
+lo tenga (`directos_nube.entregar`). Cuando los clientes ya pasaron a la nube (PUBLICACION_AWS_ALIAS), la máquina además le cuenta a
+clipeo-api qué directos ya tiene y qué cuentas vigilar.
 """
 
 from __future__ import annotations
@@ -81,6 +82,31 @@ def _archivos(captura: str) -> list[dict]:
                    for o in _objetos(base) if o["Key"].endswith(".flv")), key=lambda a: a["nombre"])
 
 
+def avisar(accion: str, **datos) -> bool:
+    """CLIP-180: por clipeo-api, solo cuando los clientes de esta máquina ya pasaron a la nube. Un fallo no frena nada."""
+    if not os.environ.get("PUBLICACION_AWS_ALIAS"):
+        return False
+    from app.publicacion.remoto_aws import EjecutorAws
+    try:
+        r = EjecutorAws()._llamar(accion, **datos)
+    except Exception as e:  # noqa: BLE001
+        r = {"error": type(e).__name__}
+    if not r.get("ok"):
+        print(f"[NUBE] AWS no aceptó {accion}: {r.get('mensaje') or r.get('error')}", flush=True)
+    return bool(r.get("ok"))
+
+
+_cuentas_enviadas: list | None = None
+
+
+def enviar_cuentas() -> None:
+    """Las cuentas de directo que se agregan o quitan en esta máquina llegan al vigía de AWS. Solo si cambiaron."""
+    global _cuentas_enviadas
+    actuales = [{"nicho": n, "plataforma": c["plataforma"], "usuario": c["usuario"]} for n, c in directos.cuentas_activas() if n in nichos()]
+    if actuales != _cuentas_enviadas and avisar("directos", objetivos=actuales):
+        _cuentas_enviadas = actuales
+
+
 def llamar(accion: str, **datos) -> dict:
     if accion == "directos_nube":
         return {"ok": True, "capturas": _capturas(), "activas": [], "consumo": None}
@@ -88,5 +114,7 @@ def llamar(accion: str, **datos) -> dict:
         return {"ok": True, "archivos": _archivos(datos["captura"])}
     if accion == "directo_borrar":      # aquí no se borra nada: solo se anota que ya lo tiene
         directos.escribir_json(STREAM_DATA / ARCHIVO_TRAIDOS, sorted({*_traidos(), datos["captura"]})[-500:])
+        avisar("directo_borrar", captura=datos["captura"])      # AWS lo guarda 7 días más, por si hay que traerlo otra vez
+        avisar("directos_nube")      # y de paso borra los que ya cumplieron ese plazo
         return {"ok": True, "borrados": 0}
     raise ValueError(f"la máquina no hace: {accion}")

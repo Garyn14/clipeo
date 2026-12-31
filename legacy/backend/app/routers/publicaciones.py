@@ -359,7 +359,9 @@ def conectar_tiktok(body: ConectarTikTokBody):
         except ValueError as e:
             raise HTTPException(400, str(e))
         nombre = tiktok.nombre_usuario(tokens["access_token"])
-        return cuentas.publica(cuentas.conectar(conn, body.nicho, "real", nombre=nombre, tokens=tokens))
+        cuenta = cuentas.conectar(conn, body.nicho, "real", nombre=nombre, tokens=tokens)
+        motor.sincronizar_en_fondo()      # CLIP-180: si publica desde AWS, el permiso nuevo llega enseguida
+        return cuentas.publica(cuenta)
     finally:
         conn.close()
 
@@ -405,6 +407,7 @@ def _conectar_youtube(code: str | None, state: str | None, error: str | None) ->
         canal_id, nombre = youtube.canal(tokens["access_token"])
         cuentas.conectar(conn, fila["nicho"], "real", nombre=nombre, tokens={**tokens, "open_id": canal_id},
                          plataforma="youtube")
+        motor.sincronizar_en_fondo()
         return fila["nicho"]
     finally:
         conn.close()
@@ -438,8 +441,10 @@ def _estado_oauth(conn, state: str, prefijo: str) -> dict:
 
 
 def _conectar_pagina(conn, nicho: str, pagina: dict) -> dict:
-    return cuentas.conectar(conn, nicho, "real", nombre=pagina["nombre"], tokens=facebook.tokens_de_pagina(pagina),
-                            plataforma="facebook")
+    cuenta = cuentas.conectar(conn, nicho, "real", nombre=pagina["nombre"], tokens=facebook.tokens_de_pagina(pagina),
+                              plataforma="facebook")
+    motor.sincronizar_en_fondo()
+    return cuenta
 
 
 @router.get("/cuentas/facebook/autorizar")

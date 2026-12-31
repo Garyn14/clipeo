@@ -146,10 +146,12 @@ def _roles() -> None:
          "Action": ["ssm:UpdateInstanceInformation", "ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel",
                     "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel"]},
         {"Sid": "LlavesDeClaudeYGroq", "Effect": "Allow", "Action": "ssm:GetParameters",
-         "Resource": [f"arn:aws:ssm:{REGION}:{CUENTA}:parameter/clipeo/apps/{n}" for n in ("claude", "groq", "acceso")]},
+         "Resource": [f"arn:aws:ssm:{REGION}:{CUENTA}:parameter/clipeo/apps/{n}" for n in ("claude", "groq", "acceso", "tiktok", "youtube", "facebook")]},
         {"Sid": "GuardarYLeerCopias", "Effect": "Allow", "Action": ["s3:PutObject", "s3:GetObject"], "Resource": f"arn:aws:s3:::{CUBO_COPIAS}/*"},
         {"Sid": "ListarCopias", "Effect": "Allow", "Action": "s3:ListBucket", "Resource": f"arn:aws:s3:::{CUBO_COPIAS}"},
         {"Sid": "PedirCortes", "Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": f"arn:aws:lambda:{REGION}:{CUENTA}:function:clipeo-editar"},
+        # CLIP-180: solo por su alias; así clipeo-api sabe que llama la máquina y solo le acepta clientes que ya pasaron a la nube
+        {"Sid": "ManejarSusClientes", "Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": f"arn:aws:lambda:{REGION}:{CUENTA}:function:clipeo-api:nube"},
         {"Sid": "ArchivosDeLosCortes", "Effect": "Allow", "Action": ["s3:PutObject", "s3:GetObject"], "Resource": f"arn:aws:s3:::{CUBO_EDITAR}/*"},
         {"Sid": "SaberSiYaSeSubio", "Effect": "Allow", "Action": "s3:ListBucket", "Resource": f"arn:aws:s3:::{CUBO_EDITAR}"},
         {"Sid": "LeerDirectos", "Effect": "Allow", "Action": "s3:GetObject", "Resource": [f"arn:aws:s3:::{CUBO_VIDEOS}/directos/directo_{n}_*" for n in NICHOS]},

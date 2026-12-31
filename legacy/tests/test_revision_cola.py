@@ -295,3 +295,23 @@ def test_la_api(conn, reloj, claude, monkeypatch):
         assert cliente.post(f"/publicaciones/temas/{NICHO}/revisar").status_code == 409
     finally:
         rc._en_curso.clear()
+
+
+def test_falta_y_no_coincide_con_un_video_en_la_maquina(monkeypatch):
+    """CLIP-180: la máquina de la nube no se apaga de madrugada sin revisar, ni revisa mientras procesa un video."""
+    from app.services import pipeline_runner
+    hechos, activas = {}, {"s": "r"}
+    monkeypatch.setattr(rc, "_con_cola", lambda: [NICHO])
+    monkeypatch.setattr(rc, "estado", lambda n: {"en_curso": False, **hechos})
+    monkeypatch.setattr(rc, "revisar", lambda n: hechos.update(fecha=horarios.ahora().date().isoformat()) or {"error": None, "adelantados": [], "clips": 0})
+    monkeypatch.setattr(pipeline_runner, "sesiones_activas", lambda: activas)
+    assert not rc.falta()      # REVISION_COLA_MOTOR=0
+    monkeypatch.setenv("REVISION_COLA_MOTOR", "1")
+    monkeypatch.setenv("TURNO_APAGAR", "x")
+    rc._detener.clear()
+    rc.revisar_pendientes()
+    assert rc.falta() and not hechos
+    activas.clear()
+    rc.pendientes_en_fondo()
+    rc._de_noche.join(5)
+    assert hechos and not rc.falta()

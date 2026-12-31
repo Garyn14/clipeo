@@ -90,7 +90,7 @@ export const api = {
     request<{ ya_encendida: boolean }>("", { method: "POST", body: JSON.stringify(body) }, ENCENDER_URL),
   salir: () => request<unknown>("/acceso/salir", { method: "POST" }),
   // CLIP-178: apagar la máquina de la nube
-  getMaquina: () => request<{ se_puede_apagar: boolean; trabajando: boolean }>("/maquina"),
+  getMaquina: () => request<{ se_puede_apagar: boolean; trabajando: boolean; programando: boolean }>("/maquina"),
   apagar: (aunque_trabaje: boolean) =>
     request<unknown>("/maquina/apagar", { method: "POST", body: JSON.stringify({ aunque_trabaje }) }),
   // S14: fuentes estáticas

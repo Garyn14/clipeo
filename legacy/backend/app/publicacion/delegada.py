@@ -245,6 +245,16 @@ def encargar_cuenta(conn, ej: Ejecutor, cuenta: dict, momento: datetime, anotar:
     anotar(cuenta, "modo remoto: " + "; ".join(partes))
 
 
+def falta(conn, momento: datetime) -> bool:
+    """CLIP-180: ¿AWS todavía no sabe algo que se decidió aquí? (un clip sin encargar, otra hora o algo que se quitó)"""
+    if any(p["estado"] == "cancelado" for p in cola.pendientes_remotos(conn)):
+        return True
+    return any(i["pub"]["estado"] == "en_cola" or i["pub"]["remoto_hora"] != horarios.iso(i["sale"])
+               or i["pub"]["slot"] != horarios.clave_slot(i["slot"])
+               for c in cuentas.listar(conn) if c.get("ejecucion") == "remoto" and c["estado"] != "requiere_reconexion"
+               for i in plan(conn, c, momento) if not i["firme"])
+
+
 def _cancelar_excluidos(conn, ej: Ejecutor, cuenta: dict) -> None:
     """R-01: lo que pidió retiro después de aprobarse no sale tampoco desde el remoto."""
     from core import exclusion

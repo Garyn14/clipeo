@@ -139,7 +139,9 @@ class EjecutorAws:
         huella = hashlib.sha256(json.dumps(datos, sort_keys=True).encode()).hexdigest()
         if self._tokens.get(clave) == huella:
             return
-        self._llamar("cuenta", plataforma=cuenta["plataforma"], nicho=cuenta["nicho"], datos=datos)
+        r = self._llamar("cuenta", plataforma=cuenta["plataforma"], nicho=cuenta["nicho"], datos=datos)
+        if not r.get("ok", True):
+            raise RemotoNoDisponible(r.get("mensaje") or "AWS no guardó la cuenta")
         self._tokens[clave] = huella
 
     def borrar_cuenta(self, cuenta: dict) -> None:
@@ -157,7 +159,7 @@ class EjecutorAws:
         """Copia al remoto los secretos de la app (para renovar tokens) si cambiaron. Lanza ValueError si
         faltan en Configuración."""
         campos = SECRETOS_APP.get(plataforma)
-        if not campos:
+        if not campos or _opcion("PUBLICACION_AWS_ALIAS"):      # la máquina no los manda: los recibe de AWS
             return
         from app.publicacion import tiktok, youtube
         cred = {"tiktok": tiktok, "youtube": youtube}[plataforma].credenciales()
@@ -167,6 +169,16 @@ class EjecutorAws:
             return
         self._llamar("app", plataforma=plataforma, datos=datos)
         self._apps[plataforma] = huella
+
+    def copiar_app(self, plataforma: str) -> None:
+        """CLIP-180: todo lo que la máquina necesita para reconectar una cuenta sin la PC. Lo usa el pase."""
+        from app.publicacion import facebook, tiktok, youtube
+        cred = {"tiktok": tiktok, "youtube": youtube, "facebook": facebook}[plataforma].credenciales()
+        if plataforma != "tiktok":      # la dirección de vuelta de estas es la de esta PC
+            cred.pop("redirect_uri", None)
+        r = self._llamar("app", plataforma=plataforma, datos=cred)
+        if not r.get("ok"):
+            raise RemotoNoDisponible(r.get("mensaje") or "AWS no guardó los datos de la app")
 
 
 def sincronizar_directos(objetivos: list[dict], cliente=None, config: dict | None = None) -> int:
