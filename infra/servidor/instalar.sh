@@ -44,6 +44,13 @@ REVISION_COLA_MOTOR=0
 AJ
 fi
 
+# En la máquina de AWS los clips se cortan en Lambda (CLIP-175); en cualquier otro servidor, en él mismo
+EN_AWS=""; CORTE=""
+if [ -n "$(curl -s -m 2 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token | head -c 5)" ] \
+   && [ "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" = "Amazon EC2" ]; then
+  EN_AWS=1; CORTE=lambda
+fi
+
 echo "== Servicio"
 cat > /etc/systemd/system/clipeo.service <<UNIDAD
 [Unit]
@@ -61,6 +68,7 @@ Environment=PANEL_EXIGIR_ACCESO=1
 Environment=CLIPEO_HOST=127.0.0.1
 Environment=CLIPEO_STREAM_DATA=$RAIZ/stream_data
 Environment=PUBLICACION_DB=$RAIZ/data/publicacion.db
+Environment=CORTE_MOTOR=$CORTE
 EnvironmentFile=$AJUSTES
 # Llaves de Claude y Groq: de AWS a la memoria, nunca al disco (secretos.py)
 ExecStartPre=+$VENV/bin/python $RAIZ/infra/servidor/secretos.py
@@ -76,8 +84,7 @@ OOMPolicy=continue
 WantedBy=multi-user.target
 UNIDAD
 # Copia de respaldo (respaldo.py): cada hora mientras está encendida y una última al apagar. Solo en AWS.
-if [ -n "$(curl -s -m 2 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token | head -c 5)" ] \
-   && [ "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" = "Amazon EC2" ]; then
+if [ -n "$EN_AWS" ]; then
   COPIA="$VENV/bin/python $RAIZ/infra/servidor/respaldo.py hacer"
   cat > /etc/systemd/system/clipeo-respaldo.service <<UNIDAD
 [Unit]

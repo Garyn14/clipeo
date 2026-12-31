@@ -10,7 +10,8 @@
   (CLIP-173, `infra/servidor/`). **Etapa 2 en curso** (CLIP-174): permisos, aviso de gasto, máquina
   (`infra/aws/maquina.py`; queda apagada), llave de Groq y página (`infra/aws/pagina.py`) creados y probados. El botón de encender
   (`infra/aws/encender.py`), la contraseña de la nube y la copia diaria (`infra/servidor/respaldo.py`) ya están. El operador ya entró por la página.
-  **Falta para cerrar la etapa:** revisar el costo real tras una semana. **Etapa 3 diseñada** en `NUBE.md`: espera las dos decisiones y el OK del operador.
+  **Falta para cerrar la etapa:** revisar el costo real tras una semana. **Etapa 3 en curso** (`NUBE.md`): parte 3A, cortar en Lambda,
+  construida (CLIP-175). Sigue la 3B: traer los directos a la máquina.
 - **Al 2026-12-18 (V3, edición pieza por pieza; épica CLIP-134).** Método: cada herramienta se valida con 10 clips en
   contraste (carpeta en `stream_data/_v3_*`, ignorada por git) y el operador elige; solo después se integra, con OK aparte.
   - CLIP-136 título con voz de fan: integrado (Tío Yolu y Franco Vidal; Fritz sigue CLIP-119 hasta el 31/12). Finalizada.
