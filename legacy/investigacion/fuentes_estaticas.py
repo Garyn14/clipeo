@@ -20,6 +20,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -136,6 +138,7 @@ DIAS_POR_DEFECTO = 1
 # Lo que ya pasó por el pipeline (o lo descartó el operador) nunca vuelve como candidato; lo demás ("nuevo" o
 # descartado por el filtro de TV en una búsqueda anterior) se vuelve a evaluar si cae en el rango (CLIP-71).
 ESTADOS_CERRADOS = ("procesado", "procesando", "error")
+MOTIVO_MANUAL = "agregado a mano"
 
 
 def _cerrado(f: dict) -> bool:
@@ -144,7 +147,7 @@ def _cerrado(f: dict) -> bool:
 
 def es_manual(f: dict) -> bool:
     """Link pegado a mano (CLIP-67): no depende de un canal ni de un rango."""
-    return f.get("motivo") == "agregado a mano"
+    return f.get("motivo") == MOTIVO_MANUAL
 
 
 def _ruta_busqueda(nicho: str) -> Path:
@@ -282,36 +285,67 @@ def _lanzar_registrado(cmd: list[str], sesion: str) -> tuple[str, int]:
     return pipeline_runner.lanzar_y_esperar(cmd, sesion, "fuentes")
 
 
+def archivo_listo(f: dict) -> bool:
+    """¿Su sesión ya tiene el video? Lo subió el operador (CLIP-180) o se descargó en un intento que falló después."""
+    return bool(f.get("sesion")) and (_stream_data() / f["sesion"] / "stream_completo.mp4").is_file()
+
+
+def sesion_de(f: dict) -> str:
+    """La sesión del video: la que ya tiene el archivo o una nueva con la fecha de hoy."""
+    if archivo_listo(f):
+        return f["sesion"]
+    seguro = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in f["id"])[:60]
+    return f"{datetime.now():%Y%m%d}_{'medios' if f.get('rol') == 'medios' else 'propio'}_{seguro}"
+
+
+@contextmanager
+def _turno():
+    """CLIP-180: en la máquina de la nube (2 GB) los videos se procesan de a uno. En la PC no espera a nadie."""
+    backend = str(LEGACY / "backend")
+    if backend not in sys.path:
+        sys.path.insert(0, backend)
+    from app.directos import nube_maquina
+    if not nube_maquina.activa():
+        yield
+        return
+    import fcntl      # solo Linux; si el proceso muere, el candado se suelta solo
+    from app.services import pipeline_runner
+    with open(pipeline_runner.RUNS_LOG_DIR / "fuentes.lock", "w") as candado:
+        fcntl.flock(candado, fcntl.LOCK_EX)
+        while pipeline_runner.sesiones_activas():
+            time.sleep(10)
+        yield
+
+
 def procesar(nicho: str, ids: list[str]) -> list[dict]:
-    """Corre el pipeline (con Colab) para cada candidato elegido y registra el resultado."""
+    """Corre el pipeline para cada candidato elegido y registra el resultado."""
     config = cargar_config(nicho)
     actual = estado_actual(leer_historial(nicho))
-    historial = leer_historial(nicho)
     resultados = []
     for vid in ids:
         f = actual.get(vid)
         if not f or f.get("estado") not in ("nuevo", "error"):
             continue
-        seguro = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in vid)[:60]
-        sesion = f"{datetime.now():%Y%m%d}_{'medios' if f.get('rol') == 'medios' else 'propio'}_{seguro}"
-        cmd = [sys.executable, str(LEGACY / "pipeline.py"), "--video", f["url"], "--config", nicho, "--colab",
+        sesion = sesion_de(f)
+        origen = f.get("url") or str(_stream_data() / sesion / "stream_completo.mp4")      # subido sin enlace
+        cmd = [sys.executable, str(LEGACY / "pipeline.py"), "--video", origen, "--config", nicho, "--colab",
                "--session-id", sesion]
         if f.get("rol") == "medios":
             cmd += ["--medios", "--sobre", str(config.get("sobre") or "")]
-        historial.append({"id": vid, "estado": "procesando", "sesion": sesion,
-                          "inicio": datetime.now().isoformat(timespec="seconds")})
-        _guardar_historial(nicho, historial)            # el panel lo muestra como "Procesando"
+        _guardar_historial(nicho, leer_historial(nicho) + [       # el panel lo muestra como "Procesando"
+            {"id": vid, "estado": "procesando", "sesion": sesion, "inicio": datetime.now().isoformat(timespec="seconds")}])
         print(f"[FUENTES] Procesando «{f['titulo'][:60]}» -> {sesion}", flush=True)
         try:
-            run_id, rc = _lanzar_registrado(cmd, sesion)
+            with _turno():
+                run_id, rc = _lanzar_registrado(cmd, sesion)
         except Exception as e:  # noqa: BLE001 — p. ej. la sesión ya tiene una corrida en curso
             print(f"[FUENTES] No se pudo lanzar {sesion}: {e}", flush=True)
             rc = 1
         estado = "procesado" if rc == 0 else "error"
-        historial.append({"id": vid, "estado": estado, "sesion": sesion,
-                          "procesado": datetime.now().isoformat(timespec="seconds")})
+        # se relee: mientras corría, el panel pudo buscar, descartar o recibir otro video
+        _guardar_historial(nicho, leer_historial(nicho) + [
+            {"id": vid, "estado": estado, "sesion": sesion, "procesado": datetime.now().isoformat(timespec="seconds")}])
         resultados.append({"id": vid, "estado": estado, "sesion": sesion})
-        _guardar_historial(nicho, historial)
     return resultados
 
 

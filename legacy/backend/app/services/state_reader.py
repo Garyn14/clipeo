@@ -180,7 +180,7 @@ def list_sessions() -> list[dict]:
         return []
     activas = pipeline_runner.sesiones_activas()
     dirs = sorted(
-        (d for d in STREAM_DATA.iterdir() if d.is_dir()),
+        (d for d in STREAM_DATA.iterdir() if d.is_dir() and not d.name.startswith("_")),   # "_": carpetas de trabajo
         key=lambda d: d.name,
         reverse=True,
     )

@@ -3,6 +3,8 @@ import { api } from "../api/client";
 import { useCliente } from "../cliente";
 import { PageHeader } from "../components/ui";
 import { AdministrarFuentes } from "../components/AdministrarFuentes";
+import { BarraSubida, SubirArchivo, SubirOtro } from "../components/SubirVideo";
+import { useSubida } from "../subida";
 import type { ClienteFuentes, FuentesNicho, ResumenEjecucion, VideoFuente } from "../api/types";
 
 // S14 · CLIP-63: fuentes estáticas por cliente. Flujo guiado: elegir cliente → buscar → elegir y procesar.
@@ -128,6 +130,13 @@ export function Fuentes() {
     setElegidos(s);
   };
 
+  const subida = useSubida();
+  useEffect(() => {            // al terminar de subir, el video pasa a "Procesando"
+    if (subida?.estado !== "listo") return;
+    recargar();
+    cargarClientes();
+  }, [subida?.estado, subida?.id, recargar, cargarClientes]);
+
   const candidatos = datos?.candidatos ?? [];
   const anteriores = datos?.anteriores ?? [];
   const todosElegidos = candidatos.length > 0 && candidatos.every((c) => elegidos.has(c.id));
@@ -151,10 +160,11 @@ export function Fuentes() {
         <span className="fu-video-meta">
           {c.plataforma && <span className="fu-plataforma">{c.plataforma}</span>}
           {c.duracion && <span className="fu-duracion" title="Duración del video">{c.duracion}</span>}
-          {c.canal} · {c.rol === "propio" ? "canal propio" : "TV / prensa"} · {fechaCorta(c.publicado)}
+          {c.canal} · {c.rol === "propio" ? "canal propio" : "TV / prensa"}{c.publicado ? ` · ${fechaCorta(c.publicado)}` : ""}
           {c.motivo === "agregado a mano" ? " · agregado a mano" : ""}
         </span>
       </div>
+      {c.hay_que_subir && <SubirArchivo nicho={nicho} id={c.id} titulo={c.titulo ?? "Video"} />}
       {c.url && (
         <a href={c.url} target="_blank" rel="noreferrer" className="btn-link" onClick={(e) => e.stopPropagation()}>
           Ver ↗
@@ -162,6 +172,8 @@ export function Fuentes() {
       )}
     </li>
   );
+  const faltaSubir = [...candidatos, ...anteriores].some((c) => c.hay_que_subir);
+  const elegidoSinArchivo = [...candidatos, ...anteriores].some((c) => c.hay_que_subir && elegidos.has(c.id));
   const conteo = useMemo(() => {
     const c: Record<string, number> = {};
     (datos?.historial ?? []).forEach((h) => { c[h.estado] = (c[h.estado] ?? 0) + 1; });
@@ -195,6 +207,7 @@ export function Fuentes() {
       </div>}
 
       {aviso && <div className={`pub-alerta pub-alerta-${aviso.tipo}`}>{aviso.texto}</div>}
+      <BarraSubida />
 
       {datos && (
         <>
@@ -262,6 +275,12 @@ export function Fuentes() {
                   : "● Colab apagado: levántalo (o pídeselo a Claude) antes de procesar."}
             </div>
 
+            {faltaSubir && (
+              <p className="hint">
+                YouTube no deja descargar sus videos desde la nube: pulsa <strong>Subir archivo</strong> en el que quieras y se procesa solo.
+              </p>
+            )}
+
             {candidatos.length === 0 ? (
               <p className="fu-vacio">
                 {busqueda
@@ -296,7 +315,8 @@ export function Fuentes() {
 
             {(candidatos.length > 0 || anteriores.length > 0) && (
               <div className="fu-acciones">
-                <button className="btn btn-primary" onClick={procesar} disabled={!elegidos.size || !datos.colab.vivo}>
+                <button className="btn btn-primary" onClick={procesar} disabled={!elegidos.size || !datos.colab.vivo || elegidoSinArchivo}
+                        title={elegidoSinArchivo ? "Alguno de los elegidos necesita que subas su archivo" : undefined}>
                   Procesar {elegidos.size || ""} video{elegidos.size === 1 ? "" : "s"}
                 </button>
                 <button className="btn" onClick={descartar} disabled={!elegidos.size}>
@@ -304,6 +324,8 @@ export function Fuentes() {
                 </button>
               </div>
             )}
+
+            <SubirOtro key={nicho} nicho={nicho} cliente={datos.cliente} alRegistrar={recargar} />
           </div>
 
           {/* Detalle */}

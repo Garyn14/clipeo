@@ -1,7 +1,7 @@
 """
 limpieza.py — CLIP-179: borra de la máquina de AWS el video original de los directos ya revisados.
 
-- **Qué:** solo `trozo_NNN.mp4` de lo grabado por la nube. Clips, transcripciones, decisiones y miniatura se quedan.
+- **Qué:** solo `trozo_NNN.mp4` de lo grabado por la nube y `stream_completo.mp4` de lo subido por el operador (CLIP-180). Clips, transcripciones, decisiones y miniatura se quedan.
 - **Cuándo:** LIMPIEZA_DIAS (2) después de terminar la revisión de ese trozo; antes si hace falta sitio para traer un directo.
 - **Nunca:** lo que no se procesó, falló, espera revisión o está en proceso. Tampoco nada de la PC (nube_maquina.activa()).
 - Nace apagada: LIMPIEZA_VIDEOS=1 la enciende. Cada borrado queda en `_limpieza.jsonl`.
@@ -65,13 +65,21 @@ def revisados() -> list[dict]:
             cuando = _revisado(sesion, marca)
             if cuando and video.is_file():
                 salida.append({"video": video, "sesion": sesion, "revisado": cuando, "bytes": video.stat().st_size})
+    for ficha in STREAM_DATA.glob("*/metadata.json"):
+        sesion, video = ficha.parent.name, ficha.parent / "stream_completo.mp4"
+        if sesion in activas or not video.is_file() or not (directos.leer_json(ficha) or {}).get("clipeo_subido"):
+            continue
+        cuando = _revisado(sesion, {})
+        if cuando:
+            salida.append({"video": video, "sesion": sesion, "revisado": cuando, "bytes": video.stat().st_size})
     return sorted(salida, key=lambda v: v["revisado"])
 
 
 def _borrar(v: dict, motivo: str) -> None:
     from app.directos import lista
     try:
-        lista.miniatura(v["video"].parent.name)      # la pantalla la necesita y sale del video
+        if v["video"].name != "stream_completo.mp4":
+            lista.miniatura(v["video"].parent.name)  # la pantalla la necesita y sale del video
     except Exception as e:  # noqa: BLE001 — sin miniatura se ve igual
         print(f"[LIMPIEZA] sin miniatura: {type(e).__name__}", flush=True)
     v["video"].unlink()

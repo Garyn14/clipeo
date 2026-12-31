@@ -1292,6 +1292,33 @@ a.btn {
 .fu-historial .pill { flex: none; min-width: 6.5rem; justify-content: center; }
 .fu-filtros a { cursor: pointer; }
 
+/* ── CLIP-180 · subir un video ── */
+.fu-elegir {
+  position: relative; overflow: hidden; cursor: pointer; flex: none; max-width: 100%; box-sizing: border-box; padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elevated-2); color: var(--text);
+  font-size: 0.84rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere;
+}
+.fu-elegir:hover { border-color: var(--text-muted); }
+.fu-elegir input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.fu-elegir input::file-selector-button { cursor: pointer; }
+.fu-elegir:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fu-elegir.desactivado { opacity: 0.5; pointer-events: none; }
+.fu-subida {
+  margin: 0 0 1rem; padding: 0.9rem 1rem; border: 1px solid var(--accent); border-radius: var(--radius-sm); background: var(--accent-bg);
+}
+.fu-subida.error, .fu-subida.no_coincide { border-color: var(--border); background: var(--bg-elevated-2); }
+.fu-subida strong { overflow-wrap: anywhere; }
+.fu-subida p { margin: 0.4rem 0 0; }
+.fu-subida progress { display: block; width: 100%; height: 0.6rem; margin-top: 0.6rem; accent-color: var(--accent); }
+.fu-otro { margin-top: 1rem; }
+.fu-formulario { display: grid; gap: 0.7rem; max-width: 32rem; margin: 0.6rem 0 0.9rem; justify-items: start; }
+.fu-formulario > label:not(.fu-elegir) { display: grid; gap: 0.25rem; width: 100%; color: var(--text-muted); font-size: 0.9rem; }
+.fu-formulario label:not(.fu-elegir) > input, .fu-formulario select {
+  width: 100%; box-sizing: border-box; background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0.45rem 0.6rem;
+}
+@media (max-width: 640px) { .fu-video { flex-wrap: wrap; } }
+
 /* ── CLIP-66/67 · administrar fuentes ── */
 .fu-administrar > .fu-paso { border: none; padding: 0.5rem 0 0; background: none; }
 .fu-subtitulo { margin: 1.2rem 0 0.4rem; font-size: 0.95rem; color: var(--text); }

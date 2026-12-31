@@ -453,3 +453,21 @@ Solo código: nada instalado en la máquina ni desplegado en AWS. No cambia nada
 
 **Pendiente del operador:** permiso para desplegar y para que la máquina lea las llaves de las apps y llame a `clipeo-api:nube`; registrar las dos direcciones de
 vuelta en Google y Meta antes de 5D.
+
+### Resultado de la parte 5C (2026-12-31)
+
+Solo código: nada instalado en la máquina. Decisión del operador: mientras YouTube bloquee la nube, sus videos se suben a mano; Kick no hace falta subirlo.
+
+- **En Fuentes:** *Buscar videos nuevos* sigue igual. En la nube, cada video de YouTube trae **Subir archivo**, y hay **Subir otro video** para los que no están
+  en la lista (enlace opcional). Al terminar de subir se procesa solo.
+- **Subida por la misma página** (`services/subidas.py`), en partes de 4 MB hacia el disco de la máquina. Se descartó pasar por S3: pedía permisos nuevos y
+  una copia más. Si se corta internet, reintenta; si se cierra la página, el mismo archivo sigue donde quedó (3 días). Mientras algo sube, la máquina no se apaga
+  por falta de uso; la emergencia de las 4:00 sí la apaga.
+- **Comprobaciones:** que sea un video con audio, que quepa en el disco dejando 1 GB libre, que no esté ya procesado, y si dura distinto al de la lista, pregunta.
+- **El proceso no cambia:** el archivo queda en su sesión como `stream_completo.mp4` con su ficha, y el pipeline da la descarga por hecha.
+- **De a uno:** en la máquina, un video de Fuentes espera a que no haya nada en proceso, y los directos lo esperan a él (2 GB de memoria).
+- **Limpieza (CLIP-179):** incluye estos originales 2 días después de revisados. Sigue apagada hasta que el operador apruebe la lista.
+- **Costo estimado:** unos US$0,02 por GB que pasa por CloudFront hacia la máquina; un video de 2 GB, 4 centavos.
+
+**Falta probar en la máquina:** una subida real por CloudFront, el turno de a uno y un video completo hasta sus clips. **Para después del pase de Yolu:** Kick
+automático de madrugada, antes de pasar a Fritz y Franco (Kick borra los directos a los 7 días).
