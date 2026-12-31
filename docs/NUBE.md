@@ -60,7 +60,7 @@ descartó por ahora: solo cubre el panel y la base de datos.
 
 ## Plan: 100 % nube, un cliente por vez
 
-Primero Tío Yolu; Fritz y Franco siguen en la PC hasta que Yolu esté estable. Se pasa a la etapa siguiente solo si se cumple
+**La PC se retira (operador, 2026-12-31): 100 % nube, sin vuelta atrás a la PC.** Primero Tío Yolu; Fritz y Franco siguen en la PC solo hasta su pase. Se pasa a la etapa siguiente solo si se cumple
 su condición. Cada etapa de código va con ticket y OK del operador.
 
 | Etapa | Qué se hace | Se pasa si… |
@@ -69,9 +69,9 @@ su condición. Cada etapa de código va con ticket y OK del operador.
 | 1. Panel seguro | Usuario y contraseña (CLIP-172); Clipeo en Linux (CLIP-173, [`infra/servidor/`](../infra/servidor/README.md)) | Sin entrar no se ve ni se cambia nada; pruebas en verde |
 | 2. Máquina | Se crea la EC2 con OK del operador, que genera el acceso de Claude; se instala el panel con copia diaria, encendido programado y a pedido | Funciona encendida y se recupera una copia |
 | 3. Proceso completo | Directo grabado → transcribir → IA → editar → revisión, sin la PC | Un directo de Yolu llega a la revisión con la PC apagada |
-| 4. Ensayo | 5 directos de Yolu en la nube **sin publicar**, contra lo que hace la PC | El operador aprueba los clips; ningún directo perdido |
-| 5. Cambio de Yolu | Se pausa Yolu en la PC, se copian sus datos y publica la nube. Vuelta atrás: reactivar la PC | 2 semanas sin fallos ni clips repetidos |
-| 6. Siguientes | Fritz, después Franco; se apaga lo de la PC | Igual que Yolu |
+| 4. Ensayo | 5 directos de Yolu en la nube **sin publicar** | El operador aprueba los clips; ningún directo perdido |
+| 5. Cambio de Yolu | Se cierra Yolu en la PC, se copian sus datos y publica la nube. Pase de ida | 2 semanas sin fallos ni clips repetidos |
+| 6. Siguientes | Fritz, después Franco; se retira la PC y su credencial | Igual que Yolu |
 
 **YouTube decide si es 100 %:** en 30 días, 68 de los 313 clips de Yolu salieron de videos de YouTube. Si la descarga desde la
 nube sigue bloqueada, esos videos se subirían a mano al panel. No se busca saltar el bloqueo.
@@ -337,6 +337,9 @@ No cambia el estimado de unos US$ 3 al mes para Yolu.
 
 ## Etapa 5: la cola de publicación en la nube (CLIP-180, diseño del 2026-12-31, por aprobar)
 
+**Decisión del operador (2026-12-31): 100 % nube. La PC queda en desuso y sin acceso.** El pase es de ida: no hay vuelta a la PC ni dos lados
+trabajando a la vez. Reemplaza lo que digan en contra las secciones anteriores.
+
 ### Lo que ya está en AWS
 
 Medido en la base real (solo lectura) el 2026-12-31:
@@ -345,65 +348,65 @@ Medido en la base real (solo lectura) el 2026-12-31:
 - La cola de Yolu ya está **programada en AWS**: 192 clips, 566 publicaciones, hasta el 17 de febrero de 2027. Salen aunque la PC esté apagada.
 - Lo que sigue en la PC es **quien manda**: la base que decide orden y horas, encarga lo nuevo, cancela y recoge resultados.
 
-La etapa consiste en cambiar quién manda. Lo programado no se cancela ni se vuelve a subir: conserva su identificador.
+### 1. El pase de cada cliente, una sola vez
 
-### 1. Un solo dueño por cliente
+Un comando con `--ensayo`, que hace todo sobre copias y solo informa.
 
-- AWS guarda, por cliente, quién manda: `pc` (valor inicial) o `nube`. `clipeo-api` **rechaza** encargar, cancelar o retirar la cuenta a quien no sea el dueño.
-  Está en AWS, y no en cada panel, para que una PC que vuelva a encenderse días después no pueda tocar nada con datos viejos.
-- `clipeo-api` tiene que saber quién llama sin fiarse de lo que diga el mensaje: la máquina solo podrá invocar el alias `clipeo-api:nube` y la función lee por
-  qué alias la llamaron. Por ese alias solo se aceptan los clientes de la máquina. Es un permiso nuevo: se pide al operador antes. Comprobar al desarrollar
-  que el alias siga a la última versión publicada.
-- Quien no es dueño muestra la cola de ese cliente en solo lectura, no la sincroniza y no procesa sus directos. Un rechazo no cambia el estado de
-  ningún clip.
-- **Excepción:** reconectar una cuenta se sigue haciendo desde la PC, porque la autorización vuelve a `localhost`.
+1. Comprobar que no haya nada procesándose ni enviándose, y guardar una copia de las dos bases en AWS.
+2. **Cerrar al cliente en la PC:** `clipeo-api` deja de aceptarle encargos, cancelaciones, el retiro de la cuenta y el aviso de "PC encendida" para ese cliente.
+   Se comprueba en AWS, así que una PC encendida después no puede tocar nada. Lo programado sigue saliendo.
+3. Copiar a la máquina las filas de la cola (sin tokens), el historial (0,7 MB) y los textos de las 40 sesiones con clips pendientes (25 MB).
+4. Quitar repetidos entre lo aprobado en la PC y en la nube (punto 2).
+5. Comparar con AWS: mismos encargos y mismas horas. Lo programado conserva su identificador; no se cancela ni se vuelve a subir.
+6. Encender en la máquina la publicación, la medición y las tendencias.
 
-### 2. Que ningún momento salga dos veces
-
-- **Regla:** mismo cliente y misma **hora real** (inicio del trozo + minuto del clip); hay repetido si se pisan más de la mitad del clip más corto. En videos de
-  YouTube, mismo enlace y minuto. No depende del nombre de la sesión ni de la cuenta que transmitió.
-- **Prueba con los datos reales:** se ubicó el momento de los 301 clips de Yolu en cola o publicados. Señaló un solo par: un clip de 20 s contenido en otro de
-  90 s de la misma sesión, los dos programados.
-- **Cuándo:** al aprobar y al juntar las colas. Un repetido no entra a la cola; el panel dice con cuál choca y ofrece *Publicar igual*.
-- **Límite:** si a una grabación le falta un tramo, la hora puede correrse. El aviso por parecido de texto (CLIP-82) sigue como segunda red.
-- **Choque de nombres:** la PC y la nube llaman igual a la sesión de un mismo directo, y `clip_c001_01` puede ser otro momento en cada lado. Al juntar, si la sesión
-  existe en los dos, la de la nube entra con otro nombre; nunca se pisan.
-
-### 3. El pase
-
-Un comando con ensayo previo: `--ensayo` hace todo sobre copias y solo informa.
-
-1. Comprobar que no haya nada procesándose ni enviándose, y copiar las dos bases.
-2. Poner al cliente **en pase**: nadie cambia la cola. Lo programado sigue saliendo.
-3. Copiar a la máquina las filas de Yolu (sin tokens), su historial (0,7 MB) y los textos de las 40 sesiones con clips pendientes (25 MB).
-4. Quitar repetidos con lo aprobado en la nube.
-5. Comparar lo copiado con AWS: mismos encargos y mismas horas. Si algo no cuadra, el dueño vuelve a ser la PC.
-6. Dueño = `nube`, y se enciende `PUBLICACION_MOTOR` en la máquina.
+**Si algo falla** se corrige en la nube: se restaura la copia del paso 1 y se repite. Mientras tanto las publicaciones programadas siguen saliendo.
 
 **Los 192 videos (4 GB) no se copian:** la máquina tiene 8,4 GB libres y AWS ya guarda el de cada publicación. Reprogramar no debe pedir el archivo local (hoy
-se lee su duración: hay que guardarla). En esos 192, desde la nube se podrá reordenar y quitar, pero no volver a cortar ni corregir el título del video.
+se lee su duración: hay que guardarla). Esos 192 se podrán reordenar y quitar, pero no volver a cortar ni corregir el título del video.
 
-**Volver a la PC** es el mismo pase al revés, con lo que la nube haya publicado y aprobado.
+**Permiso nuevo:** la máquina necesita invocar `clipeo-api`. Lo hará por un alias propio (`clipeo-api:nube`), para que la función distinga quién llama sin fiarse
+del mensaje. Se pide al operador antes.
 
-### 4. La máquina está apagada casi todo el día
+### 2. Repetidos, solo al juntar las colas
 
-- Al encenderse recoge los resultados de lo que salió y encarga lo nuevo. Lo programado no la necesita.
-- *Apagar* y el apagado solo esperan a que lo aprobado esté encargado; si no, quedaría sin programar hasta el siguiente encendido.
-- Los fallos de publicación ya avisan por correo desde AWS.
+Con un único lado procesando, el riesgo está en el pase; no hace falta un control permanente. Regla: mismo cliente y misma **hora real** (inicio del trozo +
+minuto del clip), y se pisan más de la mitad del clip más corto. En YouTube, mismo enlace y minuto. Probada con los 301 clips de Yolu en cola o publicados:
+ubicó los 301 y señaló un solo par, de la misma sesión.
+
+La PC y la nube llaman igual a la sesión de un mismo directo, y `clip_c001_01` puede ser otro momento en cada lado: si existe en los dos, la de la nube entra
+con otro nombre.
+
+### 3. Lo que todavía supone una PC
+
+| Hoy | Queda así |
+|---|---|
+| **Reconectar una cuenta:** la autorización vuelve a `localhost` en YouTube y Facebook | Vuelve a la página de la nube. El operador registra esa dirección en las apps de Google, Meta y TikTok |
+| **Videos de YouTube:** los descarga la PC (68 de 313 clips de Yolu) | Botón para subir el video desde el navegador |
+| **Medición y tendencias:** motores de la PC | Se ejecutan en el encendido de la 1:30, antes de apagarse |
+| **Grabación:** AWS cede el turno si la PC está encendida | Graba siempre AWS |
+| **Lo aprobado** se encarga mientras el panel está abierto | *Apagar* y el apagado solo esperan a que todo quede encargado |
+| **Clips terminados:** se guardan en la PC | Plazo por definir: 620 MB por hora de directo no caben mucho tiempo en 20 GB |
+
+### 4. Retirar la PC
+
+- **Cliente por cliente:** Yolu, Fritz, Franco. Hasta su pase, Fritz y Franco dependen de la PC; faltan además sus caras de referencia en la máquina.
+- **Con los tres en la nube:** se desactiva la credencial `clipeo-pc` y `levantar` deja de usarse.
+- **Los datos de la PC (125 GB)** no se borran solos: se decide aparte qué se archiva y qué se elimina.
+- **Desarrollo:** sigue haciéndose desde una computadora con el repositorio. No participa en la operación.
 
 ### 5. Orden
 
 | Parte | Qué | Toca la cola real |
 |---|---|---|
-| 5A | Control de repetidos al aprobar, en la PC y en la nube | Solo impide entrar repetidos nuevos |
-| 5B | Dueño por cliente, alias y permiso | No: todos siguen en `pc` |
-| 5C | Comando del pase, ensayo y vuelta atrás | No: sobre copias |
+| 5A | Comando del pase con ensayo, repetidos y cierre de la PC por cliente | No: sobre copias |
+| 5B | Reconectar cuentas, medición, tendencias y apagado en la nube | No |
+| 5C | Subir videos de YouTube desde la página | No |
 | 5D | El pase real de Yolu | **Sí**, con OK aparte del operador |
 
-**Antes de 5D:** ensayo de 5 directos (etapa 4), subida de videos de YouTube desde la página, y medición y tendencias en la máquina. La subida pasa a ser
-requisito: con la nube al mando, la PC ya no puede publicar lo que procese de Yolu, y 68 de sus 313 clips vienen de YouTube.
+El ensayo de 5 directos (etapa 4) corre en paralelo a 5A–5C y tiene que estar aprobado antes de 5D.
 
-**Pruebas:** servicio simulado con dos paneles a la vez; una PC desactualizada que intenta encargar; pase cortado en cada paso; ida y vuelta sin perder ni
-repetir; ensayo con copia de la base real comprobando 566 de 566.
+**Pruebas:** una PC desactualizada que intenta encargar, cancelar o retirar la cuenta; pase cortado en cada paso y repetido; ensayo con copia de la base real
+comprobando 566 de 566.
 
 **Costo:** no agrega recursos de pago; unas pocas llamadas más a una función que ya existe.
