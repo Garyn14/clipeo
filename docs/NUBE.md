@@ -187,4 +187,9 @@ El otro proyecto de la cuenta queda fuera en todos los casos.
 - **Botón de encender** (`infra/aws/encender.py`): con la máquina apagada, la entrada pide usuario y contraseña, la enciende, espera y
   entra sola. Lo atiende una función aparte que solo puede encender esa máquina, con 5 intentos por minuto entre todos. Si alguien la
   bloquea a propósito, queda `maquina.py encender`.
+- **Copia de respaldo** (`infra/servidor/respaldo.py`): cada hora mientras la máquina está encendida y una última al apagar; sin cambios
+  no sube nada. Queda una por día durante 30 días. Lleva la base, sesiones y transcripciones, contexto, correcciones, clientes y métricas;
+  no lleva videos ni llaves de Claude y Groq. La base sí incluye los permisos de las cuentas conectadas: por eso el cubo es privado y
+  cifrado, y la máquina no puede borrar copias. Con los datos de todos los clientes pesa 15,3 MB: alrededor de US$ 0,01 al mes.
+  Recuperar: `maquina.py restaurar [FECHA]`. Si una copia falla, llega un correo.
 - **Para borrar todo**, primero va la página y después la máquina: la conexión privada cuelga de su red. Hoy no hay permisos para borrarla; se agregan ese día.
