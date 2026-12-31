@@ -410,3 +410,16 @@ El ensayo de 5 directos (etapa 4) corre en paralelo a 5A–5C y tiene que estar 
 comprobando 566 de 566.
 
 **Costo:** no agrega recursos de pago; unas pocas llamadas más a una función que ya existe.
+
+### Resultado de la parte 5A (2026-12-31)
+
+`legacy/backend/app/pase.py`: `revisar`, `enviar`, `recibir` y `comparar`, con `--ensayo`. Uso en la cabecera del archivo.
+
+- **Ensayo con copia de la cola real de Yolu:** 906 publicaciones y 6.471 eventos idénticos; 566 de 566 encargos iguales en AWS; la máquina calcula las mismas
+  horas; ninguna llave en el paquete (7,9 MB, 40 s en recibirlo).
+- **Qué impide empezar:** publicaciones sin programar en AWS, algo procesándose o una cuenta que no publique desde AWS.
+- **Qué se queda en la PC** (`revisar` lo lista): sesiones sin terminar de revisar y directos sin procesar. Hoy, 2 y 14. Hay que resolverlos antes del pase.
+- **Caducidad de los videos, corregida:** el cubo borraba todo a los 30 días y la cola llega a 50. 257 publicaciones de Yolu, desde el 25 de enero, habrían
+  salido sin video; la PC las habría vuelto a subir, la nube no puede. Los clips pasan a 120 días. **Hay que desplegarlo antes del 24 de enero.**
+- **Pendiente, con OK del operador:** desplegar en AWS y dar a la máquina permiso para el alias `clipeo-api:nube`.
+- **Para 5B:** con el cliente cerrado, la PC ya no avisa que trajo un directo; AWS lo guarda 30 días en vez de 7. La máquina debe dar ese aviso.

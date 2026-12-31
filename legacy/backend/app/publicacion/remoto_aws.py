@@ -50,16 +50,19 @@ class EjecutorAws:
         if self._cliente is None:
             try:
                 import boto3
-                sesion = boto3.Session(profile_name=_opcion("PUBLICACION_AWS_PERFIL", PERFIL_DEFAULT),
-                                       region_name=REGION)
+                # CLIP-180: la máquina de AWS llama con su propio rol, por su alias
+                perfil = None if _opcion("PUBLICACION_AWS_ALIAS") else _opcion("PUBLICACION_AWS_PERFIL", PERFIL_DEFAULT)
+                sesion = boto3.Session(profile_name=perfil, region_name=REGION)
                 self._cliente = sesion.client("lambda")
             except Exception as e:   # noqa: BLE001 — perfil inexistente, boto3 faltante...
                 raise RemotoNoDisponible(f"sin credencial de AWS ({type(e).__name__})") from e
         return self._cliente
 
     def _llamar(self, accion: str, **datos) -> dict:
+        alias = _opcion("PUBLICACION_AWS_ALIAS")
+        extra = {"Qualifier": alias} if alias else {}
         try:
-            r = self._lambda().invoke(FunctionName=FUNCION, InvocationType="RequestResponse",
+            r = self._lambda().invoke(FunctionName=FUNCION, InvocationType="RequestResponse", **extra,
                                       Payload=json.dumps({"accion": accion, **datos}, ensure_ascii=False).encode())
             cuerpo = json.loads(r["Payload"].read() or b"{}")
         except RemotoNoDisponible:

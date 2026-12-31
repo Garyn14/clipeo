@@ -58,6 +58,11 @@ def registrar(objetivos, latido_hace_min: float = 60):
     almacen.guardar_json(almacen.PARAM_OBJETIVOS, datos)
 
 
+@pytest.fixture(autouse=True)
+def todos_en_la_pc(monkeypatch):
+    monkeypatch.setattr(api, "dueno_de", lambda nicho: "pc")      # CLIP-180: aquí no hay tabla
+
+
 # ── clipeo-api: acción "directos" ────────────────────────────
 
 def test_api_guarda_objetivos_limpios_y_latido(aws):

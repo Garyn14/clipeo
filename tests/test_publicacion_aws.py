@@ -655,3 +655,140 @@ def test_si_queda_algo_en_curso_el_token_vuelve_cuando_termina(pc, requests_mock
     delegada.sincronizar(conn, cuentas.listar(conn), datetime.now(LIMA), lambda c, m: None)
     assert almacen.leer_cuenta("facebook", "tio_yolu") is None
     assert cuentas.obtener(conn, c["id"])["token_remoto"] == 0
+
+
+# ── CLIP-180: un solo dueño por cliente ──────────────────────
+
+class PorAlias:
+    invoked_function_arn = "arn:aws:lambda:us-east-2:123456789012:function:clipeo-api:nube"
+
+
+class SinAlias:
+    invoked_function_arn = "arn:aws:lambda:us-east-2:123456789012:function:clipeo-api"
+
+
+@pytest.fixture
+def cerrado(aws):
+    """Yolu ya pasó a la nube, con una publicación programada desde la PC."""
+    subir_video("pub1-abc")
+    guardar_token()
+    api.handler({"accion": "encargar", "encargo": encargo()}, SinAlias())
+    assert api.handler({"accion": "dueno", "nicho": "tio_yolu", "valor": "nube"}, SinAlias()) == {"ok": True, "dueno": "nube"}
+
+
+CAMBIOS = [{"accion": "encargar", "encargo": encargo(version=2)}, {"accion": "encargar", "encargo": encargo(eid="pub2-xyz")},
+           {"accion": "encargar", "encargo": encargo(version=2, nicho="franco_vidal")}, {"accion": "cancelar", "id": "pub1-abc"},
+           {"accion": "subir", "id": "pub1-abc"}, {"accion": "devolver_cuenta", "plataforma": "facebook", "nicho": "tio_yolu"},
+           {"accion": "cuenta", "plataforma": "facebook", "nicho": "tio_yolu", "datos": None}]
+
+
+@pytest.mark.parametrize("cambio", CAMBIOS)
+def test_cerrado_el_cliente_la_pc_no_cambia_nada(cerrado, cambio):
+    antes = almacen.leer("pub1-abc")
+    assert api.handler(cambio, SinAlias())["error"] == "otro_dueno"
+    assert almacen.leer("pub1-abc") == antes and schedule("pub1-abc")
+    assert almacen.leer_cuenta("facebook", "tio_yolu")["access_token"] == TOKEN and almacen.video_existe("pub1-abc")
+
+
+@pytest.mark.parametrize("cambio", CAMBIOS + [{"accion": "app", "plataforma": "tiktok", "datos": {"client_key": "a", "client_secret": "b"}}])
+def test_antes_del_pase_la_maquina_no_cambia_nada(aws, cambio):
+    subir_video("pub1-abc")
+    guardar_token()
+    api.handler({"accion": "encargar", "encargo": encargo()})
+    assert api.handler(cambio, PorAlias())["error"] == "otro_dueno"
+    assert almacen.leer("pub1-abc")["version"] == 1
+
+
+def test_despues_la_maquina_reprograma_sin_tener_el_video(cerrado):
+    assert api.handler({"accion": "encargar", "encargo": encargo(version=2, duracion_s=None)}, PorAlias()) == {"ok": True}
+    it = almacen.leer("pub1-abc")
+    assert it["version"] == 2 and float(it["duracion_s"]) == 30.0
+    assert api.handler({"accion": "cancelar", "id": "pub1-abc"}, PorAlias())["cancelado"] is True
+
+
+def test_no_hay_vuelta_ni_se_cierra_desde_el_alias(aws):
+    assert not api.handler({"accion": "dueno", "nicho": "tio_yolu", "valor": "nube"}, PorAlias())["ok"]
+    assert api.handler({"accion": "dueno", "nicho": "tio_yolu"})["dueno"] == "pc"
+    api.handler({"accion": "dueno", "nicho": "tio_yolu", "valor": "nube"})
+    assert not api.handler({"accion": "dueno", "nicho": "tio_yolu", "valor": "pc"}, PorAlias())["ok"]
+    assert api.handler({"accion": "dueno", "nicho": "tio_yolu"})["dueno"] == "nube"
+
+
+def test_otros_clientes_siguen_en_la_pc(cerrado):
+    subir_video("pub9-f")
+    assert api.handler({"accion": "encargar", "encargo": encargo(eid="pub9-f", nicho="franco_vidal")}, SinAlias())["ok"]
+
+
+def test_una_pc_desactualizada_no_pierde_ni_cambia_su_cola(pc, requests_mock):
+    conn, ej, cliente, video = pc
+    c = _cuenta_facebook(conn)
+    delegada.cambiar_ejecucion(conn, c["id"], "remoto")
+    cola.encolar(conn, "s1", "c1", "tio_yolu", str(video), "T", "x", plataforma="facebook")
+    ahora = horarios.ahora()
+    delegada.sincronizar(conn, cuentas.listar(conn), ahora, lambda *a: None)
+    api.handler({"accion": "dueno", "nicho": "tio_yolu", "valor": "nube"})
+    p = cola.listar(conn, plataforma="facebook")[0]
+    cola.cancelar(conn, p["id"], "quitado en la PC")
+    cola.encolar(conn, "s2", "c2", "tio_yolu", str(video), "T", "x", plataforma="facebook")
+    dicho = []
+    delegada.sincronizar(conn, cuentas.listar(conn), ahora, lambda cta, d: dicho.append(d))
+    assert almacen.leer(p["remoto_id"])["estado"] == "programado" and "la nube maneja este cliente" in dicho[-1]
+
+
+def test_la_maquina_llama_por_su_alias_y_sin_perfil(monkeypatch):
+    visto = {}
+
+    class Cliente:
+        def invoke(self, **k):
+            visto.update(k)
+            return {"Payload": io.BytesIO(b"{}")}
+
+    class Sesion:
+        def __init__(self, profile_name=None, region_name=None):
+            visto["perfil"] = profile_name
+
+        def client(self, _):
+            return Cliente()
+
+    monkeypatch.setattr(boto3, "Session", Sesion)
+    monkeypatch.setenv("PUBLICACION_AWS_ALIAS", "nube")
+    remoto_aws.EjecutorAws()._llamar("salud")
+    assert visto["Qualifier"] == "nube" and visto["perfil"] is None
+    monkeypatch.delenv("PUBLICACION_AWS_ALIAS")
+    visto.clear()
+    remoto_aws.EjecutorAws()._llamar("salud")
+    assert "Qualifier" not in visto and visto["perfil"]
+
+
+def test_directos_cada_lado_solo_cambia_los_suyos(cerrado):
+    from clipeo_nube import vigia
+    yolu = {"nicho": "tio_yolu", "plataforma": "tiktok", "usuario": "yolu"}
+    fritz = {"nicho": "zapatillas_peru", "plataforma": "tiktok", "usuario": "fritz"}
+    leer = lambda: almacen.leer_json(almacen.PARAM_OBJETIVOS)  # noqa: E731
+    api.handler({"accion": "directos", "objetivos": [yolu]}, PorAlias())
+    api.handler({"accion": "directos", "objetivos": [yolu, fritz], "config": {"modo": "pc"}}, SinAlias())
+    assert sorted((o["usuario"], o.get("dueno")) for o in leer()["objetivos"]) == [("fritz", None), ("yolu", "nube")]
+    latido = leer()["latido"]
+    api.handler({"accion": "directos", "objetivos": []}, PorAlias())
+    assert [o["usuario"] for o in leer()["objetivos"]] == ["fritz"] and leer()["latido"] == latido and leer()["config"]["modo"] == "pc"
+    api.handler({"accion": "directos", "objetivos": [yolu]}, PorAlias())
+    assert api.handler({"accion": "directos_nube", "capturas": False}, SinAlias())["ajenas"] == ["tiktok:yolu"]
+    vistos = []
+    vigia.PAUSA_S, pausa = 0, vigia.PAUSA_S
+    try:
+        import pytest as _p
+        with _p.MonkeyPatch.context() as mp:
+            mp.setitem(vigia.CHEQUEOS, "tiktok", lambda u: True)
+            mp.setattr(vigia, "grabar", lambda o, c: vistos.append(o["usuario"]) or "si")
+            mp.setattr(vigia, "avisar", lambda *a: None)
+            vigia.handler()
+    finally:
+        vigia.PAUSA_S = pausa
+    assert vistos == ["yolu"]      # modo "solo PC": a Fritz lo graba la PC; Yolu ya no depende de ella
+
+
+def test_los_videos_por_publicar_duran_mas_que_la_cola():
+    texto = (RAIZ / "infra" / "aws" / "template.yaml").read_text(encoding="utf-8")
+    regla = texto[texto.index("Id: borrar-videos-viejos"):texto.index("Id: borrar-directos-viejos")]
+    assert "Prefix: videos/" in regla and "ExpirationInDays: 120" in regla
+    assert "AutoPublishAlias: nube" in texto

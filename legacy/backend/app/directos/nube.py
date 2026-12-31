@@ -130,7 +130,7 @@ def graba_la_pc(plataforma: str, usuario: str) -> bool:
         return False
     try:   # si la nube empezó antes de prender la PC, termina ella
         r = _llamar("directos_nube", capturas=False)
-        return f"{plataforma}:{usuario}" not in (r.get("activas") or [])
+        return f"{plataforma}:{usuario}" not in [*(r.get("activas") or []), *(r.get("ajenas") or [])]
     except Exception as e:  # noqa: BLE001
         print(f"[NUBE] no se pudo preguntar quién graba ({type(e).__name__}): graba la PC", flush=True)
         return True

@@ -17,7 +17,12 @@ no tiene URL pública. Implementa el contrato de app/publicacion/remoto.py:
   {"accion": "directo_archivos", "captura"}           → {"ok", "archivos": [{nombre, bytes, url}]}  (GET firmado, 1 h)
   {"accion": "directo_borrar", "captura"}             → {"ok", "borrados": n}  (la PC ya lo tiene completo;
       CLIP-176: si es de un cliente que también trae la máquina, se conserva 7 días y deja de listarse)
+  {"accion": "dueno", "nicho"}                         → {"ok", "dueno": "pc" | "nube"}
+  {"accion": "dueno", "nicho", "valor": "nube"}        → cierra la PC para ese cliente (CLIP-180). No hay camino de vuelta.
   {"accion": "alerta", "asunto", "texto"}             → {"ok"}  (CLIP-120: aviso de la PC por clipeo-alertas)
+
+CLIP-180: cada cliente tiene un solo dueño. Lo que cambia algo se rechaza ("otro_dueno") si no lo pide el dueño. Quién llama se
+sabe por el alias con que invocaron la función (la máquina solo tiene permiso para `clipeo-api:nube`), no por el mensaje.
 
 Nunca se registra el evento recibido: puede traer tokens.
 """
@@ -35,8 +40,57 @@ LIMITE_ENVIANDO = timedelta(minutes=16)  # la Lambda publicadora dura como máxi
 _CAMPOS_ENCARGO = ("plataforma", "nicho", "slot", "titulo", "texto", "metadatos", "duracion_s")
 
 
+PC, NUBE = "pc", "nube"
+
+
+def quien_llama(contexto) -> str:
+    partes = str(getattr(contexto, "invoked_function_arn", "") or "").split(":")
+    return NUBE if len(partes) == 8 and partes[7] == NUBE else PC
+
+
+def dueno_de(nicho: str) -> str:
+    return (a.leer(f"dueno:{nicho}") or {}).get("dueno") or PC
+
+
+def _ajeno(accion: str, evento: dict, origen: str) -> bool:
+    """¿Pide cambiar algo de un cliente que maneja el otro lado? También mira de quién es el encargo que ya existe."""
+    if accion == "app":      # los secretos de las apps son de todos los clientes
+        return origen != PC
+    nichos = set()
+    if accion in ("cuenta", "devolver_cuenta"):
+        nichos.add(evento["nicho"])
+    elif accion == "encargar":
+        nichos.add(evento["encargo"].get("nicho"))
+    elif accion == "directo_borrar":
+        nichos.add((d.leer_estado(d.validar_captura(evento["captura"])) or {}).get("nicho"))
+    if accion in ("subir", "cancelar", "encargar"):
+        nichos.add((a.leer(evento["encargo"]["id"] if accion == "encargar" else evento["id"]) or {}).get("nicho"))
+    return any(n and dueno_de(n) != origen for n in nichos)
+
+
+def dueno(nicho: str, valor: str | None, origen: str) -> dict:
+    actual = dueno_de(nicho)
+    if valor is None or valor == actual:
+        return {"ok": True, "dueno": actual}
+    if valor != NUBE or origen != PC or not nicho:
+        return {"ok": False, "error": "dueno", "mensaje": "un cliente solo puede pasar de la PC a la nube"}
+    a.actualizar(f"dueno:{nicho}", {"dueno": NUBE, "desde": a.iso(a.ahora())})
+    datos = a.leer_json(a.PARAM_OBJETIVOS)
+    if datos:      # el vigía deja de esperar a la PC para grabar a este cliente
+        for o in datos.get("objetivos") or []:
+            if o.get("nicho") == nicho:
+                o["dueno"] = NUBE
+        a.guardar_json(a.PARAM_OBJETIVOS, datos)
+    return {"ok": True, "dueno": NUBE}
+
+
 def handler(evento, contexto=None):
-    accion = (evento or {}).get("accion")
+    accion, origen = (evento or {}).get("accion"), quien_llama(contexto)
+    if accion == "dueno":
+        return dueno(evento["nicho"], evento.get("valor"), origen)
+    if _ajeno(accion, evento or {}, origen):
+        return {"ok": False, "error": "otro_dueno", "mensaje": "la nube maneja este cliente" if origen == PC
+                else "este cliente todavía lo maneja la PC"}
     if accion == "subir":
         return {"ok": True, "url": a.url_subida(evento["id"])}
     if accion == "encargar":
@@ -56,9 +110,9 @@ def handler(evento, contexto=None):
     if accion == "alerta":
         return {"ok": alerta(evento.get("asunto"), evento.get("texto"))}
     if accion == "directos":
-        return directos(evento.get("objetivos") or [], evento.get("config"))
+        return directos(evento.get("objetivos") or [], evento.get("config"), origen)
     if accion == "directos_nube":
-        return directos_nube(evento.get("capturas", True))
+        return directos_nube(evento.get("capturas", True), origen)
     if accion == "directo_archivos":
         return {"ok": True, "archivos": d.archivos(evento["captura"])}
     if accion == "directo_borrar":
@@ -81,6 +135,8 @@ def encargar(enc: dict) -> dict:
     datos = {k: enc.get(k) for k in _CAMPOS_ENCARGO}
     actual = a.leer(eid)
 
+    if actual and datos["duracion_s"] is None:      # CLIP-180: quien reprograma puede no tener el video a mano
+        datos.pop("duracion_s")
     if actual is None:
         if not a.video_existe(eid):
             return {"ok": False, "error": "video_faltante", "mensaje": "el video del encargo no está subido"}
@@ -185,31 +241,44 @@ def app(plataforma: str, datos: dict) -> dict:
     return {"ok": True}
 
 
-def directos(objetivos: list[dict], config: dict | None = None) -> dict:
+def directos(objetivos: list[dict], config: dict | None = None, origen: str = PC) -> dict:
     """CLIP-118: guarda las cuentas de directo activas que vigila clipeo-vigia y la hora de este envío (latido:
-    mientras la PC lo manda, su propio vigilante graba y la nube no avisa)."""
-    limpios, vistos = [], set()
+    mientras la PC lo manda, su propio vigilante graba y la nube no avisa). CLIP-180: cada lado solo cambia las cuentas de
+    sus clientes; las del otro se conservan. El latido y la configuración los manda la PC."""
+    previo = a.leer_json(a.PARAM_OBJETIVOS) or {}
+    duenos = {n: dueno_de(n) for n in {str(o.get("nicho") or "") for o in [*objetivos, *(previo.get("objetivos") or [])]}}
+    limpios = [{**{k: v for k, v in o.items() if k != "dueno"}, **({"dueno": NUBE} if origen == PC else {})}
+               for o in previo.get("objetivos") or [] if duenos[str(o.get("nicho") or "")] != origen]
+    vistos = {(o["plataforma"], o["usuario"]) for o in limpios}
+    objetivos = [o for o in objetivos if duenos[str(o.get("nicho") or "")] == origen]
     for o in objetivos:
         plataforma, usuario = str(o.get("plataforma") or ""), str(o.get("usuario") or "").lstrip("@").lower()
         if not plataforma or not usuario or (plataforma, usuario) in vistos:
             continue
         vistos.add((plataforma, usuario))
-        limpios.append({"nicho": str(o.get("nicho") or ""), "plataforma": plataforma, "usuario": usuario})
+        limpios.append({"nicho": str(o.get("nicho") or ""), "plataforma": plataforma, "usuario": usuario,
+                        **({"dueno": NUBE} if origen == NUBE else {})})
     datos = {"objetivos": limpios, "latido": a.iso(a.ahora())}
-    if config:   # CLIP-156
+    if origen == NUBE:
+        datos = {**previo, "objetivos": limpios}
+    elif config:   # CLIP-156
         datos["config"] = d.configuracion({"config": config})
     a.guardar_json(a.PARAM_OBJETIVOS, datos)
     return {"ok": True, "objetivos": len(limpios)}
 
 
-def directos_nube(con_capturas: bool = True) -> dict:
+def directos_nube(con_capturas: bool = True, origen: str = PC) -> dict:
     """CLIP-156: lo que la PC necesita saber: capturas guardadas, cuentas que se graban ahora y horas usadas.
     `con_capturas=False` evita listar S3 (la PC solo pregunta quién graba)."""
     objetivos = (a.leer_json(a.PARAM_OBJETIVOS) or {}).get("objetivos") or []
     turnos = {it["id"]: it for it in a.leer_varios([d.clave_turno(o["plataforma"], o["usuario"]) for o in objetivos])}
     activas = [f"{o['plataforma']}:{o['usuario']}" for o in objetivos
                if d.turno_vigente(turnos.get(d.clave_turno(o["plataforma"], o["usuario"])))]
-    return {"ok": True, "capturas": d.capturas() if con_capturas else [], "activas": activas, "consumo": d.consumo(objetivos)}
+    ajenas = [f"{o['plataforma']}:{o['usuario']}" for o in objetivos if (o.get("dueno") or PC) != origen]
+    capturas = d.capturas() if con_capturas else []
+    duenos = {n: dueno_de(n) for n in {c.get("nicho") for c in capturas} if n}
+    return {"ok": True, "capturas": [c for c in capturas if duenos.get(c.get("nicho"), PC) == origen], "activas": activas,
+            "ajenas": ajenas, "consumo": d.consumo(objetivos)}      # ajenas: CLIP-180, las graba y procesa el otro lado
 
 
 def directo_borrar(captura: str) -> dict:
