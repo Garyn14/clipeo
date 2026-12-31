@@ -445,8 +445,9 @@ Solo código: nada instalado en la máquina ni desplegado en AWS. No cambia nada
   al volver a encenderla. Una cuenta por reconectar no la retiene. El botón *Apagar* lo advierte.
 - **Directos:** la máquina avisa que ya trajo cada uno (AWS lo borra a los 7 días) y manda las cuentas que hay que vigilar.
 - **Contraste con una copia de la cola real:** 0 publicaciones pendientes en las cuentas de los tres clientes; no se quedaría encendida sin motivo.
-- **Medición, a cargo del CM:** vistas a los 2 y 7 días. El aprendizaje y la página Negocio leen
-  `legacy/investigacion/<cliente>/metricas_publicados.jsonl`: después del pase, los números tienen que llegar a ese archivo **en la máquina**. Falta definir cómo.
+- **Medición, fuera de Clipeo** (operador, 2026-12-31): vistas, likes y demás los lleva el CM con su propio registro; Clipeo solo produce y publica. No se
+  construye lectura en la nube ni importador. Lo que el CM aprenda llega como pedido en Jira. La PC mide hasta el pase de cada cliente; después
+  `metricas_publicados.jsonl` deja de crecer y la página Negocio muestra datos viejos: decidir si se retira del panel. Elegir, editar y publicar clips no lo usa.
 
 **Ajustes de `/etc/clipeo.env` en 5D:** `PUBLICACION_REMOTO=aws`, `PUBLICACION_AWS_ALIAS=nube`, `PUBLICACION_MOTOR=1` y `REVISION_COLA_MOTOR=1`.
 `DIRECTOS_MOTOR` y `MEDICION_MOTOR` siguen en 0.
