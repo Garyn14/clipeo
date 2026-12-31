@@ -84,14 +84,41 @@ Volumen medido del 2026-11-30 al 2026-12-30 (incluye algunas pruebas): 29 h de v
 | Máquina `t4g.small` (2 GB) | 0 | 0 | Gratis 750 h al mes hasta el 2027-12-31; compartidas con el otro proyecto |
 | Disco de 20 GB | US$ 1,6 | US$ 1,6 | Se paga también apagada |
 | Dirección IPv4 | US$ 0,5 | US$ 3,7 | US$ 0,005/h: 3 h al día o siempre encendida. No fija: se suelta al apagar |
-| Lambda: grabar, vigilar y editar | 0 | US$ 4 | 170.000–245.000 GB-s; gratis hasta 400.000, compartidos con el otro proyecto |
+| Lambda: grabar, vigilar y editar | 0 | US$ 2 | Unos 112.000 GB-s (editar, 51.000); gratis hasta 400.000, compartidos con el otro proyecto |
 | S3 | US$ 0,7 | US$ 1 | Unos 30 GB a US$ 0,023 |
 | Groq | 0 | US$ 4,4 | 29 h con los dos modelos a US$ 0,151/h si se sale del plan gratis (2 h al día por modelo) |
 | Panel por CloudFront | 0 | 0 | Dirección `*.cloudfront.net` gratis, sin dominio propio |
 | IA | 0 | 0 | Cuenta de Claude del operador (el plan ya se paga) |
-| **Total** | **≈ US$ 3** | **≈ US$ 15** | |
+| **Total** | **≈ US$ 3** | **≈ US$ 13** | |
 
 - Con la IA por API: unos US$ 13 más al mes por lotes, o 27 al precio normal.
-- **Sin confirmar:** precios del disco y la dirección, cuánto gasta el otro proyecto de la capa gratuita y el tiempo real de la
-  edición en Lambda (supuesto: 360–600 GB-s por clip). La etapa 0 mide lo último.
+- **Confirmado el 2026-12-30** en la lista de precios de AWS (Ohio): disco US$ 0,08 por GB, IPv4 US$ 0,005/h y `t4g.small`
+  US$ 0,0168/h si no fuera gratis (US$ 1,5 al mes con 3 h al día).
+- **Sin confirmar:** si la cuenta recibe la `t4g.small` gratis y cuánto gasta el otro proyecto de la capa gratuita.
 - Sumar a Fritz usa la misma máquina; crecen Lambda, S3 y Groq.
+
+## Resultados de la etapa 0 (CLIP-170, 2026-12-30)
+
+**Edición en Lambda: funciona.** Los mismos 10 clips de Yolu, con el código actual sin cambios (Lambda arm64, 3.008 MB, el máximo
+que permite la cuenta):
+
+| | PC | Lambda |
+|---|---|---|
+| Clips correctos | 10 de 10 | 10 de 10 |
+| Tiempo de corte por clip | 20 s | 46 s (56 s con descargas) |
+| Los 10 clips | 204 s, uno tras otro | 88 s, a la vez |
+| Costo por clip | — | 164 GB-s: US$ 0,002–0,003 fuera de la capa gratuita |
+
+- Misma duración, cuadros, títulos, tildes, emojis y sello en los 10; el volumen varía 0,4 dB o menos.
+- **Error hallado en la PC:** con FFmpeg 9.0.2 (Windows) el acercamiento del momento de énfasis se va a la esquina superior izquierda en
+  vez de al centro; con 9.1 (Lambda) queda centrado. Prueba: un punto central pasa de (360, 640) a (412, 736) en la PC y no se
+  mueve en Lambda. Es la causa hallada en el clip revisado cuadro a cuadro; fuera de ese tramo el parecido es 0,99.
+- Con 1.769 MB cuesta más (160 GB-s frente a 143 en el mismo clip) y tarda el doble. La búsqueda del logo ajeno: 39 GB-s por trozo de 30 min.
+
+**YouTube: bloqueado.** 3 de 3 videos piden iniciar sesión para comprobar que no es un robot; los mismos 3 están disponibles desde
+la PC. No se busca saltar el bloqueo: esos videos se suben a mano o se descargan desde la PC.
+
+**IPv6:** Claude y Groq publican direcciones IPv6; falta probarlo desde AWS.
+
+**Pendiente:** Claude Code en 2 GB y en Lambda (necesita el acceso del operador), `t4g.small` gratis en la cuenta, salida por IPv6
+desde AWS y aviso de gasto (los dos primeros y el último requieren algo del operador).
