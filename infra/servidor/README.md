@@ -40,7 +40,7 @@ Las rutas `D:\...` guardadas en la cola se entienden solas. **`data/acceso.json`
 
 ## Falta (etapa 2)
 
-Publicar la dirección con CloudFront, el botón de encender y la copia diaria de la base. En AWS, `secretos.py` trae las llaves de Claude y
+El botón de encender y la copia diaria de la base. La página en internet la maneja [`infra/aws/pagina.py`](../aws/pagina.py). En AWS, `secretos.py` trae las llaves de Claude y
 Groq a la memoria cada vez que arranca el servicio.
 
 ## Cómo se comprueba

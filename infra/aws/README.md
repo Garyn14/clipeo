@@ -15,6 +15,7 @@ solo con OK explícito del operador. **Toda acción se anota en [`BITACORA.md`](
 | PC (operación diaria) | Credencial aparte `clipeo-pc` (se define en el diseño de CLIP-109): solo invocar las funciones `clipeo-*` y subir videos a su bucket. |
 | Costo | Etiqueta `proyecto=clipeo` en todo. Presupuesto `clipeo-gasto` ([`presupuesto.json`](presupuesto.json)): filtra por servicio y tipo de uso, porque la etiqueta de costo solo la activa quien administra la organización. |
 | Máquina (CLIP-174) | [`iam/clipeo-maquina.json`](iam/clipeo-maquina.json): solo una `t4g.small` con disco cifrado de hasta 30 GB, en una red propia. Cambiar o borrar, únicamente lo que tenga la etiqueta `proyecto=clipeo`, y esa etiqueta solo se puede poner al crear. Puede ver la lista de máquinas y redes de la cuenta, porque AWS no permite acotarlo. |
+| Página (CLIP-174) | [`iam/clipeo-pagina.json`](iam/clipeo-pagina.json): cambiar y publicar solo la página con la etiqueta `proyecto=clipeo`. [`iam/clipeo-pagina-crear.json`](iam/clipeo-pagina-crear.json) es la versión amplia, que se activa **solo mientras se crea**: `cloudfront:CreateDistribution` no se puede limitar por etiqueta. |
 | Perfil local | Todo comando usa `--profile clipeo`; el perfil `default` (otro proyecto) no se usa nunca. |
 
 ## Cómo quedó (2026-12-06)
