@@ -59,6 +59,9 @@ Environment=PANEL_EXIGIR_ACCESO=1
 Environment=CLIPEO_STREAM_DATA=$RAIZ/stream_data
 Environment=PUBLICACION_DB=$RAIZ/data/publicacion.db
 EnvironmentFile=$AJUSTES
+# Llaves de Claude y Groq: de AWS a la memoria, nunca al disco (secretos.py)
+ExecStartPre=+$VENV/bin/python $RAIZ/infra/servidor/secretos.py
+EnvironmentFile=-/run/clipeo-secretos.env
 ExecStart=$VENV/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 Restart=always
 RestartSec=5

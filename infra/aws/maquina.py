@@ -1,0 +1,275 @@
+"""
+maquina.py — CLIP-174: la máquina de Clipeo en AWS (etapa 2 de docs/NUBE.md).
+
+    python infra/aws/maquina.py crear [--rama main]     # red, rol, máquina y apagado diario; se puede repetir
+    python infra/aws/maquina.py estado
+    python infra/aws/maquina.py encender | apagar
+    python infra/aws/maquina.py correr "comando"        # ejecuta en la máquina con Session Manager (sin SSH)
+    python infra/aws/maquina.py borrar --si             # borra TODO lo de esta lista, con su disco
+
+Usa siempre el perfil `clipeo` en us-east-2 y solo toca lo que lleva la etiqueta proyecto=clipeo.
+Costo: disco de 20 GB (US$ 1,6 al mes, también apagada) y dirección IPv4 (US$ 0,005 por hora encendida).
+Anotar cada uso en BITACORA.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+
+import boto3
+from botocore.exceptions import ClientError
+
+REGION, NOMBRE, ZONA = "us-east-2", "clipeo-maquina", "us-east-2a"
+ETIQUETAS = [{"Key": "proyecto", "Value": "clipeo"}, {"Key": "Name", "Value": NOMBRE}]
+FILTRO = [{"Name": "tag:proyecto", "Values": ["clipeo"]}, {"Name": "tag:Name", "Values": [NOMBRE]}]
+IMAGEN = "/aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id"
+ROL, ROL_HORARIO, HORARIO = "clipeo-maquina-rol", "clipeo-maquina-horario-rol", "clipeo-maquina-apagar"
+VIVA = [{"Name": "instance-state-name", "Values": ["pending", "running", "stopping", "stopped"]}]
+
+sesion = boto3.Session(profile_name="clipeo", region_name=REGION)
+ec2, iam, ssm, horarios = (sesion.client(s) for s in ("ec2", "iam", "ssm", "scheduler"))
+CUENTA = sesion.client("sts").get_caller_identity()["Account"]
+LIMITE = f"arn:aws:iam::{CUENTA}:policy/clipeo-boundary"
+
+ARRANQUE = """#!/bin/bash
+# Primer encendido: memoria de respaldo, código, Claude Code y el panel como servicio
+set -x
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab
+timedatectl set-timezone America/Lima
+install -d -o ubuntu -g ubuntu /opt/clipeo
+sudo -u ubuntu git clone -q --branch %(rama)s https://github.com/Garyn14/clipeo.git /opt/clipeo
+sudo -u ubuntu -H bash -c 'curl -fsSL https://claude.ai/install.sh | bash -s %(claude)s'
+bash /opt/clipeo/infra/servidor/instalar.sh
+echo "instalacion: $?" > /var/log/clipeo-instalacion.txt
+"""
+
+
+def _etiquetar(tipo: str) -> list[dict]:
+    return [{"ResourceType": tipo, "Tags": ETIQUETAS}]
+
+
+def _uno(lista: list) -> dict | None:
+    return lista[0] if lista else None
+
+
+def _maquina() -> dict | None:
+    return _uno([i for r in ec2.describe_instances(Filters=FILTRO + VIVA)["Reservations"] for i in r["Instances"]])
+
+
+def _red() -> tuple[str, str]:
+    """(subred, grupo de seguridad), creándolos si faltan. Red propia, separada de la del otro proyecto."""
+    vpc = _uno(ec2.describe_vpcs(Filters=FILTRO)["Vpcs"])
+    if not vpc:
+        vpc = ec2.create_vpc(CidrBlock="10.60.0.0/16", AmazonProvidedIpv6CidrBlock=True, TagSpecifications=_etiquetar("vpc"))["Vpc"]
+        ec2.get_waiter("vpc_available").wait(VpcIds=[vpc["VpcId"]])
+    vid = vpc["VpcId"]
+    for _ in range(30):      # el bloque IPv6 tarda unos segundos
+        v = ec2.describe_vpcs(VpcIds=[vid])["Vpcs"][0]
+        v6 = next((b["Ipv6CidrBlock"] for b in v.get("Ipv6CidrBlockAssociationSet", []) if b["Ipv6CidrBlockState"]["State"] == "associated"), None)
+        if v6:
+            break
+        time.sleep(2)
+    en_red = [{"Name": "vpc-id", "Values": [vid]}]
+    puerta = _uno(ec2.describe_internet_gateways(Filters=FILTRO)["InternetGateways"])
+    if not puerta:
+        puerta = ec2.create_internet_gateway(TagSpecifications=_etiquetar("internet-gateway"))["InternetGateway"]
+    if not puerta.get("Attachments"):
+        ec2.attach_internet_gateway(InternetGatewayId=puerta["InternetGatewayId"], VpcId=vid)
+    subred = _uno(ec2.describe_subnets(Filters=FILTRO + en_red)["Subnets"])
+    if not subred:
+        subred = ec2.create_subnet(VpcId=vid, CidrBlock="10.60.1.0/24", Ipv6CidrBlock=v6.replace("/56", "/64"),
+                                   AvailabilityZone=ZONA, TagSpecifications=_etiquetar("subnet"))["Subnet"]
+    rutas = _uno(ec2.describe_route_tables(Filters=FILTRO + en_red)["RouteTables"])
+    if not rutas:
+        rutas = ec2.create_route_table(VpcId=vid, TagSpecifications=_etiquetar("route-table"))["RouteTable"]
+    destinos = {r.get("DestinationCidrBlock") or r.get("DestinationIpv6CidrBlock") for r in rutas["Routes"]}
+    for clave, destino in (("DestinationCidrBlock", "0.0.0.0/0"), ("DestinationIpv6CidrBlock", "::/0")):
+        if destino not in destinos:
+            ec2.create_route(RouteTableId=rutas["RouteTableId"], GatewayId=puerta["InternetGatewayId"], **{clave: destino})
+    if not any(a.get("SubnetId") == subred["SubnetId"] for a in rutas["Associations"]):
+        ec2.associate_route_table(RouteTableId=rutas["RouteTableId"], SubnetId=subred["SubnetId"])
+    grupo = _uno(ec2.describe_security_groups(Filters=FILTRO + en_red)["SecurityGroups"])
+    if not grupo:    # sin reglas de entrada: nadie puede conectarse desde fuera
+        grupo = ec2.create_security_group(GroupName=NOMBRE, Description="Clipeo: sin entrada desde internet", VpcId=vid,
+                                          TagSpecifications=_etiquetar("security-group"))
+    return subred["SubnetId"], grupo["GroupId"]
+
+
+def _rol(nombre: str, servicio: str, permisos: list[dict]) -> None:
+    confianza = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": servicio}, "Action": "sts:AssumeRole"}]}
+    try:
+        iam.get_role(RoleName=nombre)
+    except iam.exceptions.NoSuchEntityException:
+        iam.create_role(RoleName=nombre, AssumeRolePolicyDocument=json.dumps(confianza), PermissionsBoundary=LIMITE, Tags=ETIQUETAS[:1])
+    iam.put_role_policy(RoleName=nombre, PolicyName=nombre,
+                        PolicyDocument=json.dumps({"Version": "2012-10-17", "Statement": permisos}))
+
+
+def _roles() -> None:
+    _rol(ROL, "ec2.amazonaws.com", [
+        {"Sid": "SessionManager", "Effect": "Allow", "Resource": "*",
+         "Action": ["ssm:UpdateInstanceInformation", "ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel",
+                    "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel"]},
+        {"Sid": "LlavesDeClaudeYGroq", "Effect": "Allow", "Action": "ssm:GetParameters",
+         "Resource": [f"arn:aws:ssm:{REGION}:{CUENTA}:parameter/clipeo/apps/{n}" for n in ("claude", "groq")]}])
+    _rol(ROL_HORARIO, "scheduler.amazonaws.com", [
+        {"Effect": "Allow", "Action": "ec2:StopInstances", "Resource": f"arn:aws:ec2:{REGION}:{CUENTA}:instance/*",
+         "Condition": {"StringEquals": {"aws:ResourceTag/proyecto": "clipeo"}}}])
+    try:
+        perfil = iam.get_instance_profile(InstanceProfileName=ROL)["InstanceProfile"]
+    except iam.exceptions.NoSuchEntityException:
+        perfil = iam.create_instance_profile(InstanceProfileName=ROL, Tags=ETIQUETAS[:1])["InstanceProfile"]
+    if not perfil["Roles"]:
+        iam.add_role_to_instance_profile(InstanceProfileName=ROL, RoleName=ROL)
+
+
+def _reintentar(accion, codigos: tuple[str, ...], veces: int = 12):
+    """Un rol recién creado tarda unos segundos en existir para los demás servicios."""
+    for i in range(veces):
+        try:
+            return accion()
+        except ClientError as e:
+            if e.response["Error"]["Code"] not in codigos or i == veces - 1:
+                raise
+            time.sleep(5)
+
+
+def crear(rama: str, claude: str) -> None:
+    if m := _maquina():
+        print(f"Ya existe: {m['InstanceId']} ({m['State']['Name']})")
+        return
+    subred, grupo = _red()
+    _roles()
+    imagen = ssm.get_parameters(Names=[IMAGEN])["Parameters"][0]["Value"]
+    m = _reintentar(lambda: ec2.run_instances(
+        ImageId=imagen, InstanceType="t4g.small", MinCount=1, MaxCount=1,
+        IamInstanceProfile={"Name": ROL}, UserData=ARRANQUE % {"rama": rama, "claude": claude},
+        CreditSpecification={"CpuCredits": "standard"},      # nunca cobra CPU extra: a lo sumo va más lenta
+        MetadataOptions={"HttpTokens": "required", "HttpPutResponseHopLimit": 1},
+        InstanceInitiatedShutdownBehavior="stop",
+        BlockDeviceMappings=[{"DeviceName": "/dev/sda1", "Ebs": {"VolumeSize": 20, "VolumeType": "gp3", "Encrypted": True, "DeleteOnTermination": True}}],
+        NetworkInterfaces=[{"DeviceIndex": 0, "SubnetId": subred, "Groups": [grupo], "AssociatePublicIpAddress": True, "Ipv6AddressCount": 1,
+                            "DeleteOnTermination": True}],
+        TagSpecifications=[t for r in ("instance", "volume", "network-interface") for t in _etiquetar(r)],
+    )["Instances"][0], ("InvalidParameterValue",))
+    print(f"Creada: {m['InstanceId']}")
+    _reintentar(lambda: horarios.create_schedule(
+        Name=HORARIO, GroupName="clipeo", Description="Red de seguridad: apaga la máquina de Clipeo cada madrugada",
+        ScheduleExpression="cron(0 4 * * ? *)", ScheduleExpressionTimezone="America/Lima", FlexibleTimeWindow={"Mode": "OFF"},
+        Target={"Arn": "arn:aws:scheduler:::aws-sdk:ec2:stopInstances", "RoleArn": f"arn:aws:iam::{CUENTA}:role/{ROL_HORARIO}",
+                "Input": json.dumps({"InstanceIds": [m["InstanceId"]]})}), ("ValidationException",))
+    print("Apagado diario: 04:00, hora de Lima")
+
+
+def _la_maquina() -> dict:
+    m = _maquina()
+    if not m:
+        sys.exit("No hay máquina creada.")
+    return m
+
+
+def estado() -> None:
+    m = _la_maquina()
+    print(json.dumps({"id": m["InstanceId"], "estado": m["State"]["Name"], "tipo": m["InstanceType"],
+                      "encendida_desde": str(m["LaunchTime"]), "tiene_ip_publica": "PublicIpAddress" in m,
+                      "ip_privada": m.get("PrivateIpAddress")}, indent=1))
+
+
+def encender() -> None:
+    i = _la_maquina()["InstanceId"]
+    ec2.start_instances(InstanceIds=[i])
+    ec2.get_waiter("instance_running").wait(InstanceIds=[i])
+    print("Encendida")
+
+
+def apagar() -> None:
+    i = _la_maquina()["InstanceId"]
+    ec2.stop_instances(InstanceIds=[i])
+    ec2.get_waiter("instance_stopped").wait(InstanceIds=[i])
+    print("Apagada")
+
+
+def correr(comando: str, espera_s: int = 100) -> int:
+    i = _la_maquina()["InstanceId"]
+    c = _reintentar(lambda: ssm.send_command(InstanceIds=[i], DocumentName="AWS-RunShellScript",
+                                             Parameters={"commands": [comando]}), ("InvalidInstanceId",))["Command"]["CommandId"]
+    fin = time.monotonic() + espera_s
+    while time.monotonic() < fin:
+        time.sleep(2)
+        try:
+            r = ssm.get_command_invocation(CommandId=c, InstanceId=i)
+        except ssm.exceptions.InvocationDoesNotExist:
+            continue
+        if r["Status"] not in ("Pending", "InProgress", "Delayed"):
+            print(r["StandardOutputContent"], end="")
+            if r["StandardErrorContent"]:
+                print(r["StandardErrorContent"][-1500:], file=sys.stderr)
+            return 0 if r["Status"] == "Success" else 1
+    print(f"Sigue corriendo después de {espera_s} s (comando {c})")
+    return 2
+
+
+def borrar() -> None:
+    """Todo lo que crea `crear`, en orden inverso. El disco se borra con la máquina: no hay vuelta atrás."""
+    def quitar(que: str, accion) -> None:
+        try:
+            accion()
+            print("borrado:", que)
+        except (iam.exceptions.NoSuchEntityException, horarios.exceptions.ResourceNotFoundException):
+            pass
+    quitar("apagado diario", lambda: horarios.delete_schedule(Name=HORARIO, GroupName="clipeo"))
+    if m := _maquina():
+        ec2.terminate_instances(InstanceIds=[m["InstanceId"]])
+        ec2.get_waiter("instance_terminated").wait(InstanceIds=[m["InstanceId"]])
+        print("borrada: máquina y disco")
+    quitar("rol del perfil", lambda: iam.remove_role_from_instance_profile(InstanceProfileName=ROL, RoleName=ROL))
+    quitar("perfil", lambda: iam.delete_instance_profile(InstanceProfileName=ROL))
+    for rol in (ROL, ROL_HORARIO):
+        quitar(f"permisos de {rol}", lambda: iam.delete_role_policy(RoleName=rol, PolicyName=rol))
+        quitar(rol, lambda: iam.delete_role(RoleName=rol))
+    for vpc in ec2.describe_vpcs(Filters=FILTRO)["Vpcs"]:
+        en_red = FILTRO + [{"Name": "vpc-id", "Values": [vpc["VpcId"]]}]
+        for g in ec2.describe_security_groups(Filters=en_red)["SecurityGroups"]:
+            ec2.delete_security_group(GroupId=g["GroupId"])
+        for s in ec2.describe_subnets(Filters=en_red)["Subnets"]:
+            ec2.delete_subnet(SubnetId=s["SubnetId"])
+        for t in ec2.describe_route_tables(Filters=en_red)["RouteTables"]:
+            ec2.delete_route_table(RouteTableId=t["RouteTableId"])
+        for p in ec2.describe_internet_gateways(Filters=FILTRO)["InternetGateways"]:
+            for a in p["Attachments"]:
+                ec2.detach_internet_gateway(InternetGatewayId=p["InternetGatewayId"], VpcId=a["VpcId"])
+            ec2.delete_internet_gateway(InternetGatewayId=p["InternetGatewayId"])
+        ec2.delete_vpc(VpcId=vpc["VpcId"])
+        print("borrada: red", vpc["VpcId"])
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="accion", required=True)
+    c = sub.add_parser("crear")
+    c.add_argument("--rama", default="main")
+    c.add_argument("--claude", default="2.1.296", help="versión de Claude Code")
+    for a in ("estado", "encender", "apagar"):
+        sub.add_parser(a)
+    sub.add_parser("correr").add_argument("comando")
+    sub.add_parser("borrar").add_argument("--si", action="store_true", help="confirma: borra también el disco")
+    a = ap.parse_args()
+    if a.accion == "crear":
+        crear(a.rama, a.claude)
+    elif a.accion == "correr":
+        return correr(a.comando)
+    elif a.accion == "borrar":
+        if not a.si:
+            sys.exit("Borra la máquina con su disco y no se puede deshacer. Si es lo que quieres: borrar --si")
+        borrar()
+    else:
+        {"estado": estado, "encender": encender, "apagar": apagar}[a.accion]()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
