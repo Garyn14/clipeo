@@ -239,6 +239,21 @@ Las 29 h de video al mes son unos 62 trozos: alrededor de 6 h de máquina al mes
   (`infra/aws/editar.py`) y no tiene permisos: recibe direcciones firmadas de un cubo privado que se vacía al día siguiente.
 - **Queda para Fritz y Franco (etapa 6):** sus caras de referencia no están en la máquina; sin ellas el encuadre no sigue a la persona.
 
+### Parte 3B: traer los directos (CLIP-176, 2026-12-31)
+
+En vez de copiar archivos, **AWS conserva 7 días los directos de los clientes que ya procesa la máquina**, aunque la PC los haya bajado:
+
+- La PC baja igual que siempre. Al avisar que ya lo tiene, AWS lo marca y deja de ofrecérselo; antes lo borraba.
+- La máquina lee directo del cubo con su propio rol: solo los directos de Yolu, sin poder borrar, publicar ni ver otros clientes. No vigila
+  TikTok ni manda el latido de "PC encendida", que haría creer a AWS que la PC está prendida y dejaría de grabar.
+- La lista de clientes está en tres sitios (`maquina.py`, `instalar.sh`, `template.yaml`) y una prueba comprueba que coincidan.
+- Costo: hasta 7 días de directos guardados, unos US$ 0,11 al mes.
+
+Probado en la máquina con un directo armado para la prueba (55 MB en 4 pedazos): entero, un trozo, 2 s, y no lo repite.
+
+**Hallazgo:** desde CLIP-173 el paquete de las Lambdas no incluía un archivo que usa YouTube. Lo publicado es anterior y funciona, pero el
+siguiente despliegue habría detenido las publicaciones desde AWS. Corregido, con una prueba que importa el paquete aislado.
+
 ### Decisiones del operador (aceptadas las dos recomendaciones)
 
 1. **Una función de edición en vez de 4 (recomendado para empezar).** Se había definido partirla en 4. La de una sola ya está probada con 10 de 10
