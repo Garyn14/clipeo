@@ -9,7 +9,7 @@
   (CLIP-170) y **etapa 1 integrada**: usuario y contraseña del panel (CLIP-172, `python -m herramientas.acceso`) y servidor Linux
   (CLIP-173, `infra/servidor/`). **Etapa 2 en curso** (CLIP-174): permisos, aviso de gasto, máquina
   (`infra/aws/maquina.py`; queda apagada), llave de Groq y página (`infra/aws/pagina.py`) creados y probados. Falta: que el operador elija la
-  contraseña de la nube (`maquina.py elegir-clave`), botón de encender y copia diaria.
+  contraseña de la nube (`maquina.py elegir-clave`) y copia diaria. El botón de encender ya está (`infra/aws/encender.py`).
 - **Al 2026-12-18 (V3, edición pieza por pieza; épica CLIP-134).** Método: cada herramienta se valida con 10 clips en
   contraste (carpeta en `stream_data/_v3_*`, ignorada por git) y el operador elige; solo después se integra, con OK aparte.
   - CLIP-136 título con voz de fan: integrado (Tío Yolu y Franco Vidal; Fritz sigue CLIP-119 hasta el 31/12). Finalizada.

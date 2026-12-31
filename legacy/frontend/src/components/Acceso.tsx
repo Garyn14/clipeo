@@ -1,13 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { api, EVENTO_SIN_SESION } from "../api/client";
+import { api, EVENTO_SIN_SESION, SE_PUEDE_ENCENDER } from "../api/client";
 
 const CLAVE_ESTADO = ["acceso"];
 
 /** CLIP-172: el panel no se dibuja (ni pide datos) hasta saber que se puede entrar. */
 export function Acceso({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
-  const estado = useQuery({ queryKey: CLAVE_ESTADO, queryFn: api.getAcceso, staleTime: Infinity });
+  const estado = useQuery({ queryKey: CLAVE_ESTADO, queryFn: api.getAcceso, staleTime: Infinity, ...(SE_PUEDE_ENCENDER && { retry: false }) });
 
   // La sesión venció o se cerró en otra pestaña: cualquier pantalla recibe un 401 y volvemos a la entrada.
   useEffect(() => {
@@ -17,7 +17,7 @@ export function Acceso({ children }: { children: ReactNode }) {
   }, [qc]);
 
   if (estado.data?.dentro) return children;
-  if (estado.isPending) return null;
+  if (estado.isPending) return SE_PUEDE_ENCENDER ? <p className="entrada" role="status">Conectando con Clipeo…</p> : null;
   return (
     <main className="entrada">
       <div className="entrada-caja">
@@ -28,7 +28,9 @@ export function Acceso({ children }: { children: ReactNode }) {
             <span className="marca-sub">clipeo · panel</span>
           </span>
         </div>
-        {!estado.data ? (
+        {!estado.data && SE_PUEDE_ENCENDER ? (
+          <Encender />
+        ) : !estado.data ? (
           <>
             <p role="alert">No se pudo conectar con Clipeo. Comprueba que esté levantado.</p>
             <button className="btn-primary" onClick={() => void estado.refetch()} disabled={estado.isFetching}>
@@ -48,18 +50,61 @@ export function Acceso({ children }: { children: ReactNode }) {
   );
 }
 
+const ESPERA_MAX_MS = 180_000;
+
+/** CLIP-174: la máquina de la nube está apagada. Pide la contraseña una sola vez: enciende, espera y entra. */
+function Encender() {
+  const qc = useQueryClient();
+  const encender = useMutation({
+    mutationFn: async (datos: Credenciales) => {
+      const { ya_encendida } = await api.encender(datos);
+      const limite = Date.now() + ESPERA_MAX_MS;
+      while (!(await api.getAcceso().catch(() => null))) {
+        if (Date.now() > limite)
+          throw new Error(
+            ya_encendida
+              ? "La máquina está encendida, pero el panel no responde."
+              : "La máquina está tardando más de lo normal. Vuelve a intentarlo.",
+          );
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+      await api.entrar(datos);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: CLAVE_ESTADO }),
+  });
+  return (
+    <>
+      <p role="status">
+        {encender.isPending
+          ? "Encendiendo Clipeo. Tarda alrededor de medio minuto; entrarás solo."
+          : "Clipeo está apagado. Enciéndelo con tu usuario y contraseña."}
+      </p>
+      <Campos accion={encender} texto="Encender" ocupado="Encendiendo…" />
+    </>
+  );
+}
+
 function Formulario() {
   const qc = useQueryClient();
+  const entrar = useMutation({
+    mutationFn: (datos: Credenciales) => api.entrar(datos),
+    onSuccess: () => qc.invalidateQueries({ queryKey: CLAVE_ESTADO }),
+  });
+  return <Campos accion={entrar} texto="Entrar" ocupado="Entrando…" />;
+}
+
+type Credenciales = { usuario: string; clave: string };
+
+function Campos({ accion, texto, ocupado }: {
+  accion: UseMutationResult<unknown, Error, Credenciales>;
+  texto: string;
+  ocupado: string;
+}) {
   const [usuario, setUsuario] = useState("");
   const [clave, setClave] = useState("");
-  const entrar = useMutation({
-    mutationFn: () => api.entrar({ usuario, clave }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: CLAVE_ESTADO }),
-    onError: () => setClave(""),
-  });
   const enviar = (e: FormEvent) => {
     e.preventDefault();
-    if (!entrar.isPending) entrar.mutate();
+    if (!accion.isPending) accion.mutate({ usuario, clave }, { onError: () => setClave("") });
   };
   return (
     <form onSubmit={enviar}>
@@ -73,9 +118,9 @@ function Formulario() {
         <input name="password" type="password" autoComplete="current-password" required value={clave}
           onChange={(e) => setClave(e.target.value)} />
       </label>
-      {entrar.error && <p className="entrada-error" role="alert">{entrar.error.message}</p>}
-      <button className="btn-primary" type="submit" disabled={entrar.isPending}>
-        {entrar.isPending ? "Entrando…" : "Entrar"}
+      {accion.error && <p className="entrada-error" role="alert">{accion.error.message}</p>}
+      <button className="btn-primary" type="submit" disabled={accion.isPending}>
+        {accion.isPending ? ocupado : texto}
       </button>
     </form>
   );

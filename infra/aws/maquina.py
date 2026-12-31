@@ -29,6 +29,7 @@ ETIQUETAS = [{"Key": "proyecto", "Value": "clipeo"}, {"Key": "Name", "Value": NO
 FILTRO = [{"Name": "tag:proyecto", "Values": ["clipeo"]}, {"Name": "tag:Name", "Values": [NOMBRE]}]
 IMAGEN = "/aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id"
 ROL, ROL_HORARIO, HORARIO = "clipeo-maquina-rol", "clipeo-maquina-horario-rol", "clipeo-maquina-apagar"
+HUELLA = "/clipeo/apps/acceso"      # huella de la contraseña del panel de la nube
 VIVA = [{"Name": "instance-state-name", "Values": ["pending", "running", "stopping", "stopped"]}]
 
 sesion = boto3.Session(profile_name="clipeo", region_name=REGION)
@@ -230,7 +231,8 @@ def guardar_groq() -> None:
 
 
 def elegir_clave() -> None:
-    """Usuario y contraseña del panel de la nube. La contraseña no sale de esta PC: viaja solo su huella, cifrada y de paso."""
+    """Usuario y contraseña del panel de la nube. La contraseña no sale de esta PC: viaja solo su huella,
+    que queda cifrada en AWS para que el botón de encender pueda comprobarla con la máquina apagada."""
     import tempfile
     from pathlib import Path
     raiz = Path(__file__).resolve().parents[2]
@@ -239,22 +241,18 @@ def elegir_clave() -> None:
     from herramientas import acceso as comando
     if _la_maquina()["State"]["Name"] != "running":
         sys.exit("La máquina está apagada. Enciéndela primero: python infra/aws/maquina.py encender")
-    nombre = "/clipeo/apps/acceso"
     with tempfile.TemporaryDirectory() as tmp:
         acceso.ARCHIVO = Path(tmp) / "acceso.json"      # el de esta PC no se toca
         if comando.main() != 0:
             sys.exit(1)
         huella = acceso.ARCHIVO.read_text(encoding="utf-8")
-    ssm.put_parameter(Name=nombre, Value=huella, Type="SecureString", Overwrite=True)
-    try:
-        rc = correr("cd /opt/clipeo && sudo -u ubuntu .venv/bin/python - <<'P'\n"
-                    "import os, boto3\n"
-                    f"v = boto3.client('ssm', region_name='{REGION}').get_parameters(Names=['{nombre}'], WithDecryption=True)['Parameters'][0]['Value']\n"
-                    "fd = os.open('data/acceso.json.tmp', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)\n"
-                    "os.write(fd, v.encode()); os.close(fd); os.replace('data/acceso.json.tmp', 'data/acceso.json')\n"
-                    "P")
-    finally:
-        ssm.delete_parameter(Name=nombre)
+    ssm.put_parameter(Name=HUELLA, Value=huella, Type="SecureString", Overwrite=True)
+    rc = correr("cd /opt/clipeo && sudo -u ubuntu .venv/bin/python - <<'P'\n"
+                "import os, boto3\n"
+                f"v = boto3.client('ssm', region_name='{REGION}').get_parameters(Names=['{HUELLA}'], WithDecryption=True)['Parameters'][0]['Value']\n"
+                "fd = os.open('data/acceso.json.tmp', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)\n"
+                "os.write(fd, v.encode()); os.close(fd); os.replace('data/acceso.json.tmp', 'data/acceso.json')\n"
+                "P")
     print("Guardada en la máquina: ya puedes entrar por la página." if rc == 0 else "No se pudo guardar en la máquina: vuelve a intentarlo.")
 
 
