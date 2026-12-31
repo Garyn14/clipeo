@@ -112,9 +112,10 @@ def handler(evento=None, contexto=None):
     previo = a.leer_json(a.PARAM_ESTADO) or {}
     pc = pc_encendida(datos.get("latido"))
     config = d.configuracion(datos)
-    en_nube = d.debe_grabar(config["modo"], pc)
     nuevo, avisos, detalle = {}, [], []
     for i, o in enumerate(objetivos):
+        de_la_nube = o.get("dueno") == "nube"      # CLIP-180: su cliente ya no depende de la PC
+        en_nube = de_la_nube or d.debe_grabar(config["modo"], pc)
         clave = f"{o['plataforma']}:{o['usuario']}"
         chequeo = CHEQUEOS.get(o["plataforma"])
         if i and chequeo:

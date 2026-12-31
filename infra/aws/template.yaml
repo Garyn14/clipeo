@@ -67,9 +67,16 @@ Resources:
         Rules: [{ObjectOwnership: BucketOwnerEnforced}]
       LifecycleConfiguration:
         Rules:
-          - Id: borrar-videos-viejos
+          - Id: borrar-videos-viejos      # clips por publicar: la cola de un cliente llega a 50 días (CLIP-180)
             Status: Enabled
-            ExpirationInDays: 30   # la cola puede abarcar más de una semana (CLIP-109)
+            Prefix: videos/
+            ExpirationInDays: 120
+          - Id: borrar-directos-viejos
+            Status: Enabled
+            Prefix: directos/
+            ExpirationInDays: 30
+          - Id: cortar-subidas-a-medias
+            Status: Enabled
             AbortIncompleteMultipartUpload: {DaysAfterInitiation: 1}
 
   Dlq:
@@ -430,6 +437,7 @@ Resources:
     Properties:
       FunctionName: clipeo-api
       Handler: clipeo_nube.api.handler
+      AutoPublishAlias: nube      # CLIP-180: la máquina llama por este alias; así la función sabe quién pide. La PC, sin alias
       Role: !GetAtt ApiRol.Arn
       MemorySize: 256
       Timeout: 60
