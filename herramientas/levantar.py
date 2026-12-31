@@ -58,6 +58,8 @@ def estado_colab() -> str:
 
 def resumen_publicacion() -> list[str]:
     codigo, cuerpo = _get(f"{API}/publicaciones/resumen")
+    if codigo == 401:   # CLIP-172
+        return ["  publicación: el panel pide contraseña, entra para verla"]
     if codigo != 200:
         return ["  publicación: no responde"]
     lineas = []
@@ -90,7 +92,7 @@ def main() -> None:
         subprocess.Popen([npm, "run", "dev"], cwd=str(LEGACY / "frontend")),
     ]
     try:
-        api_ok = esperar(f"{API}/sessions", 90)
+        api_ok = esperar(f"{API}/health", 90)
         panel_ok = esperar(PANEL, 90)
         print("\n" + "═" * 60)
         print("  CLIPEO")

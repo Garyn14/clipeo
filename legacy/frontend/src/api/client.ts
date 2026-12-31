@@ -1,4 +1,4 @@
-import type { MedicionNegocio, ClienteFuentes, FilaNegocioGlobal, FuentesNicho, ReporteNegocio, ResultadoLink, ResumenEjecucion, TipoFuente, VistaPreviaCanal,
+import type { EstadoAcceso, MedicionNegocio, ClienteFuentes, FilaNegocioGlobal, FuentesNicho, ReporteNegocio, ResultadoLink, ResumenEjecucion, TipoFuente, VistaPreviaCanal,
   Canal,
   AltaCliente,
   ClientePanel,
@@ -35,15 +35,20 @@ import type { MedicionNegocio, ClienteFuentes, FilaNegocioGlobal, FuentesNicho, 
 export const API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000";
 
+/** CLIP-172: el servidor respondió 401; lo escucha components/Acceso.tsx */
+export const EVENTO_SIN_SESION = "clipeo:sin-sesion";
+
 // En la URL, un paso de sesión (descarga, plan...) va con chunk "_"
 const SIN_CHUNK = "_";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     ...init,
   });
   if (!res.ok) {
+    if (res.status === 401 && !path.startsWith("/acceso/")) window.dispatchEvent(new Event(EVENTO_SIN_SESION));
     const body = await res.json().catch(() => ({}));
     const detail = body.detail;
     const mensaje =
@@ -63,6 +68,11 @@ function query(params: Record<string, string | boolean | undefined>): string {
 }
 
 export const api = {
+  // CLIP-172: entrar y salir
+  getAcceso: () => request<EstadoAcceso>("/acceso/estado"),
+  entrar: (body: { usuario: string; clave: string }) =>
+    request<unknown>("/acceso/entrar", { method: "POST", body: JSON.stringify(body) }),
+  salir: () => request<unknown>("/acceso/salir", { method: "POST" }),
   // S14: fuentes estáticas
   getNichosFuentes: () => request<ClienteFuentes[]>("/fuentes"),
   // CLIP-66/67: administrar fuentes

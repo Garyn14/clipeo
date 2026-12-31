@@ -12,6 +12,7 @@ import "./index.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import App from "./App.tsx";
+import { Acceso } from "./components/Acceso";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -25,9 +26,11 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <Acceso>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </Acceso>
     </QueryClientProvider>
   </StrictMode>,
 );

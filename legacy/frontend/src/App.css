@@ -2019,3 +2019,52 @@ a.btn {
   justify-content: space-between;
   gap: 1rem;
 }
+
+/* CLIP-172 · entrada al panel */
+.entrada {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.entrada-caja {
+  width: 100%;
+  max-width: 340px;
+  display: grid;
+  gap: 20px;
+  padding: 28px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+.entrada-caja form,
+.entrada-caja label {
+  display: grid;
+  gap: 14px;
+}
+.entrada-caja label {
+  gap: 6px;
+  color: var(--text-muted);
+}
+.entrada-caja input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.entrada-caja p {
+  margin: 0;
+}
+.entrada-error {
+  color: var(--danger);
+}
+.sesion-pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 0;
+  color: var(--text-muted);
+}
+.sesion-pie span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
