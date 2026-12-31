@@ -277,9 +277,12 @@ Probado en la máquina con 5,5 min de un directo de Yolu, sin tocarla:
 
 **Falta:** la primera noche real, con un directo grabado por la nube.
 
-- **Pedido del operador (2026-12-31), sin desarrollar:** quitar el apagado por inactividad (los 20 min). Falta definir cuándo se apagaría
-  entonces. Encendida todo el mes: máquina gratis hasta el 2027-12-31 (744 de las 750 h) e IPv4 US$ 3,7 en vez de 0,5; después, unos US$ 12 más.
-  Hay que decidir también qué pasa con el apagado de seguridad de las 8:00.
+- **Pedidos del operador (2026-12-31), sin desarrollar; van juntos y después de la primera noche real:**
+  1. Eliminar el apagado automático por 20 min sin actividad.
+  2. Botón **Apagar** en la página: avisa si hay algo en proceso y hace la copia de respaldo antes de apagar.
+  - Por definir: si el turno de las 3:00 se sigue apagando al terminar (recomendado) y si queda el apagado de seguridad de las 8:00.
+  - Costo si quedara encendida todo el mes: máquina gratis hasta el 2027-12-31 (744 de las 750 h) e IPv4 US$ 3,7 en vez de 0,5; después,
+    unos US$ 12 más.
 
 ### Decisiones del operador (aceptadas las dos recomendaciones)
 
