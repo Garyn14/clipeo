@@ -42,6 +42,7 @@ ec2, iam, ssm, horarios = (sesion.client(s) for s in ("ec2", "iam", "ssm", "sche
 CUENTA = sesion.client("sts").get_caller_identity()["Account"]
 LIMITE = f"arn:aws:iam::{CUENTA}:policy/clipeo-boundary"
 CUBO_COPIAS = f"clipeo-respaldos-{CUENTA}"
+CUBO_VIDEOS, NICHOS = f"clipeo-videos-{CUENTA}", ("tio_yolu",)      # clientes que ya procesa la máquina
 CUBO_EDITAR = f"clipeo-editar-{CUENTA}"      # paso de los cortes en Lambda (editar.py)
 
 ARRANQUE = """#!/bin/bash
@@ -148,6 +149,9 @@ def _roles() -> None:
         {"Sid": "PedirCortes", "Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": f"arn:aws:lambda:{REGION}:{CUENTA}:function:clipeo-editar"},
         {"Sid": "ArchivosDeLosCortes", "Effect": "Allow", "Action": ["s3:PutObject", "s3:GetObject"], "Resource": f"arn:aws:s3:::{CUBO_EDITAR}/*"},
         {"Sid": "SaberSiYaSeSubio", "Effect": "Allow", "Action": "s3:ListBucket", "Resource": f"arn:aws:s3:::{CUBO_EDITAR}"},
+        {"Sid": "LeerDirectos", "Effect": "Allow", "Action": "s3:GetObject", "Resource": [f"arn:aws:s3:::{CUBO_VIDEOS}/directos/directo_{n}_*" for n in NICHOS]},
+        {"Sid": "ListarDirectos", "Effect": "Allow", "Action": "s3:ListBucket", "Resource": f"arn:aws:s3:::{CUBO_VIDEOS}",
+         "Condition": {"StringLike": {"s3:prefix": [f"directos/directo_{n}_*" for n in NICHOS]}}},
         {"Sid": "AvisarSiFallan", "Effect": "Allow", "Action": "sns:Publish", "Resource": f"arn:aws:sns:{REGION}:{CUENTA}:clipeo-alertas"}])
     _rol(ROL_HORARIO, "scheduler.amazonaws.com", [
         {"Effect": "Allow", "Action": "ec2:StopInstances", "Resource": f"arn:aws:ec2:{REGION}:{CUENTA}:instance/*",

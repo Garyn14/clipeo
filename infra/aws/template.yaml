@@ -14,6 +14,10 @@ Parameters:
     Type: String
     Default: 5 minutes
     Description: Cada cuanto revisa clipeo-vigia si los objetivos de Directos estan en vivo (CLIP-118). Ej. "10 minutes".
+  NichosMaquina:
+    Type: String
+    Default: tio_yolu
+    Description: Clientes cuyos directos tambien trae la maquina de AWS (CLIP-176); se conservan 7 dias. Separados por coma.
 
 Globals:
   Function:
@@ -30,6 +34,7 @@ Globals:
         CLIPEO_PUBLICADOR_ARN: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:clipeo-publicador
         CLIPEO_DLQ_URL: !Ref Dlq
         CLIPEO_ALERTAS_ARN: !Ref Alertas
+        CLIPEO_NICHOS_MAQUINA: !Ref NichosMaquina
 
 Resources:
   Grupo:
@@ -138,7 +143,7 @@ Resources:
                 Action: [s3:PutObject, s3:GetObject, s3:DeleteObject]
                 Resource: !Sub ${Videos.Arn}/videos/*
               - Effect: Allow   # CLIP-156: la PC descarga y borra los directos grabados en la nube
-                Action: [s3:GetObject, s3:DeleteObject]
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
                 Resource: !Sub ${Videos.Arn}/directos/*
               - Effect: Allow
                 Action: s3:ListBucket

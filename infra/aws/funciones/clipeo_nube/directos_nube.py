@@ -26,6 +26,7 @@ MODOS = ("auto", "pc", "nube")
 LIMITES_DEFECTO = {"dia_h": 2.0, "mes_h": 20.0, "total_h": 150.0, "total_gb": 80.0}
 TURNO_S = 240
 PREFIJO = "directos/"
+CONSERVAR = timedelta(days=7)   # CLIP-176: lo que además debe traer la máquina de AWS
 _CAPTURA = re.compile(r"directo_[\w.-]+_\d{8}_\d{6}")
 MOTIVOS_LIMITE = {
     "dia_h": "llegó al límite diario de la cuenta",
@@ -185,6 +186,10 @@ def capturas() -> list[dict]:
             estado = leer_estado(nombre)
             if not estado:
                 continue
+            if estado.get("en_pc"):   # CLIP-176: la PC ya lo tiene; se conserva unos días para la máquina
+                if a.iso(a.ahora() - CONSERVAR) > estado["en_pc"]:
+                    borrar(nombre)
+                continue
             if estado.get("estado") == "grabando":
                 turno = a.leer(clave_turno(estado["plataforma"], estado["usuario"]))
                 if not (turno_vigente(turno) and turno.get("captura") == nombre):
@@ -207,6 +212,15 @@ def archivos(captura: str, segundos: int = 3600) -> list[dict]:
                                "url": a.cliente("s3").generate_presigned_url(
                                    "get_object", Params={"Bucket": _bucket(), "Key": o["Key"]}, ExpiresIn=segundos)})
     return sorted(salida, key=lambda x: x["nombre"])
+
+
+def entregar(captura: str, estado: dict) -> int:
+    """La PC ya tiene la captura completa: se borra, salvo que también la necesite la máquina de AWS (CLIP-176)."""
+    if estado.get("nicho") not in os.environ.get("CLIPEO_NICHOS_MAQUINA", "").split(","):
+        return borrar(captura)
+    if not estado.get("en_pc"):
+        guardar_estado(captura, {**estado, "en_pc": a.iso(a.ahora())})
+    return 0
 
 
 def borrar(captura: str) -> int:
