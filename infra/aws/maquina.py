@@ -5,6 +5,7 @@ maquina.py — CLIP-174: la máquina de Clipeo en AWS (etapa 2 de docs/NUBE.md).
     python infra/aws/maquina.py estado
     python infra/aws/maquina.py encender | apagar
     python infra/aws/maquina.py correr "comando"        # ejecuta en la máquina con Session Manager (sin SSH)
+    python infra/aws/maquina.py guardar-groq            # lo corre el operador: copia la llave del .env de esta PC a AWS, cifrada
     python infra/aws/maquina.py borrar --si             # borra TODO lo de esta lista, con su disco
 
 Usa siempre el perfil `clipeo` en us-east-2 y solo toca lo que lleva la etiqueta proyecto=clipeo.
@@ -212,6 +213,21 @@ def correr(comando: str, espera_s: int = 100) -> int:
     return 2
 
 
+def guardar_groq() -> None:
+    """La llave de Groq de esta PC, a SSM cifrada. Nunca se muestra. La máquina la lee al arrancar el servicio."""
+    from pathlib import Path
+
+    from dotenv import dotenv_values
+    raiz = Path(__file__).resolve().parents[2]
+    valor = next((v.strip() for p in (raiz / "legacy" / ".env", raiz / ".env") if p.exists()
+                  for v in [dotenv_values(p).get("GROQ_API_KEY") or ""] if v.strip()), "")
+    if not valor:
+        sys.exit("No encontré GROQ_API_KEY en el .env de esta PC.")
+    ssm.put_parameter(Name="/clipeo/apps/groq", Value=valor, Type="SecureString", Overwrite=True,
+                      Description="Groq para la máquina de Clipeo (CLIP-174)")
+    print("Guardada en AWS, cifrada. No hace falta copiarla en ningún otro sitio.")
+
+
 def borrar() -> None:
     """Todo lo que crea `crear`, en orden inverso. El disco se borra con la máquina: no hay vuelta atrás."""
     def quitar(que: str, accion) -> None:
@@ -253,7 +269,7 @@ def main() -> int:
     c = sub.add_parser("crear")
     c.add_argument("--rama", default="main")
     c.add_argument("--claude", default="2.1.296", help="versión de Claude Code")
-    for a in ("estado", "encender", "apagar"):
+    for a in ("estado", "encender", "apagar", "guardar-groq"):
         sub.add_parser(a)
     sub.add_parser("correr").add_argument("comando")
     sub.add_parser("borrar").add_argument("--si", action="store_true", help="confirma: borra también el disco")
@@ -267,7 +283,7 @@ def main() -> int:
             sys.exit("Borra la máquina con su disco y no se puede deshacer. Si es lo que quieres: borrar --si")
         borrar()
     else:
-        {"estado": estado, "encender": encender, "apagar": apagar}[a.accion]()
+        {"estado": estado, "encender": encender, "apagar": apagar, "guardar-groq": guardar_groq}[a.accion]()
     return 0
 
 

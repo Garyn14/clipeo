@@ -162,3 +162,19 @@ página):
 | Rol de la máquina | Con el mismo límite que los demás (`clipeo-boundary`), más lo mínimo de Session Manager |
 
 El otro proyecto de la cuenta queda fuera en todos los casos.
+
+**Máquina creada y probada (2026-12-30).** Apagada salvo cuando se usa.
+
+| Prueba | Resultado |
+|---|---|
+| Instalación completa, sin intervenir | unos 3 min |
+| Entrar desde internet (puertos 22, 80, 443 y 8000) | cerrados |
+| Claude con la cuenta del operador | responde en 2,7 s |
+| Groq y Anthropic por IPv4 y por IPv6 | se llega por las dos (falta guardar la llave de Groq) |
+| Memoria, con Claude y un corte a la vez | quedó 1 GB libre en el primer minuto, de 1,8 GB |
+| Apagar y encender | panel listo en 28 s, datos intactos; apagada no conserva la dirección IPv4 |
+| Cortar un clip en la máquina | sale bien, pero **157 s** contra 13 s en la PC |
+
+- **Por qué es lenta cortando:** en modo estándar AWS le retiene procesador cuando gasta sus créditos (36 % retenido desde el
+  arranque). Es el precio de que nunca cobre CPU extra. **Confirma que la edición va en Lambda** y no en la máquina.
+- **IPv6 funciona:** se podría quitar la IPv4 (US$ 0,5 al mes) si todo lo demás también sale por ahí. GitHub no estaba en la prueba.

@@ -7,7 +7,8 @@
 
 - **Clipeo a la nube, un cliente por vez (empieza Yolu; plan y costo en [`docs/NUBE.md`](NUBE.md)).** Etapa 0 casi completa
   (CLIP-170) y **etapa 1 integrada**: usuario y contraseña del panel (CLIP-172, `python -m herramientas.acceso`) y servidor Linux
-  (CLIP-173, `infra/servidor/`). **Sigue la etapa 2** (CLIP-174, crear la máquina): espera el OK del operador porque tiene costo.
+  (CLIP-173, `infra/servidor/`). **Etapa 2 en curso** (CLIP-174): permisos, aviso de gasto y máquina
+  creados y probados (`infra/aws/maquina.py`; queda apagada). Falta: llave de Groq (la guarda el operador), CloudFront, botón de encender y copia diaria.
 - **Al 2026-12-18 (V3, edición pieza por pieza; épica CLIP-134).** Método: cada herramienta se valida con 10 clips en
   contraste (carpeta en `stream_data/_v3_*`, ignorada por git) y el operador elige; solo después se integra, con OK aparte.
   - CLIP-136 título con voz de fan: integrado (Tío Yolu y Franco Vidal; Fritz sigue CLIP-119 hasta el 31/12). Finalizada.
