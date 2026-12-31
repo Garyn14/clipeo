@@ -277,6 +277,10 @@ Probado en la máquina con 5,5 min de un directo de Yolu, sin tocarla:
 
 **Falta:** la primera noche real, con un directo grabado por la nube.
 
+- **Pedido del operador (2026-12-31), sin desarrollar:** quitar el apagado por inactividad (los 20 min). Falta definir cuándo se apagaría
+  entonces. Encendida todo el mes: máquina gratis hasta el 2027-12-31 (744 de las 750 h) e IPv4 US$ 3,7 en vez de 0,5; después, unos US$ 12 más.
+  Hay que decidir también qué pasa con el apagado de seguridad de las 8:00.
+
 ### Decisiones del operador (aceptadas las dos recomendaciones)
 
 1. **Una función de edición en vez de 4 (recomendado para empezar).** Se había definido partirla en 4. La de una sola ya está probada con 10 de 10
