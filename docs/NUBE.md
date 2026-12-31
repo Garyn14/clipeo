@@ -123,6 +123,14 @@ que permite la cuenta):
 **YouTube: bloqueado.** 3 de 3 videos piden iniciar sesión para comprobar que no es un robot; los mismos 3 están disponibles desde
 la PC. No se busca saltar el bloqueo: esos videos se suben a mano o se descargan desde la PC.
 
+Repetido el 2026-12-31 desde la máquina, a pedido del operador, con el mismo comando que la PC (que tampoco inicia sesión): **1 de 20 intentos** pasó
+(5 videos; dos versiones del programa, con y sin Deno, IPv4 y la conexión normal). En la PC pasaron 5 de 5 a la misma hora. El único acierto no se repitió.
+
+- **La lista de videos nuevos sí funciona desde la nube** (2 de 2 canales): *Buscar videos nuevos* sirve; solo falla la descarga.
+- **Kick sí responde desde la nube:** entregó el enlace de descarga de un directo grabado (falta una descarga completa). Kick los borra a los ~7 días.
+- **Vía oficial de Google (Data Portability API):** entrega los videos del propio canal en formato original, pero no está disponible en Perú.
+- **Iniciar sesión con una cuenta en la máquina:** descartado; se salta el control de YouTube y arriesga los canales.
+
 **IPv6:** Claude y Groq publican direcciones IPv6; falta probarlo desde AWS.
 
 **Claude Code: entra en 2 GB, y también corre dentro de una Lambda.** Misma versión que la PC (2.1.296), con respuestas simuladas y un
