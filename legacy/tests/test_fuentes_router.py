@@ -78,7 +78,7 @@ def test_lanzar_y_esperar_registra_la_corrida(tmp_path, monkeypatch):
 def test_clip71_anteriores_y_descartar(cliente, monkeypatch):
     real = fe.ejecutar
     monkeypatch.setattr(fe, "ejecutar", lambda nicho, **kw: real(nicho, lector=_lector, ahora=AHORA, **kw))
-    fe._guardar_historial("n", [{"id": "VIEJO1", "titulo": "De otra búsqueda", "canal": "Latina", "rol": "medios",
+    fe._guardar_historial("n", [{"id": "VIEJO1", "url": "https://www.youtube.com/watch?v=VIEJO1", "titulo": "De otra búsqueda", "canal": "Latina", "rol": "medios",
                                  "estado": "nuevo"}])
     r = cliente.post("/fuentes/n/ejecutar", json={}).json()
     assert r["dias"] == 1                                         # rango por defecto: último día

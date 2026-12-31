@@ -612,6 +612,7 @@ export interface VideoFuente {
   sesion?: string;
   plataforma?: string;                // CLIP-72: YouTube, Kick… o el dominio del sitio (deducida del link)
   duracion?: string | null;           // CLIP-107: "1h 10m", "25m 4s", "30s"; null si la fuente no la da
+  hay_que_subir?: boolean;            // CLIP-180: no se puede descargar desde aquí; el operador sube el archivo
 }
 
 export interface ClienteFuentes {

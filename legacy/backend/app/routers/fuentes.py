@@ -29,10 +29,12 @@ import sys
 import time
 from datetime import datetime
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
 from app.paths import PROJECT_ROOT  # noqa: F401 — parcha sys.path
+from app.services import subidas
 from investigacion import comun, fuentes_config as fc, fuentes_estaticas as fe, tipos_fuente as tf
 
 router = APIRouter(prefix="/fuentes", tags=["fuentes"])
@@ -71,6 +73,25 @@ class ManualBody(BaseModel):
     rol: str                           # obligatorio: propio o medios
 
 
+class VideoSubidoBody(BaseModel):
+    titulo: str
+    rol: str
+    nombre: str
+    bytes: int
+    link: str = ""
+    canal: str = ""
+    fecha: str = ""
+
+
+class SubidaBody(BaseModel):
+    nombre: str
+    bytes: int
+
+
+class TerminarBody(BaseModel):
+    aunque_difiera: bool = False
+
+
 def _error_fuente(e: Exception) -> HTTPException:
     return HTTPException(400, str(e))
 
@@ -87,7 +108,8 @@ def _cliente(nicho: str, config: dict) -> str:
 def _con_plataforma(filas: list[dict]) -> list[dict]:
     """CLIP-72: cada video con su plataforma (YouTube, Kick, o el dominio del sitio), deducida del link."""
     # CLIP-107: duración legible ("1h 10m") cuando la fuente la dio; si no, None y el panel no muestra nada
-    return [{**f, "plataforma": tf.plataforma_de(f.get("url")), "duracion": tf.duracion_texto(f.get("duracion_s"))}
+    return [{**f, "plataforma": tf.plataforma_de(f.get("url")), "duracion": tf.duracion_texto(f.get("duracion_s")),
+             "hay_que_subir": f.get("estado") in ("nuevo", "error") and subidas.hay_que_subir(f)}
             for f in filas]
 
 
@@ -157,10 +179,13 @@ def ejecutar(nicho: str, body: EjecutarBody):
 def procesar(nicho: str, body: ProcesarBody):
     _existe(nicho)
     # Por procesar (de la última búsqueda o anteriores) o con error (reintento)
-    validos = {i for i, f in fe.estado_actual(fe.leer_historial(nicho)).items() if f.get("estado") in ("nuevo", "error")}
+    validos = {i: f for i, f in fe.estado_actual(fe.leer_historial(nicho)).items() if f.get("estado") in ("nuevo", "error")}
     ids = [i for i in body.ids if i in validos]
     if not ids:
         raise HTTPException(400, "Ningún candidato válido para procesar")
+    sin_archivo = [i for i in ids if subidas.hay_que_subir(validos[i])]
+    if sin_archivo:
+        raise HTTPException(400, f"Falta subir el archivo de {len(sin_archivo)} video(s): desde la nube no se pueden descargar.")
     LOGS.mkdir(parents=True, exist_ok=True)
     log = LOGS / f"fuentes_{nicho}_{datetime.now():%Y%m%d_%H%M%S}.log"
     with log.open("w", encoding="utf-8") as salida:
@@ -184,7 +209,63 @@ def descartar(nicho: str, body: ProcesarBody):
     descartados = fe.descartar(nicho, body.ids)
     if not descartados:
         raise HTTPException(400, "Ningún video por procesar para descartar")
+    for vid in descartados:
+        subidas.olvidar(nicho, vid)
     return {"descartados": descartados}
+
+
+# ── CLIP-180: subir el archivo de un video ─────────────────
+
+@router.post("/{nicho}/videos")
+def registrar_video(nicho: str, body: VideoSubidoBody):
+    _existe(nicho)
+    try:
+        return {"id": subidas.registrar(nicho, body.titulo, body.rol, body.nombre, body.bytes, body.link, body.canal, body.fecha)}
+    except subidas.SubidaError as e:
+        raise _error_fuente(e)
+
+
+@router.post("/{nicho}/subidas/{vid}")
+def empezar_subida(nicho: str, vid: str, body: SubidaBody):
+    _existe(nicho)
+    try:
+        return {"recibido": subidas.empezar(nicho, vid, body.nombre, body.bytes)}
+    except subidas.SubidaError as e:
+        raise _error_fuente(e)
+
+
+@router.put("/{nicho}/subidas/{vid}")
+async def recibir_parte(nicho: str, vid: str, desde: int, request: Request):
+    parte = bytearray()
+    async for pedazo in request.stream():
+        parte += pedazo
+        if len(parte) > subidas.PARTE_MAX:
+            raise HTTPException(413, "Parte demasiado grande")
+    try:
+        return {"recibido": await run_in_threadpool(subidas.recibir, nicho, vid, desde, bytes(parte))}
+    except subidas.SubidaError as e:
+        raise _error_fuente(e)
+
+
+@router.post("/{nicho}/subidas/{vid}/terminar")
+def terminar_subida(nicho: str, vid: str, body: TerminarBody):
+    """Comprueba el archivo y lo manda a procesar."""
+    _existe(nicho)
+    try:
+        sesion = subidas.terminar(nicho, vid, body.aunque_difiera)
+    except subidas.NoCoincide as e:
+        raise HTTPException(409, str(e))
+    except subidas.SubidaError as e:
+        raise _error_fuente(e)
+    procesar(nicho, ProcesarBody(ids=[vid]))
+    return {"sesion": sesion}
+
+
+@router.delete("/{nicho}/subidas/{vid}")
+def cancelar_subida(nicho: str, vid: str):
+    _existe(nicho)
+    subidas.cancelar(nicho, vid)
+    return {"ok": True}
 
 
 # ── CLIP-66/67: administrar fuentes ─────────────────────────

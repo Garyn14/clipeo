@@ -876,6 +876,16 @@ def _run_video_chunks(
         n = len(mgr._estado["chunks"])
         return {"nota": f"{n} chunk(s) de {mgr.chunk_minutos} min · {duracion // 60} min de video"}
 
+    # CLIP-180: video subido por el operador: el archivo y su ficha ya están, así que no hay descarga que la lea
+    ficha = session_dir / "metadata.json"
+    if session_id and video_path.exists() and ficha.exists() and not mgr._estado.get("video"):
+        from captura.video_capture import _resumen_video
+        try:
+            _al_leer_metadata(_resumen_video(json.loads(ficha.read_text(encoding="utf-8"))))
+        except ErrorPaso as e:
+            print(f"\n[PIPELINE] ❌ {e}")
+            sys.exit(1)
+
     descarga = mgr.paso(None, "descarga")
     if descarga["estado"] == "pendiente":
         if video_local:

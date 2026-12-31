@@ -23,7 +23,7 @@ import traceback
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from app.directos import nube
+from app.directos import nube, nube_maquina
 from app.paths import PROJECT_ROOT, STREAM_DATA
 from captura import directos, tipos_directo
 
@@ -190,7 +190,8 @@ def procesar_trozos() -> list[str]:
     Las marcas van en procesados.json de la captura: un trozo se procesa una sola vez aunque el backend se reinicie."""
     from app.services import pipeline_runner
 
-    en_curso = sum(1 for s in pipeline_runner.sesiones_activas() if s.startswith(directos.PREFIJO))
+    # en la máquina de la nube cuenta todo: un video de Fuentes a la vez que un directo no cabe en 2 GB (CLIP-180)
+    en_curso = sum(1 for s in pipeline_runner.sesiones_activas() if nube_maquina.activa() or s.startswith(directos.PREFIJO))
     partes = []
     for cap in sorted(directos.capturas(STREAM_DATA), key=lambda e: e.get("inicio") or ""):
         nicho, carpeta = cap.get("nicho"), cap["carpeta"]

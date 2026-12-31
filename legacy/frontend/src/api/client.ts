@@ -52,6 +52,15 @@ for (const e of ["pointerdown", "pointermove", "keydown", "wheel"]) {
   window.addEventListener(e, () => { ultimoToque = Date.now(); }, { passive: true });
 }
 
+/** Error del servidor con su código (0: no hubo respuesta). */
+export class ErrorApi extends Error {
+  codigo: number;
+  constructor(mensaje: string, codigo: number) {
+    super(mensaje);
+    this.codigo = codigo;
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit, base = API_BASE): Promise<T> {
   const res = await fetch(`${base}${path}`, {
     headers: {
@@ -67,7 +76,7 @@ async function request<T>(path: string, init?: RequestInit, base = API_BASE): Pr
     const detail = body.detail;
     const mensaje =
       typeof detail === "string" ? detail : detail?.mensaje ?? `Error ${res.status} en ${path}`;
-    throw new Error(mensaje);
+    throw new ErrorApi(mensaje, res.status);
   }
   return res.json() as Promise<T>;
 }
@@ -120,6 +129,22 @@ export const api = {
     request<ResumenEjecucion>(`/fuentes/${nicho}/ejecutar`, { method: "POST", body: JSON.stringify(body) }),
   descartarFuentes: (nicho: string, ids: string[]) =>
     request<{ descartados: string[] }>(`/fuentes/${nicho}/descartar`, { method: "POST", body: JSON.stringify({ ids }) }),
+  // CLIP-180: subir el archivo de un video, por partes. Cada parte lleva su propia cabecera y nunca la de "nadie toca la
+  // pantalla": mientras algo sube, la máquina no se apaga.
+  registrarVideo: (nicho: string, body: { titulo: string; link: string; fecha: string; rol: string; canal: string; nombre: string; bytes: number }) =>
+    request<{ id: string }>(`/fuentes/${nicho}/videos`, { method: "POST", body: JSON.stringify(body) }),
+  empezarSubida: (nicho: string, id: string, body: { nombre: string; bytes: number }) =>
+    request<{ recibido: number }>(`/fuentes/${nicho}/subidas/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify(body) }),
+  subirParte: (nicho: string, id: string, desde: number, parte: Blob) =>
+    request<{ recibido: number }>(`/fuentes/${nicho}/subidas/${encodeURIComponent(id)}?desde=${desde}`, {
+      method: "PUT", body: parte, headers: { "Content-Type": "application/octet-stream" },
+    }),
+  terminarSubida: (nicho: string, id: string, aunque_difiera: boolean) =>
+    request<{ sesion: string }>(`/fuentes/${nicho}/subidas/${encodeURIComponent(id)}/terminar`, {
+      method: "POST", body: JSON.stringify({ aunque_difiera }),
+    }),
+  cancelarSubida: (nicho: string, id: string) =>
+    request<unknown>(`/fuentes/${nicho}/subidas/${encodeURIComponent(id)}`, { method: "DELETE" }),
   procesarFuentes: (nicho: string, ids: string[]) =>
     request<{ iniciado: string[]; log: string }>(`/fuentes/${nicho}/procesar`, {
       method: "POST",
