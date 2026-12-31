@@ -324,6 +324,14 @@ def secciones_zoom(muestras: list[tuple[float, list[tuple]]], alto: int) -> list
     return sorted(elegidos)
 
 
+def acercar(ancho: int, alto: int, z: str) -> str:
+    """Agranda el cuadro `z` veces (expresión de t, comas escapadas) y recorta el CENTRO al tamaño original.
+    CLIP-171: el centro se calcula aquí. `iw`/`ih` (y el centrado por defecto) de `crop` no siguen al tamaño que
+    cambia cuadro a cuadro en FFmpeg 9.0: el recorte quedaba en la esquina superior izquierda."""
+    w, h = f"trunc({ancho}*({z})/2)*2", f"trunc({alto}*({z})/2)*2"
+    return f"scale=w='{w}':h='{h}':eval=frame,crop=w={ancho}:h={alto}:x='({w}-{ancho})/2':y='({h}-{alto})/2'"
+
+
 def expresion_zoom(secciones: list[tuple[float, float]]) -> str:
     """z(t): 1 fuera de los tramos, ZOOM dentro, con rampas de ZOOM_RAMPA_S (comas escapadas)."""
     if not secciones:
@@ -345,8 +353,7 @@ def filtro(keyframes: list[tuple[float, int]], secciones: list[tuple[float, floa
     z = expresion_zoom(secciones)
     caja = f"crop=w={cw}:h={alto}:x='{expresion_x(keyframes)}':y=0,scale={CAJA_ANCHO}:{CAJA_ALTO}"
     if secciones:
-        caja += (f",scale=w='trunc({CAJA_ANCHO}*({z})/2)*2':h='trunc({CAJA_ALTO}*({z})/2)*2':eval=frame,"
-                 f"crop={CAJA_ANCHO}:{CAJA_ALTO}")
+        caja += "," + acercar(CAJA_ANCHO, CAJA_ALTO, z)
     return (
         "split=2[_encbg][_encfg];"
         # El fondo también sale del alto útil: sin la franja excluida no se ve el zócalo difuminado

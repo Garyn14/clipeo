@@ -99,7 +99,7 @@ def test_filtro_sin_zoom_caja_4_5_sobre_blur():
 
 def test_filtro_con_zoom_por_tramos():
     f = encuadre.filtro([(0.0, 657)], [(4.0, 9.0)], ALTO)
-    assert "eval=frame" in f and "crop=1080:1350" in f and f"{encuadre.ZOOM}" in f
+    assert "eval=frame" in f and "crop=w=1080:h=1350" in f and f"{encuadre.ZOOM}" in f
 
 
 def test_zoom_solo_en_primeros_planos_largos():

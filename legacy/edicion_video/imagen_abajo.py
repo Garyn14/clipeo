@@ -112,7 +112,7 @@ def panel_video(alto: int) -> tuple[int, int]:
 def filtro(vs: list[tuple[dict, float, float]], camara: list[tuple[float, int]], completo: str, alto: int) -> str:
     """Cadena sin etiqueta de entrada ni de salida (como la del encuadre). `completo`: lo que se ve sin foto.
     `camara`: [(t, x)] del panel de arriba. Las fotos son las entradas 1, 2… de FFmpeg."""
-    from edicion_video.encuadre import expresion_x
+    from edicion_video.encuadre import acercar, expresion_x
     w, h = panel_video(alto)
     partes = [f"split=2[_ia][_ib];[_ia]{completo}[_ic];"
               f"[_ib]crop=w={w}:h={h}:x='{expresion_x(camara)}':y=0,scale=1080:{PANEL_ALTO},setsar=1,"
@@ -121,8 +121,7 @@ def filtro(vs: list[tuple[dict, float, float]], camara: list[tuple[float, int]],
         z = f"(1+{ACERCAMIENTO}*min(max(t-{a:.3f}\\,0)/{b - a:.3f}\\,1))"
         partes.append(
             f"[{i + 1}:v]loop=loop=-1:size=1:start=0,setpts=N/30/TB+{a:.3f}/TB,trim=end={b:.3f},"
-            f"scale=w='2*trunc(540*{z})':h='2*trunc({PANEL_ALTO // 2}*{z})':eval=frame:flags=bicubic,"
-            f"crop=1080:{PANEL_ALTO},setsar=1[_if{i}]")
+            f"{acercar(1080, PANEL_ALTO, z)},setsar=1[_if{i}]")
         partes.append(f"[_iv{i}][_if{i}]overlay=0:{Y_FOTO}:eof_action=pass:"
                       f"enable='between(t,{a:.3f},{b - 0.001:.3f})'[_iv{i + 1}]")
     partes.append(f"[_ic][_iv{len(vs)}]overlay=0:0:enable='{cuando(vs)}'")

@@ -919,10 +919,8 @@ def _build_vf_zoom(
         f"if(lt(t\\,{post:.2f})\\,{_ZOOM_FACTOR:.3f}-{delta:.3f}*(t-{peak_end:.2f})/{_ZOOM_RAMPA_SEG:.2f}\\,1.0))))"
     )
 
-    return (
-        f"scale=w=trunc(iw*({zf})/2)*2:h=trunc(ih*({zf})/2)*2:eval=frame,"
-        f"crop=w={width}:h={height}:x=(iw-{width})/2:y=(ih-{height})/2"
-    )
+    from edicion_video.encuadre import acercar
+    return acercar(width, height, zf)
 
 
 _MARCA_AGUA_PATH  = Path(__file__).parent / "assets" / "marca_agua.png"
