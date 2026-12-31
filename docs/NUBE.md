@@ -94,9 +94,11 @@ Volumen medido del 2026-11-30 al 2026-12-30 (incluye algunas pruebas): 29 h de v
 - Con la IA por API: unos US$ 13 más al mes por lotes, o 27 al precio normal.
 - **Confirmado el 2026-12-30** en la lista de precios de AWS (Ohio): disco US$ 0,08 por GB, IPv4 US$ 0,005/h y `t4g.small`
   US$ 0,0168/h si no fuera gratis (US$ 1,5 al mes con 3 h al día).
-- **`t4g.small` gratis:** AWS la ofrece a cuentas nuevas y existentes, 750 h al mes hasta el 2027-12-31, sumando todas las máquinas
-  T4g de la cuenta u organización. No cubre los créditos de CPU excedentes: la máquina va en modo estándar, que no los genera.
-- **Sin confirmar:** que la factura salga en 0 (se ve al crearla) y cuánto gasta el otro proyecto de la capa gratuita.
+- **`t4g.small` gratis:** AWS la ofrece a cuentas nuevas y existentes, 750 h al mes hasta el 2027-12-31, sumando todas las `t4g.small`
+  de la cuenta u organización. El otro proyecto usa `t4g.medium`, que no entra en la oferta: esas horas están libres. No cubre los créditos de CPU excedentes: la máquina va en modo estándar, que no los genera.
+- **Créditos (2026-12-30):** a la cuenta le quedan US$ 130,78 y cubrieron todo el uso de diciembre (US$ 11,32, casi todo del otro
+  proyecto; Clipeo, US$ 0,10). Mientras duren, lo de Clipeo también sale de ahí.
+- **Sin confirmar:** que la `t4g.small` salga en 0 (se ve al crearla).
 - Sumar a Fritz usa la misma máquina; crecen Lambda, S3 y Groq.
 
 ## Resultados de la etapa 0 (CLIP-170, 2026-12-30)
@@ -139,7 +141,7 @@ opción sin máquina (todo en Lambda) es posible para la IA; sigue faltando reha
 **Pendiente:** `t4g.small` gratis en la cuenta y aviso de gasto (permisos del
 operador) y salida por IPv6 desde AWS.
 
-## Etapa 2: diseño y permisos (CLIP-174, sin empezar)
+## Etapa 2: diseño y permisos (CLIP-174, en curso)
 
 - **La máquina no se expone:** sin puertos abiertos a internet; solo recibe a CloudFront por la red interna de AWS (*VPC origin*, sin
   cargo propio en la página de precios; necesita la distribución de pago por uso, cuya capa gratis es de 1 TB y 10 millones de peticiones
@@ -149,13 +151,14 @@ operador) y salida por IPv6 desde AWS.
 - **Encendido a pedido:** con la máquina apagada la pantalla abre pero no hay datos; hace falta un botón *Encender* que pida la
   misma contraseña.
 
-**Permisos nuevos** para el rol `clipeo-deployer` (los aplica el operador o el agente con su sesión `clipeo-admin` y su OK):
+**Permisos para el rol `clipeo-deployer`** (aplicados el 2026-12-30 los de la máquina y el aviso; los de CloudFront, cuando toque la
+página):
 
 | Para | Alcance |
 |---|---|
 | Máquina, disco y red | Solo `us-east-2`; crear exige la etiqueta `proyecto=clipeo` y tipo `t4g.small`; cambiar o borrar, solo lo que tenga esa etiqueta |
 | CloudFront | Crear y administrar la distribución de Clipeo |
-| Aviso de gasto | Crear un presupuesto de US$ 5 al mes con correo al operador |
+| Aviso de gasto | **Creado:** avisa a los US$ 1,5 y 3 de gasto variable de Clipeo. El disco y la dirección (unos US$ 2 fijos) no se pueden separar del otro proyecto |
 | Rol de la máquina | Con el mismo límite que los demás (`clipeo-boundary`), más lo mínimo de Session Manager |
 
 El otro proyecto de la cuenta queda fuera en todos los casos.

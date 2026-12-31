@@ -57,6 +57,32 @@
           "iam:PassedToService": "scheduler.amazonaws.com"
         }
       }
+    },
+    {
+      "Sid": "AdministrarLaMaquinaSinSSH",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:UpdateInstanceInformation",
+        "ssmmessages:CreateControlChannel",
+        "ssmmessages:CreateDataChannel",
+        "ssmmessages:OpenControlChannel",
+        "ssmmessages:OpenDataChannel"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "EncenderYApagarSoloLaNuestra",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:StartInstances",
+        "ec2:StopInstances"
+      ],
+      "Resource": "arn:aws:ec2:us-east-2:*:instance/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/proyecto": "clipeo"
+        }
+      }
     }
   ]
 }
