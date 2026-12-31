@@ -25,6 +25,7 @@ descartó por ahora: solo cubre el panel y la base de datos.
 | Clips terminados | 90 días |
 | Transcripciones, decisiones y vistas | Siempre |
 
+- **En la máquina de AWS el plazo es otro (CLIP-179):** 7 días no caben en 20 GB. Ver *Borrado de originales en la máquina*.
 - **No se borran solos:** directos sin revisar (aviso a las 2 semanas), originales con clips en cola o con error, y los de la
   evaluación de calidad.
 - **Se pierde:** volver a cortar o alargar un clip de ese video.
@@ -291,6 +292,20 @@ Probado en la máquina con 5,5 min de un directo de Yolu, sin tocarla (CLIP-177,
   el 2026-12-31: 1 h de directo son 18 clips en 14 min, más lo que tarde en prepararlo; algunos videos hay que convertirlos y eso llena
   el procesador. Yolu tuvo 17 directos y 10,5 h del 27 al 30 de diciembre, no las 29 h al mes que se habían estimado.
 
+### Borrado de originales en la máquina (CLIP-179)
+
+Un directo de 2 h ya preparado ocupa hasta 2,5 GB y Yolu ronda los 3 GB al día. `legacy/backend/app/directos/limpieza.py`:
+
+- Borra solo el **video original** de cada trozo, **2 días después de terminar su revisión**. Si falta sitio para traer un directo, adelanta los ya
+  revisados, del más antiguo al más nuevo, y solo si con eso alcanza.
+- **Nunca:** lo que no se procesó, falló, espera revisión o está en proceso. En la PC no hace nada.
+- Se conservan clips, transcripciones, decisiones y miniatura. **Se pierde** volver a cortar un clip de ese video, también para corregir su título.
+- Cada borrado queda en `stream_data/_limpieza.jsonl`.
+- **Nace apagado.** Ver qué borraría: `python -m app.directos.limpieza` desde `legacy/backend`. Encenderlo, con OK del operador: `LIMPIEZA_VIDEOS=1` en
+  `/etc/clipeo.env`. Plazo: `LIMPIEZA_DIAS` (2).
+- **Pendiente:** los clips terminados también ocupan (18 clips, 620 MB por hora de directo). Los 90 días previstos no caben en la máquina: definir su
+  plazo antes de la etapa 5.
+
 ### Decisiones del operador (aceptadas las dos recomendaciones)
 
 1. **Una función de edición en vez de 4 (recomendado para empezar).** Se había definido partirla en 4. La de una sola ya está probada con 10 de 10
@@ -313,7 +328,7 @@ No cambia el estimado de unos US$ 3 al mes para Yolu.
 ### Riesgos
 
 - **Disco:** quedan 13 GB libres y Yolu graba unos 20 GB al mes. Unir un directo pide 5 veces su tamaño libre. Alcanza para el ensayo; **antes de la etapa 5** hay
-  que construir el borrado automático ya definido (7 días después de publicar el último clip).
+  que encender el borrado automático (CLIP-179) y definir el de los clips terminados.
 - **Código distinto en la máquina y en Lambda:** resuelto en 3A, el código viaja con cada trabajo.
 - **Archivos que no están en git:** caras de referencia y el modelo que las reconoce. Se copian a mano una vez a un lugar privado.
 - **Cupo de Claude:** es el mismo plan que usa el operador; procesar en la PC y en la nube el mismo directo gasta el doble durante el ensayo.

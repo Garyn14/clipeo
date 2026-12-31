@@ -30,6 +30,9 @@ from app.services.clip_index import find_clip_entry, list_clips, load_clip_view,
 log = logging.getLogger(__name__)
 
 
+SIN_ORIGINAL = "El video original ya no está: este clip se puede publicar, pero no volver a cortar."
+
+
 class ClipNotFoundError(Exception):
     pass
 
@@ -290,7 +293,7 @@ def edit_clip(
     nuevo_fin    = fin    if fin    is not None else rango.get("fin", "")
     video_path = video_de_sesion(session_dir)
     if not video_path:
-        raise FileNotFoundError(f"No se encontró el video original en {session_dir}")
+        raise FileNotFoundError(SIN_ORIGINAL)
     if imagenes:
         imagenes = _imagenes_validas(imagenes, video_path)
     nuevo = _clip_editado(clip, l1, l2, nuevo_inicio, nuevo_fin, modo_titulo, imagenes)
@@ -346,7 +349,7 @@ def _video_del_clip(session_id: str, clip_id: str) -> tuple[Path, dict]:
     session_dir, entrada = _resolve(session_id, clip_id)
     video_path = video_de_sesion(session_dir)
     if not video_path:
-        raise FileNotFoundError("No se encontró el video original de la sesión")
+        raise FileNotFoundError(SIN_ORIGINAL)
     return video_path, _load_contenido(entrada["chunk_file"])[entrada["pos"]]
 
 
