@@ -7,6 +7,9 @@ maquina.py — CLIP-174: la máquina de Clipeo en AWS (etapa 2 de docs/NUBE.md).
     python infra/aws/maquina.py correr "comando"        # ejecuta en la máquina con Session Manager (sin SSH)
     python infra/aws/maquina.py guardar-groq            # lo corre el operador: copia la llave del .env de esta PC a AWS, cifrada
     python infra/aws/maquina.py elegir-clave            # lo corre el operador: usuario y contraseña del panel en la nube
+    python infra/aws/maquina.py actualizar [--rama main] # código, permisos y servicios al día en la máquina encendida
+    python infra/aws/maquina.py copias                  # copias de respaldo guardadas (una por día, 30 días)
+    python infra/aws/maquina.py restaurar [FECHA]       # devuelve los datos de una copia; sin fecha, la última
     python infra/aws/maquina.py borrar --si             # borra TODO lo de esta lista, con su disco
 
 Usa siempre el perfil `clipeo` en us-east-2 y solo toca lo que lleva la etiqueta proyecto=clipeo.
@@ -17,7 +20,9 @@ Anotar cada uso en BITACORA.md.
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
+import shlex
 import sys
 import time
 
@@ -36,6 +41,7 @@ sesion = boto3.Session(profile_name="clipeo", region_name=REGION)
 ec2, iam, ssm, horarios = (sesion.client(s) for s in ("ec2", "iam", "ssm", "scheduler"))
 CUENTA = sesion.client("sts").get_caller_identity()["Account"]
 LIMITE = f"arn:aws:iam::{CUENTA}:policy/clipeo-boundary"
+CUBO_COPIAS = f"clipeo-respaldos-{CUENTA}"
 
 ARRANQUE = """#!/bin/bash
 # Primer encendido: memoria de respaldo, código, Claude Code y el panel como servicio
@@ -111,13 +117,34 @@ def _rol(nombre: str, servicio: str, permisos: list[dict]) -> None:
                         PolicyDocument=json.dumps({"Version": "2012-10-17", "Statement": permisos}))
 
 
+def _cubo_de_copias() -> None:
+    """Privado, cifrado y con versiones. La máquina puede agregar y leer copias, no borrarlas."""
+    s3 = sesion.client("s3")
+    try:
+        s3.head_bucket(Bucket=CUBO_COPIAS)
+    except ClientError:
+        s3.create_bucket(Bucket=CUBO_COPIAS, CreateBucketConfiguration={"LocationConstraint": REGION})
+    s3.put_public_access_block(Bucket=CUBO_COPIAS, PublicAccessBlockConfiguration={
+        "BlockPublicAcls": True, "IgnorePublicAcls": True, "BlockPublicPolicy": True, "RestrictPublicBuckets": True})
+    s3.put_bucket_encryption(Bucket=CUBO_COPIAS, ServerSideEncryptionConfiguration={
+        "Rules": [{"ApplyServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}]})
+    s3.put_bucket_versioning(Bucket=CUBO_COPIAS, VersioningConfiguration={"Status": "Enabled"})
+    s3.put_bucket_tagging(Bucket=CUBO_COPIAS, Tagging={"TagSet": ETIQUETAS[:1]})
+    s3.put_bucket_lifecycle_configuration(Bucket=CUBO_COPIAS, LifecycleConfiguration={"Rules": [
+        {"ID": "treinta-dias", "Status": "Enabled", "Filter": {"Prefix": ""}, "Expiration": {"Days": 30},
+         "NoncurrentVersionExpiration": {"NoncurrentDays": 2}, "AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 1}}]})
+
+
 def _roles() -> None:
     _rol(ROL, "ec2.amazonaws.com", [
         {"Sid": "SessionManager", "Effect": "Allow", "Resource": "*",
          "Action": ["ssm:UpdateInstanceInformation", "ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel",
                     "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel"]},
         {"Sid": "LlavesDeClaudeYGroq", "Effect": "Allow", "Action": "ssm:GetParameters",
-         "Resource": [f"arn:aws:ssm:{REGION}:{CUENTA}:parameter/clipeo/apps/{n}" for n in ("claude", "groq", "acceso")]}])
+         "Resource": [f"arn:aws:ssm:{REGION}:{CUENTA}:parameter/clipeo/apps/{n}" for n in ("claude", "groq", "acceso")]},
+        {"Sid": "GuardarYLeerCopias", "Effect": "Allow", "Action": ["s3:PutObject", "s3:GetObject"], "Resource": f"arn:aws:s3:::{CUBO_COPIAS}/*"},
+        {"Sid": "ListarCopias", "Effect": "Allow", "Action": "s3:ListBucket", "Resource": f"arn:aws:s3:::{CUBO_COPIAS}"},
+        {"Sid": "AvisarSiFallan", "Effect": "Allow", "Action": "sns:Publish", "Resource": f"arn:aws:sns:{REGION}:{CUENTA}:clipeo-alertas"}])
     _rol(ROL_HORARIO, "scheduler.amazonaws.com", [
         {"Effect": "Allow", "Action": "ec2:StopInstances", "Resource": f"arn:aws:ec2:{REGION}:{CUENTA}:instance/*",
          "Condition": {"StringEquals": {"aws:ResourceTag/proyecto": "clipeo"}}}])
@@ -145,6 +172,7 @@ def crear(rama: str, claude: str) -> None:
         print(f"Ya existe: {m['InstanceId']} ({m['State']['Name']})")
         return
     subred, grupo = _red()
+    _cubo_de_copias()
     _roles()
     imagen = ssm.get_parameters(Names=[IMAGEN])["Parameters"][0]["Value"]
     m = _reintentar(lambda: ec2.run_instances(
@@ -256,8 +284,33 @@ def elegir_clave() -> None:
     print("Guardada en la máquina: ya puedes entrar por la página." if rc == 0 else "No se pudo guardar en la máquina: vuelve a intentarlo.")
 
 
+def actualizar(rama: str) -> int:
+    _cubo_de_copias()
+    _roles()
+    return correr(f"cd /opt/clipeo && sudo -u ubuntu git fetch -q origin {shlex.quote(rama)} && sudo -u ubuntu git checkout -q -B servidor FETCH_HEAD"
+                  " && sudo -u ubuntu git log --oneline -1 && bash infra/servidor/instalar.sh > /var/log/clipeo-instalacion.log 2>&1;"
+                  " rc=$?; tail -2 /var/log/clipeo-instalacion.log; exit $rc", 300)
+
+
+def copias() -> int:
+    r = sesion.client("s3").list_objects_v2(Bucket=CUBO_COPIAS, Prefix="diario/")
+    for o in r.get("Contents", []):
+        print(f"{o['Key'][7:17]}  {o['Size'] / 1e6:.1f} MB  guardada {o['LastModified'].astimezone():%d/%m %H:%M}")
+    if not r.get("Contents"):
+        print("Todavía no hay copias.")
+    return 0
+
+
+def restaurar(fecha: str | None) -> int:
+    if fecha:
+        datetime.date.fromisoformat(fecha)      # nada raro llega al comando
+    return correr("cd /opt/clipeo && systemctl stop clipeo-respaldo.timer clipeo && "
+                  f"sudo -u ubuntu .venv/bin/python infra/servidor/respaldo.py restaurar {fecha or ''}; rc=$?; "
+                  "systemctl start clipeo clipeo-respaldo.timer; exit $rc", 300)
+
+
 def borrar() -> None:
-    """Todo lo que crea `crear`, en orden inverso. El disco se borra con la máquina: no hay vuelta atrás."""
+    """Todo lo que crea `crear`, en orden inverso. El disco se borra con la máquina: no hay vuelta atrás. Las copias NO se borran."""
     def quitar(que: str, accion) -> None:
         try:
             accion()
@@ -299,6 +352,9 @@ def main() -> int:
     c.add_argument("--claude", default="2.1.296", help="versión de Claude Code")
     for a in ("estado", "encender", "apagar", "guardar-groq", "elegir-clave"):
         sub.add_parser(a)
+    sub.add_parser("copias")
+    sub.add_parser("actualizar").add_argument("--rama", default="main")
+    sub.add_parser("restaurar").add_argument("fecha", nargs="?", help="AAAA-MM-DD; sin fecha, la última")
     sub.add_parser("correr").add_argument("comando")
     sub.add_parser("borrar").add_argument("--si", action="store_true", help="confirma: borra también el disco")
     a = ap.parse_args()
@@ -306,6 +362,12 @@ def main() -> int:
         crear(a.rama, a.claude)
     elif a.accion == "correr":
         return correr(a.comando)
+    elif a.accion == "copias":
+        return copias()
+    elif a.accion == "actualizar":
+        return actualizar(a.rama)
+    elif a.accion == "restaurar":
+        return restaurar(a.fecha)
     elif a.accion == "borrar":
         if not a.si:
             sys.exit("Borra la máquina con su disco y no se puede deshacer. Si es lo que quieres: borrar --si")
