@@ -79,3 +79,15 @@ python -m evaluacion.experimento_titulo zapatillas_peru
 5. Caras de referencia de Fritz (dato biométrico, fuera del repo):
    `python -m edicion_video.referencia_cara fritz <videos de su canal>` desde `legacy/`.
 6. `python -m herramientas.levantar`.
+
+## Usuario y contraseña del panel (CLIP-172)
+
+- **En la PC es opcional.** Sin contraseña, el panel funciona como siempre y solo atiende a la propia computadora.
+- **Elegirla o cambiarla:** en una terminal, desde la raíz del repo, `python -m herramientas.acceso`. No se ve al escribirla y vale
+  al instante, sin reiniciar. Cambiarla cierra todas las sesiones abiertas.
+- **Si se olvida:** se vuelve a correr el mismo comando en la máquina. No hay recuperación desde la web, a propósito.
+- **Sesión:** dura 30 días o hasta *Cerrar sesión* (abajo a la izquierda). Con 5 fallos en un minuto hay que esperar.
+- **Dónde queda:** `data/acceso.json` (fuera de git; `CLIPEO_ACCESO` cambia la ruta). Solo guarda huellas, nunca la contraseña.
+- **En un servidor:** `PANEL_EXIGIR_ACCESO=1` (sin contraseña elegida no entra nadie), `FRONTEND_URL` con la dirección https del panel
+  y `VITE_API_BASE_URL` al compilar la pantalla. El panel y el servidor deben compartir el mismo sitio para que la sesión viaje.
+- **Programas que consultan `localhost:8000`** (p. ej. `infra/aws/conciliar.py`) reciben 401 si la PC tiene contraseña.

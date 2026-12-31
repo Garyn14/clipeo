@@ -825,3 +825,10 @@ export interface ResumenDirectos {
   nube?: EstadoNube;
   clientes: ClienteDirectos[];
 }
+
+/** CLIP-172 */
+export interface EstadoAcceso {
+  dentro: boolean;
+  configurado: boolean;
+  usuario: string | null;
+}

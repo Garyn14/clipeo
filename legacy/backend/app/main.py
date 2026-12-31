@@ -3,9 +3,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import puerta
 from app.directos import vigilante
 from app.publicacion import motor
-from app.routers import clips, config, directos, errores, estado, publicaciones, runs, sessions, fuentes, negocio
+from app.routers import acceso, clips, config, directos, errores, estado, publicaciones, runs, sessions, fuentes, negocio
 from app.services import medicion, review_actions, revision_cola
 
 
@@ -30,13 +31,17 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Idea Millonaria — Panel", version="0.1.0", lifespan=lifespan)
 
+# CLIP-172: sin sesión no se ve ni se cambia nada. CORS va después (por fuera) para que el panel pueda leer el 401.
+app.add_middleware(puerta.Puerta)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # Vite dev server
+    allow_origins=puerta.origenes(),
+    allow_credentials=True,   # la sesión viaja en una cookie
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+app.include_router(acceso.router)    # CLIP-172: entrar y salir
 app.include_router(config.router)
 app.include_router(sessions.router)
 app.include_router(runs.router)

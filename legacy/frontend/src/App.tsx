@@ -1,6 +1,7 @@
 import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import "./App.css";
 import { useCliente, useClientes } from "./cliente";
+import { CerrarSesion } from "./components/Acceso";
 import { EstadoOperacion, useErroresPendientes } from "./components/ui";
 import { AjustesCliente } from "./pages/AjustesCliente";
 import { Configuracion } from "./pages/Configuracion";
@@ -97,6 +98,7 @@ function App() {
         </nav>
 
         <EstadoOperacion />
+        <CerrarSesion />
       </aside>
 
       {/* La clave por cliente reinicia filtros y selecciones: nada elegido en uno pasa a otro */}
