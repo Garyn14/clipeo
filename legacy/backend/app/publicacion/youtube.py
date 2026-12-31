@@ -39,6 +39,7 @@ from app.publicacion.base import (
     ErrorEnvio, Recuperacion, Registrar,
 )
 from app.publicacion.horarios import ahora, iso
+from core.config_local import ruta_guardada
 
 NOMBRE = "YouTube"
 MENSAJE_ENTREGA = "YouTube confirmó: el video está subido y procesado"
@@ -313,7 +314,8 @@ class PublicadorYouTube:
         if not video_id:
             if not pub.get("sesion_subida"):
                 return Recuperacion(NO_SUBIDO, "se interrumpió antes de que YouTube aceptara el envío (no hay video)")
-            size = Path(pub["ruta_video"]).stat().st_size if Path(pub["ruta_video"]).exists() else 0
+            video = ruta_guardada(pub["ruta_video"])
+            size = video.stat().st_size if video.exists() else 0
             estado, video_id = _consultar_sesion(pub["sesion_subida"], size, token, registrar)
             if estado == "incompleta":
                 return Recuperacion(NO_SUBIDO, "la subida no se completó (no hay video)")

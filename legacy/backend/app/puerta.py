@@ -97,3 +97,21 @@ class Puerta:
                 await JSONResponse({"detail": rechazo[1]}, status_code=rechazo[0], headers={"Cache-Control": "no-store"})(scope, receive, send)
                 return
         await self.app(scope, receive, send)
+
+
+class Prefijo:
+    """
+    CLIP-173: `/api/x` es lo mismo que `/x`.
+
+    En la nube la pantalla y el servidor comparten dirección, y varias rutas se llaman igual (`/publicaciones`,
+    `/directos`…): lo que empieza con /api va al servidor y el resto es la pantalla.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"].startswith("/api/"):
+            crudo = scope.get("raw_path") or b""
+            scope = {**scope, "path": scope["path"][4:], "raw_path": crudo[4:] if crudo.startswith(b"/api/") else crudo}
+        await self.app(scope, receive, send)

@@ -65,7 +65,7 @@ su condición. Cada etapa de código va con ticket y OK del operador.
 | Etapa | Qué se hace | Se pasa si… |
 |---|---|---|
 | 0. Pruebas baratas | 10 clips en Lambda contra los de la PC; descargar 3 videos de YouTube desde la nube; aviso de gasto en AWS; confirmar `t4g.small` y disco gratis en la cuenta, precios, 2 GB de memoria con Claude Code, salida solo por IPv6 y Claude Code dentro de una Lambda | Se ven iguales y el costo medido cabe en la estimación |
-| 1. Panel seguro | Usuario y contraseña (CLIP-172); Clipeo empaquetado para Linux | Sin entrar no se ve ni se cambia nada; pruebas en verde |
+| 1. Panel seguro | Usuario y contraseña (CLIP-172); Clipeo en Linux (CLIP-173, [`infra/servidor/`](../infra/servidor/README.md)) | Sin entrar no se ve ni se cambia nada; pruebas en verde |
 | 2. Máquina | Se crea la EC2 con OK del operador, que genera el acceso de Claude; se instala el panel con copia diaria, encendido programado y a pedido | Funciona encendida y se recupera una copia |
 | 3. Proceso completo | Directo grabado → transcribir → IA → editar → revisión, sin la PC | Un directo de Yolu llega a la revisión con la PC apagada |
 | 4. Ensayo | 5 directos de Yolu en la nube **sin publicar**, contra lo que hace la PC | El operador aprueba los clips; ningún directo perdido |

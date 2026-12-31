@@ -29,6 +29,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from core.config_local import ruta_guardada
 from core.utils import _seconds_to_timestamp, _timestamp_to_seconds, setup_ffmpeg_path
 setup_ffmpeg_path()
 
@@ -257,8 +258,8 @@ def video_de_sesion(session_dir: Path) -> Path | None:
         url = str(json.loads((session_dir / "pipeline_estado.json").read_text(encoding="utf-8")).get("url") or "")
     except (OSError, ValueError):
         url = ""
-    if url.lower().endswith((".mp4", ".mkv", ".webm")) and "://" not in url and Path(url).is_file():
-        return Path(url)
+    if url.lower().endswith((".mp4", ".mkv", ".webm")) and "://" not in url and ruta_guardada(url).is_file():
+        return ruta_guardada(url)
     return _find_video(session_dir)
 
 

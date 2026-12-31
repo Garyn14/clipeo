@@ -1,0 +1,63 @@
+# CLIP-173: instala Clipeo de verdad en un Ubuntu arm64 (el tipo de máquina de la nube) y comprueba que funciona.
+name: servidor
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar como en el servidor
+        run: sudo bash infra/servidor/instalar.sh
+      - name: El panel pide entrar y revive si se cae
+        run: |
+          set -eu
+          codigo() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000$1"; }
+          [ "$(codigo /api/health)" = 200 ]
+          [ "$(codigo /config)" = 401 ] && [ "$(codigo /api/publicaciones/resumen)" = 401 ]
+          antes=$(systemctl show -p MainPID --value clipeo)
+          sudo kill -9 "$antes"
+          for i in $(seq 1 40); do [ "$(codigo /health)" = 200 ] && break; sleep 1; done
+          [ "$(codigo /health)" = 200 ] && [ "$(systemctl show -p MainPID --value clipeo)" != "$antes" ]
+          systemctl is-enabled clipeo
+          systemctl show -p MemoryCurrent clipeo
+      - name: Entrar y recorrer el panel
+        run: |
+          set -eu
+          CLAVE=$(openssl rand -hex 12)
+          CLAVE="$CLAVE" .venv/bin/python - <<'PY'
+          import os, sys
+          sys.path.insert(0, "legacy/backend")
+          from app.services import acceso
+          acceso.fijar("prueba", os.environ["CLAVE"])
+          PY
+          curl -fsS -c galletas -H 'content-type: application/json' -d "{\"usuario\":\"prueba\",\"clave\":\"$CLAVE\"}" http://127.0.0.1:8000/api/acceso/entrar
+          # la cookie es Secure (en la nube siempre hay https): aquí se manda a mano
+          SESION=$(awk '/clipeo_sesion/{print $7}' galletas)
+          for r in config/clientes config/canales config/env config/claude sessions runs errores publicaciones/resumen publicaciones fuentes directos negocio estado; do
+            c=$(curl -s -o /tmp/r -w '%{http_code}' -H "cookie: clipeo_sesion=$SESION" "http://127.0.0.1:8000/api/$r")
+            echo "$r $c"; [ "$c" = 200 ] || { cat /tmp/r; exit 1; }
+          done
+      - name: Cortar un clip
+        run: .venv/bin/python infra/servidor/comprobar.py comprobacion
+      - name: Todas las pruebas con las dependencias del servidor
+        run: |
+          .venv/bin/pip install -q -r requirements-test.txt
+          .venv/bin/python -m pytest -q tests legacy/tests
+      - name: Mensajes del servicio
+        if: always()
+        run: sudo journalctl -u clipeo --no-pager | tail -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clip-de-prueba
+          path: comprobacion/
+          if-no-files-found: ignore
+          retention-days: 7

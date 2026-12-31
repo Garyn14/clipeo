@@ -9,7 +9,6 @@ hará el programador de eventos). Solo sirve para cuentas simuladas: nunca publi
 """
 
 import json
-from pathlib import Path
 
 from app.publicacion import db
 from app.publicacion.base import PAUSAR, RECONECTAR, REINTENTABLE, SIN_CONFIRMAR, ErrorEnvio
@@ -18,6 +17,7 @@ from app.publicacion.remoto import (
     CANCELADO, ENVIANDO, PROGRAMADO, TERMINADO, Encargo, EncargoNoModificable, EstadoEncargo,
 )
 from app.publicacion.simulado import PublicadorSimulado
+from core.config_local import ruta_guardada
 
 _TABLA = """
 CREATE TABLE IF NOT EXISTS remoto_simulado (
@@ -123,7 +123,7 @@ class EjecutorSimulado:
         def on_publish_id(publish_id: str) -> None:
             res["publish_id"] = publish_id
 
-        ruta = Path(datos["ruta_video"])
+        ruta = ruta_guardada(datos["ruta_video"])
         if not ruta.exists():
             return {**res, "resultado": "error", "codigo": "archivo_no_existe",
                     "mensaje": f"No existe el archivo del clip: {ruta}"}

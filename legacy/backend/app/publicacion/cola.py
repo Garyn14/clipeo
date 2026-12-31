@@ -24,10 +24,10 @@ import json
 import os
 import sqlite3
 from datetime import datetime, timedelta
-from pathlib import Path
 
 from app.publicacion import db
 from app.publicacion.horarios import ahora, dia, iso
+from core.config_local import ruta_guardada
 
 PLATAFORMA = "tiktok"   # default de las funciones (la primera plataforma); el motor pasa la de cada cuenta
 MAX_INTENTOS = 3
@@ -90,7 +90,7 @@ def listar(conn: sqlite3.Connection, nicho: str | None = None, estado: str | Non
 def fuente_de(pub: dict) -> dict | None:
     """CLIP-36: la fuente del clip (medios de terceros), leída del .json técnico junto al .mp4."""
     try:
-        meta = json.loads(Path(pub["ruta_video"]).with_suffix(".json").read_text(encoding="utf-8"))
+        meta = json.loads(ruta_guardada(pub["ruta_video"]).with_suffix(".json").read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError, KeyError):
         return None
     return meta.get("fuente") if isinstance(meta, dict) else None

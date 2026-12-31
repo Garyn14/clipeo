@@ -23,13 +23,13 @@ import os
 import threading
 import traceback
 from datetime import datetime
-from pathlib import Path
 
 from app.publicacion import cola, cuentas, db, delegada, facebook, horarios, tiktok, youtube
 from app.publicacion.base import (
     ENTREGADO, FALLO, NO_SUBIDO, PAUSAR, RECONECTAR, REINTENTABLE, SIN_CONFIRMAR, ErrorEnvio,
 )
 from app.publicacion.simulado import PublicadorSimulado
+from core.config_local import ruta_guardada
 
 # Cada módulo expone: Publicador*, necesita_renovar, renovar, NOMBRE, MENSAJE_ENTREGA
 MODULOS = {"tiktok": tiktok, "youtube": youtube, "facebook": facebook}
@@ -121,7 +121,7 @@ def _asegurar_token(conn, cuenta: dict) -> dict:
 def _enviar(conn, pub: dict, cuenta: dict) -> dict:
     """Envía una publicación ya reclamada (estado enviando) y la deja resuelta."""
     registrar = _registrador(conn, pub["id"])
-    ruta = Path(pub["ruta_video"])
+    ruta = ruta_guardada(pub["ruta_video"])
     if not ruta.exists():
         return cola.resolver(conn, pub["id"], "error", f"No existe el archivo del clip: {ruta}", "archivo_no_existe")
     try:

@@ -26,6 +26,7 @@ from pathlib import Path
 
 from app.paths import PROJECT_ROOT, STREAM_DATA
 from core.chunk_manager import reemplazar_con_reintentos
+from core.config_local import ruta_guardada
 
 RUNS_LOG_DIR = PROJECT_ROOT / "backend" / "runs_logs"
 RUNS_LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -86,15 +87,28 @@ def _inicio_proceso_win(pid: int) -> datetime | None:
         kernel32.CloseHandle(handle)
 
 
+def _inicio_proceso_linux(pid: int) -> datetime | None:
+    """Lo mismo en Linux, leído de /proc. None si no existe o si ya terminó y solo falta que lo recojan (zombi)."""
+    try:
+        campos = Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()   # el nombre puede llevar espacios
+        if campos[0] in ("Z", "X"):
+            return None
+        arranque = next(int(l.split()[1]) for l in Path("/proc/stat").read_text().splitlines() if l.startswith("btime "))
+        return datetime.fromtimestamp(arranque + int(campos[19]) / os.sysconf("SC_CLK_TCK"))
+    except (OSError, ValueError, IndexError, StopIteration):
+        return None
+
+
 def _pid_vivo(pid: int, inicio_run: str | None = None) -> bool:
     """
     ¿Sigue vivo el proceso de la corrida? Windows reutiliza los PID: un pid guardado hace
     días puede ser hoy otro programa (pasó con OpenConsole.exe de VS Code). Si el proceso
     con ese pid se creó bastante después de que empezó la corrida, no es el nuestro.
+    CLIP-173: en Linux igual, y más: el servidor se apaga a diario y al encender repite los mismos PID.
     """
-    if sys.platform == "win32":
+    if sys.platform == "win32" or sys.platform.startswith("linux"):
         # os.kill(pid, 0) en Windows manda CTRL_C_EVENT — no sirve para sondear.
-        creado = _inicio_proceso_win(pid)
+        creado = _inicio_proceso_win(pid) if sys.platform == "win32" else _inicio_proceso_linux(pid)
         if creado is None:
             return False
         if inicio_run:
@@ -154,7 +168,10 @@ def _cmd_sesion(session_id: str, estado: dict) -> list[str]:
     if estado.get("modo") == "test":
         cmd += ["--test", str(STREAM_DATA / session_id)]
     else:
-        cmd += ["--video", estado.get("url", ""), "--session-id", session_id, "--colab"]
+        url = estado.get("url", "")
+        if url and "://" not in url:   # un video local pudo anotarse en otra máquina (CLIP-173)
+            url = str(ruta_guardada(url))
+        cmd += ["--video", url, "--session-id", session_id, "--colab"]
     if estado.get("config") and estado["config"] != "default":
         cmd += ["--config", estado["config"]]
     return cmd
