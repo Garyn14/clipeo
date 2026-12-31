@@ -1,6 +1,6 @@
 # Pasar Clipeo a la nube: definiciones
 
-**Estado (2026-12-30): solo definición. Nada implementado ni contratado.** El operador y el equipo de TI lo revisan punto
+**Estado (2026-12-30): etapa 1 terminada (CLIP-172 y CLIP-173). Sigue la etapa 2 (CLIP-174), en espera del OK. Nada contratado.** El operador y el equipo de TI lo revisan punto
 por punto. Cada desarrollo, contratación o borrado necesita un OK aparte.
 
 **Idea:** que Clipeo funcione sin la PC con el menor gasto posible. Una máquina pequeña con Linux (panel, base de datos e IA) y Lambdas para lo demás. Amplify (AWS) se
@@ -11,7 +11,7 @@ descartó por ahora: solo cubre el panel y la base de datos.
 | 1 | Grabar directos | **Solo en la nube**: se descarta grabar en la PC. Ya funciona en AWS; la PC se apaga cuando la nube esté probada | Sí |
 | 2 | Publicar | Ya funciona en AWS | — |
 | 3 | Transcribir | Groq, llamado desde la nube. La PC nunca transcribe | Sí |
-| 4 | Panel | Página en internet **con usuario y contraseña**. Hoy no tiene ninguna: no se expone antes de tenerla. Frontend en S3 + CloudFront; backend en la máquina, que solo acepta lo que viene de CloudFront, con ese tramo cifrado | Sí |
+| 4 | Panel | Página en internet **con usuario y contraseña** (CLIP-172). Frontend en S3 + CloudFront; backend en la máquina, que solo acepta lo que viene de CloudFront, con ese tramo cifrado | Sí |
 | 5 | Base de datos | La misma (SQLite), con copia diaria cifrada que incluya los archivos de contexto, correcciones y métricas | Sí |
 | 6 | Videos | Borrado automático, ver abajo | Sí |
 | 7 | Editar los videos | 4 Lambdas con FFmpeg, ver abajo | Sí |
@@ -94,7 +94,9 @@ Volumen medido del 2026-11-30 al 2026-12-30 (incluye algunas pruebas): 29 h de v
 - Con la IA por API: unos US$ 13 más al mes por lotes, o 27 al precio normal.
 - **Confirmado el 2026-12-30** en la lista de precios de AWS (Ohio): disco US$ 0,08 por GB, IPv4 US$ 0,005/h y `t4g.small`
   US$ 0,0168/h si no fuera gratis (US$ 1,5 al mes con 3 h al día).
-- **Sin confirmar:** si la cuenta recibe la `t4g.small` gratis y cuánto gasta el otro proyecto de la capa gratuita.
+- **`t4g.small` gratis:** AWS la ofrece a cuentas nuevas y existentes, 750 h al mes hasta el 2027-12-31, sumando todas las máquinas
+  T4g de la cuenta u organización. No cubre los créditos de CPU excedentes: la máquina va en modo estándar, que no los genera.
+- **Sin confirmar:** que la factura salga en 0 (se ve al crearla) y cuánto gasta el otro proyecto de la capa gratuita.
 - Sumar a Fritz usa la misma máquina; crecen Lambda, S3 y Groq.
 
 ## Resultados de la etapa 0 (CLIP-170, 2026-12-30)
@@ -136,3 +138,24 @@ opción sin máquina (todo en Lambda) es posible para la IA; sigue faltando reha
 
 **Pendiente:** `t4g.small` gratis en la cuenta y aviso de gasto (permisos del
 operador) y salida por IPv6 desde AWS.
+
+## Etapa 2: diseño y permisos (CLIP-174, sin empezar)
+
+- **La máquina no se expone:** sin puertos abiertos a internet; solo recibe a CloudFront por la red interna de AWS (*VPC origin*, sin
+  cargo propio en la página de precios; necesita la distribución de pago por uso, cuya capa gratis es de 1 TB y 10 millones de peticiones
+  al mes, no el plan gratis de tarifa plana). Se administra con Session Manager: sin SSH ni llaves.
+- **Por probar:** si una máquina con IPv4 propia para salir sirve como VPC origin, o si debe salir solo por IPv6; y que tras
+  apagarla y encenderla CloudFront la siga encontrando. AWS no lo aclara en esa página.
+- **Encendido a pedido:** con la máquina apagada la pantalla abre pero no hay datos; hace falta un botón *Encender* que pida la
+  misma contraseña.
+
+**Permisos nuevos** para el rol `clipeo-deployer` (los aplica el operador o el agente con su sesión `clipeo-admin` y su OK):
+
+| Para | Alcance |
+|---|---|
+| Máquina, disco y red | Solo `us-east-2`; crear exige la etiqueta `proyecto=clipeo` y tipo `t4g.small`; cambiar o borrar, solo lo que tenga esa etiqueta |
+| CloudFront | Crear y administrar la distribución de Clipeo |
+| Aviso de gasto | Crear un presupuesto de US$ 5 al mes con correo al operador |
+| Rol de la máquina | Con el mismo límite que los demás (`clipeo-boundary`), más lo mínimo de Session Manager |
+
+El otro proyecto de la cuenta queda fuera en todos los casos.
