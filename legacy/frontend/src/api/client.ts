@@ -45,9 +45,19 @@ export const EVENTO_SIN_SESION = "clipeo:sin-sesion";
 // En la URL, un paso de sesión (descarga, plan...) va con chunk "_"
 const SIN_CHUNK = "_";
 
+// CLIP-177: tras 15 min sin tocar la pantalla, el servidor deja de contarla como "alguien usando el panel"
+const QUIETO_MS = 15 * 60_000;
+let ultimoToque = Date.now();
+for (const e of ["pointerdown", "pointermove", "keydown", "wheel"]) {
+  window.addEventListener(e, () => { ultimoToque = Date.now(); }, { passive: true });
+}
+
 async function request<T>(path: string, init?: RequestInit, base = API_BASE): Promise<T> {
   const res = await fetch(`${base}${path}`, {
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(Date.now() - ultimoToque > QUIETO_MS ? { "X-Clipeo-Quieto": "1" } : {}),
+    },
     credentials: "include",
     ...init,
   });

@@ -1,7 +1,7 @@
 """
 maquina.py — CLIP-174: la máquina de Clipeo en AWS (etapa 2 de docs/NUBE.md).
 
-    python infra/aws/maquina.py crear [--rama main]     # red, rol, máquina y apagado diario; se puede repetir
+    python infra/aws/maquina.py crear [--rama main]     # red, rol, máquina y sus horarios; se puede repetir
     python infra/aws/maquina.py estado
     python infra/aws/maquina.py encender | apagar
     python infra/aws/maquina.py correr "comando"        # ejecuta en la máquina con Session Manager (sin SSH)
@@ -33,7 +33,10 @@ REGION, NOMBRE, ZONA = "us-east-2", "clipeo-maquina", "us-east-2a"
 ETIQUETAS = [{"Key": "proyecto", "Value": "clipeo"}, {"Key": "Name", "Value": NOMBRE}]
 FILTRO = [{"Name": "tag:proyecto", "Values": ["clipeo"]}, {"Name": "tag:Name", "Values": [NOMBRE]}]
 IMAGEN = "/aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id"
-ROL, ROL_HORARIO, HORARIO = "clipeo-maquina-rol", "clipeo-maquina-horario-rol", "clipeo-maquina-apagar"
+ROL, ROL_HORARIO = "clipeo-maquina-rol", "clipeo-maquina-horario-rol"
+# nombre: (hora de Lima, acción, para qué). La máquina se apaga sola al terminar (app/directos/turno.py); lo de las 8 es la red de seguridad
+HORARIOS = {"clipeo-maquina-encender": (3, "startInstances", "Enciende la máquina de Clipeo para procesar los directos de la nube"),
+            "clipeo-maquina-apagar": (8, "stopInstances", "Red de seguridad: apaga la máquina de Clipeo si no se apagó sola")}
 HUELLA = "/clipeo/apps/acceso"      # huella de la contraseña del panel de la nube
 VIVA = [{"Name": "instance-state-name", "Values": ["pending", "running", "stopping", "stopped"]}]
 
@@ -154,7 +157,7 @@ def _roles() -> None:
          "Condition": {"StringLike": {"s3:prefix": [f"directos/directo_{n}_*" for n in NICHOS]}}},
         {"Sid": "AvisarSiFallan", "Effect": "Allow", "Action": "sns:Publish", "Resource": f"arn:aws:sns:{REGION}:{CUENTA}:clipeo-alertas"}])
     _rol(ROL_HORARIO, "scheduler.amazonaws.com", [
-        {"Effect": "Allow", "Action": "ec2:StopInstances", "Resource": f"arn:aws:ec2:{REGION}:{CUENTA}:instance/*",
+        {"Effect": "Allow", "Action": ["ec2:StartInstances", "ec2:StopInstances"], "Resource": f"arn:aws:ec2:{REGION}:{CUENTA}:instance/*",
          "Condition": {"StringEquals": {"aws:ResourceTag/proyecto": "clipeo"}}}])
     try:
         perfil = iam.get_instance_profile(InstanceProfileName=ROL)["InstanceProfile"]
@@ -173,6 +176,19 @@ def _reintentar(accion, codigos: tuple[str, ...], veces: int = 12):
             if e.response["Error"]["Code"] not in codigos or i == veces - 1:
                 raise
             time.sleep(5)
+
+
+def _horarios(instancia: str) -> None:
+    for nombre, (hora, accion, para) in HORARIOS.items():
+        conf = dict(Name=nombre, GroupName="clipeo", Description=para, ScheduleExpression=f"cron(0 {hora} * * ? *)",
+                    ScheduleExpressionTimezone="America/Lima", FlexibleTimeWindow={"Mode": "OFF"},
+                    Target={"Arn": f"arn:aws:scheduler:::aws-sdk:ec2:{accion}", "RoleArn": f"arn:aws:iam::{CUENTA}:role/{ROL_HORARIO}",
+                            "Input": json.dumps({"InstanceIds": [instancia]})})
+        try:
+            horarios.update_schedule(**conf)
+        except horarios.exceptions.ResourceNotFoundException:
+            _reintentar(lambda: horarios.create_schedule(**conf), ("ValidationException",))
+        print(f"{nombre}: {hora:02d}:00, hora de Lima")
 
 
 def crear(rama: str, claude: str) -> None:
@@ -195,12 +211,7 @@ def crear(rama: str, claude: str) -> None:
         TagSpecifications=[t for r in ("instance", "volume", "network-interface") for t in _etiquetar(r)],
     )["Instances"][0], ("InvalidParameterValue",))
     print(f"Creada: {m['InstanceId']}")
-    _reintentar(lambda: horarios.create_schedule(
-        Name=HORARIO, GroupName="clipeo", Description="Red de seguridad: apaga la máquina de Clipeo cada madrugada",
-        ScheduleExpression="cron(0 4 * * ? *)", ScheduleExpressionTimezone="America/Lima", FlexibleTimeWindow={"Mode": "OFF"},
-        Target={"Arn": "arn:aws:scheduler:::aws-sdk:ec2:stopInstances", "RoleArn": f"arn:aws:iam::{CUENTA}:role/{ROL_HORARIO}",
-                "Input": json.dumps({"InstanceIds": [m["InstanceId"]]})}), ("ValidationException",))
-    print("Apagado diario: 04:00, hora de Lima")
+    _horarios(m["InstanceId"])
 
 
 def _la_maquina() -> dict:
@@ -295,6 +306,7 @@ def elegir_clave() -> None:
 def actualizar(rama: str) -> int:
     _cubo_de_copias()
     _roles()
+    _horarios(_la_maquina()["InstanceId"])
     return correr(f"cd /opt/clipeo && sudo -u ubuntu git fetch -q origin {shlex.quote(rama)} && sudo -u ubuntu git checkout -q -B servidor FETCH_HEAD"
                   " && sudo -u ubuntu git log --oneline -1 && bash infra/servidor/instalar.sh > /var/log/clipeo-instalacion.log 2>&1;"
                   " rc=$?; tail -2 /var/log/clipeo-instalacion.log; exit $rc", 300)
@@ -325,7 +337,8 @@ def borrar() -> None:
             print("borrado:", que)
         except (iam.exceptions.NoSuchEntityException, horarios.exceptions.ResourceNotFoundException):
             pass
-    quitar("apagado diario", lambda: horarios.delete_schedule(Name=HORARIO, GroupName="clipeo"))
+    for h in HORARIOS:
+        quitar(h, lambda h=h: horarios.delete_schedule(Name=h, GroupName="clipeo"))
     if m := _maquina():
         ec2.terminate_instances(InstanceIds=[m["InstanceId"]])
         ec2.get_waiter("instance_terminated").wait(InstanceIds=[m["InstanceId"]])
