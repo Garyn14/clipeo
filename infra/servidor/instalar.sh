@@ -75,6 +75,50 @@ OOMPolicy=continue
 [Install]
 WantedBy=multi-user.target
 UNIDAD
+# Copia de respaldo (respaldo.py): cada hora mientras está encendida y una última al apagar. Solo en AWS.
+if [ -n "$(curl -s -m 2 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token | head -c 5)" ] \
+   && [ "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" = "Amazon EC2" ]; then
+  COPIA="$VENV/bin/python $RAIZ/infra/servidor/respaldo.py hacer"
+  cat > /etc/systemd/system/clipeo-respaldo.service <<UNIDAD
+[Unit]
+Description=Copia de respaldo de Clipeo
+After=network-online.target
+[Service]
+Type=oneshot
+User=$USUARIO
+Environment=TZ=America/Lima
+Nice=10
+ExecStart=$COPIA
+UNIDAD
+  cat > /etc/systemd/system/clipeo-respaldo.timer <<UNIDAD
+[Unit]
+Description=Copia de respaldo cada hora
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+[Install]
+WantedBy=timers.target
+UNIDAD
+  # Al apagar se detiene antes que la red (por el After) y su ExecStop hace la última copia
+  cat > /etc/systemd/system/clipeo-respaldo-al-apagar.service <<UNIDAD
+[Unit]
+Description=Copia de respaldo al apagar
+After=network-online.target systemd-resolved.service
+Wants=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=$USUARIO
+Environment=TZ=America/Lima
+ExecStart=/bin/true
+ExecStop=$COPIA
+TimeoutStopSec=90
+[Install]
+WantedBy=multi-user.target
+UNIDAD
+  systemctl daemon-reload
+  systemctl enable -q --now clipeo-respaldo.timer clipeo-respaldo-al-apagar.service
+fi
 systemctl daemon-reload
 systemctl enable -q clipeo
 systemctl restart clipeo
