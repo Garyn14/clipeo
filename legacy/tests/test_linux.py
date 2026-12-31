@@ -133,3 +133,27 @@ def test_el_servidor_nace_cerrado_y_sin_publicar():
     assert "PANEL_EXIGIR_ACCESO=1" in texto and "--host 127.0.0.1" in texto
     for motor in ("PUBLICACION_MOTOR", "DIRECTOS_MOTOR", "MEDICION_MOTOR", "REVISION_COLA_MOTOR"):
         assert f"\n{motor}=0\n" in texto
+
+
+def test_llaves_del_servidor(capsys, tmp_path, monkeypatch):
+    """CLIP-174: van a la memoria y nunca se muestran; una mal pegada no rompe el archivo."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("secretos", RAIZ / "infra" / "servidor" / "secretos.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert m.lineas({"/clipeo/apps/claude": "abc\n", "/clipeo/apps/groq": "x y"}) == "CLAUDE_CODE_OAUTH_TOKEN=abc\n"
+    boto3 = pytest.importorskip("boto3")
+    monkeypatch.setattr(m, "DESTINO", tmp_path / "s.env")
+
+    class Ssm:
+        def get_parameters(self, Names, WithDecryption):
+            return {"Parameters": [{"Name": "/clipeo/apps/claude", "Value": "valor-de-prueba"}]}
+    monkeypatch.setattr(boto3, "client", lambda *a, **k: Ssm())
+    assert m.main() == 0 and m.main() == 0      # al reiniciar se vuelve a escribir
+    assert (tmp_path / "s.env").read_text(encoding="utf-8") == "CLAUDE_CODE_OAUTH_TOKEN=valor-de-prueba\n"
+    assert "valor-de-prueba" not in capsys.readouterr().out
+
+    def sin_aws(*a, **k):
+        raise OSError("sin red")
+    monkeypatch.setattr(boto3, "client", sin_aws)
+    assert m.main() == 0 and not (tmp_path / "s.env").exists()   # el panel arranca igual

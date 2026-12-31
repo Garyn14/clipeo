@@ -1,7 +1,7 @@
 # Clipeo en un servidor Linux (CLIP-173)
 
 Deja el panel como un servicio que arranca solo y se levanta si se cae. Sirve en Ubuntu 24.04, x64 o arm64 (la `t4g.small`
-de [`docs/NUBE.md`](../../docs/NUBE.md)). **Todavía no hay ningún servidor creado.**
+de [`docs/NUBE.md`](../../docs/NUBE.md)). La máquina de AWS se crea, enciende, apaga y borra con [`infra/aws/maquina.py`](../aws/maquina.py).
 
 ## Instalar o actualizar
 
@@ -40,7 +40,8 @@ Las rutas `D:\...` guardadas en la cola se entienden solas. **`data/acceso.json`
 
 ## Falta (etapa 2)
 
-Instalar Claude Code y pasarle el token guardado en AWS, y publicar la dirección con CloudFront.
+Publicar la dirección con CloudFront, el botón de encender y la copia diaria de la base. En AWS, `secretos.py` trae las llaves de Claude y
+Groq a la memoria cada vez que arranca el servicio.
 
 ## Cómo se comprueba
 
