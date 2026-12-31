@@ -40,7 +40,7 @@ Las rutas `D:\...` guardadas en la cola se entienden solas. **`data/acceso.json`
 
 ## Falta (etapa 2)
 
-El botón de encender y la copia diaria de la base. La página en internet la maneja [`infra/aws/pagina.py`](../aws/pagina.py). En AWS, `secretos.py` trae las llaves de Claude y
+La copia diaria de la base. El botón de encender lo maneja [`infra/aws/encender.py`](../aws/encender.py). La página en internet la maneja [`infra/aws/pagina.py`](../aws/pagina.py). En AWS, `secretos.py` trae las llaves de Claude y
 Groq a la memoria cada vez que arranca el servicio.
 
 ## Cómo se comprueba

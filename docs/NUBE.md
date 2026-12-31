@@ -183,6 +183,8 @@ El otro proyecto de la cuenta queda fuera en todos los casos.
 
 - La pantalla sale de un cubo privado y `/api/*` va a la máquina por la red interna de AWS. **La máquina no acepta a nadie más.**
 - Desde internet y sin entrar, las 89 rutas protegidas del panel responden 401. El cubo y la máquina no responden directo.
-- El usuario y la contraseña de la nube son aparte de los de la PC: los elige el operador con `maquina.py elegir-clave`.
-- Con la máquina apagada se ve la pantalla, pero el panel no responde: falta el botón de encender.
+- El usuario y la contraseña de la nube son aparte de los de la PC: los elige el operador con `maquina.py elegir-clave`. Su huella queda cifrada en AWS (`/clipeo/apps/acceso`) para el botón de encender.
+- **Botón de encender** (`infra/aws/encender.py`): con la máquina apagada, la entrada pide usuario y contraseña, la enciende, espera y
+  entra sola. Lo atiende una función aparte que solo puede encender esa máquina, con 5 intentos por minuto entre todos. Si alguien la
+  bloquea a propósito, queda `maquina.py encender`.
 - **Para borrar todo**, primero va la página y después la máquina: la conexión privada cuelga de su red. Hoy no hay permisos para borrarla; se agregan ese día.

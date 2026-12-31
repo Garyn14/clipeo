@@ -35,20 +35,24 @@ import type { EstadoAcceso, MedicionNegocio, ClienteFuentes, FilaNegocioGlobal, 
 export const API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000";
 
+/** CLIP-174: solo en la nube; con la máquina apagada, la función que la enciende */
+const ENCENDER_URL = import.meta.env.VITE_ENCENDER_URL as string | undefined;
+export const SE_PUEDE_ENCENDER = Boolean(ENCENDER_URL);
+
 /** CLIP-172: el servidor respondió 401; lo escucha components/Acceso.tsx */
 export const EVENTO_SIN_SESION = "clipeo:sin-sesion";
 
 // En la URL, un paso de sesión (descarga, plan...) va con chunk "_"
 const SIN_CHUNK = "_";
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+async function request<T>(path: string, init?: RequestInit, base = API_BASE): Promise<T> {
+  const res = await fetch(`${base}${path}`, {
     headers: { "Content-Type": "application/json" },
     credentials: "include",
     ...init,
   });
   if (!res.ok) {
-    if (res.status === 401 && !path.startsWith("/acceso/")) window.dispatchEvent(new Event(EVENTO_SIN_SESION));
+    if (res.status === 401 && base === API_BASE && !path.startsWith("/acceso/")) window.dispatchEvent(new Event(EVENTO_SIN_SESION));
     const body = await res.json().catch(() => ({}));
     const detail = body.detail;
     const mensaje =
@@ -72,6 +76,8 @@ export const api = {
   getAcceso: () => request<EstadoAcceso>("/acceso/estado"),
   entrar: (body: { usuario: string; clave: string }) =>
     request<unknown>("/acceso/entrar", { method: "POST", body: JSON.stringify(body) }),
+  encender: (body: { usuario: string; clave: string }) =>
+    request<{ ya_encendida: boolean }>("", { method: "POST", body: JSON.stringify(body) }, ENCENDER_URL),
   salir: () => request<unknown>("/acceso/salir", { method: "POST" }),
   // S14: fuentes estáticas
   getNichosFuentes: () => request<ClienteFuentes[]>("/fuentes"),
