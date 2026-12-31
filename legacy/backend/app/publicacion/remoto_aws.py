@@ -12,6 +12,7 @@ RemotoNoDisponible: el sincronizador lo reintenta en la próxima revisión.
 
 import hashlib
 import json
+from pathlib import Path
 
 import requests
 
