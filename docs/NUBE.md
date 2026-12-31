@@ -277,6 +277,10 @@ Probado en la máquina con 5,5 min de un directo de Yolu, sin tocarla:
 
 **Falta:** la primera noche real, con un directo grabado por la nube.
 
+- **Antes de la etapa 5, que ningún clip salga dos veces (anotado con el operador el 2026-12-31, sin desarrollar):** lo aprobado en la página entra a la
+  cola de la nube, separada de la de la PC. Al juntarlas, comparar por directo y minuto y dejar uno solo de cada clip; y que ningún directo se
+  procese en los dos sitios a la vez. Hoy no hay riesgo: la nube no publica ni tiene cuentas conectadas. Ya hay un clip aprobado esperando
+  ahí: `directo_tio_yolu_tioyolula1_20261230_140336_c001` («Arrugahuasi»).
 - **Pedidos del operador (2026-12-31), sin desarrollar; van juntos y después de la primera noche real:**
   1. Eliminar el apagado automático por 20 min sin actividad.
   2. Botón **Apagar** en la página: avisa si hay algo en proceso y hace la copia de respaldo antes de apagar.
