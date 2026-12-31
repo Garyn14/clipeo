@@ -35,6 +35,7 @@ Para actualizar: `git pull` y otra vez el instalador. No toca los datos ni `/etc
 
 Hay que copiarlo de la PC (etapa 5), con la PC detenida: el `.env`, `data/` (la cola, con los permisos de las cuentas),
 `stream_data/` de lo que esté en curso y, en `legacy/edicion_video/assets/`, `caras/` y `modelos/face_recognition_sface_2021dec.onnx`.
+También `cookies.txt` y lo que la PC haya aprendido y no esté subido: `legacy/contexto/` y `legacy/investigacion/`.
 Las rutas `D:\...` guardadas en la cola se entienden solas. **`data/acceso.json` no se copia:** en el servidor se elige otra contraseña.
 
 ## Falta (etapa 2)
