@@ -6,6 +6,7 @@ maquina.py — CLIP-174: la máquina de Clipeo en AWS (etapa 2 de docs/NUBE.md).
     python infra/aws/maquina.py encender | apagar
     python infra/aws/maquina.py correr "comando"        # ejecuta en la máquina con Session Manager (sin SSH)
     python infra/aws/maquina.py guardar-groq            # lo corre el operador: copia la llave del .env de esta PC a AWS, cifrada
+    python infra/aws/maquina.py elegir-clave            # lo corre el operador: usuario y contraseña del panel en la nube
     python infra/aws/maquina.py borrar --si             # borra TODO lo de esta lista, con su disco
 
 Usa siempre el perfil `clipeo` en us-east-2 y solo toca lo que lleva la etiqueta proyecto=clipeo.
@@ -115,7 +116,7 @@ def _roles() -> None:
          "Action": ["ssm:UpdateInstanceInformation", "ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel",
                     "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel"]},
         {"Sid": "LlavesDeClaudeYGroq", "Effect": "Allow", "Action": "ssm:GetParameters",
-         "Resource": [f"arn:aws:ssm:{REGION}:{CUENTA}:parameter/clipeo/apps/{n}" for n in ("claude", "groq")]}])
+         "Resource": [f"arn:aws:ssm:{REGION}:{CUENTA}:parameter/clipeo/apps/{n}" for n in ("claude", "groq", "acceso")]}])
     _rol(ROL_HORARIO, "scheduler.amazonaws.com", [
         {"Effect": "Allow", "Action": "ec2:StopInstances", "Resource": f"arn:aws:ec2:{REGION}:{CUENTA}:instance/*",
          "Condition": {"StringEquals": {"aws:ResourceTag/proyecto": "clipeo"}}}])
@@ -228,6 +229,35 @@ def guardar_groq() -> None:
     print("Guardada en AWS, cifrada. No hace falta copiarla en ningún otro sitio.")
 
 
+def elegir_clave() -> None:
+    """Usuario y contraseña del panel de la nube. La contraseña no sale de esta PC: viaja solo su huella, cifrada y de paso."""
+    import tempfile
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parents[2]
+    sys.path[:0] = [str(raiz), str(raiz / "legacy" / "backend")]
+    from app.services import acceso
+    from herramientas import acceso as comando
+    if _la_maquina()["State"]["Name"] != "running":
+        sys.exit("La máquina está apagada. Enciéndela primero: python infra/aws/maquina.py encender")
+    nombre = "/clipeo/apps/acceso"
+    with tempfile.TemporaryDirectory() as tmp:
+        acceso.ARCHIVO = Path(tmp) / "acceso.json"      # el de esta PC no se toca
+        if comando.main() != 0:
+            sys.exit(1)
+        huella = acceso.ARCHIVO.read_text(encoding="utf-8")
+    ssm.put_parameter(Name=nombre, Value=huella, Type="SecureString", Overwrite=True)
+    try:
+        rc = correr("cd /opt/clipeo && sudo -u ubuntu .venv/bin/python - <<'P'\n"
+                    "import os, boto3\n"
+                    f"v = boto3.client('ssm', region_name='{REGION}').get_parameters(Names=['{nombre}'], WithDecryption=True)['Parameters'][0]['Value']\n"
+                    "fd = os.open('data/acceso.json.tmp', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)\n"
+                    "os.write(fd, v.encode()); os.close(fd); os.replace('data/acceso.json.tmp', 'data/acceso.json')\n"
+                    "P")
+    finally:
+        ssm.delete_parameter(Name=nombre)
+    print("Guardada en la máquina: ya puedes entrar por la página." if rc == 0 else "No se pudo guardar en la máquina: vuelve a intentarlo.")
+
+
 def borrar() -> None:
     """Todo lo que crea `crear`, en orden inverso. El disco se borra con la máquina: no hay vuelta atrás."""
     def quitar(que: str, accion) -> None:
@@ -269,7 +299,7 @@ def main() -> int:
     c = sub.add_parser("crear")
     c.add_argument("--rama", default="main")
     c.add_argument("--claude", default="2.1.296", help="versión de Claude Code")
-    for a in ("estado", "encender", "apagar", "guardar-groq"):
+    for a in ("estado", "encender", "apagar", "guardar-groq", "elegir-clave"):
         sub.add_parser(a)
     sub.add_parser("correr").add_argument("comando")
     sub.add_parser("borrar").add_argument("--si", action="store_true", help="confirma: borra también el disco")
@@ -283,7 +313,7 @@ def main() -> int:
             sys.exit("Borra la máquina con su disco y no se puede deshacer. Si es lo que quieres: borrar --si")
         borrar()
     else:
-        {"estado": estado, "encender": encender, "apagar": apagar, "guardar-groq": guardar_groq}[a.accion]()
+        {"estado": estado, "encender": encender, "apagar": apagar, "guardar-groq": guardar_groq, "elegir-clave": elegir_clave}[a.accion]()
     return 0
 
 

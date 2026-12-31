@@ -130,7 +130,7 @@ def test_el_servidor_nace_cerrado_y_sin_publicar():
     texto = (RAIZ / "infra" / "servidor" / "instalar.sh").read_bytes()
     assert b"\r" not in texto                         # con saltos de Windows, bash no lo ejecuta
     texto = texto.decode("utf-8")
-    assert "PANEL_EXIGIR_ACCESO=1" in texto and "--host 127.0.0.1" in texto
+    assert "PANEL_EXIGIR_ACCESO=1" in texto and "CLIPEO_HOST=127.0.0.1\n" in texto
     for motor in ("PUBLICACION_MOTOR", "DIRECTOS_MOTOR", "MEDICION_MOTOR", "REVISION_COLA_MOTOR"):
         assert f"\n{motor}=0\n" in texto
 

@@ -27,6 +27,7 @@ jobs:
           for i in $(seq 1 40); do [ "$(codigo /health)" = 200 ] && break; sleep 1; done
           [ "$(codigo /health)" = 200 ] && [ "$(systemctl show -p MainPID --value clipeo)" != "$antes" ]
           systemctl is-enabled clipeo
+          sudo ss -ltnp | grep -q '127.0.0.1:8000'
           systemctl show -p MemoryCurrent clipeo
       - name: Entrar y recorrer el panel
         run: |
