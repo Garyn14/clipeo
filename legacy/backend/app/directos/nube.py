@@ -314,7 +314,8 @@ def traer(cap: dict) -> bool:
         _borrar_en_aws(nombre)
         return False
     total = sum(a["bytes"] for a in archivos)
-    if shutil.disk_usage(STREAM_DATA).free < total * 5:   # pedazos + tomas + FLV + MP4, con holgura
+    from app.directos import limpieza
+    if not limpieza.hacer_sitio(total * 5):   # pedazos + tomas + FLV + MP4, con holgura
         raise NubeError("no hay espacio en el disco para unir el directo")
     for a in archivos:
         if _detener.is_set():
@@ -415,10 +416,21 @@ def _bucle_latido() -> None:
         _despertar.clear()
 
 
+def _limpiar() -> None:
+    """CLIP-179. Si falla, los directos se traen igual."""
+    from app.directos import limpieza
+    try:
+        limpieza.limpiar()
+    except Exception as e:  # noqa: BLE001
+        print(f"[LIMPIEZA] {type(e).__name__}: {e}", flush=True)
+
+
 def _bucle_descarga() -> None:
     while not _detener.is_set():
         if disponible() or nube_maquina.activa():
             try:
+                if nube_maquina.activa():
+                    _limpiar()
                 consultar()
                 traer_pendientes()
                 if nube_maquina.activa():   # sin la vigilancia, nadie más lanza los trozos que quedaron en espera

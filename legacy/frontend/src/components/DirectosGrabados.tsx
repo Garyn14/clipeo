@@ -338,7 +338,7 @@ function detalle(t: TrozoDirecto): string {
   if (t.sesion_estado === "finalizado" || t.sesion_estado === "esperando_revision") return t.clips ? plural(t.clips, "clip") : "sin clips";
   if (t.sesion) return "no terminó";
   if (t.en_espera) return "en espera";
-  return t.hay_video ? peso(t.bytes) : "video ya no está en la PC";
+  return t.hay_video ? peso(t.bytes) : "video original ya borrado";
 }
 
 function Reproductor({ cap, trozo, onCerrar }: { cap: Fila; trozo: TrozoDirecto; onCerrar: () => void }) {
