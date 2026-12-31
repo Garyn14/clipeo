@@ -2,6 +2,7 @@ import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import "./App.css";
 import { useCliente, useClientes } from "./cliente";
 import { CerrarSesion } from "./components/Acceso";
+import { ApagarMaquina } from "./components/ApagarMaquina";
 import { EstadoOperacion, useErroresPendientes } from "./components/ui";
 import { AjustesCliente } from "./pages/AjustesCliente";
 import { Configuracion } from "./pages/Configuracion";
@@ -98,6 +99,7 @@ function App() {
         </nav>
 
         <EstadoOperacion />
+        <ApagarMaquina />
         <CerrarSesion />
       </aside>
 

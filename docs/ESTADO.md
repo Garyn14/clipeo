@@ -1,7 +1,7 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-30 (CLIP-172 y CLIP-173 integrados: panel con contraseña y Clipeo en Linux)
+> Última actualización: 2026-12-31 (CLIP-178: reglas nuevas de la madrugada en la nube)
 
 ## Ahora
 
@@ -13,7 +13,9 @@
   **Falta para cerrar la etapa:** revisar el costo real tras una semana. **Etapa 3 en curso** (`NUBE.md`): parte 3A, cortar en Lambda,
   construida (CLIP-175). La 3B, traer los directos
   a la máquina (CLIP-176), desplegada el 2026-12-31; falta verla con un directo real. La 3C, trabajar sola de
-  madrugada (CLIP-177), probada en la máquina con un directo corto; falta la primera noche real. Sigue la 3D.
+  madrugada (CLIP-177), probada en la máquina con un directo corto; falta la primera noche real
+  (2027-01-01, 3:00). Un directo real de 60 min dio 18 clips en 14 min. **CLIP-178** desarrollado, se instala después de esa noche: 1:30, 4 directos por
+  cliente, se apaga al terminar, emergencia a las 4:00 y botón Apagar.
 - **Al 2026-12-18 (V3, edición pieza por pieza; épica CLIP-134).** Método: cada herramienta se valida con 10 clips en
   contraste (carpeta en `stream_data/_v3_*`, ignorada por git) y el operador elige; solo después se integra, con OK aparte.
   - CLIP-136 título con voz de fan: integrado (Tío Yolu y Franco Vidal; Fritz sigue CLIP-119 hasta el 31/12). Finalizada.

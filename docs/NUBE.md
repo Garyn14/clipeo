@@ -256,18 +256,24 @@ siguiente despliegue habría detenido las publicaciones desde AWS. Corregido, co
 
 ### Parte 3C: trabajar sola (CLIP-177, 2026-12-31)
 
-- **3:00 a. m.:** un horario de AWS la enciende. Trae los directos y procesa los trozos del más antiguo al más nuevo, de a uno (tiene 2 GB de
-  memoria), hasta **2 h de video por noche**. Lo demás queda para la noche siguiente.
-- **Se apaga sola** a cualquier hora tras **20 min** sin nada en proceso y sin nadie usando el panel. Una pestaña que nadie toca en 15 min no cuenta.
-  Antes de apagarse hace la copia de respaldo.
+Actualizado con CLIP-178 (reglas del operador, 2026-12-31):
+
+- **1:30 a. m.:** un horario de AWS la enciende. Trae los directos ya terminados, del más antiguo al más nuevo, y procesa **4 por cliente**, de a
+  un trozo (tiene 2 GB de memoria). Los de menos de 10 min también se procesan, pero no gastan uno de los 4. Lo demás queda para la noche siguiente.
+- **Se apaga al terminar**, sin esperar una hora fija: 3 min después del último trabajo, si no queda nada por traer. Si hubo un error al traer,
+  espera los 20 min normales, que dan tiempo a reintentar.
+- **De día** se apaga tras **20 min** sin nada en proceso y sin nadie usando el panel. Una pestaña que nadie toca en 15 min no cuenta. De
+  madrugada también espera a quien esté usando la página.
+- **Botón *Apagar la máquina*** al pie de la barra lateral: pide confirmar y avisa si hay algo en proceso. Solo aparece en la nube.
+- Siempre hace la copia de respaldo antes de apagarse.
 - **Si algo falla** o se corta, se retoma una vez desde ese paso. Si vuelve a fallar, llega un correo.
-- **8:00 a. m.:** apagado de seguridad, por si no se apagó sola.
+- **4:00 a. m.:** apagado de seguridad, por si no se apagó sola. Lo que quede a medias se retoma la noche siguiente.
 - De día no procesa nada por su cuenta: solo lo que se pida con *Procesar*.
 - Código: `legacy/backend/app/directos/turno.py`. El panel no puede apagar la máquina: deja un archivo y systemd la apaga.
-- Ajustes, en `/etc/clipeo.env`: `TURNO_HORAS` (3-8), `TURNO_TOPE_H` (2), `TURNO_REPOSO_MIN` (20).
+- Ajustes, en `/etc/clipeo.env`: `TURNO_HORAS` (01:30-04:00), `TURNO_DIRECTOS` (4), `TURNO_CORTO_MIN` (10), `TURNO_REPOSO_MIN` (20).
 - **Para detenerlo:** desactivar el horario `clipeo/clipeo-maquina-encender`.
 
-Probado en la máquina con 5,5 min de un directo de Yolu, sin tocarla:
+Probado en la máquina con 5,5 min de un directo de Yolu, sin tocarla (CLIP-177, antes de CLIP-178):
 
 | Prueba | Resultado |
 |---|---|
@@ -276,6 +282,14 @@ Probado en la máquina con 5,5 min de un directo de Yolu, sin tocarla:
 | Que el horario de AWS la encienda | Sí, adelantándolo unos minutos; después volvió a las 3:00 |
 
 **Falta:** la primera noche real, con un directo grabado por la nube.
+
+- **Antes de la etapa 5, que ningún clip salga dos veces (anotado con el operador el 2026-12-31, sin desarrollar):** lo aprobado en la página entra a la
+  cola de la nube, separada de la de la PC. Al juntarlas, comparar por directo y minuto y dejar uno solo de cada clip; y que ningún directo se
+  procese en los dos sitios a la vez. Hoy no hay riesgo: la nube no publica ni tiene cuentas conectadas. Ya hay un clip aprobado esperando
+  ahí: `directo_tio_yolu_tioyolula1_20261230_140336_c001` («Arrugahuasi»).
+- **Para vigilar cuando entren más clientes:** con 4 directos cada uno, tres clientes son hasta 12 por noche y la ventana es de 2 h 30 min. Medido
+  el 2026-12-31: 1 h de directo son 18 clips en 14 min, más lo que tarde en prepararlo; algunos videos hay que convertirlos y eso llena
+  el procesador. Yolu tuvo 17 directos y 10,5 h del 27 al 30 de diciembre, no las 29 h al mes que se habían estimado.
 
 ### Decisiones del operador (aceptadas las dos recomendaciones)
 

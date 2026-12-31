@@ -89,6 +89,10 @@ export const api = {
   encender: (body: { usuario: string; clave: string }) =>
     request<{ ya_encendida: boolean }>("", { method: "POST", body: JSON.stringify(body) }, ENCENDER_URL),
   salir: () => request<unknown>("/acceso/salir", { method: "POST" }),
+  // CLIP-178: apagar la máquina de la nube
+  getMaquina: () => request<{ se_puede_apagar: boolean; trabajando: boolean }>("/maquina"),
+  apagar: (aunque_trabaje: boolean) =>
+    request<unknown>("/maquina/apagar", { method: "POST", body: JSON.stringify({ aunque_trabaje }) }),
   // S14: fuentes estáticas
   getNichosFuentes: () => request<ClienteFuentes[]>("/fuentes"),
   // CLIP-66/67: administrar fuentes

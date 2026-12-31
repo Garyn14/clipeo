@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import puerta
 from app.directos import turno, vigilante
 from app.publicacion import motor
-from app.routers import acceso, clips, config, directos, errores, estado, publicaciones, runs, sessions, fuentes, negocio
+from app.routers import acceso, clips, config, directos, errores, estado, maquina, publicaciones, runs, sessions, fuentes, negocio
 from app.services import medicion, review_actions, revision_cola
 
 
@@ -56,6 +56,7 @@ app.include_router(fuentes.router)   # S14: fuentes estáticas por nicho
 app.include_router(negocio.router)   # S17: reporte de negocio por cliente
 app.include_router(estado.router)    # CLIP-84: estado de la operación (pie de la barra lateral)
 app.include_router(directos.router)  # CLIP-88: directos en vivo (épica L1)
+app.include_router(maquina.router)   # CLIP-178: apagar la máquina de la nube
 
 
 @app.get("/health")
