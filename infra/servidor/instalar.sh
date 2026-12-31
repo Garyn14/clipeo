@@ -147,6 +147,7 @@ UNIDAD
 Description=Apagar la máquina de Clipeo
 [Service]
 Type=oneshot
+RemainAfterExit=yes
 ExecStart=/usr/bin/systemctl poweroff
 UNIDAD
   systemctl daemon-reload
