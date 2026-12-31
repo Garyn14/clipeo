@@ -45,10 +45,12 @@ AJ
 fi
 
 # En la máquina de AWS los clips se cortan en Lambda (CLIP-175); en cualquier otro servidor, en él mismo
-EN_AWS=""; CORTE=""; TRAER=""; CUBO=""
+EN_AWS=""; CORTE=""; TRAER=""; CUBO=""; PROCESOS=2; APAGAR=""
 if [ -n "$(curl -s -m 2 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token | head -c 5)" ] \
    && [ "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" = "Amazon EC2" ]; then
   EN_AWS=1; CORTE=lambda
+  # Trabaja sola (CLIP-177): un video a la vez, que solo tiene 2 GB de memoria, y se apaga al terminar
+  PROCESOS=1; APAGAR=/run/clipeo/apagar
   # Clientes cuyos directos trae esta máquina (CLIP-176). Los mismos de NICHOS en infra/aws/maquina.py
   TRAER=tio_yolu
   CUBO="clipeo-videos-$("$VENV/bin/python" -c 'import boto3; print(boto3.client("sts", region_name="us-east-2").get_caller_identity()["Account"])')"
@@ -74,6 +76,9 @@ Environment=PUBLICACION_DB=$RAIZ/data/publicacion.db
 Environment=CORTE_MOTOR=$CORTE
 Environment=DIRECTOS_TRAER=$TRAER
 Environment=CLIPEO_CUBO_VIDEOS=$CUBO
+Environment=DIRECTOS_MAX_PROCESOS=$PROCESOS
+Environment=TURNO_APAGAR=$APAGAR
+RuntimeDirectory=clipeo
 EnvironmentFile=$AJUSTES
 # Llaves de Claude y Groq: de AWS a la memoria, nunca al disco (secretos.py)
 ExecStartPre=+$VENV/bin/python $RAIZ/infra/servidor/secretos.py
@@ -128,8 +133,25 @@ TimeoutStopSec=90
 [Install]
 WantedBy=multi-user.target
 UNIDAD
+  # Apagarse sola: el panel, que no es root, solo puede dejar el archivo (app/directos/turno.py). /run se vacía al apagar.
+  cat > /etc/systemd/system/clipeo-apagar.path <<UNIDAD
+[Unit]
+Description=Espera a que Clipeo termine su trabajo
+[Path]
+PathExists=$APAGAR
+[Install]
+WantedBy=multi-user.target
+UNIDAD
+  cat > /etc/systemd/system/clipeo-apagar.service <<UNIDAD
+[Unit]
+Description=Apagar la máquina de Clipeo
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/systemctl poweroff
+UNIDAD
   systemctl daemon-reload
-  systemctl enable -q --now clipeo-respaldo.timer clipeo-respaldo-al-apagar.service
+  systemctl enable -q --now clipeo-respaldo.timer clipeo-respaldo-al-apagar.service clipeo-apagar.path
 fi
 systemctl daemon-reload
 systemctl enable -q clipeo

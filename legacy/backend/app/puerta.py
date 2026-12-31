@@ -10,6 +10,7 @@ from __future__ import annotations
 import ipaddress
 import logging
 import os
+import time
 from http.cookies import CookieError, SimpleCookie
 from urllib.parse import urlsplit
 
@@ -24,6 +25,7 @@ PUBLICAS = {"/health", "/acceso/estado", "/acceso/entrar"}
 _REENVIO = ("x-forwarded-for", "x-forwarded-host", "forwarded", "via", "x-real-ip")
 _LOCALES = {"localhost", "127.0.0.1", "::1"}
 _log = logging.getLogger(__name__)
+ultimo_uso = 0.0   # CLIP-177: segundos monótonos de la última vez que alguien usó el panel; lo mira directos/turno.py
 
 
 def origenes() -> list[str]:
@@ -76,7 +78,12 @@ def _revisar(scope) -> tuple[int, str] | None:
         if es_local(scope) and not acceso.exigido():
             return None
         return 401, "El panel no tiene contraseña todavía: elígela en la máquina con `python -m herramientas.acceso`."
-    return None if acceso.usuario_de(ficha_de(h)) else (401, "Entra con tu usuario y contraseña.")
+    if not acceso.usuario_de(ficha_de(h)):
+        return 401, "Entra con tu usuario y contraseña."
+    if "x-clipeo-quieto" not in h:   # la pantalla la manda cuando nadie la toca: una pestaña olvidada no cuenta
+        global ultimo_uso
+        ultimo_uso = time.monotonic()
+    return None
 
 
 class Puerta:
