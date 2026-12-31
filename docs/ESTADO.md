@@ -1,10 +1,13 @@
 # Estado del proyecto
 
 > Memoria compartida entre sesiones. **Actualizar al cerrar cada ticket.**
-> Última actualización: 2026-12-15 (CLIP-130 integrado: selector Colab/Groq; CLIP-131 creado)
+> Última actualización: 2026-12-30 (CLIP-172 y CLIP-173 integrados: panel con contraseña y Clipeo en Linux)
 
 ## Ahora
 
+- **Clipeo a la nube, un cliente por vez (empieza Yolu; plan y costo en [`docs/NUBE.md`](NUBE.md)).** Etapa 0 casi completa
+  (CLIP-170) y **etapa 1 integrada**: usuario y contraseña del panel (CLIP-172, `python -m herramientas.acceso`) y servidor Linux
+  (CLIP-173, `infra/servidor/`). **Sigue la etapa 2** (CLIP-174, crear la máquina): espera el OK del operador porque tiene costo.
 - **Al 2026-12-18 (V3, edición pieza por pieza; épica CLIP-134).** Método: cada herramienta se valida con 10 clips en
   contraste (carpeta en `stream_data/_v3_*`, ignorada por git) y el operador elige; solo después se integra, con OK aparte.
   - CLIP-136 título con voz de fan: integrado (Tío Yolu y Franco Vidal; Fritz sigue CLIP-119 hasta el 31/12). Finalizada.
