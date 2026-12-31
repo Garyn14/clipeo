@@ -254,6 +254,29 @@ Probado en la máquina con un directo armado para la prueba (55 MB en 4 pedazos)
 **Hallazgo:** desde CLIP-173 el paquete de las Lambdas no incluía un archivo que usa YouTube. Lo publicado es anterior y funciona, pero el
 siguiente despliegue habría detenido las publicaciones desde AWS. Corregido, con una prueba que importa el paquete aislado.
 
+### Parte 3C: trabajar sola (CLIP-177, 2026-12-31)
+
+- **3:00 a. m.:** un horario de AWS la enciende. Trae los directos y procesa los trozos del más antiguo al más nuevo, de a uno (tiene 2 GB de
+  memoria), hasta **2 h de video por noche**. Lo demás queda para la noche siguiente.
+- **Se apaga sola** a cualquier hora tras **20 min** sin nada en proceso y sin nadie usando el panel. Una pestaña que nadie toca en 15 min no cuenta.
+  Antes de apagarse hace la copia de respaldo.
+- **Si algo falla** o se corta, se retoma una vez desde ese paso. Si vuelve a fallar, llega un correo.
+- **8:00 a. m.:** apagado de seguridad, por si no se apagó sola.
+- De día no procesa nada por su cuenta: solo lo que se pida con *Procesar*.
+- Código: `legacy/backend/app/directos/turno.py`. El panel no puede apagar la máquina: deja un archivo y systemd la apaga.
+- Ajustes, en `/etc/clipeo.env`: `TURNO_HORAS` (3-8), `TURNO_TOPE_H` (2), `TURNO_REPOSO_MIN` (20).
+- **Para detenerlo:** desactivar el horario `clipeo/clipeo-maquina-encender`.
+
+Probado en la máquina con 5,5 min de un directo de Yolu, sin tocarla:
+
+| Prueba | Resultado |
+|---|---|
+| Traer, procesar y cortar | 2 clips. 2 min 32 s de trabajo: transcribir 20 s, IA 72 s, cortar 60 s |
+| Apagarse sola (con 3 min de reposo, para la prueba) | Sí, con la copia de respaldo hecha |
+| Que el horario de AWS la encienda | Sí, adelantándolo unos minutos; después volvió a las 3:00 |
+
+**Falta:** la primera noche real, con un directo grabado por la nube.
+
 ### Decisiones del operador (aceptadas las dos recomendaciones)
 
 1. **Una función de edición en vez de 4 (recomendado para empezar).** Se había definido partirla en 4. La de una sola ya está probada con 10 de 10
