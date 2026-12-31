@@ -170,7 +170,7 @@ El otro proyecto de la cuenta queda fuera en todos los casos.
 | Instalación completa, sin intervenir | unos 3 min |
 | Entrar desde internet (puertos 22, 80, 443 y 8000) | cerrados |
 | Claude con la cuenta del operador | responde en 2,7 s |
-| Groq y Anthropic por IPv4 y por IPv6 | se llega por las dos (falta guardar la llave de Groq) |
+| Groq y Anthropic por IPv4 y por IPv6 | se llega por las dos; con la llave del operador, Groq transcribe un audio de prueba en 0,3 s |
 | Memoria, con Claude y un corte a la vez | quedó 1 GB libre en el primer minuto, de 1,8 GB |
 | Apagar y encender | panel listo en 28 s, datos intactos; apagada no conserva la dirección IPv4 |
 | Cortar un clip en la máquina | sale bien, pero **157 s** contra 13 s en la PC |
@@ -178,3 +178,11 @@ El otro proyecto de la cuenta queda fuera en todos los casos.
 - **Por qué es lenta cortando:** en modo estándar AWS le retiene procesador cuando gasta sus créditos (36 % retenido desde el
   arranque). Es el precio de que nunca cobre CPU extra. **Confirma que la edición va en Lambda** y no en la máquina.
 - **IPv6 funciona:** se podría quitar la IPv4 (US$ 0,5 al mes) si todo lo demás también sale por ahí. GitHub no estaba en la prueba.
+
+**Página creada (2026-12-30):** `https://d3oxkl6k7znq5j.cloudfront.net`, con `infra/aws/pagina.py`.
+
+- La pantalla sale de un cubo privado y `/api/*` va a la máquina por la red interna de AWS. **La máquina no acepta a nadie más.**
+- Desde internet y sin entrar, las 89 rutas protegidas del panel responden 401. El cubo y la máquina no responden directo.
+- El usuario y la contraseña de la nube son aparte de los de la PC: los elige el operador con `maquina.py elegir-clave`.
+- Con la máquina apagada se ve la pantalla, pero el panel no responde: falta el botón de encender.
+- **Para borrar todo**, primero va la página y después la máquina: la conexión privada cuelga de su red. Hoy no hay permisos para borrarla; se agregan ese día.

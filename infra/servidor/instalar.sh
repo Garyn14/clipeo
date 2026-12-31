@@ -33,6 +33,8 @@ if [ ! -f "$AJUSTES" ]; then
 # Ajustes de esta máquina (no van a git). Tras cambiarlos: sudo systemctl restart clipeo
 # Dirección https del panel, sin barra final:
 # FRONTEND_URL=https://xxxx.cloudfront.net
+# Escuchar a CloudFront por la red privada (solo si el cortafuegos de la máquina no deja pasar a nadie más):
+# CLIPEO_HOST=0.0.0.0
 
 # Motores: 0 = apagado. Encenderlos SOLO cuando la PC deje de hacer lo mismo.
 PUBLICACION_MOTOR=0
@@ -56,13 +58,14 @@ Environment=PATH=$VENV/bin:$CASA/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=TZ=America/Lima
 Environment=PYTHONUNBUFFERED=1
 Environment=PANEL_EXIGIR_ACCESO=1
+Environment=CLIPEO_HOST=127.0.0.1
 Environment=CLIPEO_STREAM_DATA=$RAIZ/stream_data
 Environment=PUBLICACION_DB=$RAIZ/data/publicacion.db
 EnvironmentFile=$AJUSTES
 # Llaves de Claude y Groq: de AWS a la memoria, nunca al disco (secretos.py)
 ExecStartPre=+$VENV/bin/python $RAIZ/infra/servidor/secretos.py
 EnvironmentFile=-/run/clipeo-secretos.env
-ExecStart=$VENV/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+ExecStart=$VENV/bin/python -m uvicorn app.main:app --host \${CLIPEO_HOST} --port 8000
 Restart=always
 RestartSec=5
 # Reiniciar el panel no corta un video a medias, y si falta memoria cae ese proceso y no todo el panel
