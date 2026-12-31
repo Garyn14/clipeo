@@ -1,0 +1,16 @@
+{
+  "BudgetName": "clipeo-gasto",
+  "BudgetType": "COST",
+  "TimeUnit": "MONTHLY",
+  "BudgetLimit": { "Amount": "3", "Unit": "USD" },
+  "Metrics": ["UnblendedCost"],
+  "FilterExpression": {
+    "And": [
+      { "Dimensions": { "Key": "RECORD_TYPE", "Values": ["Usage"] } },
+      { "Or": [
+        { "Dimensions": { "Key": "USAGE_TYPE", "Values": ["USE2-BoxUsage:t4g.small"] } },
+        { "Dimensions": { "Key": "SERVICE", "Values": ["Amazon Simple Storage Service", "AWS Lambda", "Amazon DynamoDB", "Amazon Simple Notification Service", "Amazon Simple Queue Service", "AWS Systems Manager", "Amazon EventBridge", "AmazonCloudWatch"] } }
+      ] }
+    ]
+  }
+}

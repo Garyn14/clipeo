@@ -13,7 +13,8 @@ solo con OK explícito del operador. **Toda acción se anota en [`BITACORA.md`](
 | Quién despliega | **Rol** IAM `clipeo-deployer` (sin llaves permanentes) con [`iam/clipeo-deployer.json`](iam/clipeo-deployer.json): solo recursos `clipeo-*`; no puede ver ni listar recursos ajenos, usuarios ni políticas. Confianza: [`iam/clipeo-deployer-trust.json`](iam/clipeo-deployer-trust.json) (solo esta cuenta). |
 | Límite de permisos | Política **`clipeo-boundary`** ([`iam/clipeo-boundary.json`](iam/clipeo-boundary.json)): todo rol que cree el deployer **debe** llevarla como *permissions boundary*, así ninguna Lambda de Clipeo puede tocar el otro proyecto aunque se le adjunte una política más amplia. El deployer no puede quitar ni cambiar ese límite. |
 | PC (operación diaria) | Credencial aparte `clipeo-pc` (se define en el diseño de CLIP-109): solo invocar las funciones `clipeo-*` y subir videos a su bucket. |
-| Costo | Etiqueta `proyecto=clipeo` en todo + presupuesto de **US$1** filtrado por esa etiqueta, además del de la cuenta. |
+| Costo | Etiqueta `proyecto=clipeo` en todo. Presupuesto `clipeo-gasto` ([`presupuesto.json`](presupuesto.json)): filtra por servicio y tipo de uso, porque la etiqueta de costo solo la activa quien administra la organización. |
+| Máquina (CLIP-174) | [`iam/clipeo-maquina.json`](iam/clipeo-maquina.json): solo una `t4g.small` con disco cifrado de hasta 30 GB, en una red propia. Cambiar o borrar, únicamente lo que tenga la etiqueta `proyecto=clipeo`, y esa etiqueta solo se puede poner al crear. Puede ver la lista de máquinas y redes de la cuenta, porque AWS no permite acotarlo. |
 | Perfil local | Todo comando usa `--profile clipeo`; el perfil `default` (otro proyecto) no se usa nunca. |
 
 ## Cómo quedó (2026-12-06)
