@@ -129,8 +129,10 @@ pedido de 160 KB (el mayor de Yolu es de 66 KB):
 | 1.024 MB | 245 MB | 1 s |
 | 512 MB | 249 MB | 2,5 s |
 
-Desde AWS se llega a Anthropic y a Groq (responden que falta la llave). Falta una consulta real con el acceso del operador. Con esto la
+Desde AWS se llega a Anthropic y a Groq (responden que falta la llave). 
+**Consulta real: funciona** con la cuenta del operador desde AWS (acceso de `claude setup-token`, cifrado en `/clipeo/apps/claude`,
+dura un año). Un pedido real de Yolu tardó 9,6 s (12,4 s en la PC), con el mismo modelo y el mismo título. Con esto la
 opción sin máquina (todo en Lambda) es posible para la IA; sigue faltando rehacer el panel y la base de datos.
 
-**Pendiente:** consulta real de Claude Code (acceso del operador), `t4g.small` gratis en la cuenta y aviso de gasto (permisos del
+**Pendiente:** `t4g.small` gratis en la cuenta y aviso de gasto (permisos del
 operador) y salida por IPv6 desde AWS.
