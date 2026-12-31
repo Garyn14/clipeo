@@ -120,5 +120,17 @@ la PC. No se busca saltar el bloqueo: esos videos se suben a mano o se descargan
 
 **IPv6:** Claude y Groq publican direcciones IPv6; falta probarlo desde AWS.
 
-**Pendiente:** Claude Code en 2 GB y en Lambda (necesita el acceso del operador), `t4g.small` gratis en la cuenta, salida por IPv6
-desde AWS y aviso de gasto (los dos primeros y el último requieren algo del operador).
+**Claude Code: entra en 2 GB, y también corre dentro de una Lambda.** Misma versión que la PC (2.1.296), con respuestas simuladas y un
+pedido de 160 KB (el mayor de Yolu es de 66 KB):
+
+| Memoria de la función | Usa Claude Code | Demora propia por consulta |
+|---|---|---|
+| 2.048 MB | 251 MB | 0,6 s |
+| 1.024 MB | 245 MB | 1 s |
+| 512 MB | 249 MB | 2,5 s |
+
+Desde AWS se llega a Anthropic y a Groq (responden que falta la llave). Falta una consulta real con el acceso del operador. Con esto la
+opción sin máquina (todo en Lambda) es posible para la IA; sigue faltando rehacer el panel y la base de datos.
+
+**Pendiente:** consulta real de Claude Code (acceso del operador), `t4g.small` gratis en la cuenta y aviso de gasto (permisos del
+operador) y salida por IPv6 desde AWS.
