@@ -33,6 +33,7 @@ app = FastAPI(title="Idea Millonaria — Panel", version="0.1.0", lifespan=lifes
 
 # CLIP-172: sin sesión no se ve ni se cambia nada. CORS va después (por fuera) para que el panel pueda leer el 401.
 app.add_middleware(puerta.Puerta)
+app.add_middleware(puerta.Prefijo)   # CLIP-173: por fuera de la puerta, que ve la ruta ya sin /api
 app.add_middleware(
     CORSMiddleware,
     allow_origins=puerta.origenes(),

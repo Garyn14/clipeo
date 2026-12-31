@@ -12,11 +12,11 @@ RemotoNoDisponible: el sincronizador lo reintenta en la próxima revisión.
 
 import hashlib
 import json
-from pathlib import Path
 
 import requests
 
 from app.publicacion.remoto import EncargoNoModificable, Encargo, EstadoEncargo, RemotoNoDisponible
+from core.config_local import ruta_guardada
 
 FUNCION = "clipeo-api"
 REGION = "us-east-2"
@@ -70,7 +70,7 @@ class EjecutorAws:
         return cuerpo
 
     def _subir(self, encargo: Encargo) -> None:
-        ruta = Path(encargo.ruta_video)
+        ruta = ruta_guardada(encargo.ruta_video)
         if not ruta.exists():
             raise RemotoNoDisponible(f"no existe el archivo del clip: {ruta.name}")
         url = self._llamar("subir", id=encargo.id)["url"]
@@ -99,7 +99,7 @@ class EjecutorAws:
 
     def _pedir(self, encargo: Encargo) -> dict:
         datos = {k: v for k, v in encargo.__dict__.items() if k != "ruta_video"}
-        datos["duracion_s"] = _duracion(encargo.ruta_video)
+        datos["duracion_s"] = _duracion(str(ruta_guardada(encargo.ruta_video)))
         return self._llamar("encargar", encargo=datos)
 
     def cancelar(self, encargo_id: str) -> bool:

@@ -1,0 +1,13 @@
+# CLIP-173: lo que necesita Clipeo en un servidor Linux. Sin Whisper ni PyTorch (gigas): la transcripción es siempre en la nube.
+yt-dlp
+curl_cffi>=0.10,<0.15
+anthropic
+python-dotenv
+pyyaml
+requests
+opencv-python-headless>=4.10
+Pillow>=10.1
+boto3
+fastapi
+uvicorn[standard]
+tzdata

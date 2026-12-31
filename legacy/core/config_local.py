@@ -13,6 +13,7 @@ Una variable ya definida en el entorno gana sobre el `.env` (se puede seguir pas
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 LEGACY = Path(__file__).resolve().parent.parent
@@ -38,3 +39,22 @@ def ruta(clave: str, defecto: Path) -> Path:
         return defecto
     p = Path(valor)
     return p if p.is_absolute() else (RAIZ_REPO / p).resolve()
+
+
+def ruta_guardada(texto: str | os.PathLike) -> Path:
+    """
+    CLIP-173: un archivo de una sesión anotado en la cola o en un estado, aunque se haya anotado en otra máquina.
+
+    Se guarda la ruta completa (`D:\\clipeo\\stream_data\\<sesión>\\clips\\x.mp4`). Si aquí no existe, se busca lo que va
+    después de `stream_data` en la carpeta de sesiones de esta máquina. Si tampoco está, devuelve la ruta tal cual.
+    """
+    original = Path(texto)
+    if original.exists():
+        return original
+    partes = re.split(r"[\\/]+", str(texto))
+    if "stream_data" in partes:
+        resto = partes[len(partes) - partes[::-1].index("stream_data"):]
+        local = ruta("CLIPEO_STREAM_DATA", LEGACY / "stream_data").joinpath(*resto)
+        if resto and ".." not in resto and local.exists():
+            return local
+    return original

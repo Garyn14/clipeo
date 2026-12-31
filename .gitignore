@@ -29,3 +29,7 @@ data/
 
 # Mapa de cuentas real (docs/CUENTAS.md)
 cuentas.local.yaml
+
+# CLIP-173: servidor Linux
+.venv/
+comprobacion/
