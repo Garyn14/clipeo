@@ -13,6 +13,7 @@ os.environ["PUBLICACION_MOTOR"] = "0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
 from app.publicacion import base, cola, cuentas, db, facebook, horarios, motor  # noqa: E402
+from app.publicacion.base import vuelta  # noqa: E402
 from app.publicacion.texto import metadatos_facebook, texto_facebook  # noqa: E402
 
 Z = horarios.ZONA
@@ -240,7 +241,7 @@ def test_token_de_pagina_no_se_renueva():
 @pytest.fixture
 def cred(monkeypatch):
     monkeypatch.setattr(facebook, "credenciales", lambda: {"app_id": "APP", "app_secret": "S",
-                                                           "redirect_uri": facebook.REDIRECT_DEFAULT})
+                                                           "redirect_uri": vuelta("facebook", {})})
 
 
 def test_url_de_autorizacion(cred):
@@ -250,7 +251,7 @@ def test_url_de_autorizacion(cred):
 
 def test_url_de_autorizacion_login_para_empresas(monkeypatch):
     monkeypatch.setattr(facebook, "credenciales", lambda: {"app_id": "APP", "app_secret": "S", "config_id": "CFG",
-                                                           "redirect_uri": facebook.REDIRECT_DEFAULT})
+                                                           "redirect_uri": vuelta("facebook", {})})
     q = parse_qs(urlparse(facebook.url_autorizacion("fb_abc")).query)
     assert q["config_id"] == ["CFG"] and "scope" not in q and q["response_type"] == ["code"]
 

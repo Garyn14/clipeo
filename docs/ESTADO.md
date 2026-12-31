@@ -16,7 +16,8 @@
   madrugada (CLIP-177), probada en la máquina con un directo corto; falta la primera noche real
   (2027-01-01, 1:30). Un directo real de 60 min dio 18 clips en 14 min. **CLIP-178** instalado el 2026-12-31: 1:30, 4 directos por
   cliente, se apaga al terminar, emergencia a las 4:00 y botón Apagar. **CLIP-179**: borrado de originales ya revisados, hecho y apagado.
-  **CLIP-180** (100 % nube, la PC se retira): parte 5A hecha y ensayada con copias; falta desplegarla (antes del 24 de enero).
+  **CLIP-180** (100 % nube, la PC se retira): partes 5A (pase) y 5B (reconectar,
+  tendencias, apagado) hechas; falta desplegarlas (antes del 24 de enero). La medición pasa al CM. Sigue 5C: subir videos de YouTube desde la página.
 - **Al 2026-12-18 (V3, edición pieza por pieza; épica CLIP-134).** Método: cada herramienta se valida con 10 clips en
   contraste (carpeta en `stream_data/_v3_*`, ignorada por git) y el operador elige; solo después se integra, con OK aparte.
   - CLIP-136 título con voz de fan: integrado (Tío Yolu y Franco Vidal; Fritz sigue CLIP-119 hasta el 31/12). Finalizada.

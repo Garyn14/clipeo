@@ -335,7 +335,7 @@ No cambia el estimado de unos US$ 3 al mes para Yolu.
 - **YouTube no entra en esta etapa:** la descarga está bloqueada desde la nube. Hará falta subir el video desde la página antes de la etapa 5
   (68 de los 313 clips de Yolu salieron de ahí).
 
-## Etapa 5: la cola de publicación en la nube (CLIP-180, diseño del 2026-12-31, por aprobar)
+## Etapa 5: la cola de publicación en la nube (CLIP-180, diseño aprobado el 2026-12-31)
 
 **Decisión del operador (2026-12-31): 100 % nube. La PC queda en desuso y sin acceso.** El pase es de ida: no hay vuelta a la PC ni dos lados
 trabajando a la vez. Reemplaza lo que digan en contra las secciones anteriores.
@@ -358,7 +358,7 @@ Un comando con `--ensayo`, que hace todo sobre copias y solo informa.
 3. Copiar a la máquina las filas de la cola (sin tokens), el historial (0,7 MB) y los textos de las 40 sesiones con clips pendientes (25 MB).
 4. Quitar repetidos entre lo aprobado en la PC y en la nube (punto 2).
 5. Comparar con AWS: mismos encargos y mismas horas. Lo programado conserva su identificador; no se cancela ni se vuelve a subir.
-6. Encender en la máquina la publicación, la medición y las tendencias.
+6. Encender en la máquina la publicación y las tendencias.
 
 **Si algo falla** se corrige en la nube: se restaura la copia del paso 1 y se repite. Mientras tanto las publicaciones programadas siguen saliendo.
 
@@ -381,9 +381,10 @@ con otro nombre.
 
 | Hoy | Queda así |
 |---|---|
-| **Reconectar una cuenta:** la autorización vuelve a `localhost` en YouTube y Facebook | Vuelve a la página de la nube. El operador registra esa dirección en las apps de Google, Meta y TikTok |
+| **Reconectar una cuenta:** la autorización vuelve a `localhost` en YouTube y Facebook | Vuelve a la página de la nube. El operador registra esa dirección en las apps de Google y Meta; TikTok sigue igual (se pega la dirección de vuelta) |
 | **Videos de YouTube:** los descarga la PC (68 de 313 clips de Yolu) | Botón para subir el video desde el navegador |
-| **Medición y tendencias:** motores de la PC | Se ejecutan en el encendido de la 1:30, antes de apagarse |
+| **Tendencias:** motor de la PC | Se revisan en el encendido de la 1:30, al acabar los videos |
+| **Medición:** motor de la PC | Fuera de CLIP-180 (operador, 2026-12-31): la hace el community manager (CLIPEO CM) |
 | **Grabación:** AWS cede el turno si la PC está encendida | Graba siempre AWS |
 | **Lo aprobado** se encarga mientras el panel está abierto | *Apagar* y el apagado solo esperan a que todo quede encargado |
 | **Clips terminados:** se guardan en la PC | Plazo por definir: 620 MB por hora de directo no caben mucho tiempo en 20 GB |
@@ -400,7 +401,7 @@ con otro nombre.
 | Parte | Qué | Toca la cola real |
 |---|---|---|
 | 5A | Comando del pase con ensayo, repetidos y cierre de la PC por cliente | No: sobre copias |
-| 5B | Reconectar cuentas, medición, tendencias y apagado en la nube | No |
+| 5B | Reconectar cuentas, tendencias y apagado en la nube | No |
 | 5C | Subir videos de YouTube desde la página | No |
 | 5D | El pase real de Yolu | **Sí**, con OK aparte del operador |
 
@@ -423,3 +424,24 @@ comprobando 566 de 566.
   salido sin video; la PC las habría vuelto a subir, la nube no puede. Los clips pasan a 120 días. **Hay que desplegarlo antes del 24 de enero.**
 - **Pendiente, con OK del operador:** desplegar en AWS y dar a la máquina permiso para el alias `clipeo-api:nube`.
 - **Para 5B:** con el cliente cerrado, la PC ya no avisa que trajo un directo; AWS lo guarda 30 días en vez de 7. La máquina debe dar ese aviso.
+
+### Resultado de la parte 5B (2026-12-31)
+
+Solo código: nada instalado en la máquina ni desplegado en AWS. No cambia nada hasta encender los motores (5D).
+
+- **Reconectar:** YouTube y Facebook vuelven a `<página>/api/publicaciones/cuentas/<plataforma>/callback`. Las llaves de las apps llegan de AWS a la memoria de la
+  máquina (`secretos.py`); si falta el permiso, las de Claude y Groq cargan igual. El pase copia antes los datos de Facebook, que no estaban en AWS. El permiso
+  nuevo de la cuenta se manda a AWS enseguida.
+- **Tendencias:** de madrugada, después de los videos (2 GB de memoria no dan para las dos cosas), con 3 intentos como máximo por cliente.
+- **Apagado:** espera a que AWS tenga todo lo aprobado, reordenado o quitado. Si AWS no responde, a los 20 minutos deja de esperar y avisa por correo; se programa
+  al volver a encenderla. Una cuenta por reconectar no la retiene. El botón *Apagar* lo advierte.
+- **Directos:** la máquina avisa que ya trajo cada uno (AWS lo borra a los 7 días) y manda las cuentas que hay que vigilar.
+- **Contraste con una copia de la cola real:** 0 publicaciones pendientes en las cuentas de los tres clientes; no se quedaría encendida sin motivo.
+- **Medición, a cargo del CM:** vistas a los 2 y 7 días. El aprendizaje y la página Negocio leen
+  `legacy/investigacion/<cliente>/metricas_publicados.jsonl`: después del pase, los números tienen que llegar a ese archivo **en la máquina**. Falta definir cómo.
+
+**Ajustes de `/etc/clipeo.env` en 5D:** `PUBLICACION_REMOTO=aws`, `PUBLICACION_AWS_ALIAS=nube`, `PUBLICACION_MOTOR=1` y `REVISION_COLA_MOTOR=1`.
+`DIRECTOS_MOTOR` y `MEDICION_MOTOR` siguen en 0.
+
+**Pendiente del operador:** permiso para desplegar y para que la máquina lea las llaves de las apps y llame a `clipeo-api:nube`; registrar las dos direcciones de
+vuelta en Google y Meta antes de 5D.

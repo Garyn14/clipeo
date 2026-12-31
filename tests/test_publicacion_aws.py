@@ -33,6 +33,8 @@ LIMA = horarios.ZONA
 
 @pytest.fixture
 def aws(monkeypatch):
+    for m in (tiktok, youtube, facebook):      # el publicador cambia `credenciales`: que no pase a la prueba siguiente
+        monkeypatch.setattr(m, "credenciales", m.credenciales)
     for k, v in {"AWS_ACCESS_KEY_ID": "test", "AWS_SECRET_ACCESS_KEY": "test", "AWS_SESSION_TOKEN": "test",
                  "AWS_DEFAULT_REGION": REGION, "AWS_REGION": REGION, "CLIPEO_TABLA": "clipeo-encargos",
                  "CLIPEO_BUCKET": "clipeo-videos-test", "CLIPEO_GRUPO": "clipeo",
@@ -792,3 +794,105 @@ def test_los_videos_por_publicar_duran_mas_que_la_cola():
     regla = texto[texto.index("Id: borrar-videos-viejos"):texto.index("Id: borrar-directos-viejos")]
     assert "Prefix: videos/" in regla and "ExpirationInDays: 120" in regla
     assert "AutoPublishAlias: nube" in texto
+
+
+# ── CLIP-180 (5B): la máquina se maneja sola ─────────────────
+
+@pytest.fixture
+def maquina(pc, monkeypatch):
+    """La máquina, con Yolu ya pasado a la nube: llama por su alias y no tiene .env, solo su entorno."""
+    from app.services import env_manager
+    conn, ej, cliente, video = pc
+    monkeypatch.setattr(env_manager, "ENV_PATH", video.parent / "no_hay.env")
+    monkeypatch.setenv("PUBLICACION_AWS_ALIAS", "nube")
+    llamadas = []
+
+    def invoke(FunctionName, InvocationType, Payload, Qualifier=None):
+        evento = json.loads(Payload)
+        r = api.handler(evento, PorAlias() if Qualifier == "nube" else SinAlias())
+        llamadas.append((evento["accion"], r.get("ok")))
+        return {"StatusCode": 200, "Payload": io.BytesIO(json.dumps(r).encode())}
+    monkeypatch.setattr(cliente, "invoke", invoke, raising=False)
+    api.dueno("tio_yolu", "nube", "pc")
+    return conn, ej, video, llamadas
+
+
+def test_las_llaves_de_la_app_salen_del_entorno_y_vuelven_a_la_pagina(maquina, monkeypatch):
+    for k, v in {"YOUTUBE_CLIENT_ID": "I", "YOUTUBE_CLIENT_SECRET": "S", "FACEBOOK_APP_ID": "A", "FACEBOOK_APP_SECRET": "S"}.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setenv("FRONTEND_URL", "https://panel.example/")
+    assert youtube.credenciales()["redirect_uri"] == "https://panel.example/api/publicaciones/cuentas/youtube/callback"
+    assert facebook.credenciales()["redirect_uri"] == "https://panel.example/api/publicaciones/cuentas/facebook/callback"
+    monkeypatch.setenv("FRONTEND_URL", "http://localhost:5173")
+    assert youtube.credenciales()["redirect_uri"] == "http://localhost:8000/publicaciones/cuentas/youtube/callback"
+
+
+def test_reconectar_desde_la_maquina_llega_a_aws_y_sigue_programando(maquina):
+    conn, ej, video, llamadas = maquina
+    almacen.guardar_cuenta("youtube", "tio_yolu", {"access_token": "VIEJO", "refresh_token": "R0", "conexion": "2026-12-01T10:00:00-05:00"})
+    c = cuentas.conectar(conn, "tio_yolu", "real", plataforma="youtube", tokens={"open_id": "C", "access_token": "T1", "refresh_token": "R1"})
+    cuentas.cambiar_ejecucion(conn, c["id"], "remoto")
+    cola.encolar(conn, "s", "c1", "tio_yolu", str(video), "T", plataforma="youtube")
+    cuentas.requiere_reconexion(conn, c["id"], "venció")
+    momento = datetime.now(LIMA)
+    assert not delegada.falta(conn, momento)      # sin permiso no hay nada que esperar: no retiene el apagado
+    cuentas.conectar(conn, "tio_yolu", "real", plataforma="youtube", tokens={"open_id": "C", "access_token": "NUEVO", "refresh_token": "R2"})
+    assert cuentas.obtener(conn, c["id"])["ejecucion"] == "remoto" and delegada.falta(conn, momento)
+    delegada.sincronizar(conn, cuentas.listar(conn), momento, lambda c, m: None)
+    assert almacen.leer_cuenta("youtube", "tio_yolu")["access_token"] == "NUEVO"
+    assert not delegada.falta(conn, momento)
+    assert "app" not in [a for a, _ in llamadas] and all(ok for _, ok in llamadas)
+
+
+def test_falta_programar_ve_lo_reordenado_y_lo_quitado(maquina):
+    conn, ej, video, _ = maquina
+    c = _cuenta_facebook(conn)
+    cuentas.cambiar_ejecucion(conn, c["id"], "remoto")
+    pubs = [cola.encolar(conn, "s", f"c{i}", "tio_yolu", str(video), "T", plataforma="facebook") for i in range(3)]
+    momento = datetime.now(LIMA)
+    sincroniza = lambda: delegada.sincronizar(conn, cuentas.listar(conn), momento, lambda c, m: None)  # noqa: E731
+    sincroniza()
+    assert not delegada.falta(conn, momento)
+    cuentas.cambiar_horarios(conn, c["id"], "9,13")
+    assert delegada.falta(conn, momento)
+    sincroniza()
+    assert not delegada.falta(conn, momento)
+    cola.cancelar(conn, pubs[2]["id"], "quitado")
+    assert delegada.falta(conn, momento)
+    sincroniza()
+    assert not delegada.falta(conn, momento)
+
+
+def test_si_aws_rechaza_la_cuenta_no_se_da_por_enviada(maquina):
+    conn, ej, _, _ = maquina
+    c = cuentas.conectar(conn, "zapatillas_peru", "real", plataforma="facebook", tokens={"open_id": "P", "access_token": "T"})
+    with pytest.raises(remoto.RemotoNoDisponible, match="todavía lo maneja la PC"):
+        ej.guardar_cuenta(c)
+    assert not ej._tokens
+
+
+def test_el_pase_deja_lo_necesario_para_reconectar(pc, monkeypatch):
+    _, ej, _, _ = pc
+    monkeypatch.setattr(tiktok, "credenciales", lambda: {"client_key": "K", "client_secret": "S", "redirect_uri": "https://x.y/z"})
+    monkeypatch.setattr(facebook, "credenciales", lambda: {"app_id": "A", "app_secret": "S", "redirect_uri": "http://localhost", "config_id": "C"})
+    ej.copiar_app("tiktok")
+    ej.copiar_app("facebook")
+    assert almacen.leer_app("facebook") == {"app_id": "A", "app_secret": "S", "config_id": "C"}
+    ej.guardar_app("tiktok")      # la revisión de cada 10 min manda solo los secretos: no borra la dirección
+    assert almacen.leer_app("tiktok") == {"client_key": "K", "client_secret": "S", "redirect_uri": "https://x.y/z"}
+
+
+def test_la_maquina_avisa_que_ya_tiene_el_directo_y_manda_sus_cuentas(maquina, monkeypatch):
+    from app.directos import nube_maquina as nm
+    _, ej, _, llamadas = maquina
+    monkeypatch.setattr(remoto_aws, "EjecutorAws", lambda: ej)
+    monkeypatch.setattr(nm, "_cuentas_enviadas", None)
+    monkeypatch.setenv("DIRECTOS_TRAER", "tio_yolu")
+    monkeypatch.setattr(nm.directos, "cuentas_activas", lambda: [("tio_yolu", {"plataforma": "tiktok", "usuario": "yolu"}),
+                                                                 ("zapatillas_peru", {"plataforma": "tiktok", "usuario": "fritz"})])
+    nm.enviar_cuentas()
+    nm.enviar_cuentas()      # sin cambios no se repite
+    assert llamadas == [("directos", True)]
+    assert [o["usuario"] for o in almacen.leer_json(almacen.PARAM_OBJETIVOS)["objetivos"]] == ["yolu"]
+    monkeypatch.delenv("PUBLICACION_AWS_ALIAS")      # antes del pase no manda nada
+    assert not nm.avisar("directos", objetivos=[]) and len(llamadas) == 1

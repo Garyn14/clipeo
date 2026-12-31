@@ -84,6 +84,8 @@ def e(tmp_path, monkeypatch):
 
     monkeypatch.setattr(pase, "_llamar_aws", llamar)
     from app.publicacion import remoto_aws
+    aws["apps"] = []
+    monkeypatch.setattr(remoto_aws.EjecutorAws, "copiar_app", lambda self, p: aws["apps"].append((p, aws["dueno"])))
     monkeypatch.setattr(remoto_aws.EjecutorAws, "consultar", lambda self, ids: {i: aws["encargos"][i] for i in ids if i in aws["encargos"]})
     pc, maq = Lado(tmp_path, monkeypatch, "pc"), Lado(tmp_path, monkeypatch, "maquina")
     captura(pc.stream)
@@ -117,6 +119,7 @@ def recibir(e, ensayo=False):
 def test_el_pase_completo_conserva_lo_programado(e):
     enviar(e)
     r = recibir(e)
+    assert e.aws["apps"] == [("tiktok", "pc"), ("youtube", "pc")]      # antes de cerrar la PC
     assert e.aws["dueno"] == "nube" and r["nuevas"] == 2 and r["comparacion"] == {"encargadas": 2, "iguales": 2, "distintas": []}
     assert e.maq.cola() == [(f"{DIR}_c001", "clip_c001_01", "encargada", "pub0-a"), (f"{DIR}_c001", "clip_c001_02", "encargada", "pub1-a")]
     assert (e.maq.stream / f"{DIR}_c001" / "contenido_final.json").exists() and not list(e.maq.stream.rglob("*.mp4"))
@@ -165,6 +168,17 @@ def test_mismo_directo_en_los_dos_lados_quita_repetidos_y_no_pisa_nada(e):
     assert json.loads((e.maq.stream / DIR / "procesados.json").read_text())["trozo_001"]["sesion"] == nueva
     lineas = (e.maq.raiz / e.inv).read_text().splitlines()
     assert lineas[:2] == ["vieja", "de la pc"] and json.loads(lineas[2])["session_id"] == nueva and len(lineas) == 3
+
+
+def test_sin_los_datos_de_las_apps_no_empieza(e, monkeypatch):
+    from app.publicacion import remoto_aws
+
+    def falta(self, p):
+        raise ValueError("Faltan credenciales de TikTok")
+    monkeypatch.setattr(remoto_aws.EjecutorAws, "copiar_app", falta)
+    with pytest.raises(pase.PaseError, match="Faltan credenciales"):
+        enviar(e)
+    assert e.aws["dueno"] == "pc"
 
 
 def test_repetirlo_no_duplica(e):

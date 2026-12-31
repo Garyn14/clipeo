@@ -34,7 +34,9 @@ from clipeo_nube import directos_nube as d
 
 PLATAFORMAS = ("facebook", "tiktok", "youtube")   # CLIP-110
 CAMPOS_TOKEN = ("open_id", "access_token", "access_vence", "refresh_token", "refresh_vence", "conexion")
-SECRETOS_APP = {"tiktok": ("client_key", "client_secret"), "youtube": ("client_id", "client_secret")}
+SECRETOS_APP = {"tiktok": ("client_key", "client_secret"), "youtube": ("client_id", "client_secret"),
+                "facebook": ("app_id", "app_secret")}
+DE_LA_APP = ("redirect_uri", "config_id")   # CLIP-180: no son secretos; la máquina los usa para reconectar
 LIMITE_VERIFICANDO = timedelta(minutes=15)   # una verificación programada que no llegó (DLQ) se pide a mano
 LIMITE_ENVIANDO = timedelta(minutes=16)  # la Lambda publicadora dura como máximo 15 min
 _CAMPOS_ENCARGO = ("plataforma", "nicho", "slot", "titulo", "texto", "metadatos", "duracion_s")
@@ -237,7 +239,9 @@ def app(plataforma: str, datos: dict) -> dict:
     campos = SECRETOS_APP.get(plataforma)
     if not campos or not all(datos.get(k) for k in campos):
         return {"ok": False, "error": "app", "mensaje": f"faltan secretos de la app de {plataforma}"}
-    a.guardar_app(plataforma, {k: datos[k] for k in campos})
+    previo = a.leer_app(plataforma) or {}      # la PC renueva solo los secretos: lo demás se conserva
+    extra = {k: datos.get(k) or previo.get(k) for k in DE_LA_APP}
+    a.guardar_app(plataforma, {**{k: datos[k] for k in campos}, **{k: v for k, v in extra.items() if v}})
     return {"ok": True}
 
 

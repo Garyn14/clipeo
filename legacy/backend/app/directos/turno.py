@@ -4,6 +4,8 @@ turno.py — CLIP-177: la máquina de AWS trabaja sola de madrugada y se apaga a
 - **De madrugada** (TURNO_HORAS, 1:30 a 4:00; la enciende un horario de AWS) manda al pipeline los directos que trajo nube_maquina:
   de cada cliente, los TURNO_DIRECTOS más antiguos (CLIP-178). Los de menos de TURNO_CORTO_MIN minutos no gastan cupo. Lo demás espera
   a la noche siguiente. Al terminar se apaga, sin esperar una hora fija.
+- **Antes de apagarse** (CLIP-180) revisa las tendencias del día y deja programado en AWS todo lo aprobado. Si AWS no responde, espera
+  hasta PROGRAMAR_S y se apaga igual: lo que falte se programa al volver a encenderla.
 - **Lo que falló o quedó a medias** se retoma una vez. Si vuelve a fallar, avisa por correo.
 - **A cualquier hora** se apaga tras TURNO_REPOSO_MIN minutos sin nada en proceso y sin nadie usando el panel, o con el botón Apagar
   (routers/maquina.py). No tiene permiso para apagar: deja el archivo TURNO_APAGAR y systemd hace el resto (infra/servidor/instalar.sh), con la copia de respaldo antes.
@@ -23,15 +25,19 @@ from pathlib import Path
 from app import puerta
 from app.directos import nube, vigilante
 from app.paths import STREAM_DATA
+from app.publicacion import motor
+from app.services import revision_cola
 from captura import directos
 
 ARCHIVO = "_turno.json"
 CADA_S = 30
 CIERRE_S = 180                     # margen tras el último trabajo de la noche, por si queda algo entre un paso y otro
+PROGRAMAR_S = 20 * 60
 RECIENTE = timedelta(days=3)      # lo más viejo ya lo vio el operador
 _detener = threading.Event()
 _hilo: threading.Thread | None = None
 _ultimo_trabajo = 0.0
+_programando_desde: float | None = None
 
 
 def _numero(clave: str, defecto: float) -> float:
@@ -163,6 +169,17 @@ def apagar() -> None:
     Path(os.environ["TURNO_APAGAR"]).touch()
 
 
+def _programando(reloj: float) -> bool:
+    """¿Hay que esperar a que AWS reciba lo aprobado? También lo manda. No espera para siempre."""
+    global _programando_desde
+    if not motor.programar_pendiente():
+        _programando_desde = None
+        return False
+    if _programando_desde is None:
+        _programando_desde = reloj
+    return reloj - _programando_desde < PROGRAMAR_S
+
+
 def _avisar(ahora: datetime) -> None:
     """Un correo por noche, solo si algo no salió."""
     dato = _leer()
@@ -170,6 +187,8 @@ def _avisar(ahora: datetime) -> None:
     problemas += [f"- {c}: no se pudo traer ({e})" for c, e in nube._estado["errores"].items()]
     if nube._estado["error"]:
         problemas.append(f"- No se pudo mirar que directos hay ({nube._estado['error']})")
+    if motor.falta_programar():
+        problemas.append("- Hay clips aprobados que no se pudieron programar; se intenta de nuevo al encender la maquina")
     if not problemas or dato.get("avisado"):
         return
     import boto3
@@ -191,6 +210,13 @@ def tick(ahora: datetime | None = None, reloj: float | None = None) -> str:
     if trabajando():
         _ultimo_trabajo = reloj
         vigilante.procesar_en_segundo_plano()
+        return "trabajando"
+    if en_turno(ahora) and revision_cola.falta():      # como mucho 3 intentos por cliente: no la deja encendida sin fin
+        revision_cola.pendientes_en_fondo()
+        _ultimo_trabajo = reloj
+        return "trabajando"
+    if revision_cola._en_curso or _programando(reloj):
+        _ultimo_trabajo = reloj
         return "trabajando"
     reposo = _numero("TURNO_REPOSO_MIN", 20) * 60
     if puerta.ultimo_uso and reloj - puerta.ultimo_uso < reposo:

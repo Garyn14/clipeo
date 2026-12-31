@@ -51,7 +51,6 @@ VERSION = "v23.0"
 API = f"https://graph.facebook.com/{VERSION}"
 URL_AUTORIZACION = f"https://www.facebook.com/{VERSION}/dialog/oauth"
 SCOPES = "pages_show_list,pages_manage_posts,pages_read_engagement"
-REDIRECT_DEFAULT = "http://localhost:8000/publicaciones/cuentas/facebook/callback"
 
 DURACION_MIN_S = 3      # Reels por API: de 3 a 90 s
 DURACION_MAX_S = 90
@@ -81,13 +80,12 @@ _CODIGOS = {
 # ── Configuración ────────────────────────────────────────────
 
 def credenciales() -> dict:
-    from dotenv import dotenv_values
-    from app.services.env_manager import ENV_PATH
-    valores = dotenv_values(str(ENV_PATH)) if ENV_PATH.exists() else {}
+    from app.publicacion.base import ajustes, vuelta
+    valores = ajustes()
     cred = {
         "app_id": (valores.get("FACEBOOK_APP_ID") or "").strip(),
         "app_secret": (valores.get("FACEBOOK_APP_SECRET") or "").strip(),
-        "redirect_uri": (valores.get("FACEBOOK_REDIRECT_URI") or "").strip() or REDIRECT_DEFAULT,
+        "redirect_uri": (valores.get("FACEBOOK_REDIRECT_URI") or "").strip() or vuelta("facebook", valores),
         "config_id": (valores.get("FACEBOOK_CONFIG_ID") or "").strip(),
     }
     faltan = [k for k in ("app_id", "app_secret") if not cred[k]]

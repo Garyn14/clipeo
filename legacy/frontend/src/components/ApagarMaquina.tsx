@@ -36,18 +36,21 @@ export function ApagarMaquina() {
         </button>
       </div>
     );
-  const { trabajando } = maquina.data;
+  const { trabajando, programando } = maquina.data;
+  const ocupada = trabajando || programando;
   return (
     <div className="apagar-maquina" role="group" aria-label="Apagar la máquina">
       <p>
         {trabajando
           ? "Hay un video en proceso y se cortaría. Si es un directo, se retoma de madrugada."
-          : "No hay nada en proceso. ¿Apagar la máquina?"}
+          : programando
+            ? "Se están programando los clips que aprobaste. Espera un minuto; si apagas ya, se programan al volver a encenderla."
+            : "No hay nada en proceso. ¿Apagar la máquina?"}
       </p>
       {apagar.error && <p className="entrada-error" role="alert">{apagar.error.message}</p>}
       <div className="apagar-botones">
-        <button className="apagar-si" onClick={() => apagar.mutate(trabajando)}>
-          {trabajando ? "Apagar igual" : "Apagar"}
+        <button className="apagar-si" onClick={() => apagar.mutate(ocupada)}>
+          {ocupada ? "Apagar igual" : "Apagar"}
         </button>
         <button onClick={() => { apagar.reset(); setConfirmando(false); }}>Cancelar</button>
       </div>

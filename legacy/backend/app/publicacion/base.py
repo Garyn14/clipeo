@@ -58,3 +58,22 @@ class Publicador(Protocol):
     def recuperar(self, pub: dict, cuenta: dict, registrar: Registrar) -> Recuperacion:
         """En qué quedó un envío cuyo proceso se interrumpió (nunca reenvía)."""
         ...
+
+
+# ── Ajustes de las apps (CLIP-180) ───────────────────────────
+
+def ajustes() -> dict:
+    """Lo escrito en Configuración (.env) y, si ahí no está, el entorno: en la nube las llaves llegan por secretos.py."""
+    import os
+
+    from dotenv import dotenv_values
+    from app.services.env_manager import ENV_PATH
+    archivo = dotenv_values(str(ENV_PATH)) if ENV_PATH.exists() else {}
+    return {**os.environ, **{k: v for k, v in archivo.items() if v}}
+
+
+def vuelta(plataforma: str, valores: dict) -> str:
+    """A dónde regresa la autorización: a la página de la nube si el panel se abre por https; si no, a esta computadora."""
+    panel = (valores.get("FRONTEND_URL") or "").strip().rstrip("/")
+    base = f"{panel}/api" if panel.startswith("https://") else "http://localhost:8000"
+    return f"{base}/publicaciones/cuentas/{plataforma}/callback"
