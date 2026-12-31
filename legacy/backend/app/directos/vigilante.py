@@ -248,6 +248,9 @@ def _bucle() -> None:
 
 def iniciar() -> None:
     global _hilo
+    if nube.nube_maquina.activa():   # CLIP-176: la máquina de AWS solo trae directos ya grabados
+        nube.iniciar()
+        return
     if os.environ.get("DIRECTOS_MOTOR", "1") == "0" or (_hilo and _hilo.is_alive()):
         return
     _detener.clear()

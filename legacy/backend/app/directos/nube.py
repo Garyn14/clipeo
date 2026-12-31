@@ -24,6 +24,7 @@ from pathlib import Path
 
 import requests
 
+from app.directos import nube_maquina
 from app.paths import STREAM_DATA
 from captura import directos, unir_flv
 
@@ -57,6 +58,8 @@ def _opcion(clave: str, defecto: str = "") -> str:
 
 def disponible() -> bool:
     """La PC tiene la conexión con AWS (la misma condición del aviso de directos, CLIP-118)."""
+    if nube_maquina.activa():   # nunca manda el latido: AWS creería que la PC está prendida
+        return False
     por_defecto = "1" if _opcion("PUBLICACION_REMOTO") == "aws" else "0"
     return _opcion("DIRECTOS_AVISO_NUBE", por_defecto) == "1"
 
@@ -96,6 +99,8 @@ def guardar_configuracion(cambios: dict) -> dict:
 # ── Latido y consulta ────────────────────────────────────────
 
 def _llamar(accion: str, **datos) -> dict:
+    if nube_maquina.activa():   # CLIP-176: la máquina de AWS solo lee
+        return nube_maquina.llamar(accion, **datos)
     from app.publicacion import remoto_aws
     return remoto_aws.EjecutorAws()._llamar(accion, **datos)
 
@@ -411,10 +416,13 @@ def _bucle_latido() -> None:
 
 def _bucle_descarga() -> None:
     while not _detener.is_set():
-        if disponible():
+        if disponible() or nube_maquina.activa():
             try:
                 consultar()
                 traer_pendientes()
+                if nube_maquina.activa():   # sin la vigilancia, nadie más lanza los trozos que quedaron en espera
+                    from app.directos import vigilante
+                    vigilante.procesar_en_segundo_plano()
             except Exception as e:  # noqa: BLE001
                 _estado["error"] = str(e) or type(e).__name__
         _detener.wait(CONSULTA_S)
@@ -424,8 +432,9 @@ def iniciar() -> None:
     if any(h.is_alive() for h in _hilos):
         return
     _detener.clear()
-    _hilos[:] = [threading.Thread(target=_bucle_latido, name="nube-latido", daemon=True),
-                 threading.Thread(target=_bucle_descarga, name="nube-descarga", daemon=True)]
+    _hilos[:] = [threading.Thread(target=_bucle_descarga, name="nube-descarga", daemon=True)]
+    if not nube_maquina.activa():
+        _hilos.append(threading.Thread(target=_bucle_latido, name="nube-latido", daemon=True))
     for h in _hilos:
         h.start()
 

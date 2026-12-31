@@ -667,3 +667,99 @@ def test_lo_de_la_nube_solo_se_procesa_si_se_pide(tmp_path, monkeypatch):
     assert lanzados == [f"{CAPTURA}_c001"]
     with pytest.raises(ValueError):
         nube.pedir_proceso("directo_que_no_existe")
+
+
+# ── CLIP-176: la máquina de AWS trae lo mismo que la PC, solo leyendo ───
+
+@pytest.fixture
+def maquina(pc, monkeypatch, tmp_path):
+    """(pasar a la máquina, pasar a la PC): dos discos distintos frente al mismo cubo."""
+    stream, _ = pc
+    otra = tmp_path / "maquina"
+    otra.mkdir()
+    como_pc = nube._llamar
+    monkeypatch.setenv("CLIPEO_NICHOS_MAQUINA", "tio_yolu")
+    monkeypatch.setenv("CLIPEO_CUBO_VIDEOS", "clipeo-videos-test")
+    monkeypatch.setenv("DIRECTOS_MOTOR", "0")
+    monkeypatch.setattr(nube.nube_maquina, "_s3", None)
+    monkeypatch.setattr(nube.nube_maquina, "STREAM_DATA", otra)
+
+    def pasar(a_maquina):
+        monkeypatch.setenv("DIRECTOS_TRAER", "tio_yolu" if a_maquina else "")
+        for m in (nube, vigilante):
+            monkeypatch.setattr(m, "STREAM_DATA", otra if a_maquina else stream)
+        monkeypatch.setattr(nube, "_llamar", nube.nube_maquina.llamar if a_maquina else como_pc)
+    return pasar, stream, otra
+
+
+@pytest.mark.parametrize("primero_la_pc", [True, False])
+def test_el_mismo_directo_llega_entero_a_la_pc_y_a_la_maquina(maquina, tmp_path, primero_la_pc):
+    pasar, stream, otra = maquina
+    subir_directo(tmp_path)
+    for a_maquina in ((False, True) if primero_la_pc else (True, False)):
+        pasar(a_maquina)
+        for vuelta in range(2):      # la segunda vuelta no lo repite
+            nube.consultar()
+            assert nube.traer_pendientes() == (1 if vuelta == 0 else 0)
+    videos = [(c / CAPTURA / "trozo_001.mp4").read_bytes() for c in (stream, otra)]
+    assert videos[0] == videos[1] and len(d.archivos(CAPTURA)) == 4
+    shutil.rmtree(otra / CAPTURA)    # borrado en la máquina: no vuelve solo
+    pasar(True)
+    nube.consultar()
+    assert nube.traer_pendientes() == 0
+
+
+def test_lo_que_ya_tiene_la_pc_se_borra_a_los_7_dias(maquina, tmp_path, monkeypatch):
+    pasar, _, _ = maquina
+    subir_directo(tmp_path)
+    pasar(False)
+    nube.consultar()
+    nube.traer_pendientes()
+    ahora = almacen.ahora()
+    monkeypatch.setattr(almacen, "ahora", lambda: ahora + timedelta(days=6, hours=23))
+    assert d.capturas() == [] and len(d.archivos(CAPTURA)) == 4
+    monkeypatch.setattr(almacen, "ahora", lambda: ahora + timedelta(days=7, hours=1))
+    assert d.capturas() == [] and d.archivos(CAPTURA) == [] and d.leer_estado(CAPTURA) is None
+
+
+def test_lo_de_otros_clientes_se_borra_como_siempre(maquina, tmp_path, monkeypatch):
+    monkeypatch.setenv("CLIPEO_NICHOS_MAQUINA", "otro")
+    subir_directo(tmp_path)
+    assert api.handler({"accion": "directo_borrar", "captura": CAPTURA})["borrados"] == 5
+    assert d.leer_estado(CAPTURA) is None
+
+
+def test_la_maquina_espera_a_que_termine_y_solo_ve_sus_clientes(maquina, tmp_path, monkeypatch):
+    pasar, _, _ = maquina
+    subir_directo(tmp_path, estado="grabando")
+    otro = CAPTURA.replace("elmatiwasi1", "x")
+    d.guardar_estado(otro, {**YOLU, "nicho": "tio", "estado": "terminado"})
+    pasar(True)
+    (c,) = nube.nube_maquina.llamar("directos_nube")["capturas"]
+    assert (c["captura"], c["estado"]) == (CAPTURA, "grabando")
+    monkeypatch.setattr(nube.nube_maquina, "CORTADA", timedelta(seconds=-1))
+    assert nube.nube_maquina.llamar("directos_nube")["capturas"][0]["estado"] == "interrumpido"
+
+
+def test_la_maquina_no_vigila_ni_dice_que_la_pc_esta_prendida(maquina, monkeypatch):
+    pasar, _, _ = maquina
+    pasar(True)
+    monkeypatch.setenv("PUBLICACION_REMOTO", "aws")
+    monkeypatch.setenv("DIRECTOS_AVISO_NUBE", "1")
+    monkeypatch.setattr(nube, "_bucle_descarga", lambda: None)
+    monkeypatch.setattr(vigilante, "_hilo", None)
+    assert not nube.disponible() and vigilante.sincronizar_nube() is None
+    vigilante.iniciar()
+    assert [h.name for h in nube._hilos] == ["nube-descarga"] and vigilante._hilo is None
+    with pytest.raises(ValueError):
+        nube.nube_maquina.llamar("directos", objetivos=[])
+    nube._detener.clear()
+
+
+def test_los_clientes_de_la_maquina_son_los_mismos_en_todas_partes():
+    import re
+    def buscar(ruta, patron):
+        return re.search(patron, (RAIZ / ruta).read_text(encoding="utf-8")).group(1)
+    maq = re.findall(r'"(\w+)"', buscar("infra/aws/maquina.py", r"NICHOS = [^\n]*?, \(([^)]*)\)"))
+    assert maq == buscar("infra/servidor/instalar.sh", r"TRAER=(\w[\w,]*)").split(",")
+    assert maq == buscar("infra/aws/template.yaml", r"NichosMaquina:\n    Type: String\n    Default: (\S+)").split(",")

@@ -15,7 +15,8 @@ no tiene URL pública. Implementa el contrato de app/publicacion/remoto.py:
        CLIP-156: "config" opcional con el modo y los límites de la grabación en la nube)
   {"accion": "directos_nube", "capturas": true}                   → {"ok", "capturas", "activas", "consumo"}  (CLIP-156)
   {"accion": "directo_archivos", "captura"}           → {"ok", "archivos": [{nombre, bytes, url}]}  (GET firmado, 1 h)
-  {"accion": "directo_borrar", "captura"}             → {"ok", "borrados": n}  (la PC ya lo tiene completo)
+  {"accion": "directo_borrar", "captura"}             → {"ok", "borrados": n}  (la PC ya lo tiene completo;
+      CLIP-176: si es de un cliente que también trae la máquina, se conserva 7 días y deja de listarse)
   {"accion": "alerta", "asunto", "texto"}             → {"ok"}  (CLIP-120: aviso de la PC por clipeo-alertas)
 
 Nunca se registra el evento recibido: puede traer tokens.
@@ -218,7 +219,7 @@ def directo_borrar(captura: str) -> dict:
         turno = a.leer(d.clave_turno(estado["plataforma"], estado["usuario"]))
         if d.turno_vigente(turno) and turno.get("captura") == captura:
             return {"ok": False, "error": "grabando", "mensaje": "ese directo todavía se está grabando"}
-    return {"ok": True, "borrados": d.borrar(captura)}
+    return {"ok": True, "borrados": d.entregar(captura, estado) if estado else d.borrar(captura)}
 
 
 def alerta(asunto: str | None, texto: str | None) -> bool:

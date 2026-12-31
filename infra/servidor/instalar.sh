@@ -45,10 +45,13 @@ AJ
 fi
 
 # En la máquina de AWS los clips se cortan en Lambda (CLIP-175); en cualquier otro servidor, en él mismo
-EN_AWS=""; CORTE=""
+EN_AWS=""; CORTE=""; TRAER=""; CUBO=""
 if [ -n "$(curl -s -m 2 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token | head -c 5)" ] \
    && [ "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" = "Amazon EC2" ]; then
   EN_AWS=1; CORTE=lambda
+  # Clientes cuyos directos trae esta máquina (CLIP-176). Los mismos de NICHOS en infra/aws/maquina.py
+  TRAER=tio_yolu
+  CUBO="clipeo-videos-$("$VENV/bin/python" -c 'import boto3; print(boto3.client("sts", region_name="us-east-2").get_caller_identity()["Account"])')"
 fi
 
 echo "== Servicio"
@@ -69,6 +72,8 @@ Environment=CLIPEO_HOST=127.0.0.1
 Environment=CLIPEO_STREAM_DATA=$RAIZ/stream_data
 Environment=PUBLICACION_DB=$RAIZ/data/publicacion.db
 Environment=CORTE_MOTOR=$CORTE
+Environment=DIRECTOS_TRAER=$TRAER
+Environment=CLIPEO_CUBO_VIDEOS=$CUBO
 EnvironmentFile=$AJUSTES
 # Llaves de Claude y Groq: de AWS a la memoria, nunca al disco (secretos.py)
 ExecStartPre=+$VENV/bin/python $RAIZ/infra/servidor/secretos.py

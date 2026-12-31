@@ -32,19 +32,27 @@ def _instalar(destino: Path, paquetes: list[str]) -> None:
                     "--only-binary=:all:", "--upgrade", *paquetes], check=True)
 
 
-def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8")
-    if BUILD.exists():
-        shutil.rmtree(BUILD)
-    BUILD.mkdir()
-    shutil.copytree(AQUI / "funciones" / "clipeo_nube", BUILD / "clipeo_nube",
+def copiar_codigo(build: Path) -> None:
+    """El código propio del paquete, sin las librerías."""
+    if build.exists():
+        shutil.rmtree(build)
+    build.mkdir()
+    shutil.copytree(AQUI / "funciones" / "clipeo_nube", build / "clipeo_nube",
                     ignore=shutil.ignore_patterns("__pycache__"))
-    destino = BUILD / "app" / "publicacion"
+    destino = build / "app" / "publicacion"
     destino.mkdir(parents=True)
-    (BUILD / "app" / "__init__.py").write_text("", encoding="utf-8")
+    (build / "app" / "__init__.py").write_text("", encoding="utf-8")
     (destino / "__init__.py").write_text("", encoding="utf-8")
     for nombre in ("base.py", "horarios.py", "facebook.py", "tiktok.py", "youtube.py"):
         shutil.copy2(BACKEND / nombre, destino / nombre)
+    (build / "core").mkdir()      # CLIP-176: lo usa youtube.py desde CLIP-173
+    for nombre in ("__init__.py", "config_local.py"):
+        shutil.copy2(RAIZ / "legacy" / "core" / nombre, build / "core" / nombre)
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    copiar_codigo(BUILD)
     _instalar(BUILD, DEPENDENCIAS)
     if BUILD_VIGIA.exists():
         shutil.rmtree(BUILD_VIGIA)
