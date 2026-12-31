@@ -1,6 +1,6 @@
 # Pasar Clipeo a la nube: definiciones
 
-**Estado (2026-12-30): etapas 1 y 2 construidas (CLIP-172, 173 y 174); de la 2 falta revisar el costo real tras una semana. Etapa 3 diseñada, sin aprobar.** El operador y el equipo de TI lo revisan punto
+**Estado (2026-12-30): etapas 1 y 2 construidas (CLIP-172, 173 y 174); de la 2 falta revisar el costo real tras una semana. Etapa 3 aprobada: la parte 3A está construida (CLIP-175).** El operador y el equipo de TI lo revisan punto
 por punto. Cada desarrollo, contratación o borrado necesita un OK aparte.
 
 **Idea:** que Clipeo funcione sin la PC con el menor gasto posible. Una máquina pequeña con Linux (panel, base de datos e IA) y Lambdas para lo demás. Amplify (AWS) se
@@ -194,7 +194,7 @@ El otro proyecto de la cuenta queda fuera en todos los casos.
   Recuperar: `maquina.py restaurar [FECHA]`. Si una copia falla, llega un correo.
 - **Para borrar todo**, primero va la página y después la máquina: la conexión privada cuelga de su red. Hoy no hay permisos para borrarla; se agregan ese día.
 
-## Etapa 3: diseño (propuesto el 2026-12-30, sin aprobar ni desarrollar)
+## Etapa 3: diseño (aprobado el 2026-12-30)
 
 **Meta:** un directo de Yolu llega a la revisión con la PC apagada. Publicar sigue apagado en la nube; la PC trabaja igual que hoy.
 
@@ -224,7 +224,22 @@ Las 29 h de video al mes son unos 62 trozos: alrededor de 6 h de máquina al mes
 | **3C. Trabajar sola** | Se enciende de madrugada, procesa lo pendiente y se apaga al terminar. No se apaga con algo en proceso ni con alguien usando el panel. El apagado de seguridad pasa de las 4 a las 8 a. m. | Una noche completa sin intervenir, y sin quedarse encendida |
 | **3D. Prueba completa** | Un directo de Yolu de punta a punta, con la PC sin participar | El operador ve los clips en la página; tiempo y costo medidos |
 
-### Decisiones del operador
+### Resultado de la parte 3A (CLIP-175, 2026-12-30)
+
+| Prueba | Resultado |
+|---|---|
+| Los 10 clips de la etapa 0, PC contra Lambda | 10 de 10: misma duración, cuadros y títulos; idénticos a los de la etapa 0 |
+| Un trozo de 9 clips pedido desde la máquina | 9 de 9 en **67 s** (en la propia máquina, entre 50 y 157 s *cada uno*) |
+| Corregir un título desde la máquina | 43 s |
+| Lambda no responde | Tras dos intentos, la máquina corta el clip: 50 s |
+| Costo por clip | 114–131 GB-s: US$ 0,002 sin capa gratuita. Los 313 clips del mes usan el 10 % de lo gratis |
+
+- Se enciende con `CORTE_MOTOR=lambda`, solo en la máquina de AWS. En la PC no cambia nada.
+- El código viaja con cada trabajo, así que Lambda corta siempre con la misma versión que la máquina. La función se despliega una vez
+  (`infra/aws/editar.py`) y no tiene permisos: recibe direcciones firmadas de un cubo privado que se vacía al día siguiente.
+- **Queda para Fritz y Franco (etapa 6):** sus caras de referencia no están en la máquina; sin ellas el encuadre no sigue a la persona.
+
+### Decisiones del operador (aceptadas las dos recomendaciones)
 
 1. **Una función de edición en vez de 4 (recomendado para empezar).** Se había definido partirla en 4. La de una sola ya está probada con 10 de 10
    clips. Partirla obliga a separar por dentro el corte, que también usa la PC, con riesgo de cambiar los clips. Lo que se gana: corregir un título
@@ -247,7 +262,7 @@ No cambia el estimado de unos US$ 3 al mes para Yolu.
 
 - **Disco:** quedan 13 GB libres y Yolu graba unos 20 GB al mes. Unir un directo pide 5 veces su tamaño libre. Alcanza para el ensayo; **antes de la etapa 5** hay
   que construir el borrado automático ya definido (7 días después de publicar el último clip).
-- **Código distinto en la máquina y en Lambda:** se publican juntos y la máquina no manda cortes si las versiones no coinciden.
+- **Código distinto en la máquina y en Lambda:** resuelto en 3A, el código viaja con cada trabajo.
 - **Archivos que no están en git:** caras de referencia y el modelo que las reconoce. Se copian a mano una vez a un lugar privado.
 - **Cupo de Claude:** es el mismo plan que usa el operador; procesar en la PC y en la nube el mismo directo gasta el doble durante el ensayo.
 - **YouTube no entra en esta etapa:** la descarga está bloqueada desde la nube. Hará falta subir el video desde la página antes de la etapa 5
