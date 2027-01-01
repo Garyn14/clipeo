@@ -1,7 +1,8 @@
 """
 limpieza.py — CLIP-179: borra de la máquina de AWS el video original de los directos ya revisados.
 
-- **Qué:** solo `trozo_NNN.mp4` de lo grabado por la nube y `stream_completo.mp4` de lo subido por el operador (CLIP-180). Clips, transcripciones, decisiones y miniatura se quedan.
+- **Qué:** solo `trozo_NNN.mp4` de lo grabado por la nube y `stream_completo.mp4` de lo subido por el operador (CLIP-180)
+  o descargado de Kick (CLIP-181). Clips, transcripciones, decisiones y miniatura se quedan.
 - **Cuándo:** LIMPIEZA_DIAS (2) después de terminar la revisión de ese trozo; antes si hace falta sitio para traer un directo.
 - **Nunca:** lo que no se procesó, falló, espera revisión o está en proceso. Tampoco nada de la PC (nube_maquina.activa()).
 - Nace apagada: LIMPIEZA_VIDEOS=1 la enciende. Cada borrado queda en `_limpieza.jsonl`.
@@ -67,7 +68,10 @@ def revisados() -> list[dict]:
                 salida.append({"video": video, "sesion": sesion, "revisado": cuando, "bytes": video.stat().st_size})
     for ficha in STREAM_DATA.glob("*/metadata.json"):
         sesion, video = ficha.parent.name, ficha.parent / "stream_completo.mp4"
-        if sesion in activas or not video.is_file() or not (directos.leer_json(ficha) or {}).get("clipeo_subido"):
+        if sesion in activas or not video.is_file():
+            continue
+        dato = directos.leer_json(ficha) or {}
+        if not dato.get("clipeo_subido") and dato.get("extractor") != "kick_vod_clipeo":
             continue
         cuando = _revisado(sesion, {})
         if cuando:

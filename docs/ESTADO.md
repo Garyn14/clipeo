@@ -18,7 +18,8 @@
   cliente, se apaga al terminar, emergencia a las 4:00 y botón Apagar. **CLIP-179**: borrado de originales ya revisados, hecho y apagado.
   **CLIP-180** (100 % nube, la PC se retira): partes 5A (pase) y 5B (reconectar,
   tendencias, apagado) hechas; falta desplegarlas (antes del 24 de enero). La medición queda fuera de Clipeo: la lleva el CM. **5C** (subir
-  videos de YouTube desde Fuentes) hecha, sin instalar. Sigue 5D: el pase de Yolu, con OK aparte. Después, Kick automático de madrugada.
+  videos de YouTube desde Fuentes) hecha, sin instalar. Sigue 5D: el pase de Yolu, con OK aparte. **CLIP-181**: Kick automático de
+  madrugada, construido sin instalar; hace falta para pasar a Fritz y Franco.
 - **Al 2026-12-18 (V3, edición pieza por pieza; épica CLIP-134).** Método: cada herramienta se valida con 10 clips en
   contraste (carpeta en `stream_data/_v3_*`, ignorada por git) y el operador elige; solo después se integra, con OK aparte.
   - CLIP-136 título con voz de fan: integrado (Tío Yolu y Franco Vidal; Fritz sigue CLIP-119 hasta el 31/12). Finalizada.

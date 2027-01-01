@@ -229,8 +229,8 @@ def launch_run(modo: str, url_o_path: str, canal_id: str | None) -> dict:
     return {"run_id": _lanzar(cmd, session_id, "nueva"), "session_id": session_id}
 
 
-def launch_trozo(video: Path, session_id: str, canal_id: str) -> str:
-    """CLIP-89: procesa un trozo grabado de un directo (video local) en su propia sesión. Devuelve el run_id.
+def launch_trozo(video: Path | str, session_id: str, canal_id: str) -> str:
+    """CLIP-89: procesa un trozo grabado de un directo (video local; en Kick, su enlace) en su propia sesión. Devuelve el run_id.
 
     Sesión explícita por trozo: sin ella, todos los trozos de una captura compartirían la sesión de su carpeta."""
     (STREAM_DATA / session_id).mkdir(parents=True, exist_ok=True)

@@ -472,3 +472,15 @@ Solo código: nada instalado en la máquina. Decisión del operador: mientras Yo
 
 **Falta probar en la máquina:** una subida real por CloudFront, el turno de a uno y un video completo hasta sus clips. **Para después del pase de Yolu:** Kick
 automático de madrugada, antes de pasar a Fritz y Franco (Kick borra los directos a los 7 días).
+
+### Kick de madrugada (CLIP-181, 2026-12-31)
+
+Solo código: nada instalado. `legacy/backend/app/directos/kick_noche.py`, dentro del turno de la 1:30.
+
+- **Qué procesa:** los directos grabados de los canales de Kick propios y activos de cada cliente que ya está en la nube (`DIRECTOS_TRAER`). Con Yolu no
+  hace nada: no tiene Kick. Se apaga por canal en *Administrar fuentes*.
+- **Cupo:** el mismo de 4 directos por cliente y noche. Kick va primero, porque caduca; los de menos de 10 minutos no gastan cupo y los de menos de 3 se omiten.
+- **No repite** lo procesado, lo que descartó el operador ni lo que ya se grabó desde TikTok a la misma hora (la mitad o más). Lo demás se ve en Fuentes.
+- **Fallos:** Kick sin respuesta, 3 intentos y correo; sin espacio, queda para otra noche y correo; lo cortado o fallido se retoma una vez.
+- **Limpieza (CLIP-179):** incluye estos originales. Sigue apagada.
+- **Prueba en la máquina de AWS:** un directo de 16 minutos bajó completo (1080p, con audio, 666 MB) en 47 segundos. Con 8,3 GB libres caben unas 2 h 30 min por directo; uno más largo avisa por correo.

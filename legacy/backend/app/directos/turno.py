@@ -4,6 +4,7 @@ turno.py — CLIP-177: la máquina de AWS trabaja sola de madrugada y se apaga a
 - **De madrugada** (TURNO_HORAS, 1:30 a 4:00; la enciende un horario de AWS) manda al pipeline los directos que trajo nube_maquina:
   de cada cliente, los TURNO_DIRECTOS más antiguos (CLIP-178). Los de menos de TURNO_CORTO_MIN minutos no gastan cupo. Lo demás espera
   a la noche siguiente. Al terminar se apaga, sin esperar una hora fija.
+- **Kick** (CLIP-181, kick_noche.py): sus directos grabados van primero y gastan el mismo cupo.
 - **Antes de apagarse** (CLIP-180) revisa las tendencias del día y deja programado en AWS todo lo aprobado. Si AWS no responde, espera
   hasta PROGRAMAR_S y se apaga igual: lo que falte se programa al volver a encenderla.
 - **Lo que falló o quedó a medias** se retoma una vez. Si vuelve a fallar, avisa por correo.
@@ -23,7 +24,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from app import puerta
-from app.directos import nube, vigilante
+from app.directos import kick_noche, nube, vigilante
 from app.paths import STREAM_DATA
 from app.publicacion import motor
 from app.services import revision_cola
@@ -82,9 +83,12 @@ def pedir(ahora: datetime) -> int:
     if dato.get("noche") != noche or "directos" not in dato:
         dato.update(noche=noche, directos={}, avisado=False)
         dato.pop("segundos", None)
+        dato.pop("kick", None)
         for cap in capturas:      # lo que quedó pedido y sin empezar gasta el cupo de hoy
             if cap["carpeta"] in cuentan and _sin_empezar(cap)[0]:
                 dato["directos"].setdefault(cap["nicho"], []).append(cap["carpeta"])
+        _guardar(dato)
+    if kick_noche.buscar(dato, capturas, tope, corto):
         _guardar(dato)
     for cap in capturas:
         carpeta, cupo, libres = cap["carpeta"], dato["directos"].setdefault(cap["nicho"], []), _sin_empezar(cap)[1]
@@ -100,7 +104,7 @@ def pedir(ahora: datetime) -> int:
     return n
 
 
-def _a_medias(ahora: datetime) -> list[tuple[str, Path, str]]:
+def _a_medias(ahora: datetime) -> list[tuple[str, Path | str, str]]:
     """(sesión, video, cliente) de lo que se lanzó hace poco, no está corriendo y no terminó."""
     from app.services import pipeline_runner
     activas, salida = pipeline_runner.sesiones_activas(), []
@@ -115,7 +119,7 @@ def _a_medias(ahora: datetime) -> list[tuple[str, Path, str]]:
             chunks = ((directos.leer_json(STREAM_DATA / sesion / "pipeline_estado.json") or {}).get("chunks") or {}).values()
             if not chunks or any(c.get("estado") != "completado" for c in chunks):
                 salida.append((sesion, STREAM_DATA / cap["carpeta"] / trozo["archivo"], cap["nicho"]))
-    return salida
+    return salida + kick_noche.a_medias(ahora - RECIENTE)
 
 
 def _en_error(sesion: str) -> tuple[str | None, list[str] | None]:
@@ -148,9 +152,10 @@ def retomar(ahora: datetime) -> str | None:
     return None
 
 
-def trabajando() -> bool:
+def trabajando(ahora: datetime | None = None) -> bool:
     from app.services import pipeline_runner
-    return bool(pipeline_runner.sesiones_activas() or nube._estado["descargando"] or any(_sin_empezar(c)[0] for c in _capturas()))
+    return bool(pipeline_runner.sesiones_activas() or nube._estado["descargando"] or any(_sin_empezar(c)[0] for c in _capturas())
+                or (en_turno(ahora or datetime.now()) and (_leer().get("kick") or {}).get("cola")))
 
 
 def _noche_terminada(ahora: datetime) -> bool:
@@ -185,6 +190,7 @@ def _avisar(ahora: datetime) -> None:
     dato = _leer()
     problemas = [f"- {s}: no termino de procesarse" for s, _, _ in _a_medias(ahora)]
     problemas += [f"- {c}: no se pudo traer ({e})" for c, e in nube._estado["errores"].items()]
+    problemas += (dato.get("kick") or {}).get("avisos") or []
     if nube._estado["error"]:
         problemas.append(f"- No se pudo mirar que directos hay ({nube._estado['error']})")
     if motor.falta_programar():
@@ -205,9 +211,11 @@ def tick(ahora: datetime | None = None, reloj: float | None = None) -> str:
     global _ultimo_trabajo
     ahora, reloj = ahora or datetime.now(), time.monotonic() if reloj is None else reloj
     if en_turno(ahora):
+        kick_noche.cerrar()
         retomar(ahora)
         pedir(ahora)
-    if trabajando():
+        kick_noche.lanzar(_leer(), _guardar)
+    if trabajando(ahora):
         _ultimo_trabajo = reloj
         vigilante.procesar_en_segundo_plano()
         return "trabajando"
