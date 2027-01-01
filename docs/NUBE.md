@@ -435,7 +435,7 @@ comprobando 566 de 566.
 
 ### Resultado de la parte 5B (2026-12-31)
 
-Solo código: nada instalado en la máquina ni desplegado en AWS. No cambia nada hasta encender los motores (5D).
+Instalado en la máquina el 2026-12-31, con los motores apagados y sin los permisos nuevos; falta desplegarlo en AWS. No cambia nada hasta encender los motores (5D).
 
 - **Reconectar:** YouTube y Facebook vuelven a `<página>/api/publicaciones/cuentas/<plataforma>/callback`. Las llaves de las apps llegan de AWS a la memoria de la
   máquina (`secretos.py`); si falta el permiso, las de Claude y Groq cargan igual. El pase copia antes los datos de Facebook, que no estaban en AWS. El permiso
@@ -457,7 +457,7 @@ vuelta en Google y Meta antes de 5D.
 
 ### Resultado de la parte 5C (2026-12-31)
 
-Solo código: nada instalado en la máquina. Decisión del operador: mientras YouTube bloquee la nube, sus videos se suben a mano; Kick no hace falta subirlo.
+Instalado en la máquina el 2026-12-31; falta probar una subida real. Decisión del operador: mientras YouTube bloquee la nube, sus videos se suben a mano; Kick no hace falta subirlo.
 
 - **En Fuentes:** *Buscar videos nuevos* sigue igual. En la nube, cada video de YouTube trae **Subir archivo**, y hay **Subir otro video** para los que no están
   en la lista (enlace opcional). Al terminar de subir se procesa solo.
@@ -475,7 +475,7 @@ automático de madrugada, antes de pasar a Fritz y Franco (Kick borra los direct
 
 ### Kick de madrugada (CLIP-181, 2026-12-31)
 
-Solo código: nada instalado. `legacy/backend/app/directos/kick_noche.py`, dentro del turno de la 1:30.
+Instalado en la máquina el 2026-12-31; falta verlo en una noche real. `legacy/backend/app/directos/kick_noche.py`, dentro del turno de la 1:30.
 
 - **Qué procesa:** los directos grabados de los canales de Kick propios y activos de cada cliente que ya está en la nube (`DIRECTOS_TRAER`). Con Yolu no
   hace nada: no tiene Kick. Se apaga por canal en *Administrar fuentes*.
