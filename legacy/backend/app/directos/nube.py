@@ -205,6 +205,26 @@ def _medida(tramo: dict, carpeta: Path) -> tuple[int, int]:
     return ancho, alto
 
 
+def _se_puede_copiar(tramos: list[dict], medidas: dict[bytes, tuple[int, int]]) -> bool:
+    """¿Cambió la configuración del video pero no su medida? TikTok lo hace a menudo, y convertirlo entero tarda horas."""
+    return (len({medidas[t["config"]] for t in tramos}) == 1
+            and all(t["config"][0] & 0x0F == 7 for t in tramos))      # 7 = H.264
+
+
+def _a_mp4_copiando(flv: Path, mp4: Path) -> None:
+    """CLIP-182: un FLV con varias configuraciones de la misma medida → MP4 sin convertir. El paso por MPEG-TS deja en cada
+    cuadro clave su configuración: un MP4 solo guarda una en la cabecera, y el resto se vería roto."""
+    ts = mp4.with_suffix(".ts")
+    try:
+        for orden in (["-i", str(flv), "-c", "copy", "-bsf:v", "h264_mp4toannexb", "-f", "mpegts", str(ts)],
+                      ["-i", str(ts), "-c", "copy", "-movflags", "+faststart", str(mp4)]):
+            r = subprocess.run(["ffmpeg", "-y", "-v", "error", *orden], capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode != 0:
+                raise NubeError(f"ffmpeg no pudo unir {flv.name}: {(r.stderr or '').strip()[-200:]}")
+    finally:
+        ts.unlink(missing_ok=True)
+
+
 def _a_mp4_parejo(flv: Path, mp4: Path, ancho: int, alto: int) -> None:
     """Un FLV que cambia de resolución por dentro → un MP4 de una sola medida, con barras si cambia la proporción."""
     filtro = (f"scale={ancho}:{alto}:force_original_aspect_ratio=decrease:flags=lanczos,"
@@ -228,15 +248,26 @@ def _armar(tomas: list[Path], armado: Path, trozo_min: int, inicio: datetime) ->
     lista = []
     for i, t in enumerate(trozos, 1):
         mp4 = armado / f"trozo_{i:03d}.mp4"
+        esperado = (t["fin_ms"] - t["inicio_ms"]) / 1000
+
+        def dura_bien() -> bool:
+            return abs(_duracion(mp4) - esperado) <= max(3.0, esperado * 0.02)
         if len(t["tramos"]) == 1:
             _a_mp4(t["ruta"], mp4)
         else:
             for x in t["tramos"]:
                 if x["config"] not in medidas:
                     medidas[x["config"]] = _medida(x, armado)
-            _a_mp4_parejo(t["ruta"], mp4, *unir_flv.medida_comun(t["tramos"], t["fin_ms"], medidas))
-        esperado = (t["fin_ms"] - t["inicio_ms"]) / 1000
-        if abs(_duracion(mp4) - esperado) > max(3.0, esperado * 0.02):
+            unido = False
+            if _se_puede_copiar(t["tramos"], medidas):
+                try:
+                    _a_mp4_copiando(t["ruta"], mp4)
+                    unido = dura_bien()
+                except NubeError as e:
+                    print(f"[NUBE] {e}; se convierte", flush=True)
+            if not unido:
+                _a_mp4_parejo(t["ruta"], mp4, *unir_flv.medida_comun(t["tramos"], t["fin_ms"], medidas))
+        if not dura_bien():
             raise NubeError(f"{mp4.name} quedó con una duración distinta de la esperada")
         t["ruta"].unlink()
         lista.append({"id": mp4.stem, "archivo": mp4.name,
