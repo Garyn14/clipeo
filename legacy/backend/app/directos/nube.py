@@ -212,17 +212,16 @@ def _se_puede_copiar(tramos: list[dict], medidas: dict[bytes, tuple[int, int]]) 
 
 
 def _a_mp4_copiando(flv: Path, mp4: Path) -> None:
-    """CLIP-182: un FLV con varias configuraciones de la misma medida → MP4 sin convertir. El paso por MPEG-TS deja en cada
-    cuadro clave su configuración: un MP4 solo guarda una en la cabecera, y el resto se vería roto."""
-    ts = mp4.with_suffix(".ts")
+    """CLIP-182: un FLV con varias configuraciones de la misma medida → MP4 sin convertir. Un MP4 solo guarda una configuración en
+    la cabecera; por eso cada cuadro clave lleva la suya adentro. No se le deja a ffmpeg: el 6.1 de la máquina pierde cuadros."""
+    listo = flv.with_name(f"{flv.stem}_listo.flv")
     try:
-        for orden in (["-i", str(flv), "-c", "copy", "-bsf:v", "h264_mp4toannexb", "-f", "mpegts", str(ts)],
-                      ["-i", str(ts), "-c", "copy", "-movflags", "+faststart", str(mp4)]):
-            r = subprocess.run(["ffmpeg", "-y", "-v", "error", *orden], capture_output=True, text=True, encoding="utf-8", errors="replace")
-            if r.returncode != 0:
-                raise NubeError(f"ffmpeg no pudo unir {flv.name}: {(r.stderr or '').strip()[-200:]}")
+        unir_flv.configuracion_adentro(flv, listo)
+        _a_mp4(listo, mp4)
+    except ValueError as e:
+        raise NubeError(f"{flv.name}: {e}") from e
     finally:
-        ts.unlink(missing_ok=True)
+        listo.unlink(missing_ok=True)
 
 
 def _a_mp4_parejo(flv: Path, mp4: Path, ancho: int, alto: int) -> None:

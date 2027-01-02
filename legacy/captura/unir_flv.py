@@ -168,6 +168,48 @@ def unir(tomas: list[Path], destino: Path, trozo_ms: int) -> list[dict]:
     return trozos
 
 
+def _parametros(config: bytes) -> tuple[int, bytes]:
+    """(bytes que ocupa cada largo, SPS y PPS con su largo delante) de una cabecera H.264 (avcC)."""
+    avcc = config[5:]
+    try:
+        ancho, i, salida = (avcc[4] & 3) + 1, 5, b""
+        for mascara in (0x1F, 0xFF):      # primero los SPS y después los PPS
+            cuantos, i = avcc[i] & mascara, i + 1
+            for _ in range(cuantos):
+                largo = int.from_bytes(avcc[i:i + 2], "big")
+                dato = avcc[i + 2:i + 2 + largo]
+                if not largo or len(dato) < largo:
+                    raise ValueError("configuración de video incompleta")
+                salida += largo.to_bytes(ancho, "big") + dato
+                i += 2 + largo
+    except (IndexError, OverflowError) as e:
+        raise ValueError("configuración de video incompleta") from e
+    return ancho, salida
+
+
+def configuracion_adentro(origen: Path, destino: Path) -> None:
+    """CLIP-182: copia un FLV H.264 con una sola cabecera de video y, en cada cuadro clave, la configuración que le toca."""
+    ancho = parametros = None
+    with open(destino, "wb") as f:
+        f.write(CABECERA)
+        for tipo, ms, datos in leer_etiquetas(origen):
+            if tipo == VIDEO and es_configuracion(tipo, datos):
+                primera, anterior = ancho is None, ancho
+                ancho, parametros = _parametros(datos)
+                if not primera:
+                    if ancho != anterior:
+                        raise ValueError("cambia la forma de escribir los cuadros")
+                    continue
+            elif es_clave(tipo, datos):
+                if parametros is None:
+                    raise ValueError("video sin configuración")
+                corte, largo = 5, int.from_bytes(datos[5:5 + ancho], "big")
+                if len(datos) > 5 + ancho and datos[5 + ancho] & 0x1F == 9:      # el separador de cuadros va siempre primero
+                    corte += ancho + largo
+                datos = datos[:corte] + parametros + datos[corte:]
+            f.write(_etiqueta(tipo, ms, datos))
+
+
 def medida_comun(tramos: list[dict], fin_ms: int, medidas: dict[bytes, tuple[int, int]]) -> tuple[int, int]:
     """A qué (ancho, alto) llevar un trozo con varias resoluciones: la mayor de la proporción que más dura.
     Así un giro breve de la pantalla no cambia la forma de todo el trozo y no se achica nada."""
