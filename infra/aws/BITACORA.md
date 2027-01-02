@@ -128,3 +128,4 @@
 | 2026-12-31 19:50 | Claude (OK del operador: "forcemoslo ahora") | `clipeo` | Encendió la máquina y adelantó el turno con `TURNO_HORAS=19:00-23:59` en `/run` (se borra al apagar). Procesó 2 directos y se apagó sola a las 22:37. | — |
 | 2027-01-01 01:30 | Horario `clipeo-maquina-encender` | — | Primer encendido programado: no había directos nuevos y se apagó sola a la 1:33. | — |
 | 2027-01-01 19:46 | Claude (pedido del operador: revisar las corridas) | `clipeo` | Encendió la máquina para leer registros. Al encender bajó 2 directos del 1 de enero. | — |
+| 2027-01-01 19:52 | Claude (OK del operador: "Sí, bórralos") | `clipeo` | Borró de la máquina los 4 videos originales de `directo_tio_yolu_tioyolula1_20261230_125836` y `_140336` (1,5 GB), ya revisados, con `limpieza._borrar`. Los 17 clips siguen ahí. Libres: 4,7 GB. | La máquina no los recupera; los originales siguen en la PC |
