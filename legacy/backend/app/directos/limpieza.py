@@ -51,8 +51,8 @@ def _revisado(sesion: str, marca: dict) -> datetime | None:
 
 def revisados() -> list[dict]:
     """Videos originales que ya no hacen falta, del revisado hace más tiempo al más reciente."""
-    from app.services import pipeline_runner
-    activas, salida = pipeline_runner.sesiones_activas(), []
+    from app.services import pipeline_runner, recortes
+    activas, salida = {*pipeline_runner.sesiones_activas(), *recortes.sesiones()}, []      # un re-corte usa el original
     for cap in directos.capturas(STREAM_DATA):
         if cap.get("origen") != "nube":
             continue

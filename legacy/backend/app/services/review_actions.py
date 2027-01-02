@@ -10,10 +10,14 @@ función con que corta el pipeline: un clip editado conserva su estilo.
 
 import json
 import logging
+import os
 import re
+import shutil
 import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
+from typing import Callable
 
 from app.paths import PROJECT_ROOT, STREAM_DATA  # noqa: F401 — parcha sys.path antes de los imports de abajo
 from pipeline import _load_config, _guardar_evento_correccion, _guardar_evento_descarte
@@ -25,7 +29,9 @@ from edicion_video.agent4_video_cutter import (
 from core.utils import _timestamp_to_seconds
 from investigacion.comun import registrar_correccion, registrar_publicado
 
+from app.services import recortes
 from app.services.clip_index import find_clip_entry, list_clips, load_clip_view, regenerate_contenido_final
+from app.services.recortes import candado
 
 log = logging.getLogger(__name__)
 
@@ -220,6 +226,12 @@ def _priorizar(session_dir: Path, clip_id: str, primero: bool = True) -> None:
 
 def approve_clip(session_id: str, clip_id: str, primero: bool | None = None) -> dict:
     """`primero` (CLIP-127): al inicio de la cola. None = lo que marcó el juez (tema del momento)."""
+    with candado:
+        return _aprobar(session_id, clip_id, primero)
+
+
+def _aprobar(session_id: str, clip_id: str, primero: bool | None) -> dict:
+    recortes.exigir_libre(session_id, clip_id)
     session_dir, entrada = _resolve(session_id, clip_id)
 
     clip_json_path = session_dir / "clips" / f"{clip_id}.json"
@@ -238,6 +250,7 @@ def approve_clip(session_id: str, clip_id: str, primero: bool | None = None) -> 
     _encolar_publicacion(session_dir, clip_id, clip)
     if primero or tema:
         _priorizar(session_dir, clip_id, primero)
+    recortes.olvidar(session_dir, clip_id)
     return load_clip_view(session_dir, entrada)
 
 
@@ -276,16 +289,16 @@ def _clip_editado(clip: dict, l1: str, l2: str, inicio: str, fin: str, modo_titu
     return nuevo
 
 
-def edit_clip(
+def _preparar_edicion(
     session_id: str, clip_id: str, canal_id: str | None,
     texto_linea1: str | None, texto_linea2: str | None,
-    inicio: str | None, fin: str | None, modo_titulo: str | None = None,
-    imagenes: list[dict] | None = None,
-) -> dict:
+    inicio: str | None, fin: str | None, modo_titulo: str | None,
+    imagenes: list[dict] | None,
+) -> tuple[Path, list[str], Callable[[], dict]]:
+    """Valida la edición y saca el clip de la cola. Devuelve (sesión, título nuevo, lo que corta y guarda)."""
     session_dir, entrada = _resolve(session_id, clip_id)
-    contenido = _load_contenido(entrada["chunk_file"])
-    clip      = contenido[entrada["pos"]]
-    rango     = clip.setdefault("rango_original", {})
+    clip  = _load_contenido(entrada["chunk_file"])[entrada["pos"]]
+    rango = clip.setdefault("rango_original", {})
 
     l1 = texto_linea1 if texto_linea1 is not None else clip.get("texto_linea1", "")
     l2 = texto_linea2 if texto_linea2 is not None else clip.get("texto_linea2", "")
@@ -298,41 +311,91 @@ def edit_clip(
         imagenes = _imagenes_validas(imagenes, video_path)
     nuevo = _clip_editado(clip, l1, l2, nuevo_inicio, nuevo_fin, modo_titulo, imagenes)
 
-    # el archivo se re-corta y queda sin aprobar: sale de la cola hasta que se apruebe de nuevo
-    _sacar_de_cola(session_dir, clip_id, "clip editado en la revisión (hay que volver a aprobarlo)")
-    config, _ = _load_config(canal_id)
-    _guardar_evento_correccion(clip, l1, l2, nuevo_inicio, nuevo_fin, session_dir, config)
-
     clip_path = session_dir / "clips" / f"{clip_id}.mp4"
     meta_path = session_dir / "clips" / f"{clip_id}.json"
     chunk_dir = session_dir / "chunks" / entrada["chunk_file"].stem   # ahí vive palabras.json
     try:
-        estilo_previo = json.loads(meta_path.read_text(encoding="utf-8")).get("estilo_titulo")
+        meta_previa = json.loads(meta_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        estilo_previo = None
+        meta_previa = {}
 
-    ok, meta = cortar_item(nuevo, video_path, clip_path, chunk_dir if chunk_dir.is_dir() else session_dir,
-                           nicho=nicho_de_sesion(session_dir), estilo_titulo=estilo_previo)
-    if not ok:
-        raise RuntimeError("El re-corte con FFmpeg falló — revisar el clip manualmente")
+    # queda sin aprobar desde ya: que no salga publicado el video viejo mientras se corta el nuevo
+    _sacar_de_cola(session_dir, clip_id, "clip editado en la revisión (hay que volver a aprobarlo)")
+    if meta_previa.get("listo_para_publicar"):
+        meta_previa["listo_para_publicar"] = False
+        meta_path.write_text(json.dumps(meta_previa, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    if (l1, l2) != (clip.get("texto_linea1", ""), clip.get("texto_linea2", "")):
-        # CLIP-166: un nombre corregido en el título se corrige también en las descripciones (al aprobar van a la cola)
-        antes = " ".join(x for x in (clip.get("texto_linea1"), clip.get("texto_linea2")) if x)
-        faltan = personas.corregir_textos(nuevo, antes, " ".join(x for x in (l1, l2) if x), config.get("personas") or [])
-        nuevo.pop("nombres_pendientes", None)
-        if faltan:
-            nuevo["nombres_pendientes"] = faltan
-        _registrar_correccion(session_dir, clip_id, dict(clip), "editado",
-                              titulo_final=" / ".join(x for x in (l1, l2) if x))
-    nuevo["publicar"] = True
-    nuevo.pop("revision_descartado", None)  # un edit "resucita" un clip previamente descartado
-    contenido[entrada["pos"]] = nuevo
-    _save_contenido(entrada["chunk_file"], contenido)
-    meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    def cortar_y_guardar() -> dict:
+        # se corta aparte y se cambia al final: si falla, el clip queda como estaba
+        aparte = session_dir / "clips" / f".recorte_{clip_id}"
+        shutil.rmtree(aparte, ignore_errors=True)
+        aparte.mkdir(parents=True)
+        try:
+            ok, meta = cortar_item(nuevo, video_path, aparte / clip_path.name, chunk_dir if chunk_dir.is_dir() else session_dir,
+                                   nicho=nicho_de_sesion(session_dir), estilo_titulo=meta_previa.get("estilo_titulo"))
+            if not ok:
+                raise RuntimeError("el corte con FFmpeg falló. El clip quedó como estaba, sin aprobar.")
+            config, _ = _load_config(canal_id)
+            with candado:
+                # CLIP-183: se vuelve a leer, porque otro clip del mismo trozo pudo cambiar mientras este se cortaba
+                contenido = _load_contenido(entrada["chunk_file"])
+                actual = contenido[entrada["pos"]]
+                final = _clip_editado(actual, l1, l2, nuevo_inicio, nuevo_fin, modo_titulo, imagenes)
+                if (l1, l2) != (clip.get("texto_linea1", ""), clip.get("texto_linea2", "")):
+                    # CLIP-166: un nombre corregido en el título se corrige también en las descripciones (al aprobar van a la cola)
+                    antes = " ".join(x for x in (clip.get("texto_linea1"), clip.get("texto_linea2")) if x)
+                    faltan = personas.corregir_textos(final, antes, " ".join(x for x in (l1, l2) if x), config.get("personas") or [])
+                    final.pop("nombres_pendientes", None)
+                    if faltan:
+                        final["nombres_pendientes"] = faltan
+                final["publicar"] = True
+                final.pop("revision_descartado", None)  # un edit "resucita" un clip previamente descartado
+                _poner_video(aparte / clip_path.name, clip_path)
+                contenido[entrada["pos"]] = final
+                _save_contenido(entrada["chunk_file"], contenido)
+                meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+                regenerate_contenido_final(session_dir)
+        finally:
+            shutil.rmtree(aparte, ignore_errors=True)
+        try:
+            _guardar_evento_correccion(clip, l1, l2, nuevo_inicio, nuevo_fin, session_dir, config)
+        except Exception as e:  # noqa: BLE001 — el clip ya quedó bien: que no salga como fallido
+            log.warning("No se pudo anotar la corrección de %s: %s", clip_id, e)
+        if (l1, l2) != (clip.get("texto_linea1", ""), clip.get("texto_linea2", "")):
+            _registrar_correccion(session_dir, clip_id, dict(clip), "editado",
+                                  titulo_final=" / ".join(x for x in (l1, l2) if x))
+        return load_clip_view(session_dir, entrada)
 
-    regenerate_contenido_final(session_dir)
-    return load_clip_view(session_dir, entrada)
+    return session_dir, [l1, l2], cortar_y_guardar
+
+
+def _poner_video(nuevo: Path, destino: Path) -> None:
+    """En Windows no se puede reemplazar un video que el reproductor está leyendo en ese instante: se insiste un poco."""
+    if not nuevo.exists():
+        raise RuntimeError("el corte no dejó ningún video. El clip quedó como estaba, sin aprobar.")
+    for intento in range(10):
+        try:
+            os.replace(nuevo, destino)
+            return
+        except PermissionError:
+            if intento == 9:
+                raise RuntimeError("el video está abierto en otro programa. Ciérralo y vuelve a guardar.") from None
+            time.sleep(0.5)
+
+
+def edit_clip(
+    session_id: str, clip_id: str, canal_id: str | None,
+    texto_linea1: str | None, texto_linea2: str | None,
+    inicio: str | None, fin: str | None, modo_titulo: str | None = None,
+    imagenes: list[dict] | None = None,
+) -> dict:
+    """CLIP-183: responde enseguida, con el clip marcado como "cortando"; el corte sigue en un hilo (recortes.py)."""
+    with candado:
+        recortes.exigir_libre(session_id, clip_id)
+        session_dir, titulo, cortar = _preparar_edicion(session_id, clip_id, canal_id, texto_linea1, texto_linea2,
+                                                        inicio, fin, modo_titulo, imagenes)
+        recortes.lanzar(session_dir, clip_id, titulo, cortar)
+        return load_clip_view(session_dir, _resolve(session_id, clip_id)[1])
 
 
 # ── CLIP-144: foto abajo ─────────────────────────────────────────────────────────────────────────
@@ -396,6 +459,12 @@ def cuadro_nitido(session_id: str, clip_id: str, t: float, x: float, y: float, a
 
 def discard_clip(session_id: str, clip_id: str, canal_id: str | None, razon: str | None,
                  motivo: str | None = None) -> None:
+    with candado:
+        _descartar(session_id, clip_id, canal_id, razon, motivo)
+
+
+def _descartar(session_id: str, clip_id: str, canal_id: str | None, razon: str | None, motivo: str | None) -> None:
+    recortes.exigir_libre(session_id, clip_id)
     session_dir, entrada = _resolve(session_id, clip_id)
 
     contenido = _load_contenido(entrada["chunk_file"])
@@ -415,6 +484,7 @@ def discard_clip(session_id: str, clip_id: str, canal_id: str | None, razon: str
 
     _borrar_archivos_clip(session_dir, clip_id)
     limpiar_restos_descartados(session_dir)
+    recortes.olvidar(session_dir, clip_id)
 
     regenerate_contenido_final(session_dir)
 
@@ -515,9 +585,10 @@ def registrar_link_publicado(session_id: str, clip_id: str, url: str) -> dict:
     """Guarda en el clip el link del video publicado y lo registra para la evaluación (etiqueta por audiencia)."""
     session_dir, entrada = _resolve(session_id, clip_id)
     plataforma, video_id = video_de_link(url.strip())
-    contenido = _load_contenido(entrada["chunk_file"])
-    contenido[entrada["pos"]].setdefault("publicado", {})[plataforma] = {"url": url.strip(), "video_id": video_id}
-    _save_contenido(entrada["chunk_file"], contenido)
+    with candado:
+        contenido = _load_contenido(entrada["chunk_file"])
+        contenido[entrada["pos"]].setdefault("publicado", {})[plataforma] = {"url": url.strip(), "video_id": video_id}
+        _save_contenido(entrada["chunk_file"], contenido)
     nicho = _nicho(session_dir)
     if nicho:
         registrar_publicado(nicho, {"fecha": datetime.now().isoformat(timespec="seconds"),

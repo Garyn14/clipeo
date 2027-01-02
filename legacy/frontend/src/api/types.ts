@@ -318,6 +318,10 @@ export interface ClipView {
   control_calidad?: { codigo: string; detalle: string }[];
   /** CLIP-145: se difuminó el logo de otra app */
   logo_difuminado?: boolean;
+  /** CLIP-183: re-corte en marcha o fallido tras una edición */
+  recorte?: { estado: "cortando" | "error"; titulo?: string[]; error?: string } | null;
+  /** Cambia cuando se vuelve a cortar: sin esto el reproductor sigue mostrando el video viejo */
+  video_version?: number;
 }
 
 export interface FuenteClip {

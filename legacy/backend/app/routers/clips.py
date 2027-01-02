@@ -3,7 +3,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
 from app.paths import STREAM_DATA
-from app.services import clip_index, review_actions
+from app.services import clip_index, recortes, review_actions
 from investigacion.comun import MOTIVOS_DESCARTE
 
 router = APIRouter(prefix="/sessions/{session_id}/clips", tags=["clips"])
@@ -114,6 +114,8 @@ def cuadro_nitido(session_id: str, clip_id: str, t: float, x: float, y: float, a
 def approve(session_id: str, clip_id: str, body: ApproveBody | None = None):
     try:
         return review_actions.approve_clip(session_id, clip_id, body.primero if body else None)
+    except recortes.RecorteEnMarchaError as e:
+        raise HTTPException(409, str(e))
     except review_actions.ClipNotFoundError:
         raise HTTPException(404, "Clip no encontrado")
 
@@ -126,6 +128,8 @@ def edit(session_id: str, clip_id: str, body: EditBody):
             body.texto_linea1, body.texto_linea2, body.inicio, body.fin, body.modo_titulo,
             None if body.imagenes is None else [i.model_dump() for i in body.imagenes],
         )
+    except recortes.RecorteEnMarchaError as e:
+        raise HTTPException(409, str(e))
     except review_actions.ClipNotFoundError:
         raise HTTPException(404, "Clip no encontrado")
     except review_actions.EdicionInvalidaError as e:
@@ -142,6 +146,8 @@ def discard(session_id: str, clip_id: str, body: DiscardBody):
         raise HTTPException(422, f"motivo desconocido: {body.motivo}")
     try:
         review_actions.discard_clip(session_id, clip_id, body.canal_id, body.razon, body.motivo)
+    except recortes.RecorteEnMarchaError as e:
+        raise HTTPException(409, str(e))
     except review_actions.ClipNotFoundError:
         raise HTTPException(404, "Clip no encontrado")
     return {"ok": True}
