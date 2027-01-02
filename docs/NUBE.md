@@ -489,7 +489,16 @@ Solo código: nada instalado. `legacy/backend/app/directos/kick_noche.py`, dentr
 
 - **Forzada (19:50 a 22:37):** 2 directos, 3 h 40 min de video, 9 partes, sin errores: 68 clips, 34 recomendados. Procesar tomó unos 44 minutos y se apagó sola.
 - **Programada (1:30 a 1:33):** se encendió sola, no había nada nuevo y se apagó. Aún no ha procesado directos en el encendido de la 1:30.
-- **Problema 1, lentitud:** `directo_tio_yolu_tioyolula1_20261231_181336` cambió de resolución y hubo que recodificarlo entero (`_a_mp4_parejo`): 2 h 18 min, casi 1 h
-  por cada 30 min de video. La máquina está en modo de créditos `standard`; sin créditos rinde el 20 %. Es la causa probable: el rol `clipeo` no puede leer las métricas de CPU.
-  Si el corte de las 4:00 llega en medio, ese directo vuelve a empezar la noche siguiente.
+- **Problema 1, lentitud (resuelto, CLIP-182):** `directo_tio_yolu_tioyolula1_20261231_181336` tardó 2 h 18 min en prepararse: se recodificó entero, casi 1 h por
+  cada 30 min de video. La resolución no cambiaba: TikTok solo cambió la configuración del códec. Además, la máquina está en modo de créditos `standard` y sin
+  créditos queda frenada (`vmstat`: 76-79 % de CPU retenida).
 - **Problema 2, disco:** quedaron 3,4 GB libres. Para unir un directo se exige 5 veces su tamaño, y el borrado de originales (CLIP-179) sigue apagado.
+
+### Unir sin convertir (CLIP-182, instalado el 2027-01-01)
+
+- Si todos los tramos son H.264 y miden lo mismo, `nube._a_mp4_copiando` los une sin recodificar; `unir_flv.configuracion_adentro` escribe en cada cuadro clave la
+  configuración que le toca. Con medidas distintas, o si algo no cuadra, se recodifica como antes.
+- **No delegarlo en ffmpeg** (`h264_mp4toannexb`): con el 6.1 de la máquina se pierden los cuadros que siguen al cambio. En la PC, con uno más nuevo, no se notaba; lo
+  detectó el CI de ARM.
+- **Medido en la máquina:** un directo de 1 h 17 min, bajado y listo en 1 minuto. 30 min de video pesan 247 MB en vez de 685 MB. En la PC, los 45.006 cuadros de un trozo
+  son idénticos al original.

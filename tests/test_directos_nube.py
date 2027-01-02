@@ -558,6 +558,61 @@ def test_directo_con_varias_resoluciones_queda_en_un_solo_mp4(tmp_path):
     assert [p.name for p in armado.iterdir()] == ["trozo_001.mp4"]
 
 
+def _cuadros(ruta: Path) -> list[str]:
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(ruta), "-map", "0:v", "-f", "framemd5", "-"], capture_output=True, text=True, check=True)
+    return [li.split(",")[-1].strip() for li in r.stdout.splitlines() if not li.startswith("#")]
+
+
+@sin_ffmpeg
+@pytest.mark.parametrize("falla", [False, True])
+def test_misma_resolucion_con_otra_configuracion_se_une_sin_convertir(tmp_path, monkeypatch, falla):
+    """CLIP-182: TikTok cambia la configuración sin cambiar la medida; convertirlo tardaba horas en la máquina."""
+    from datetime import datetime
+    tomas = [_video(tmp_path / f"{i}.flv", "160x320", 300 + i * 100, f) for i, f in enumerate(
+        [("-profile:v", "main", "-refs", "1"), ("-preset", "medium", "-profile:v", "high", "-refs", "4", "-x264-params", "cabac=1:8x8dct=1"),
+         ("-profile:v", "main", "-refs", "1")])]
+    originales, convertidos, parejo = [_cuadros(t) for t in tomas], [], nube._a_mp4_parejo
+    monkeypatch.setattr(nube, "_a_mp4_parejo", lambda *a: (convertidos.append(1), parejo(*a)))
+    if falla:
+        def no(flv, mp4):
+            raise nube.NubeError("no se pudo")
+        monkeypatch.setattr(nube, "_a_mp4_copiando", no)
+    armado = tmp_path / "armado"
+    armado.mkdir()
+    (t,) = nube._armar(tomas, armado, 30, datetime(2027, 1, 1, 17))
+    assert abs(nube._duracion(armado / t["archivo"]) - 12) < 0.5 and [p.name for p in armado.iterdir()] == ["trozo_001.mp4"]
+    assert convertidos == ([1] if falla else [])
+    if not falla:
+        assert _cuadros(armado / t["archivo"]) == sum(originales, [])
+
+
+def test_cada_cuadro_clave_lleva_la_configuracion_que_le_toca(tmp_path):
+    """Sin esto, el ffmpeg 6.1 de la máquina perdía los cuadros que siguen al cambio."""
+    def conf(sps):
+        return b"\x17\x00\0\0\0" + b"\x01\x64\x00\x1f\xff" + b"\xe1\x00\x02" + sps + b"\x01\x00\x01\x68"
+    clave, otro, separador = b"\x17\x01\0\0\0\0\0\0\x01\x65", b"\x27\x01\0\0\0\0\0\0\x01\x41", b"\0\0\0\x01\x09"
+    origen, destino = tmp_path / "a.flv", tmp_path / "b.flv"
+    etiquetas = [(0, conf(b"g1")), (0, clave), (40, otro), (80, conf(b"g2")), (80, clave[:5] + separador + clave[5:])]
+    origen.write_bytes(unir_flv.CABECERA + b"".join(unir_flv._etiqueta(unir_flv.VIDEO, ms, d_) for ms, d_ in etiquetas))
+    unir_flv.configuracion_adentro(origen, destino)
+    pps = b"\0\0\0\x01\x68"
+    assert [(ms, d_) for _, ms, d_ in unir_flv.leer_etiquetas(destino)] == [
+        (0, conf(b"g1")), (0, clave[:5] + b"\0\0\0\x02g1" + pps + clave[5:]), (40, otro),
+        (80, clave[:5] + separador + b"\0\0\0\x02g2" + pps + clave[5:])]
+    origen.write_bytes(unir_flv.CABECERA + unir_flv._etiqueta(unir_flv.VIDEO, 0, conf(b"g1")[:14]))
+    with pytest.raises(ValueError, match="incompleta"):
+        unir_flv.configuracion_adentro(origen, destino)
+
+
+def test_solo_se_copia_h264_de_una_sola_medida():
+    h264, otra, hevc = b"\x17\x00a", b"\x17\x00b", b"\x1c\x00c"
+    medidas = {h264: (640, 1280), otra: (640, 1280), hevc: (640, 1280)}
+    tramos = [{"config": h264}, {"config": otra}]
+    assert nube._se_puede_copiar(tramos, medidas)
+    assert not nube._se_puede_copiar(tramos, {**medidas, otra: (360, 720)})
+    assert not nube._se_puede_copiar([*tramos, {"config": hevc}], medidas)
+
+
 @sin_ffmpeg
 def test_rearma_una_captura_en_pedacitos_y_los_guarda(tmp_path, monkeypatch):
     stream, papelera = tmp_path / "stream_data", tmp_path / "papelera"
