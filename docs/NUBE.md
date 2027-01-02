@@ -484,3 +484,12 @@ Solo código: nada instalado. `legacy/backend/app/directos/kick_noche.py`, dentr
 - **Fallos:** Kick sin respuesta, 3 intentos y correo; sin espacio, queda para otra noche y correo; lo cortado o fallido se retoma una vez.
 - **Limpieza (CLIP-179):** incluye estos originales. Sigue apagada.
 - **Prueba en la máquina de AWS:** un directo de 16 minutos bajó completo (1080p, con audio, 666 MB) en 47 segundos. Con 8,3 GB libres caben unas 2 h 30 min por directo; uno más largo avisa por correo.
+
+### Las dos primeras noches (2026-12-31 y 2027-01-01)
+
+- **Forzada (19:50 a 22:37):** 2 directos, 3 h 40 min de video, 9 partes, sin errores: 68 clips, 34 recomendados. Procesar tomó unos 44 minutos y se apagó sola.
+- **Programada (1:30 a 1:33):** se encendió sola, no había nada nuevo y se apagó. Aún no ha procesado directos en el encendido de la 1:30.
+- **Problema 1, lentitud:** `directo_tio_yolu_tioyolula1_20261231_181336` cambió de resolución y hubo que recodificarlo entero (`_a_mp4_parejo`): 2 h 18 min, casi 1 h
+  por cada 30 min de video. La máquina está en modo de créditos `standard`; sin créditos rinde el 20 %. Es la causa probable: el rol `clipeo` no puede leer las métricas de CPU.
+  Si el corte de las 4:00 llega en medio, ese directo vuelve a empezar la noche siguiente.
+- **Problema 2, disco:** quedaron 3,4 GB libres. Para unir un directo se exige 5 veces su tamaño, y el borrado de originales (CLIP-179) sigue apagado.
