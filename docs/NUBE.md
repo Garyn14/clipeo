@@ -502,3 +502,15 @@ Solo código: nada instalado. `legacy/backend/app/directos/kick_noche.py`, dentr
   detectó el CI de ARM.
 - **Medido en la máquina:** un directo de 1 h 17 min, bajado y listo en 1 minuto. 30 min de video pesan 247 MB en vez de 685 MB. En la PC, los 45.006 cuadros de un trozo
   son idénticos al original.
+
+### Editar un clip en la nube (CLIP-183, construido el 2027-01-01, sin instalar)
+
+- **Qué pasaba:** guardar una edición esperaba a que el clip se volviera a cortar. CloudFront deja de esperar a los 60 s y los
+  cortes reales tardaron 76 y 92 s: el trabajo terminaba, pero la página mostraba un error. Además, dos ediciones a la vez del
+  mismo trozo se pisaban y se perdía la primera.
+- **Cómo queda** (`services/recortes.py`): la edición responde enseguida y el corte sigue en un hilo. La tarjeta muestra
+  "re-cortando", se actualiza sola y mientras tanto ese clip no se puede aprobar, descartar ni volver a editar (409).
+- **Sin pisarse:** los datos se vuelven a leer al terminar el corte y todo lo que los cambia pasa por un mismo candado.
+- **Si falla o se reinicia Clipeo:** se corta en una carpeta aparte y se cambia al final, así que el clip queda como estaba. El
+  motivo sale en la tarjeta. Si estaba aprobado, hay que aprobarlo de nuevo.
+- **Apagado:** un corte en marcha cuenta como trabajo, así que la máquina no se apaga sola, y la limpieza no borra su original.

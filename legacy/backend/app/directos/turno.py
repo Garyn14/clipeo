@@ -27,7 +27,7 @@ from app import puerta
 from app.directos import kick_noche, nube, vigilante
 from app.paths import STREAM_DATA
 from app.publicacion import motor
-from app.services import revision_cola
+from app.services import recortes, revision_cola
 from captura import directos
 
 ARCHIVO = "_turno.json"
@@ -154,7 +154,7 @@ def retomar(ahora: datetime) -> str | None:
 
 def trabajando(ahora: datetime | None = None) -> bool:
     from app.services import pipeline_runner
-    return bool(pipeline_runner.sesiones_activas() or nube._estado["descargando"] or any(_sin_empezar(c)[0] for c in _capturas())
+    return bool(pipeline_runner.sesiones_activas() or recortes.sesiones() or nube._estado["descargando"] or any(_sin_empezar(c)[0] for c in _capturas())
                 or (en_turno(ahora or datetime.now()) and (_leer().get("kick") or {}).get("cola")))
 
 

@@ -227,8 +227,8 @@ export const api = {
     request<ErrorFila[]>(`/errores${query(filtros)}`),
 
   getClips: (sessionId: string) => request<ClipView[]>(`/sessions/${sessionId}/clips`),
-  clipVideoUrl: (sessionId: string, clipId: string) =>
-    `${API_BASE}/sessions/${sessionId}/clips/${clipId}/video`,
+  clipVideoUrl: (sessionId: string, clipId: string, version?: number) =>
+    `${API_BASE}/sessions/${sessionId}/clips/${clipId}/video${version ? `?v=${version}` : ""}`,
   infoImagen: (sessionId: string, clipId: string) =>
     request<InfoImagen>(`/sessions/${sessionId}/clips/${clipId}/imagen`),
   cuadroUrl: (sessionId: string, clipId: string, t: number) =>

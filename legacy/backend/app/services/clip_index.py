@@ -26,6 +26,8 @@ from pathlib import Path
 from app.paths import PROJECT_ROOT  # noqa: F401 — parchea sys.path antes de importar core/
 from core.clip_ids import asignar_clip_ids
 
+from app.services import recortes
+
 
 def _chunk_files(session_dir: Path) -> list[Path]:
     contenido_chunks_dir = session_dir / "contenido_chunks"
@@ -87,11 +89,14 @@ def load_clip_view(session_dir: Path, entrada: dict) -> dict:
         "publicado":           item.get("publicado", {}),   # CLIP-33: {plataforma: {url, video_id}}
         "logo_difuminado":     bool(tecnico.get("logo_difuminado")),   # CLIP-145
         "control_calidad":     tecnico.get("control_calidad") or [],   # CLIP-51/52: avisos técnicos del clip
+        "recorte":             recortes.estado(session_dir, entrada["clip_id"]),   # CLIP-183: re-corte en marcha o fallido
+        "video_version":       clip_mp4_path.stat().st_mtime_ns // 1_000_000 if clip_mp4_path.exists() else 0,
     }
 
 
 def list_clips(session_dir: Path) -> list[dict]:
-    return [load_clip_view(session_dir, e) for e in build_clip_index(session_dir)]
+    with recortes.candado:   # que no lea un archivo a medio guardar
+        return [load_clip_view(session_dir, e) for e in build_clip_index(session_dir)]
 
 
 def regenerate_contenido_final(session_dir: Path) -> None:

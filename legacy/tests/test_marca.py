@@ -283,6 +283,7 @@ def sesion(tmp_path, monkeypatch):
     llamada = {}
 
     def cortar(item, video_path, clip_path, carpeta, **k):
+        clip_path.write_bytes(b"nuevo")
         llamada.update(item=item, video=video_path, carpeta=carpeta, **k)
         return True, {"clip": clip_path.name, "estilo_titulo": "marca", "listo_para_publicar": False}
     monkeypatch.setattr(ra, "STREAM_DATA", tmp_path)
@@ -293,9 +294,21 @@ def sesion(tmp_path, monkeypatch):
     return ra, llamada, video
 
 
+def _terminar(ra):
+    """CLIP-183: la edición responde antes de cortar; aquí se espera el corte."""
+    import threading
+    for h in threading.enumerate():
+        if h.name.startswith("recorte-"):
+            h.join(60)
+    vista = ra.list_clips(ra.STREAM_DATA / "s1")[0]
+    assert vista["recorte"] is None, vista["recorte"]
+    return vista
+
+
 def test_editar_el_titulo_conserva_todo_lo_demas(sesion):
     ra, ll, video = sesion
-    vista = ra.edit_clip("s1", "clip_c001_01", None, "nuevo", None, None, None, "fijo_inicial")
+    assert ra.edit_clip("s1", "clip_c001_01", None, "nuevo", None, None, None, "fijo_inicial")["recorte"]["estado"] == "cortando"
+    vista = _terminar(ra)
     item = ll["item"]
     assert ll["video"] == video and ll["carpeta"].name == "chunk_001"          # directo: el video vive en otra carpeta
     assert ll["nicho"] == "tio_yolu" and ll["estilo_titulo"] == "contorno"
@@ -307,6 +320,7 @@ def test_editar_el_titulo_conserva_todo_lo_demas(sesion):
 def test_editar_el_tramo_deja_un_corte_simple_y_corre_el_enfasis(sesion):
     ra, ll, _ = sesion
     ra.edit_clip("s1", "clip_c001_01", None, None, None, "00:00:15", "00:00:40")
+    _terminar(ra)
     assert "segmentos" not in ll["item"] and ll["item"]["rango_original"]["momento_enfasis_seg"] == 3
     assert ll["item"]["rango_original"]["duracion_segundos"] == 25 and ll["item"]["estilo_texto"] == "fijo"
 

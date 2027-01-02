@@ -34,6 +34,8 @@ export function RevisionClips() {
     queryKey: ["clips", sessionId],
     queryFn: () => api.getClips(sessionId!),
     enabled: !!sessionId,
+    // CLIP-183: el corte sigue en segundo plano; se mira cada 4 s hasta que termine
+    refetchInterval: (q) => (q.state.data?.some((c) => c.recorte?.estado === "cortando") ? 4000 : false),
   });
 
   const finalizarMutation = useMutation({
@@ -129,6 +131,8 @@ function ClipCard({
   const [razon, setRazon] = useState("");
   const [link, setLink] = useState(clip.publicado?.tiktok?.url ?? "");
 
+  const cortando = clip.recorte?.estado === "cortando";
+
   const tema = clip.juez?.del_momento;
   const [primero, setPrimero] = useState(Boolean(tema));   // CLIP-127: marcado si el juez vio un tema del momento
 
@@ -186,6 +190,7 @@ function ClipCard({
         <span>{clip.clip_id}</span>
         <span className={`score-badge ${scoreClase}`}>{clip.score}/10</span>
         {clip.listo_para_publicar && <span className="pill pill-ok">aprobado</span>}
+        {cortando && <span className="pill pill-warn">re-cortando…</span>}
         {((clip.juez?.fuerza ?? 0) >= 7 || (clip.juez?.comercial ?? 0) >= 8) && (
           <span className="pill pill-ok" title="Viralidad 7+ o valor comercial 8+: revisar primero">⭐ prioridad</span>
         )}
@@ -210,6 +215,17 @@ function ClipCard({
         </div>
       )}
 
+      {cortando && (
+        <div className="aviso-repetido" role="status">
+          <strong>Re-cortando el video…</strong>
+          <div>
+            Suele tardar de 1 a 3 minutos y se actualiza solo. Mientras tanto puedes seguir con otros clips.
+            {clip.recorte?.titulo?.some(Boolean) && <> Título nuevo: «{clip.recorte.titulo.filter(Boolean).join(" ")}».</>}
+          </div>
+        </div>
+      )}
+      {clip.recorte?.estado === "error" && <p className="error">{clip.recorte.error}</p>}
+
       <AvisoNombres clip={clip} />
 
       {(clip.parecidos?.length ?? 0) > 0 && (
@@ -228,7 +244,7 @@ function ClipCard({
       )}
 
       {clip.tiene_video && (
-        <video ref={reproductor} controls preload="metadata" src={api.clipVideoUrl(sessionId, clip.clip_id)} />
+        <video ref={reproductor} controls preload="metadata" src={api.clipVideoUrl(sessionId, clip.clip_id, clip.video_version)} />
       )}
 
       {!editando ? (
@@ -290,7 +306,7 @@ function ClipCard({
             <button
               className="btn btn-primary"
               onClick={() => approveMutation.mutate()}
-              disabled={approveMutation.isPending}
+              disabled={approveMutation.isPending || cortando}
             >
               Aprobar
             </button>
@@ -298,7 +314,7 @@ function ClipCard({
               <input type="checkbox" checked={primero} onChange={(e) => setPrimero(e.target.checked)} />
               Publicar primero
             </label>
-            <button className="btn btn-secondary" onClick={() => setEditando(true)}>
+            <button className="btn btn-secondary" onClick={() => setEditando(true)} disabled={cortando}>
               Editar
             </button>
             <details>
@@ -316,7 +332,7 @@ function ClipCard({
                     key={motivo}
                     className="btn btn-danger"
                     onClick={() => discardMutation.mutate(motivo)}
-                    disabled={discardMutation.isPending}
+                    disabled={discardMutation.isPending || cortando}
                   >
                     {nombre}
                   </button>
@@ -367,7 +383,7 @@ function ClipCard({
           />
           <div className="acciones">
             <button type="submit" className="btn btn-primary" disabled={editMutation.isPending}>
-              {editMutation.isPending ? "Re-cortando..." : "Guardar y re-cortar"}
+              {editMutation.isPending ? "Guardando..." : "Guardar y re-cortar"}
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => setEditando(false)}>
               Cancelar

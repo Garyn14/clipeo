@@ -219,16 +219,29 @@ def sesion(tmp_path, monkeypatch, video):
         json.dumps({"contenido": [_item(clip_id="clip_c001_01")]}), encoding="utf-8")
     (s / "clips" / "clip_c001_01.mp4").write_bytes(b"x")
     monkeypatch.setattr(ra, "STREAM_DATA", tmp_path)
-    monkeypatch.setattr(ra, "cortar_item", lambda item, v, c, d, **k: (True, {"clip": c.name}))
+    monkeypatch.setattr(ra, "cortar_item", lambda item, v, c, d, **k: (bool(c.write_bytes(b"n")), {"clip": c.name}))
     for nombre in ("_sacar_de_cola", "_registrar_correccion", "_guardar_evento_correccion"):
         monkeypatch.setattr(ra, nombre, lambda *a, **k: None)
     monkeypatch.setattr(ra, "_load_config", lambda canal: ({}, None))
     return ra
 
 
+def _terminar(ra):
+    """CLIP-183: la edición responde antes de cortar; aquí se espera el corte."""
+    import threading
+    for h in threading.enumerate():
+        if h.name.startswith("recorte-"):
+            h.join(60)
+    vista = ra.list_clips(ra.STREAM_DATA / "s1")[0]
+    assert vista["recorte"] is None, vista["recorte"]
+    return vista
+
+
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="sin FFmpeg")
 def test_editar_guarda_conserva_y_quita_las_fotos(sesion):
-    editar = lambda **k: sesion.edit_clip("s1", "clip_c001_01", None, None, None, None, None, **k)["imagenes"]  # noqa: E731
+    def editar(**k):
+        sesion.edit_clip("s1", "clip_c001_01", None, None, None, None, None, **k)
+        return _terminar(sesion)["imagenes"]
     assert editar(imagenes=[FIJA]) == [FIJA]
     assert editar() == [FIJA]                      # editar otra cosa no las toca
     assert editar(imagenes=[]) == []
@@ -250,7 +263,8 @@ def test_api_del_editor(sesion):
     assert api.get(f"{base}/cuadro?t=500").status_code == 500
     assert abs(api.get(f"{base}/cuadro-nitido?t=2.5&x=0.6&y=0.2&ancho=0.3").json()["t"] - 2.5) <= 1.1
     assert api.post(f"{base}/edit", json={"imagenes": [dict(FIJA, desde=3)]}).status_code == 422
-    assert api.post(f"{base}/edit", json={"imagenes": [FIJA]}).json()["imagenes"] == [FIJA]
+    assert api.post(f"{base}/edit", json={"imagenes": [FIJA]}).json()["recorte"]["estado"] == "cortando"
+    assert _terminar(sesion)["imagenes"] == [FIJA]
     assert api.get("/sessions/s1/clips/nada/imagen").status_code == 404
 
 
